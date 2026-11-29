@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en" data-embed="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--ARTIFACT-START-->
+<title>Rajmohan Anjapuly</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Rajmohan Anjapuly, Senior Producer and Head of Post Production in Mumbai. 10+ years, 50+ films, series and campaigns, and AI-powered production pipelines.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout concept: a production slate. Dark-room first; one tungsten-amber accent, a cool
+   "signal" cyan reserved for the AI thread. Timecodes, letterboxes and reel labels carry the
+   structure instead of decoration. */
+:root{
+  --bg:#121110;            /* darkroom */
+  --bg-2:#1a1917;          /* raised surface */
+  --bg-3:#242220;          /* chip / rail */
+  --line:#302d29;          /* hairline */
+  --fg:#efe9df;            /* paper */
+  --fg-2:#b5ada1;          /* muted */
+  --fg-3:#7d766c;          /* captions */
+  --amber:#f2a93b;         /* tungsten */
+  --amber-ink:#1a1206;     /* text on amber */
+  --signal:#62c7d9;        /* AI thread */
+  --frame:#000;            /* letterbox */
+  --display:"Archivo","Archivo Narrow","Helvetica Neue",Arial,sans-serif;
+  --body:"Instrument Sans","Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --radius:4px;
+  --gutter-l:max(16px, env(safe-area-inset-left, 0px));
+  --gutter-r:max(16px, env(safe-area-inset-right, 0px));
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#f3efe8; --bg-2:#faf7f2; --bg-3:#e9e3d9; --line:#d9d2c6;
+    --fg:#17150f; --fg-2:#4f4a41; --fg-3:#847c70;
+    --amber:#c97a0c; --amber-ink:#fff8ec; --signal:#0f7f92; --frame:#17150f;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#f3efe8; --bg-2:#faf7f2; --bg-3:#e9e3d9; --line:#d9d2c6;
+  --fg:#17150f; --fg-2:#4f4a41; --fg-3:#847c70;
+  --amber:#c97a0c; --amber-ink:#fff8ec; --signal:#0f7f92; --frame:#17150f;
+  color-scheme:light;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{
+  margin:0; background:var(--bg); color:var(--fg);
+  font-family:var(--body); font-size:16px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+img,svg{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:2px}
+
+.wrap{max-width:1180px;margin:0 auto;padding-left:var(--gutter-l);padding-right:var(--gutter-r)}
+section{padding-block:clamp(56px,8vw,112px)}
+.eyebrow{
+  font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--fg-3);display:flex;align-items:center;gap:12px;margin:0 0 18px
+}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--amber)}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4.2vw,52px);font-weight:700;letter-spacing:-.02em;line-height:1.02;font-variation-settings:"wdth" 92}
+.lede{font-size:clamp(17px,1.5vw,20px);color:var(--fg-2);max-width:62ch;margin:18px 0 0}
+.tc{font-family:var(--mono);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+
+/* ---------- Nav ---------- */
+.nav{
+  position:sticky;top:env(safe-area-inset-top,0px);z-index:9;
+  background:color-mix(in srgb,var(--bg) 86%,transparent);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line)
+}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.brand{font-family:var(--display);font-weight:800;letter-spacing:.02em;font-size:15px;display:flex;align-items:center;gap:10px;font-variation-settings:"wdth" 110}
+.brand .rec{width:9px;height:9px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--amber) 25%,transparent)}
+@media (prefers-reduced-motion: no-preference){.brand .rec{animation:blink 2.4s ease-in-out infinite}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+.nav-links{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+.nav-links a{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2);padding:8px 10px;border-radius:var(--radius)}
+.nav-links a:hover{color:var(--fg);background:var(--bg-3)}
+@media (max-width:720px){.nav-links{display:none}}
+.nav-cta{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:var(--amber);color:var(--amber-ink);padding:9px 14px;border-radius:var(--radius);font-weight:600}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;padding-block:clamp(56px,9vw,120px) clamp(40px,6vw,80px);overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:end}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr}}
+.hero h1{
+  font-size:clamp(50px,9.5vw,124px);font-weight:900;line-height:.9;letter-spacing:-.035em;
+  font-variation-settings:"wdth" 78;
+}
+.hero h1 .thin{display:block;font-weight:200;font-variation-settings:"wdth" 100;letter-spacing:-.02em}
+.hero .lede{margin-top:26px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:var(--radius);
+  font-family:var(--mono);font-size:13px;letter-spacing:.06em;text-transform:uppercase;
+  border:1px solid var(--line);color:var(--fg);background:var(--bg-2);transition:transform .15s ease,border-color .15s ease
+}
+.btn:hover{border-color:var(--fg-3);transform:translateY(-1px)}
+.btn.primary{background:var(--amber);color:var(--amber-ink);border-color:var(--amber);font-weight:600}
+.btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* The slate */
+.slate{
+  background:var(--bg-2);border:1px solid var(--line);border-radius:6px;overflow:hidden;
+  box-shadow:0 30px 60px -40px rgba(0,0,0,.7);
+}
+.slate-bar{
+  height:18px;
+  background:repeating-linear-gradient(135deg,var(--fg) 0 18px,var(--frame) 18px 36px);
+  opacity:.9;border-bottom:1px solid var(--line)
+}
+.slate-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 0;font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.slate-head .live{color:var(--amber)}
+.slate dl{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:0;padding:10px 18px 18px}
+.slate .cell{padding:14px 0;border-bottom:1px solid var(--line)}
+.slate .cell:nth-last-child(-n+2){border-bottom:0}
+.slate dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);margin:0 0 6px}
+.slate dd{margin:0;font-family:var(--display);font-weight:700;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.02em;line-height:1.05;font-variation-settings:"wdth" 90}
+.slate dd small{display:block;font-family:var(--body);font-weight:400;font-size:13px;color:var(--fg-2);letter-spacing:0;margin-top:4px;font-variation-settings:normal}
+.slate dd .signal{color:var(--signal)}
+.slate-foot{display:flex;justify-content:space-between;gap:12px;padding:12px 18px;border-top:1px solid var(--line);background:var(--bg-3);font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-3)}
+@media (max-width:420px){.slate dl{grid-template-columns:1fr}.slate .cell:nth-last-child(2){border-bottom:1px solid var(--line)}}
+
+/* ---------- Marquee ---------- */
+.marquee{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding-block:18px;overflow:hidden;background:var(--bg-2)}
+.marquee-track{display:flex;gap:56px;width:max-content;padding-left:var(--gutter-l)}
+@media (prefers-reduced-motion: no-preference){.marquee-track{animation:scroll 55s linear infinite}.marquee:hover .marquee-track{animation-play-state:paused}}
+@keyframes scroll{to{transform:translateX(-50%)}}
+.marquee span{font-family:var(--display);font-weight:800;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-2);white-space:nowrap;font-variation-settings:"wdth" 112;display:flex;align-items:center;gap:56px}
+.marquee span::after{content:"";width:5px;height:5px;background:var(--amber);border-radius:50%;flex:none}
+
+/* ---------- Work ---------- */
+.work-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:30px;border-bottom:1px solid var(--line)}
+.tab{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-2);
+  padding:12px 14px;border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;gap:10px;align-items:center
+}
+.tab b{font-weight:500;color:var(--fg-3);font-size:11px}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--amber)}
+.tab[aria-selected="true"] b{color:var(--amber)}
+.tab:hover{color:var(--fg)}
+.reel-note{font-size:14px;color:var(--fg-3);margin:14px 0 0;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:28px;list-style:none;padding:0}
+.card{position:relative;display:block;background:var(--bg-2);border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:0;transition:transform .2s ease,border-color .2s ease}
+.card:hover{transform:translateY(-3px);border-color:var(--fg-3)}
+.frame{
+  position:relative;aspect-ratio:16/9;max-width:100%;background:var(--frame);overflow:hidden;
+}
+.frame .plate{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14% 18px;text-align:center;
+  background:
+    radial-gradient(120% 90% at 20% 0%,color-mix(in srgb,var(--amber) 28%,transparent),transparent 60%),
+    radial-gradient(90% 80% at 100% 100%,color-mix(in srgb,var(--signal) 18%,transparent),transparent 60%),
+    var(--bg-3);
+}
+.frame .plate span{font-family:var(--display);font-weight:900;font-size:clamp(18px,2vw,24px);letter-spacing:-.02em;line-height:.95;color:var(--fg);font-variation-settings:"wdth" 80;opacity:.9}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.card:hover .frame img{transform:scale(1.04)}
+.frame::before,.frame::after{content:"";position:absolute;left:0;right:0;height:7%;background:var(--frame);z-index:2}
+.frame::before{top:0}.frame::after{bottom:0}
+.frame .play{
+  position:absolute;z-index:3;left:12px;bottom:14%;display:flex;align-items:center;gap:8px;
+  background:color-mix(in srgb,#000 55%,transparent);color:#fff;padding:6px 9px 6px 7px;border-radius:3px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.06em
+}
+.frame .play svg{width:12px;height:12px;fill:#fff}
+.frame .dur{position:absolute;z-index:3;right:12px;bottom:14%;background:color-mix(in srgb,#000 55%,transparent);color:#fff;padding:6px 8px;border-radius:3px;font-size:11px}
+.card-body{padding:14px 16px 16px}
+.card h3{font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.2;font-variation-settings:"wdth" 96}
+.card p{margin:6px 0 0;font-size:13.5px;color:var(--fg-2)}
+.card .meta{display:flex;justify-content:space-between;gap:10px;margin-top:12px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3)}
+.card .meta .host{color:var(--fg-3)}
+
+/* Lightbox */
+.lb{border:0;padding:0;background:transparent;max-width:min(1100px,96vw);width:100%}
+.lb::backdrop{background:rgba(0,0,0,.86);backdrop-filter:blur(4px)}
+.lb-inner{background:#000;border-radius:6px;overflow:hidden;border:1px solid #2a2824}
+.lb-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;color:#efe9df;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+.lb-top button{color:#efe9df;padding:6px 10px;border:1px solid #3a3733;border-radius:3px;font-size:12px}
+.lb-top button:hover{background:#1a1917}
+.lb-video{aspect-ratio:16/9;max-width:100%;background:#000}
+.lb-video iframe{width:100%;height:100%;border:0;display:block}
+
+/* ---------- Credits strip ---------- */
+.credits{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.credits-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(28px,5vw,72px)}
+@media (max-width:900px){.credits-grid{grid-template-columns:1fr}}
+.credit-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:0 28px}
+.credit-list li{display:grid;grid-template-columns:52px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline;min-width:0}
+.credit-list .yr{font-family:var(--mono);font-size:12px;color:var(--amber);font-variant-numeric:tabular-nums}
+.credit-list .t{font-weight:600;font-size:15px}
+.credit-list .r{display:block;font-size:12.5px;color:var(--fg-3);margin-top:2px}
+.badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.badge{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:7px 10px;border-radius:3px;color:var(--fg-2)}
+.badge.hdr{border-color:color-mix(in srgb,var(--amber) 55%,transparent);color:var(--amber)}
+
+/* ---------- Experience ---------- */
+.timeline{list-style:none;margin:40px 0 0;padding:0;border-left:1px solid var(--line)}
+.timeline li{position:relative;display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr);gap:20px 32px;padding:0 0 40px 28px}
+.timeline li::before{content:"";position:absolute;left:-5px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--amber)}
+.timeline li:first-child::before{background:var(--amber)}
+.timeline li:last-child{padding-bottom:0}
+@media (max-width:720px){.timeline li{grid-template-columns:1fr;gap:8px}}
+.when{font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;color:var(--fg-3);font-variant-numeric:tabular-nums;line-height:1.6}
+.when b{display:block;color:var(--fg);font-weight:500}
+.role h3{font-size:clamp(20px,2.2vw,26px);font-weight:700;letter-spacing:-.02em;line-height:1.1;font-variation-settings:"wdth" 92}
+.role .org{color:var(--fg-2);font-size:15px;margin-top:4px}
+.role ul{margin:14px 0 0;padding-left:18px;color:var(--fg-2);font-size:15px;max-width:70ch}
+.role li{margin-bottom:6px}
+.role li::marker{color:var(--amber)}
+.tag-ai{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--signal);border:1px solid color-mix(in srgb,var(--signal) 50%,transparent);padding:3px 7px;border-radius:3px;vertical-align:middle;margin-left:8px}
+
+/* ---------- Services + Stack ---------- */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.dept{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:14px}
+.dept li{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.dept li:last-child{border-bottom:1px solid var(--line)}
+@media (max-width:520px){.dept li{grid-template-columns:1fr;gap:6px}}
+.dept .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);padding-top:3px}
+.dept .v{color:var(--fg-2);font-size:15px}
+.dept .v b{color:var(--fg);font-weight:600}
+.stack{margin-top:28px;display:grid;gap:22px}
+.stack h3{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);font-weight:500;margin-bottom:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:13.5px;padding:7px 12px;border-radius:999px;background:var(--bg-3);border:1px solid var(--line);color:var(--fg)}
+.chip.ai{border-color:color-mix(in srgb,var(--signal) 45%,transparent);color:var(--signal);background:color-mix(in srgb,var(--signal) 8%,var(--bg-3))}
+.pipeline{margin-top:34px;border:1px solid var(--line);border-radius:6px;padding:22px 22px 20px;background:var(--bg-2)}
+.pipeline p{margin:0;color:var(--fg-2);font-size:15px;max-width:60ch}
+.pipeline .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px;font-family:var(--mono);font-size:12px;letter-spacing:.04em}
+.pipeline .flow i{font-style:normal;color:var(--fg-3)}
+.pipeline .flow span{border:1px solid var(--line);padding:6px 10px;border-radius:3px;background:var(--bg-3)}
+.pipeline .flow span.ai{color:var(--signal);border-color:color-mix(in srgb,var(--signal) 45%,transparent)}
+
+/* ---------- Contact ---------- */
+.contact{border-top:1px solid var(--line)}
+.contact h2{font-size:clamp(38px,6.5vw,88px);font-weight:900;letter-spacing:-.035em;line-height:.92;font-variation-settings:"wdth" 80}
+.contact-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:start;margin-top:30px}
+@media (max-width:900px){.contact-row{grid-template-columns:1fr}}
+.contact-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.contact-list li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;padding:16px 0;border-bottom:1px solid var(--line);min-width:0}
+.contact-list .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3);flex:0 0 90px}
+.contact-list .v{flex:1 1 180px;font-size:16px;font-weight:500;word-break:break-word}
+.contact-list .v a:hover{color:var(--amber)}
+.copy{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);padding:6px 10px;border-radius:3px;color:var(--fg-2)}
+.copy:hover{color:var(--fg);border-color:var(--fg-3)}
+.copy[data-done="1"]{color:var(--amber);border-color:var(--amber)}
+footer{padding:28px 0 40px;font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:var(--fg-3);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer .bars{display:flex;height:10px;width:140px}
+footer .bars i{flex:1}
+</style>
+<!--ARTIFACT-END-HEAD-->
+</head>
+<body>
+<!--ARTIFACT-BODY-START-->
+
+<header class="nav" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="rec" aria-hidden="true"></span>RAJMOHAN ANJAPULY</a>
+    <nav aria-label="Sections">
+      <ul class="nav-links">
+        <li><a href="#work">Work</a></li>
+        <li><a href="#credits">Credits</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <a class="nav-cta" href="#contact">Let's talk</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow">Senior Producer · Head of Post · Mumbai</p>
+      <h1><span class="thin">Rajmohan</span>Anjapuly</h1>
+      <p class="lede">I run films, series and brand campaigns from budget to final master, and I build the AI pipelines that get them there faster. Ten years across Zee Studios, Creativeland and the Mumbai ad floor. Fifty-plus deliveries, one standard.</p>
+      <div class="hero-actions">
+        <a class="btn primary" href="#work">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l14 8-14 8z"/></svg>Watch the work
+        </a>
+        <a class="btn" href="https://www.linkedin.com/in/rajmohananjapuly/" target="_blank" rel="noopener">LinkedIn
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+        <a class="btn" href="https://www.imdb.com/name/nm7105793/" target="_blank" rel="noopener">IMDb
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a>
+      </div>
+    </div>
+
+    <aside class="slate" aria-label="Production slate">
+      <div class="slate-bar" aria-hidden="true"></div>
+      <div class="slate-head"><span>Slate · Prod. RA-2026</span><span class="live">● Rolling</span></div>
+      <dl>
+        <div class="cell"><dt>Experience</dt><dd>10+ yrs<small>Film, series, TVC</small></dd></div>
+        <div class="cell"><dt>Delivered</dt><dd>50+<small>Features, web series, campaigns</small></dd></div>
+        <div class="cell"><dt>Campaigns 2025</dt><dd>20+<small>Pizza Hut, Uniqlo, Tata Tea, Godrej, Kotak</small></dd></div>
+        <div class="cell"><dt>Margin</dt><dd>38%<small>On current annual revenue</small></dd></div>
+        <div class="cell"><dt>Pipeline</dt><dd>SDR <span class="tc">→</span> HDR<small>Dolby Vision delivery, Zee Studios</small></dd></div>
+        <div class="cell"><dt>Workflow</dt><dd><span class="signal">AI</span> + Cloud<small>Pre-vis, storyboards, content pipelines</small></dd></div>
+      </dl>
+      <div class="slate-foot"><span>Andheri, Mumbai</span><span>EN · HI · TA</span><span class="tc">24 fps</span></div>
+    </aside>
+  </div>
+</section>
+
+<div class="marquee" aria-label="Brands and studios">
+  <div class="marquee-track" id="marquee">
+    <span>Pizza Hut</span><span>Uniqlo</span><span>Zee Studios</span><span>Tata Tea</span><span>Red Bull</span><span>Godrej</span><span>Kotak Mahindra Bank</span><span>India Gate</span><span>ITC</span><span>AMNS Optigal</span><span>Elle India</span><span>Yamaha</span><span>Castrol</span><span>Big Bazaar</span><span>Shriram Finance</span><span>Rummy.com</span><span>Sony</span><span>Times Group</span>
+  </div>
+</div>
+
+<section id="work">
+  <div class="wrap">
+    <div class="work-head">
+      <div>
+        <p class="eyebrow">Selected work</p>
+        <h2>Three reels. One pair of hands on every cut.</h2>
+      </div>
+      <p class="lede" style="margin:0;max-width:40ch">Trailers, TVCs, shorts and a restoration. Pick a reel and press play.</p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Work reels">
+      <button class="tab" role="tab" id="tab-post" aria-selected="true" aria-controls="reel-post" data-reel="post">Post production <b>12</b></button>
+      <button class="tab" role="tab" id="tab-cd" aria-selected="false" aria-controls="reel-cd" data-reel="cd" tabindex="-1">Creative direction <b>12</b></button>
+      <button class="tab" role="tab" id="tab-dop" aria-selected="false" aria-controls="reel-dop" data-reel="dop" tabindex="-1">Cinematography <b>3</b></button>
+    </div>
+    <p class="reel-note" id="reel-note"></p>
+    <ul class="grid" id="reel-grid" aria-live="polite"></ul>
+  </div>
+</section>
+
+<section class="credits" id="credits">
+  <div class="wrap credits-grid">
+    <div>
+      <p class="eyebrow">On IMDb</p>
+      <h2>Screen credits</h2>
+      <p class="lede">Credited across the editorial department, cinematography and assistant direction. Head of Post on the Zee Studios slate from 2019 to 2024.</p>
+      <div class="badge-row">
+        <span class="badge hdr">HDR · Dolby Vision</span>
+        <span class="badge">DCP Mastering</span>
+        <span class="badge">4K Restoration</span>
+        <span class="badge">DIT</span>
+      </div>
+      <p style="margin-top:26px"><a class="btn" href="https://www.imdb.com/name/nm7105793/" target="_blank" rel="noopener">Full filmography on IMDb
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></a></p>
+    </div>
+    <ul class="credit-list">
+      <li><span class="yr tc">2025</span><span><span class="t">Emergency</span><span class="r">Head of Post Production · Zee Studios</span></span></li>
+      <li><span class="yr tc">2024</span><span><span class="t">Berlin</span><span class="r">Head of Post Production · Zee Studios</span></span></li>
+      <li><span class="yr tc">2024</span><span><span class="t">Vedaa</span><span class="r">Head of Post Production · Zee Studios</span></span></li>
+      <li><span class="yr tc">2023</span><span><span class="t">Gadar 2</span><span class="r">Post Production Head</span></span></li>
+      <li><span class="yr tc">2023</span><span><span class="t">Gadar: Ek Prem Katha</span><span class="r">Restoration for re-release</span></span></li>
+      <li><span class="yr tc">2023</span><span><span class="t">Haddi</span><span class="r">Head of Post Production</span></span></li>
+      <li><span class="yr tc">2022</span><span><span class="t">Dharavi Bank</span><span class="r">Head of Post Production · Series</span></span></li>
+      <li><span class="yr tc">2022</span><span><span class="t">Rocket Gang</span><span class="r">Head of Post Production</span></span></li>
+      <li><span class="yr tc">2021</span><span><span class="t">Aafat-e-Ishq</span><span class="r">Editorial Department</span></span></li>
+      <li><span class="yr tc">2020</span><span><span class="t">Suraj Pe Mangal Bhari</span><span class="r">Post · Unit Production Manager</span></span></li>
+      <li><span class="yr tc">2020</span><span><span class="t">Abhay</span><span class="r">Post Production Head · Series</span></span></li>
+      <li><span class="yr tc">2019</span><span><span class="t">Hotel Mumbai</span><span class="r">Editorial Department</span></span></li>
+      <li><span class="yr tc">2019</span><span><span class="t">Ascent · Red Bull TV</span><span class="r">Cinematographer · Documentary</span></span></li>
+      <li><span class="yr tc">2019</span><span><span class="t">Pocket Mummy</span><span class="r">Cinematographer · Short</span></span></li>
+      <li><span class="yr tc">2015</span><span><span class="t">Dharam Sankat Mein</span><span class="r">Assistant Director · Post Producer</span></span></li>
+      <li><span class="yr tc">2014</span><span><span class="t">Jobs</span><span class="r">Cinematographer · Short</span></span></li>
+    </ul>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="wrap">
+    <p class="eyebrow">Experience</p>
+    <h2>From the edit bay to the producer's chair.</h2>
+    <ol class="timeline">
+      <li>
+        <div class="when"><b>Apr 2025 → Present</b>Mumbai</div>
+        <div class="role">
+          <h3>Senior Producer <span class="tag-ai">AI workflows</span></h3>
+          <div class="org">Creativeland Productions</div>
+          <ul>
+            <li>End-to-end production for 20+ campaigns: Pizza Hut, Uniqlo, Tata Tea, India Gate, Gala, AMNS Optigal, Godrej Appliances, ITC, Kotak Mahindra Bank.</li>
+            <li>Profit margin above 38% on current annual revenue.</li>
+            <li>Owns every phase: pre-production and budgeting, on-set execution, post and delivery.</li>
+            <li>Brought AI pre-visualisation and storyboarding into the pipeline, cutting pre-production time.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="when"><b>Oct 2024 → Mar 2025</b>Mumbai</div>
+        <div class="role">
+          <h3>Creative Consultant &amp; Product Manager <span class="tag-ai">AI pipeline</span></h3>
+          <div class="org">Samsarah · Founder's Office</div>
+          <ul>
+            <li>Designed an AI content pipeline (Midjourney, Hailuo, ComfyUI, Stable Diffusion) that lifted output by 40%.</li>
+            <li>Led development of a fan-engagement app: UI/UX, game format, cross-functional delivery and stakeholder negotiations.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="when"><b>Oct 2024 → Feb 2025</b>Mumbai</div>
+        <div class="role">
+          <h3>Head of Post Production</h3>
+          <div class="org">Ramesh Deo Production</div>
+          <ul>
+            <li>Post for the Shriram Finance and Rummy.com TVCs and the web series Gamerlog, across edit, VFX and final delivery.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="when"><b>Sep 2019 → Sep 2024</b>Mumbai</div>
+        <div class="role">
+          <h3>Head of Post Production</h3>
+          <div class="org">Zee Studios</div>
+          <ul>
+            <li>Led post on 20+ features, web series and marketing campaigns: Emergency, Vedaa, Berlin, Rocket Gang, Haddi, Hotel Mumbai, Dharavi Bank, Abhay, 14 Phere, Rautu Ka Raaz, The Wife, Suraj Pe Mangal Bhari, Aafat-e-Ishq, Brown, Covid Stories.</li>
+            <li>Moved the studio's delivery pipeline from SDR to HDR Dolby Vision.</li>
+            <li>Restored Gadar: Ek Prem Katha for its 2023 re-release campaign.</li>
+            <li>Cut timelines and cost with cloud-based and AI-assisted workflows.</li>
+            <li>Unit Production Manager on Suraj Pe Mangal Bhari and the Abhay series.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="when"><b>Jul 2018 → Aug 2019</b>Mumbai</div>
+        <div class="role">
+          <h3>Creative Consultant</h3>
+          <div class="org">Essel Vision Production Limited</div>
+          <ul>
+            <li>Branded content for Yamaha, Red Bull, Big Bazaar and Castrol, including the travel show Mission XPD for Zing TV.</li>
+            <li>Shot and post-supervised the documentary Ascent for Red Bull TV.</li>
+            <li>Ran a 24-hour Facebook Live shopping and entertainment event for Big Bazaar.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="when"><b>Aug 2014 → May 2018</b>Mumbai</div>
+        <div class="role">
+          <h3>Editor · Assistant Director · Post Producer</h3>
+          <div class="org">Trigno Media</div>
+          <ul>
+            <li>Headed post for EDUNGURU, the Sahara India Pariwar e-learning platform.</li>
+            <li>Edited Manushi Chhillar's award-winning Beauty With A Purpose film for Times Group, plus AVs for Miss India and Mr. India contestants.</li>
+            <li>Assistant Director and Post Producer on the feature Dharam Sankat Mein; AD and post supervisor on the short Azaad.</li>
+          </ul>
+        </div>
+      </li>
+      <li>
+        <div class="when"><b>Ongoing</b>Freelance</div>
+        <div class="role">
+          <h3>Selected independent work</h3>
+          <div class="org">Director · Producer · Editor · DOP</div>
+          <ul>
+            <li>AI storyboarding for the Sony ULT TVC and VFX producer on the Mahayuti campaign, both with Good Films Only.</li>
+            <li>Directed and produced the Broadway TVC; post-produced and designed the poster for the award-winning short Avval, starring Kumud Mishra.</li>
+            <li>Edited Elle India fashion films with Shraddha Kapoor, Aditya Roy Kapur, Rashmika Mandanna, Alia Bhatt and Nayanthara.</li>
+            <li>Executive Producer on the Cutty Sark film Icebreakers, the short I Scrunchie You and the music video Ve Maulya.</li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section id="services">
+  <div class="wrap two">
+    <div>
+      <p class="eyebrow">Services</p>
+      <h2>Every department, one point of contact.</h2>
+      <ul class="dept">
+        <li><span class="k">Pre-production</span><span class="v"><b>AI pre-visualisation</b>, AI and traditional storyboarding, budgeting and scheduling, technical supervision.</span></li>
+        <li><span class="k">Production</span><span class="v"><b>Direction</b>, VFX supervision, DIT services, production coordination and line production.</span></li>
+        <li><span class="k">Post</span><span class="v"><b>Edit, colour, sound</b>, VFX and compositing, motion graphics, subtitles, output formatting, DCP mastering, post supervision.</span></li>
+        <li><span class="k">Print &amp; design</span><span class="v">Editorial photography, image processing, reel production, posters and graphic design.</span></li>
+      </ul>
+    </div>
+    <div>
+      <p class="eyebrow">Toolkit</p>
+      <h2>Classic finishing tools. New generative ones.</h2>
+      <div class="stack">
+        <div><h3>Post &amp; finishing</h3><div class="chips">
+          <span class="chip">DaVinci Resolve</span><span class="chip">Premiere Pro</span><span class="chip">After Effects</span><span class="chip">Final Cut Pro</span><span class="chip">Photoshop</span><span class="chip">Final Draft</span>
+        </div></div>
+        <div><h3>Generative &amp; AI</h3><div class="chips">
+          <span class="chip ai">Midjourney</span><span class="chip ai">Sora</span><span class="chip ai">Google Veo</span><span class="chip ai">Runway ML</span><span class="chip ai">Higgsfield</span><span class="chip ai">ComfyUI</span><span class="chip ai">Stable Diffusion</span><span class="chip ai">Hailuo</span><span class="chip ai">ElevenLabs</span><span class="chip ai">InVideo</span>
+        </div></div>
+        <div><h3>Producing</h3><div class="chips">
+          <span class="chip">Budgeting</span><span class="chip">Scheduling</span><span class="chip">Vendor negotiation</span><span class="chip">Client servicing</span><span class="chip">Cloud workflows</span><span class="chip">Restoration</span>
+        </div></div>
+      </div>
+      <div class="pipeline">
+        <p>How a campaign moves through my pipeline today. Generative tools front-load the decisions, so the shoot and the finish spend their time on craft.</p>
+        <div class="flow">
+          <span>Brief</span><i>→</i><span class="ai">AI pre-vis</span><i>→</i><span class="ai">Storyboard</span><i>→</i><span>Budget &amp; schedule</span><i>→</i><span>Shoot</span><i>→</i><span>Edit · VFX · Grade</span><i>→</i><span>HDR master</span><i>→</i><span>Delivery</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="wrap">
+    <p class="eyebrow">Contact</p>
+    <h2>Have a plot twist in mind? Let's produce it.</h2>
+    <div class="contact-row">
+      <p class="lede" style="margin:0">Open to senior producing and head-of-post roles, AI pipeline consulting, and collaborations on films that use generative tools well. Based in Andheri, Mumbai, available for projects anywhere.</p>
+      <ul class="contact-list">
+        <li><span class="k">Email</span><span class="v" id="email-text">rajmohanfilms@gmail.com</span><button class="copy" type="button" data-copy="rajmohanfilms@gmail.com" id="copy-email">Copy</button></li>
+        <li><span class="k">Phone</span><span class="v tc" id="phone-text">+91 81695 10685</span><button class="copy" type="button" data-copy="+918169510685" id="copy-phone">Copy</button></li>
+        <li><span class="k">LinkedIn</span><span class="v"><a href="https://www.linkedin.com/in/rajmohananjapuly/" target="_blank" rel="noopener">linkedin.com/in/rajmohananjapuly</a></span></li>
+        <li><span class="k">IMDb</span><span class="v"><a href="https://www.imdb.com/name/nm7105793/" target="_blank" rel="noopener">imdb.com/name/nm7105793</a></span></li>
+        <li><span class="k">GitHub</span><span class="v"><a href="https://github.com/rajmohananjapuly" target="_blank" rel="noopener">github.com/rajmohananjapuly</a></span></li>
+      </ul>
+    </div>
+    <footer>
+      <span>© 2026 Rajmohan Anjapuly · Rajmohan Films</span>
+      <span class="bars" aria-hidden="true"><i style="background:#c0c0c0"></i><i style="background:#c0c000"></i><i style="background:#00c0c0"></i><i style="background:#00c000"></i><i style="background:#c000c0"></i><i style="background:#c00000"></i><i style="background:#0000c0"></i></span>
+      <span class="tc">TC 00:00:00:00 · 2.39:1</span>
+    </footer>
+  </div>
+</section>
+</main>
+
+<dialog class="lb" id="lightbox">
+  <div class="lb-inner">
+    <div class="lb-top"><span id="lb-title"></span><span style="display:flex;gap:8px"><a id="lb-open" href="#" target="_blank" rel="noopener"><button type="button">Open ↗</button></a><button type="button" id="lb-close">Close</button></span></div>
+    <div class="lb-video" id="lb-video"></div>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  // Reels. Links come from the 2025 showreel; durations are from the same reel sheet.
+  var REELS = {
+    post: {
+      note: "Head of Post Production at Zee Studios (2019–24) and Ramesh Deo Production, plus early work as AD and post supervisor.",
+      items: [
+        {t:"Play Rummy", s:"Rummy.com TVC · Post Producer, Ramesh Deo Production", yt:"pOZEr86oXPI", d:"00:41"},
+        {t:"Shriram Finance", s:"TVC · Post Producer, Ramesh Deo Production", yt:"nmd6jpmORPs", d:"01:30"},
+        {t:"Rautu Ka Raaz", s:"Trailer · Head of Post, Zee Studios", yt:"G9q2qtyIJ00", d:"02:42"},
+        {t:"Hotel Mumbai", s:"Trailer · Editorial Department", yt:"58svRJKTx_0", d:"02:24"},
+        {t:"14 Phere", s:"Official Trailer · Head of Post, Zee Studios", yt:"N7leKlYUVqQ", d:"02:37"},
+        {t:"#Haddi", s:"Official Trailer · Head of Post, Zee Studios", yt:"SRhDjptowzE", d:"02:26"},
+        {t:"Berlin", s:"Official Trailer · Head of Post, Zee Studios", yt:"IVfHV8gTH0Q", d:"02:31"},
+        {t:"Suraj Pe Mangal Bhari", s:"Feature · Post & Unit Production Manager", yt:"JxVENjUzYbU", d:"02:13:44"},
+        {t:"Azaad", s:"Short film · AD & Post Supervisor", yt:"dXbBHFPdBZc", d:"24:30"},
+        {t:"Rocket Gang", s:"Trailer · Head of Post, Zee Studios", yt:"kqp2kUkXpCs", d:"02:20"},
+        {t:"Aafat-E-Ishq", s:"Trailer · Editorial Department", yt:"5tUXwBER7zg", d:"02:11"},
+        {t:"Gadar: Ek Prem Katha", s:"4K restoration for the 2023 re-release", yt:"JADZLy5HEPo", d:"02:22"}
+      ]
+    },
+    cd: {
+      note: "Direction, editing and creative production for brands, fashion titles and campaign films.",
+      items: [
+        {t:"Broadway TVC", s:"Director & Producer", vm:"931682811", d:"00:20"},
+        {t:"Big Bazaar", s:"Campaign film · Essel Vision", vm:"931681600", d:"01:50", approx:1},
+        {t:"ELLE × Shraddha Kapoor", s:"Fashion film · Editor", vm:"931683880", d:"00:41"},
+        {t:"From Vizag Across", s:"Creative direction", vm:"931686979", d:"01:00", approx:1},
+        {t:"Blurr", s:"Official · Zee Studios", vm:"931689666", d:"01:00", approx:1},
+        {t:"ELLE India", s:"Fashion film · Editor", vm:"931685991", d:"00:49", approx:1},
+        {t:"ELLE × Nayanthara", s:"Fashion film · Editor", vm:"931685730", d:"00:45"},
+        {t:"Mausam Hai", s:"Short · Creative direction", vm:"240282832", d:"19:03", approx:1},
+        {t:"Ascent · Red Bull TV", s:"Documentary · Cinematography & post", vm:"369532510", d:"12:37"},
+        {t:"Big Bazaar Live", s:"24-hour Facebook Live event · Essel Vision", vm:"272337754", d:"01:31"},
+        {t:"Beauty With A Purpose 2017", s:"Manushi Chhillar · Editor, Times Group", vm:"271611241", d:""},
+        {t:"Gadar: Ek Prem Katha", s:"Re-release promo", yt:"qCVsliRfse8", d:"00:55"}
+      ]
+    },
+    dop: {
+      note: "Behind the camera: a Red Bull TV documentary, a pageant film and a short.",
+      items: [
+        {t:"Ascent · Red Bull TV", s:"Documentary · Cinematographer", vm:"369532510", d:"12:37"},
+        {t:"Beauty With A Purpose 2017", s:"Times Group · Cinematographer", vm:"271611241", d:""},
+        {t:"Pocket Mummy", s:"Short film · Cinematographer", yt:"Y6MitaG3_v8", d:"06:21"}
+      ]
+    }
+  };
+
+  var EMBED = document.documentElement.getAttribute("data-embed") === "1";
+  var grid = document.getElementById("reel-grid");
+  var note = document.getElementById("reel-note");
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  var lb = document.getElementById("lightbox");
+  var lbVideo = document.getElementById("lb-video");
+  var lbTitle = document.getElementById("lb-title");
+  var lbOpen = document.getElementById("lb-open");
+
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function watchUrl(it){return it.yt ? "https://www.youtube.com/watch?v="+it.yt : "https://vimeo.com/"+it.vm;}
+  function embedUrl(it){return it.yt ? "https://www.youtube-nocookie.com/embed/"+it.yt+"?autoplay=1&rel=0" : "https://player.vimeo.com/video/"+it.vm+"?autoplay=1";}
+  function thumbUrl(it){return it.yt ? "https://i.ytimg.com/vi/"+it.yt+"/hqdefault.jpg" : "";}
+
+  function render(key){
+    var reel = REELS[key];
+    note.textContent = reel.note;
+    grid.innerHTML = reel.items.map(function(it, i){
+      var host = it.yt ? "YouTube" : "Vimeo";
+      var thumb = thumbUrl(it);
+      return '<li><a class="card" href="'+watchUrl(it)+'" target="_blank" rel="noopener" data-i="'+i+'" aria-label="Play '+esc(it.t)+'">'
+        + '<div class="frame"><div class="plate"><span>'+esc(it.t)+'</span></div>'
+        + (thumb ? '<img src="'+thumb+'" alt="" loading="lazy" onerror="this.remove()">' : '<img class="vm-thumb" data-vm="'+it.vm+'" alt="" hidden>')
+        + '<span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>PLAY</span>'
+        + (it.d ? '<span class="dur tc">'+esc(it.d)+'</span>' : '')
+        + '</div>'
+        + '<div class="card-body"><h3 class="card-title">'+esc(it.t)+'</h3><p>'+esc(it.s)+'</p>'
+        + '<div class="meta"><span>'+(key==="post"?"Post":key==="cd"?"Creative":"Camera")+' · Reel '+(i+1<10?"0":"")+(i+1)+'</span><span class="host">'+host+'</span></div></div>'
+        + '</a></li>';
+    }).join("");
+    if (EMBED) hydrateVimeo(reel);
+  }
+
+  // On the hosted site, fetch Vimeo thumbnails (and tidy approximate titles) through oEmbed.
+  function hydrateVimeo(reel){
+    if (!window.fetch) return;
+    Array.prototype.forEach.call(grid.querySelectorAll(".card"), function(card){
+      var it = reel.items[+card.getAttribute("data-i")];
+      if (!it.vm) return;
+      fetch("https://vimeo.com/api/oembed.json?url=https%3A%2F%2Fvimeo.com%2F"+it.vm+"&width=640")
+        .then(function(r){return r.ok ? r.json() : null;})
+        .then(function(j){
+          if (!j) return;
+          var img = card.querySelector(".vm-thumb");
+          if (img && j.thumbnail_url){ img.src = j.thumbnail_url; img.hidden = false; }
+          if (it.approx && j.title){ var h = card.querySelector(".card-title"); if (h) h.textContent = j.title; }
+        }).catch(function(){});
+    });
+  }
+
+  function select(key, focus){
+    tabs.forEach(function(t){
+      var on = t.getAttribute("data-reel") === key;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    render(key);
+    try { localStorage.setItem("reel", key); } catch(e){}
+  }
+  tabs.forEach(function(t){
+    t.addEventListener("click", function(){ select(t.getAttribute("data-reel")); });
+    t.addEventListener("keydown", function(e){
+      var i = tabs.indexOf(t), n = tabs.length, j = -1;
+      if (e.key === "ArrowRight") j = (i+1)%n; else if (e.key === "ArrowLeft") j = (i-1+n)%n;
+      else if (e.key === "Home") j = 0; else if (e.key === "End") j = n-1;
+      if (j >= 0){ e.preventDefault(); select(tabs[j].getAttribute("data-reel"), true); }
+    });
+  });
+  var start = "post";
+  try { var saved = localStorage.getItem("reel"); if (saved && REELS[saved]) start = saved; } catch(e){}
+  select(start);
+
+  // Lightbox: inline player where embeds are allowed, otherwise the card is a plain link.
+  if (EMBED && lb && typeof lb.showModal === "function"){
+    grid.addEventListener("click", function(e){
+      var card = e.target.closest(".card"); if (!card) return;
+      var key = tabs.filter(function(t){return t.getAttribute("aria-selected")==="true";})[0].getAttribute("data-reel");
+      var it = REELS[key].items[+card.getAttribute("data-i")];
+      e.preventDefault();
+      lbTitle.textContent = it.t + (it.d ? "  ·  " + it.d : "");
+      lbOpen.href = watchUrl(it);
+      lbVideo.innerHTML = '<iframe src="'+embedUrl(it)+'" title="'+esc(it.t)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+      lb.showModal();
+    });
+    function closeLb(){ lbVideo.innerHTML = ""; if (lb.open) lb.close(); }
+    document.getElementById("lb-close").addEventListener("click", closeLb);
+    lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
+    lb.addEventListener("close", function(){ lbVideo.innerHTML = ""; });
+  }
+
+  // Marquee: duplicate once so the loop is seamless.
+  var m = document.getElementById("marquee");
+  if (m) m.innerHTML += m.innerHTML;
+
+  // Copy buttons.
+  Array.prototype.forEach.call(document.querySelectorAll(".copy"), function(b){
+    b.addEventListener("click", function(){
+      var v = b.getAttribute("data-copy");
+      var done = function(){ b.textContent = "Copied"; b.setAttribute("data-done","1"); setTimeout(function(){ b.textContent = "Copy"; b.removeAttribute("data-done"); }, 1600); };
+      var fallback = function(){
+        var el = b.previousElementSibling; if (!el) return;
+        var r = document.createRange(); r.selectNodeContents(el);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        b.textContent = "Selected";
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(v).then(done, fallback); } else { fallback(); }
+    });
+  });
+})();
+</script>
+<!--ARTIFACT-END-->
+</body>
+</html>
