@@ -40,7 +40,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                 <form action={loginAsDemo} className="card flex items-center gap-3 p-3">
                   <input type="hidden" name="userId" value={u.id} />
                   <input type="hidden" name="next" value={next} />
-                  <Avatar name={u.name} size={44} />
+                  <Avatar name={u.name} src={u.avatarUrl} size={44} />
                   <div className="flex-1">
                     <div className="font-semibold">{u.name}</div>
                     <div className="text-xs text-muted">{u.companionProfile ? "Companion account" : "Customer account"}</div>

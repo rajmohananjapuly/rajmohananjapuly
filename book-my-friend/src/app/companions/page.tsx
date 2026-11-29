@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import Image from "next/image";
 import { CompanionCard } from "@/components/CompanionCard";
 import { CITIES, MODES, MODE_LABELS } from "@/lib/constants";
 
@@ -47,9 +48,17 @@ export default async function CompanionsPage({ searchParams }: { searchParams: P
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold">{activeCategory ? `${activeCategory.emoji} ${activeCategory.name}` : "Find a friend"}</h1>
-        <p className="mt-1 text-muted">{activeCategory?.description ?? "Browse verified companions. Book by the hour."}</p>
+      <div className="relative mb-6 overflow-hidden rounded-[2rem] bg-ink text-white">
+        {activeCategory?.imageUrl && (
+          <Image src={activeCategory.imageUrl} alt="" fill sizes="100vw" className="object-cover opacity-60" priority />
+        )}
+        {!activeCategory && <div className="blob -right-10 -top-10 h-64 w-64 bg-violet/70" />}
+        <div className="img-overlay absolute inset-0" />
+        <div className="relative px-6 py-10 sm:px-10 sm:py-14">
+          <div className="text-xs font-bold uppercase tracking-widest text-lime">{activeCategory ? "Category" : "Everyone"}</div>
+          <h1 className="mt-2 text-3xl font-extrabold sm:text-5xl">{activeCategory ? `${activeCategory.emoji} ${activeCategory.name}` : "Find your person"}</h1>
+          <p className="mt-2 max-w-xl text-white/80">{activeCategory?.description ?? "Browse verified people. Book by the hour."}</p>
+        </div>
       </div>
 
       {/* Category chips */}
@@ -63,7 +72,7 @@ export default async function CompanionsPage({ searchParams }: { searchParams: P
       </div>
 
       {/* Filters */}
-      <form className="card mb-6 grid gap-3 p-4 sm:grid-cols-5">
+      <form className="card mb-6 grid gap-3 p-3 sm:grid-cols-5">
         {category && <input type="hidden" name="category" value={category} />}
         <select name="city" className="input" defaultValue={city ?? ""}>
           <option value="">Any city</option>
@@ -88,7 +97,7 @@ export default async function CompanionsPage({ searchParams }: { searchParams: P
           <option value="price_asc">Price: low to high</option>
           <option value="price_desc">Price: high to low</option>
         </select>
-        <button className="btn-primary">Apply</button>
+        <button className="btn-primary">Apply filters</button>
       </form>
 
       {companions.length === 0 ? (
@@ -99,7 +108,7 @@ export default async function CompanionsPage({ searchParams }: { searchParams: P
       ) : (
         <>
           <p className="mb-3 text-sm text-muted">{companions.length} companion{companions.length === 1 ? "" : "s"} available</p>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {companions.map((c) => (
               <CompanionCard key={c.id} companion={c} />
             ))}

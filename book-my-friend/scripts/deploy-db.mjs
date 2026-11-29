@@ -38,3 +38,5 @@ if (categories === 0) {
 } else {
   console.log(`Database already has ${categories} categories; skipping seed.`);
 }
+// Always attach bundled images to categories and demo companions (idempotent).
+run("npx tsx prisma/sync-media.ts");

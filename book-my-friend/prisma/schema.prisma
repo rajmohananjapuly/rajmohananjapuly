@@ -34,6 +34,7 @@ model Category {
   tagline     String
   emoji       String
   description String
+  imageUrl    String?
   sortOrder   Int     @default(0)
 
   companions CompanionCategory[]

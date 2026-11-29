@@ -31,7 +31,7 @@ function BookingList({ items, empty }: { items: BookingRow[]; empty: string }) {
       {items.map((b) => (
         <li key={b.id}>
           <Link href={`/bookings/${b.id}`} className="card flex items-center gap-4 p-4 hover:bg-brand-soft/40">
-            <Avatar name={b.companion.user.name} size={48} />
+            <Avatar name={b.companion.user.name} src={b.companion.user.avatarUrl} size={48} />
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-semibold">{b.companion.user.name}</span>

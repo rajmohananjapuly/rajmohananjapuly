@@ -54,7 +54,7 @@ export default async function BookingDetailPage({
       <div className="card mt-4 p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="flex items-center gap-4">
-            <Avatar name={other.name} size={64} />
+            <Avatar name={other.name} src={other.avatarUrl} size={64} />
             <div>
               <div className="text-xs uppercase tracking-wide text-muted">{isCustomer ? "Your companion" : "Booked by"}</div>
               <h1 className="text-2xl font-bold">{other.name}</h1>

@@ -45,7 +45,7 @@ function Actions({ b }: { b: BookingRow }) {
 function Row({ b }: { b: BookingRow }) {
   return (
     <li className="card flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
-      <Avatar name={b.customer.name} size={44} />
+      <Avatar name={b.customer.name} src={b.customer.avatarUrl} size={44} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <Link href={`/bookings/${b.id}`} className="font-semibold hover:underline">

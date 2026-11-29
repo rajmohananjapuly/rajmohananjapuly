@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -31,12 +32,18 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
         <div className="space-y-8">
           {/* Header */}
           <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-            <Avatar name={companion.user.name} size={112} />
+            {companion.user.avatarUrl ? (
+              <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-[2rem] shadow-xl sm:w-64">
+                <Image src={companion.user.avatarUrl} alt={companion.user.name} fill priority sizes="(max-width: 640px) 100vw, 256px" className="object-cover" />
+              </div>
+            ) : (
+              <Avatar name={companion.user.name} size={112} />
+            )}
             <div className="flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-3xl font-bold">{companion.user.name}</h1>
-                {companion.verified && <span className="chip border-accent/30 bg-accent-soft text-accent">✔ ID verified</span>}
-                {companion.backgroundChecked && <span className="chip border-accent/30 bg-accent-soft text-accent">🛡 Background checked</span>}
+                <h1 className="text-3xl font-extrabold sm:text-4xl">{companion.user.name}</h1>
+                {companion.verified && <span className="sticker bg-lime text-ink">✔ ID verified</span>}
+                {companion.backgroundChecked && <span className="sticker bg-ink text-white">🛡 Background checked</span>}
               </div>
               <p className="mt-1 text-lg text-muted">{companion.headline}</p>
               <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-muted">
@@ -93,7 +100,7 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
                 {companion.reviews.map((r) => (
                   <li key={r.id} className="card p-4">
                     <div className="flex items-center gap-2">
-                      <Avatar name={r.author.name} size={32} />
+                      <Avatar name={r.author.name} src={r.author.avatarUrl} size={32} />
                       <div className="flex-1">
                         <div className="text-sm font-semibold">{r.author.name}</div>
                         <div className="text-xs text-muted">{formatDate(r.createdAt)}</div>
@@ -112,13 +119,13 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="card p-6">
             <div>
-              <span className="text-3xl font-extrabold">{formatINR(companion.hourlyRate)}</span>
+              <span className="display text-3xl font-extrabold">{formatINR(companion.hourlyRate)}</span>
               <span className="text-muted"> / hour</span>
             </div>
             <p className="mt-1 text-sm text-muted">
               {companion.minHours}–{companion.maxHours} hours per booking · pay after confirmation
             </p>
-            <Link href={`/book/${companion.id}`} className="btn-primary mt-4 w-full">
+            <Link href={`/book/${companion.id}`} className="btn-brand mt-4 w-full">
               Book {companion.user.name.split(" ")[0]}
             </Link>
             <ul className="mt-4 space-y-1.5 text-xs text-muted">

@@ -24,7 +24,7 @@ export default async function BookPage({ params }: { params: Promise<{ companion
     <div className="mx-auto max-w-4xl px-4 py-8">
       <Link href={`/companions/${companion.id}`} className="text-sm text-muted hover:text-foreground">← Back to profile</Link>
       <div className="mt-3 flex items-center gap-4">
-        <Avatar name={companion.user.name} size={56} />
+        <Avatar name={companion.user.name} src={companion.user.avatarUrl} size={56} />
         <div>
           <h1 className="text-2xl font-bold">Book time with {companion.user.name}</h1>
           <div className="flex items-center gap-2 text-sm text-muted">

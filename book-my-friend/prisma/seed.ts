@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { quote } from "../src/lib/pricing";
+import { syncMedia } from "./media";
 
 const db = new PrismaClient();
 
@@ -194,6 +195,7 @@ async function main() {
     });
   }
 
+  await syncMedia(db);
   console.log(`Seeded ${categories.length} categories, ${companions.length} companions, 2 customers.`);
 }
 
