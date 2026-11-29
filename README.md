@@ -9,3 +9,7 @@ Portfolio site: https://rajmohananjapuly.github.io/rajmohananjapuly/ (built from
 - AI-powered pre-visualisation, storyboarding and content pipelines
 
 **Links:** [LinkedIn](https://www.linkedin.com/in/rajmohananjapuly/) · [IMDb](https://www.imdb.com/name/nm7105793/) · rajmohanfilms@gmail.com
+
+## Full-stack site + Admin Studio
+
+The `portfolio/` folder holds the production app: a Next.js public site backed by Supabase, with a private CMS at `/admin` for managing projects, media, categories, pages, the homepage and settings without code. Start with `portfolio/README.md` and `portfolio/docs/SETUP.md`.
