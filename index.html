@@ -313,6 +313,104 @@ footer .bars i{flex:1}
 @keyframes sweep{0%,100%{background-position:100% 0}50%{background-position:0 0}}
 .credits{position:relative;overflow:hidden}
 .credits .ghost{position:absolute;right:-.05em;bottom:-.18em;font-family:var(--display);font-weight:900;font-size:clamp(140px,26vw,360px);letter-spacing:-.05em;color:var(--fg);opacity:.035;pointer-events:none;user-select:none;line-height:1;font-variation-settings:"wdth" 70;will-change:transform}
+
+/* ---------- Interactive layer ---------- */
+.clap{display:block;width:100%;height:18px;padding:0;cursor:pointer;transform-origin:left bottom;
+  background:repeating-linear-gradient(135deg,var(--fg) 0 18px,var(--frame) 18px 36px);opacity:.9;border-bottom:1px solid var(--line)}
+.clap:hover{opacity:1}
+.slate.clapping .clap{animation:clap .55s cubic-bezier(.3,1.4,.4,1)}
+.slate.clapping{animation:shake .5s ease .12s}
+@keyframes clap{0%{transform:rotate(0)}35%{transform:rotate(-14deg)}60%{transform:rotate(0)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@keyframes shake{0%,100%{translate:0 0}20%{translate:-2px 1px}40%{translate:2px -1px}60%{translate:-1px 0}80%{translate:1px 1px}}
+.slate dd[data-count]{font-variant-numeric:tabular-nums}
+.slate-head .live{cursor:default}
+
+.reel-tools{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 18px;margin-top:16px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.fbtn{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg-2);border:1px solid var(--line);padding:6px 10px;border-radius:999px;transition:all .15s}
+.fbtn:hover{color:var(--fg);border-color:var(--fg-3)}
+.fbtn[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.kbd-hint{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--fg-3);display:flex;gap:6px;align-items:center}
+.kbd-hint kbd{font:inherit;border:1px solid var(--line);border-bottom-width:2px;padding:2px 6px;border-radius:3px;color:var(--fg-2)}
+@media (max-width:720px){.kbd-hint{display:none}}
+.card.flash{animation:flash 1.6s ease}
+@keyframes flash{0%,60%{box-shadow:0 0 0 2px var(--amber),0 0 40px color-mix(in srgb,var(--amber) 40%,transparent)}100%{box-shadow:none}}
+.lb-top .nav-btns{display:flex;gap:8px}
+.lb-top .idx{color:#b5ada1}
+
+.credit-list li.linkable{cursor:pointer;transition:background .15s}
+.credit-list li.linkable:hover,.credit-list li.linkable:focus-visible{background:color-mix(in srgb,var(--amber) 8%,transparent)}
+.credit-list li.linkable .t::after{content:" ▸";color:var(--amber);font-size:12px}
+
+.scrub{margin-top:36px;border:1px solid var(--line);border-radius:6px;background:var(--bg-2);overflow:hidden}
+.scrub-hud{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;padding:14px 18px 10px}
+.scrub-hud .yr{font-family:var(--display);font-weight:900;font-size:clamp(34px,5vw,56px);letter-spacing:-.03em;line-height:1;color:var(--amber);font-variation-settings:"wdth" 80;font-variant-numeric:tabular-nums}
+.scrub-hud .who{font-size:15px;color:var(--fg-2);text-align:right;min-width:0}
+.scrub-hud .who b{display:block;color:var(--fg);font-weight:600;font-size:17px}
+.scrub-hud .hint{flex-basis:100%;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.track{position:relative;height:92px;margin:0 18px;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none;outline-offset:6px}
+.track .lane{position:absolute;left:0;right:0;height:34px}
+.track .lane.a{top:8px}.track .lane.b{top:50px}
+.clip{position:absolute;top:0;height:100%;border-radius:3px;background:var(--bg-3);border:1px solid var(--line);overflow:hidden;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--fg-2);display:flex;align-items:center;padding:0 8px;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
+.clip::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--fg-3)}
+.clip.on{background:color-mix(in srgb,var(--amber) 22%,var(--bg-3));color:var(--fg);border-color:color-mix(in srgb,var(--amber) 60%,transparent)}
+.clip.on::before{background:var(--amber)}
+.clip.ai::before{background:var(--signal)}
+.playhead{position:absolute;top:0;bottom:0;width:2px;background:var(--amber);left:var(--x,100%);transform:translateX(-1px);pointer-events:none;z-index:2}
+.playhead::before{content:"";position:absolute;top:-8px;left:-6px;border:7px solid transparent;border-top:9px solid var(--amber);border-bottom:0}
+.ruler{position:relative;height:26px;margin:0 18px 12px;border-top:1px solid var(--line);font-family:var(--mono);font-size:10px;color:var(--fg-3);font-variant-numeric:tabular-nums}
+.ruler span{position:absolute;top:4px;transform:translateX(-50%)}
+.ruler span::before{content:"";position:absolute;left:50%;top:-5px;width:1px;height:4px;background:var(--line)}
+@media (max-width:600px){.ruler span:nth-child(even){display:none}}
+.timeline > li.active .role h3{color:var(--amber)}
+.timeline > li.active::before{background:var(--amber);box-shadow:0 0 0 4px color-mix(in srgb,var(--amber) 25%,transparent)}
+.timeline > li .role h3{cursor:pointer}
+
+.pipeline .flow span{cursor:pointer;transition:all .15s}
+.pipeline .flow span:hover{border-color:var(--fg-3)}
+.pipeline .flow span[aria-expanded="true"]{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.pipeline .flow span.ai[aria-expanded="true"]{background:var(--signal);color:var(--bg);border-color:var(--signal)}
+.stage{margin-top:14px;padding:14px 16px;border-left:2px solid var(--amber);background:var(--bg-3);border-radius:0 4px 4px 0;font-size:14.5px;color:var(--fg-2)}
+.stage b{color:var(--fg);display:block;margin-bottom:4px;font-weight:600}
+.stage .tools{margin-top:8px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-3)}
+
+.monitor{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:21;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.mon-toggle{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;background:var(--bg-2);color:var(--fg-2);border:1px solid var(--line);padding:8px 12px;border-radius:999px;display:flex;align-items:center;gap:8px;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+.mon-toggle i{width:7px;height:7px;border-radius:50%;background:var(--amber);display:block}
+.mon-toggle:hover{color:var(--fg);border-color:var(--fg-3)}
+.mon-panel{background:var(--bg-2);border:1px solid var(--line);border-radius:6px;padding:14px;width:min(260px,calc(100vw - 32px));box-shadow:0 20px 50px -20px rgba(0,0,0,.7)}
+.mon-panel h4{margin:0 0 10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);font-weight:500}
+.mon-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13.5px}
+.mon-row:first-of-type{border-top:0}
+.seg{display:flex;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.seg button{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;color:var(--fg-2)}
+.seg button[aria-pressed="true"]{background:var(--amber);color:var(--amber-ink)}
+.sw{position:relative;width:38px;height:22px;border-radius:999px;background:var(--bg-3);border:1px solid var(--line);transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--fg-3);transition:transform .2s,background .2s}
+.sw[aria-checked="true"]{background:color-mix(in srgb,var(--amber) 35%,var(--bg-3));border-color:var(--amber)}
+.sw[aria-checked="true"]::after{transform:translateX(16px);background:var(--amber)}
+html.no-grain .grain{display:none}
+html.no-letterbox .letterbox{display:none}
+
+.brief{margin-top:40px;border:1px solid var(--line);border-radius:6px;background:var(--bg-2);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:900px){.brief{grid-template-columns:1fr}}
+.brief-form{padding:22px;border-right:1px solid var(--line);display:grid;gap:16px}
+@media (max-width:900px){.brief-form{border-right:0;border-bottom:1px solid var(--line)}}
+.brief-form h3{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.brief-form label{display:grid;gap:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-3)}
+.brief-form select,.brief-form input,.brief-form textarea{font:inherit;font-family:var(--body);font-size:14.5px;color:var(--fg);background:var(--bg-3);border:1px solid var(--line);border-radius:4px;padding:10px 12px;width:100%;min-width:0}
+.brief-form textarea{min-height:84px;resize:vertical}
+.brief-form select:focus,.brief-form input:focus,.brief-form textarea:focus{outline:2px solid var(--amber);outline-offset:1px;border-color:var(--amber)}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.checks label{display:inline-flex;align-items:center;gap:0;cursor:pointer}
+.checks input{position:absolute;opacity:0;width:0;height:0}
+.checks span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:6px 10px;color:var(--fg-2);transition:all .15s}
+.checks input:checked + span{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.checks input:focus-visible + span{outline:2px solid var(--amber);outline-offset:2px}
+.brief-out{padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.brief-out h3{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);font-weight:500}
+.brief-out pre{margin:0;flex:1;white-space:pre-wrap;word-break:break-word;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:var(--fg-2);background:var(--bg-3);border:1px solid var(--line);border-radius:4px;padding:16px;min-height:220px}
+.brief-actions{display:flex;flex-wrap:wrap;gap:8px}
 </style>
 <!--ARTIFACT-END-HEAD-->
 </head>
@@ -360,13 +458,13 @@ footer .bars i{flex:1}
     </div>
 
     <aside class="slate" aria-label="Production slate">
-      <div class="slate-bar" aria-hidden="true"></div>
-      <div class="slate-head"><span>Slate · Prod. RA-2026</span><span class="live">● Rolling</span></div>
+      <button class="clap" id="clap" type="button" aria-label="Clap the slate" title="Clap the slate"></button>
+      <div class="slate-head"><span>Slate · Prod. RA-2026</span><span class="live" id="take">● Rolling · Take 1</span></div>
       <dl>
-        <div class="cell"><dt>Experience</dt><dd>10+ yrs<small>Film, series, TVC</small></dd></div>
-        <div class="cell"><dt>Delivered</dt><dd>50+<small>Features, web series, campaigns</small></dd></div>
-        <div class="cell"><dt>Campaigns 2025</dt><dd>20+<small>Pizza Hut, Uniqlo, Tata Tea, Godrej, Kotak</small></dd></div>
-        <div class="cell"><dt>Margin</dt><dd>38%<small>On current annual revenue</small></dd></div>
+        <div class="cell"><dt>Experience</dt><dd><span data-count="10" data-suffix="+ yrs">10+ yrs</span><small>Film, series, TVC</small></dd></div>
+        <div class="cell"><dt>Delivered</dt><dd><span data-count="50" data-suffix="+">50+</span><small>Features, web series, campaigns</small></dd></div>
+        <div class="cell"><dt>Campaigns 2025</dt><dd><span data-count="20" data-suffix="+">20+</span><small>Pizza Hut, Uniqlo, Tata Tea, Godrej, Kotak</small></dd></div>
+        <div class="cell"><dt>Margin</dt><dd><span data-count="38" data-suffix="%">38%</span><small>On current annual revenue</small></dd></div>
         <div class="cell"><dt>Pipeline</dt><dd>SDR <span class="tc">→</span> HDR<small>Dolby Vision delivery, Zee Studios</small></dd></div>
         <div class="cell"><dt>Workflow</dt><dd><span class="signal">AI</span> + Cloud<small>Pre-vis, storyboards, content pipelines</small></dd></div>
       </dl>
@@ -398,6 +496,10 @@ footer .bars i{flex:1}
       <button class="tab" role="tab" id="tab-dop" aria-selected="false" aria-controls="reel-dop" data-reel="dop" tabindex="-1">Cinematography <b>3</b></button>
     </div>
     <p class="reel-note" id="reel-note"></p>
+    <div class="reel-tools">
+      <div class="filters" id="filters" role="group" aria-label="Filter by format"></div>
+      <div class="kbd-hint"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> switch reels · <kbd>←</kbd><kbd>→</kbd> in the player</div>
+    </div>
     <ul class="rv grid" id="reel-grid" aria-live="polite"></ul>
   </div>
 </section>
@@ -443,6 +545,19 @@ footer .bars i{flex:1}
   <div class="wrap">
     <p class="eyebrow">Experience</p>
     <h2>From the edit bay to the producer's chair.</h2>
+    <div class="scrub rv" id="scrub">
+      <div class="scrub-hud">
+        <span class="yr tc" id="scrub-year">2026</span>
+        <span class="who" id="scrub-who"><b>Senior Producer</b>Creativeland Productions</span>
+        <span class="hint">Drag the playhead · ← → to step · click a role below</span>
+      </div>
+      <div class="track" id="track" role="slider" tabindex="0" aria-label="Career timeline scrubber" aria-valuemin="2014" aria-valuemax="2027" aria-valuenow="2026" aria-valuetext="2026, Senior Producer at Creativeland Productions">
+        <div class="lane a" id="lane-a"></div>
+        <div class="lane b" id="lane-b"></div>
+        <div class="playhead" id="playhead"></div>
+      </div>
+      <div class="ruler" id="ruler"></div>
+    </div>
     <ol class="rv timeline">
       <li class="rv">
         <div class="when"><b>Apr 2025 → Present</b>Mumbai</div>
@@ -561,9 +676,10 @@ footer .bars i{flex:1}
       </div>
       <div class="rv pipeline">
         <p>How a campaign moves through my pipeline today. Generative tools front-load the decisions, so the shoot and the finish spend their time on craft.</p>
-        <div class="flow">
-          <span>Brief</span><i>→</i><span class="ai">AI pre-vis</span><i>→</i><span class="ai">Storyboard</span><i>→</i><span>Budget &amp; schedule</span><i>→</i><span>Shoot</span><i>→</i><span>Edit · VFX · Grade</span><i>→</i><span>HDR master</span><i>→</i><span>Delivery</span>
+        <div class="flow" id="flow" role="group" aria-label="Pipeline stages">
+          <span role="button" tabindex="0" data-stage="0" aria-expanded="false">Brief</span><i>→</i><span class="ai" role="button" tabindex="0" data-stage="1" aria-expanded="false">AI pre-vis</span><i>→</i><span class="ai" role="button" tabindex="0" data-stage="2" aria-expanded="false">Storyboard</span><i>→</i><span role="button" tabindex="0" data-stage="3" aria-expanded="false">Budget &amp; schedule</span><i>→</i><span role="button" tabindex="0" data-stage="4" aria-expanded="false">Shoot</span><i>→</i><span role="button" tabindex="0" data-stage="5" aria-expanded="false">Edit · VFX · Grade</span><i>→</i><span role="button" tabindex="0" data-stage="6" aria-expanded="false">HDR master</span><i>→</i><span role="button" tabindex="0" data-stage="7" aria-expanded="false">Delivery</span>
         </div>
+        <div class="stage" id="stage" hidden></div>
       </div>
     </div>
   </div>
@@ -583,6 +699,48 @@ footer .bars i{flex:1}
         <li><span class="k">GitHub</span><span class="v"><a href="https://github.com/rajmohananjapuly" target="_blank" rel="noopener">github.com/rajmohananjapuly</a></span></li>
       </ul>
     </div>
+    <form class="brief rv" id="brief" novalidate>
+      <div class="brief-form">
+        <h3>Build a brief</h3>
+        <label>Project type
+          <select id="b-type">
+            <option>TVC / brand campaign</option><option>Web series</option><option>Feature film</option><option>Documentary</option><option>Fashion or music film</option><option>AI pre-vis &amp; storyboard only</option><option>Restoration &amp; HDR remaster</option>
+          </select>
+        </label>
+        <div>
+          <label style="margin-bottom:8px">What you need</label>
+          <div class="checks" id="b-needs">
+            <label><input type="checkbox" value="Production" id="n1"><span>Production</span></label>
+            <label><input type="checkbox" value="AI pre-vis" id="n2"><span>AI pre-vis</span></label>
+            <label><input type="checkbox" value="Edit" checked id="n3"><span>Edit</span></label>
+            <label><input type="checkbox" value="VFX" id="n4"><span>VFX</span></label>
+            <label><input type="checkbox" value="Colour / HDR" id="n5"><span>Colour / HDR</span></label>
+            <label><input type="checkbox" value="Sound" id="n6"><span>Sound</span></label>
+            <label><input type="checkbox" value="DCP" id="n7"><span>DCP</span></label>
+            <label><input type="checkbox" value="Subtitles" id="n8"><span>Subtitles</span></label>
+          </div>
+        </div>
+        <div class="two" style="gap:12px;grid-template-columns:1fr 1fr">
+          <label>Timeline
+            <select id="b-when"><option>Flexible</option><option>Within 2 weeks</option><option>Within a month</option><option>This quarter</option></select>
+          </label>
+          <label>Your name
+            <input type="text" id="b-name" placeholder="Name / company" autocomplete="organization">
+          </label>
+        </div>
+        <label>Anything else
+          <textarea id="b-msg" placeholder="Reference links, deliverable specs, platform, duration…"></textarea>
+        </label>
+      </div>
+      <div class="brief-out">
+        <h3>Your brief</h3>
+        <pre id="b-out" aria-live="polite"></pre>
+        <div class="brief-actions">
+          <button class="btn primary copy" type="button" id="b-copy" data-copy="">Copy brief</button>
+          <a class="btn" id="b-mail" href="mailto:rajmohanfilms@gmail.com">Email it ↗</a>
+        </div>
+      </div>
+    </form>
     <footer>
       <span>© 2026 Rajmohan Anjapuly · Rajmohan Films</span>
       <span class="bars" aria-hidden="true"><i style="background:#c0c0c0"></i><i style="background:#c0c000"></i><i style="background:#00c0c0"></i><i style="background:#00c000"></i><i style="background:#c000c0"></i><i style="background:#c00000"></i><i style="background:#0000c0"></i></span>
@@ -592,9 +750,19 @@ footer .bars i{flex:1}
 </section>
 </main>
 
+<div class="monitor" id="monitor">
+  <div class="mon-panel" id="mon-panel" hidden>
+    <h4>Monitor</h4>
+    <div class="mon-row"><span>Theme</span><span class="seg" id="theme-seg"><button type="button" data-theme-opt="" aria-pressed="true">Auto</button><button type="button" data-theme-opt="dark" aria-pressed="false">Dark</button><button type="button" data-theme-opt="light" aria-pressed="false">Light</button></span></div>
+    <div class="mon-row"><span>Film grain</span><button type="button" class="sw" id="sw-grain" role="switch" aria-checked="true" aria-label="Film grain"></button></div>
+    <div class="mon-row"><span>Letterbox</span><button type="button" class="sw" id="sw-lb" role="switch" aria-checked="true" aria-label="Letterbox"></button></div>
+  </div>
+  <button type="button" class="mon-toggle" id="mon-toggle" aria-expanded="false" aria-controls="mon-panel"><i aria-hidden="true"></i>Monitor</button>
+</div>
+
 <dialog class="lb" id="lightbox">
   <div class="lb-inner">
-    <div class="lb-top"><span id="lb-title"></span><span style="display:flex;gap:8px"><a id="lb-open" href="#" target="_blank" rel="noopener"><button type="button">Open ↗</button></a><button type="button" id="lb-close">Close</button></span></div>
+    <div class="lb-top"><span><span id="lb-title"></span> <span class="idx tc" id="lb-idx"></span></span><span class="nav-btns"><button type="button" id="lb-prev" aria-label="Previous">◀</button><button type="button" id="lb-next" aria-label="Next">▶</button><a id="lb-open" href="#" target="_blank" rel="noopener"><button type="button">Open ↗</button></a><button type="button" id="lb-close">Close</button></span></div>
     <div class="lb-video" id="lb-video"></div>
   </div>
 </dialog>
@@ -606,43 +774,43 @@ footer .bars i{flex:1}
     post: {
       note: "Head of Post Production at Zee Studios (2019–24) and Ramesh Deo Production, plus early work as AD and post supervisor.",
       items: [
-        {t:"Play Rummy", s:"Rummy.com TVC · Post Producer, Ramesh Deo Production", yt:"pOZEr86oXPI", d:"00:41"},
-        {t:"Shriram Finance", s:"TVC · Post Producer, Ramesh Deo Production", yt:"nmd6jpmORPs", d:"01:30"},
-        {t:"Rautu Ka Raaz", s:"Trailer · Head of Post, Zee Studios", yt:"G9q2qtyIJ00", d:"02:42"},
-        {t:"Hotel Mumbai", s:"Trailer · Editorial Department", yt:"58svRJKTx_0", d:"02:24"},
-        {t:"14 Phere", s:"Official Trailer · Head of Post, Zee Studios", yt:"N7leKlYUVqQ", d:"02:37"},
-        {t:"#Haddi", s:"Official Trailer · Head of Post, Zee Studios", yt:"SRhDjptowzE", d:"02:26"},
-        {t:"Berlin", s:"Official Trailer · Head of Post, Zee Studios", yt:"IVfHV8gTH0Q", d:"02:31"},
-        {t:"Suraj Pe Mangal Bhari", s:"Feature · Post & Unit Production Manager", yt:"JxVENjUzYbU", d:"02:13:44"},
-        {t:"Azaad", s:"Short film · AD & Post Supervisor", yt:"dXbBHFPdBZc", d:"24:30"},
-        {t:"Rocket Gang", s:"Trailer · Head of Post, Zee Studios", yt:"kqp2kUkXpCs", d:"02:20"},
-        {t:"Aafat-E-Ishq", s:"Trailer · Editorial Department", yt:"5tUXwBER7zg", d:"02:11"},
-        {t:"Gadar: Ek Prem Katha", s:"4K restoration for the 2023 re-release", yt:"JADZLy5HEPo", d:"02:22"}
+        {t:"Play Rummy", k:"TVC", s:"Rummy.com TVC · Post Producer, Ramesh Deo Production", yt:"pOZEr86oXPI", d:"00:41"},
+        {t:"Shriram Finance", k:"TVC", s:"TVC · Post Producer, Ramesh Deo Production", yt:"nmd6jpmORPs", d:"01:30"},
+        {t:"Rautu Ka Raaz", k:"Trailer", s:"Trailer · Head of Post, Zee Studios", yt:"G9q2qtyIJ00", d:"02:42"},
+        {t:"Hotel Mumbai", k:"Trailer", s:"Trailer · Editorial Department", yt:"58svRJKTx_0", d:"02:24"},
+        {t:"14 Phere", k:"Trailer", s:"Official Trailer · Head of Post, Zee Studios", yt:"N7leKlYUVqQ", d:"02:37"},
+        {t:"#Haddi", k:"Trailer", s:"Official Trailer · Head of Post, Zee Studios", yt:"SRhDjptowzE", d:"02:26"},
+        {t:"Berlin", k:"Trailer", s:"Official Trailer · Head of Post, Zee Studios", yt:"IVfHV8gTH0Q", d:"02:31"},
+        {t:"Suraj Pe Mangal Bhari", k:"Feature", s:"Feature · Post & Unit Production Manager", yt:"JxVENjUzYbU", d:"02:13:44"},
+        {t:"Azaad", k:"Short", s:"Short film · AD & Post Supervisor", yt:"dXbBHFPdBZc", d:"24:30"},
+        {t:"Rocket Gang", k:"Trailer", s:"Trailer · Head of Post, Zee Studios", yt:"kqp2kUkXpCs", d:"02:20"},
+        {t:"Aafat-E-Ishq", k:"Trailer", s:"Trailer · Editorial Department", yt:"5tUXwBER7zg", d:"02:11"},
+        {t:"Gadar: Ek Prem Katha", k:"Restoration", s:"4K restoration for the 2023 re-release", yt:"JADZLy5HEPo", d:"02:22"}
       ]
     },
     cd: {
       note: "Direction, editing and creative production for brands, fashion titles and campaign films.",
       items: [
-        {t:"Broadway TVC", s:"Director & Producer", vm:"931682811", d:"00:20"},
-        {t:"Big Bazaar", s:"Campaign film · Essel Vision", vm:"931681600", d:"01:50", approx:1},
-        {t:"ELLE × Shraddha Kapoor", s:"Fashion film · Editor", vm:"931683880", d:"00:41"},
-        {t:"From Vizag Across", s:"Creative direction", vm:"931686979", d:"01:00", approx:1},
-        {t:"Blurr", s:"Official · Zee Studios", vm:"931689666", d:"01:00", approx:1},
-        {t:"ELLE India", s:"Fashion film · Editor", vm:"931685991", d:"00:49", approx:1},
-        {t:"ELLE × Nayanthara", s:"Fashion film · Editor", vm:"931685730", d:"00:45"},
-        {t:"Mausam Hai", s:"Short · Creative direction", vm:"240282832", d:"19:03", approx:1},
-        {t:"Ascent · Red Bull TV", s:"Documentary · Cinematography & post", vm:"369532510", d:"12:37"},
-        {t:"Big Bazaar Live", s:"24-hour Facebook Live event · Essel Vision", vm:"272337754", d:"01:31"},
-        {t:"Beauty With A Purpose 2017", s:"Manushi Chhillar · Editor, Times Group", vm:"271611241", d:""},
-        {t:"Gadar: Ek Prem Katha", s:"Re-release promo", yt:"qCVsliRfse8", d:"00:55"}
+        {t:"Broadway TVC", k:"TVC", s:"Director & Producer", vm:"931682811", d:"00:20"},
+        {t:"Big Bazaar", k:"Campaign", s:"Campaign film · Essel Vision", vm:"931681600", d:"01:50", approx:1},
+        {t:"ELLE × Shraddha Kapoor", k:"Fashion", s:"Fashion film · Editor", vm:"931683880", d:"00:41"},
+        {t:"From Vizag Across", k:"Campaign", s:"Creative direction", vm:"931686979", d:"01:00", approx:1},
+        {t:"Blurr", k:"Trailer", s:"Official · Zee Studios", vm:"931689666", d:"01:00", approx:1},
+        {t:"ELLE India", k:"Fashion", s:"Fashion film · Editor", vm:"931685991", d:"00:49", approx:1},
+        {t:"ELLE × Nayanthara", k:"Fashion", s:"Fashion film · Editor", vm:"931685730", d:"00:45"},
+        {t:"Mausam Hai", k:"Short", s:"Short · Creative direction", vm:"240282832", d:"19:03", approx:1},
+        {t:"Ascent · Red Bull TV", k:"Documentary", s:"Documentary · Cinematography & post", vm:"369532510", d:"12:37"},
+        {t:"Big Bazaar Live", k:"Campaign", s:"24-hour Facebook Live event · Essel Vision", vm:"272337754", d:"01:31"},
+        {t:"Beauty With A Purpose 2017", k:"Campaign", s:"Manushi Chhillar · Editor, Times Group", vm:"271611241", d:""},
+        {t:"Gadar: Ek Prem Katha", k:"Promo", s:"Re-release promo", yt:"qCVsliRfse8", d:"00:55"}
       ]
     },
     dop: {
       note: "Behind the camera: a Red Bull TV documentary, a pageant film and a short.",
       items: [
-        {t:"Ascent · Red Bull TV", s:"Documentary · Cinematographer", vm:"369532510", d:"12:37"},
-        {t:"Beauty With A Purpose 2017", s:"Times Group · Cinematographer", vm:"271611241", d:""},
-        {t:"Pocket Mummy", s:"Short film · Cinematographer", yt:"Y6MitaG3_v8", d:"06:21"}
+        {t:"Ascent · Red Bull TV", k:"Documentary", s:"Documentary · Cinematographer", vm:"369532510", d:"12:37"},
+        {t:"Beauty With A Purpose 2017", k:"Campaign", s:"Times Group · Cinematographer", vm:"271611241", d:""},
+        {t:"Pocket Mummy", k:"Short", s:"Short film · Cinematographer", yt:"Y6MitaG3_v8", d:"06:21"}
       ]
     }
   };
@@ -661,10 +829,20 @@ footer .bars i{flex:1}
   function embedUrl(it){return it.yt ? "https://www.youtube-nocookie.com/embed/"+it.yt+"?autoplay=1&rel=0" : "https://player.vimeo.com/video/"+it.vm+"?autoplay=1";}
   function thumbUrl(it){return it.yt ? "https://i.ytimg.com/vi/"+it.yt+"/hqdefault.jpg" : "";}
 
+  var filterKey = "All", filters = document.getElementById("filters");
+  function renderFilters(reel){
+    var kinds = ["All"]; reel.items.forEach(function(it){ if (kinds.indexOf(it.k) < 0) kinds.push(it.k); });
+    if (kinds.indexOf(filterKey) < 0) filterKey = "All";
+    filters.innerHTML = kinds.map(function(k){ return '<button type="button" class="fbtn" data-k="'+esc(k)+'" aria-pressed="'+(k===filterKey)+'">'+esc(k)+'</button>'; }).join("");
+  }
+  filters.addEventListener("click", function(e){ var b = e.target.closest(".fbtn"); if (!b) return; filterKey = b.getAttribute("data-k"); render(currentKey()); });
+  function currentKey(){ return tabs.filter(function(t){return t.getAttribute("aria-selected")==="true";})[0].getAttribute("data-reel"); }
   function render(key){
     var reel = REELS[key];
     note.textContent = reel.note;
+    renderFilters(reel);
     grid.innerHTML = reel.items.map(function(it, i){
+      if (filterKey !== "All" && it.k !== filterKey) return "";
       var host = it.yt ? "YouTube" : "Vimeo";
       var thumb = thumbUrl(it);
       return '<li><a class="card" href="'+watchUrl(it)+'" target="_blank" rel="noopener" data-i="'+i+'" aria-label="Play '+esc(it.t)+'">'
@@ -674,7 +852,7 @@ footer .bars i{flex:1}
         + (it.d ? '<span class="dur tc">'+esc(it.d)+'</span>' : '')
         + '</div>'
         + '<div class="card-body"><h3 class="card-title">'+esc(it.t)+'</h3><p>'+esc(it.s)+'</p>'
-        + '<div class="meta"><span>'+(key==="post"?"Post":key==="cd"?"Creative":"Camera")+' · Reel '+(i+1<10?"0":"")+(i+1)+'</span><span class="host">'+host+'</span></div></div>'
+        + '<div class="meta"><span>'+esc(it.k)+' · Reel '+(i+1<10?"0":"")+(i+1)+'</span><span class="host">'+host+'</span></div></div>'
         + '</a></li>';
     }).join("");
     if (EMBED) hydrateVimeo(reel);
@@ -721,21 +899,207 @@ footer .bars i{flex:1}
   select(start);
 
   // Lightbox: inline player where embeds are allowed, otherwise the card is a plain link.
+  var lbList = [], lbPos = 0, lbIdx = document.getElementById("lb-idx");
+  function showAt(pos){
+    var it = lbList[pos]; if (!it) return; lbPos = pos;
+    lbTitle.textContent = it.t + (it.d ? "  ·  " + it.d : "");
+    lbIdx.textContent = (pos+1<10?"0":"")+(pos+1)+" / "+(lbList.length<10?"0":"")+lbList.length;
+    lbOpen.href = watchUrl(it);
+    lbVideo.innerHTML = '<iframe src="'+embedUrl(it)+'" title="'+esc(it.t)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  }
   if (EMBED && lb && typeof lb.showModal === "function"){
     grid.addEventListener("click", function(e){
       var card = e.target.closest(".card"); if (!card) return;
-      var key = tabs.filter(function(t){return t.getAttribute("aria-selected")==="true";})[0].getAttribute("data-reel");
-      var it = REELS[key].items[+card.getAttribute("data-i")];
       e.preventDefault();
-      lbTitle.textContent = it.t + (it.d ? "  ·  " + it.d : "");
-      lbOpen.href = watchUrl(it);
-      lbVideo.innerHTML = '<iframe src="'+embedUrl(it)+'" title="'+esc(it.t)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+      lbList = REELS[currentKey()].items.filter(function(it){ return filterKey === "All" || it.k === filterKey; });
+      var it = REELS[currentKey()].items[+card.getAttribute("data-i")];
+      showAt(Math.max(0, lbList.indexOf(it)));
       lb.showModal();
     });
     function closeLb(){ lbVideo.innerHTML = ""; if (lb.open) lb.close(); }
     document.getElementById("lb-close").addEventListener("click", closeLb);
+    document.getElementById("lb-prev").addEventListener("click", function(){ showAt((lbPos-1+lbList.length)%lbList.length); });
+    document.getElementById("lb-next").addEventListener("click", function(){ showAt((lbPos+1)%lbList.length); });
     lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
     lb.addEventListener("close", function(){ lbVideo.innerHTML = ""; });
+    lb.addEventListener("keydown", function(e){ if (e.key === "ArrowRight") showAt((lbPos+1)%lbList.length); else if (e.key === "ArrowLeft") showAt((lbPos-1+lbList.length)%lbList.length); });
+  }
+  // Keyboard: 1 / 2 / 3 switch reels when not typing.
+  document.addEventListener("keydown", function(e){
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var map = {"1":"post","2":"cd","3":"dop"}; if (map[e.key]){ select(map[e.key]); document.getElementById("work").scrollIntoView({behavior: reduce ? "auto" : "smooth"}); }
+  });
+
+  // ---------- Clapper ----------
+  var slateEl = document.querySelector(".slate"), takeEl = document.getElementById("take"), take = 1;
+  var counters = Array.prototype.slice.call(document.querySelectorAll("[data-count]"));
+  function countUp(){
+    counters.forEach(function(el){
+      var target = +el.getAttribute("data-count"), suf = el.getAttribute("data-suffix")||"", t0c = performance.now(), dur = 1100 + Math.random()*400;
+      (function step(now){ var p = Math.min(1,(now-t0c)/dur); p = 1-Math.pow(1-p,3); el.textContent = Math.round(target*p)+suf; if (p<1) requestAnimationFrame(step); })(t0c);
+    });
+  }
+  var clap = document.getElementById("clap");
+  if (clap){
+    clap.addEventListener("click", function(){
+      take++; takeEl.textContent = "● Rolling · Take "+take;
+      slateEl.classList.remove("clapping"); void slateEl.offsetWidth; slateEl.classList.add("clapping");
+      if (!reduce) countUp();
+    });
+    if (!reduce) setTimeout(countUp, 700);
+  }
+
+  // ---------- Credits → reel ----------
+  var creditRows = Array.prototype.slice.call(document.querySelectorAll(".credit-list li"));
+  function findReel(title){
+    var keys = ["post","cd","dop"], tl = title.toLowerCase();
+    for (var k=0;k<keys.length;k++){ var items = REELS[keys[k]].items; for (var i=0;i<items.length;i++){ var t = items[i].t.toLowerCase(); if (t === tl || t.indexOf(tl) === 0 || tl.indexOf(t) === 0) return {key:keys[k], i:i}; } }
+    return null;
+  }
+  creditRows.forEach(function(li){
+    var t = li.querySelector(".t"); if (!t) return;
+    var hit = findReel(t.textContent.replace(/·.*$/,"").trim()); if (!hit) return;
+    li.classList.add("linkable"); li.tabIndex = 0; li.setAttribute("role","button"); li.setAttribute("aria-label","Watch "+t.textContent+" in the work reel");
+    var go = function(){
+      filterKey = "All"; select(hit.key);
+      var card = grid.querySelector('.card[data-i="'+hit.i+'"]'); if (!card) return;
+      card.scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"center"});
+      card.classList.remove("flash"); void card.offsetWidth; card.classList.add("flash");
+    };
+    li.addEventListener("click", go);
+    li.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " "){ e.preventDefault(); go(); } });
+  });
+
+  // ---------- Career scrubber ----------
+  var JOBS = [
+    {n:"Trigno Media", r:"Editor · AD · Post Producer", a:2014.6, b:2018.4, lane:"a", li:5},
+    {n:"Essel Vision", r:"Creative Consultant", a:2018.5, b:2019.6, lane:"a", li:4},
+    {n:"Zee Studios", r:"Head of Post Production", a:2019.7, b:2024.75, lane:"a", li:3},
+    {n:"Ramesh Deo Production", r:"Head of Post Production", a:2024.75, b:2025.15, lane:"a", li:2},
+    {n:"Samsarah", r:"Creative Consultant & Product Manager", a:2024.75, b:2025.25, lane:"b", ai:1, li:1},
+    {n:"Creativeland Productions", r:"Senior Producer", a:2025.25, b:2026.95, lane:"a", ai:1, li:0}
+  ];
+  var Y0 = 2014, Y1 = 2027, track = document.getElementById("track"), playhead = document.getElementById("playhead");
+  var hudYear = document.getElementById("scrub-year"), hudWho = document.getElementById("scrub-who"), ruler = document.getElementById("ruler");
+  var tlItems = tl ? Array.prototype.slice.call(tl.querySelectorAll(":scope > li")) : [];
+  var scrubbing = false, scrubYear = 2026.5;
+  if (track){
+    var pct = function(y){ return ((y-Y0)/(Y1-Y0)*100); };
+    JOBS.forEach(function(j, i){
+      var el = document.createElement("div"); el.className = "clip"+(j.ai?" ai":""); el.textContent = j.n; el.title = j.r+" · "+j.n;
+      el.style.left = pct(j.a)+"%"; el.style.width = (pct(j.b)-pct(j.a))+"%"; el.setAttribute("data-j", i);
+      document.getElementById("lane-"+j.lane).appendChild(el);
+    });
+    for (var y=Y0; y<=Y1; y++){ var sp = document.createElement("span"); sp.textContent = y; sp.style.left = pct(y)+"%"; ruler.appendChild(sp); }
+    var clips = Array.prototype.slice.call(track.querySelectorAll(".clip"));
+    function setYear(y, fromScroll){
+      scrubYear = Math.max(Y0, Math.min(Y1, y));
+      playhead.style.setProperty("--x", pct(scrubYear)+"%");
+      var yr = Math.floor(scrubYear); hudYear.textContent = yr;
+      var active = JOBS.filter(function(j){ return scrubYear >= j.a && scrubYear <= j.b; });
+      var main = active[0];
+      if (main){ hudWho.innerHTML = "<b>"+esc(main.r)+"</b>"+esc(active.map(function(j){return j.n;}).join(" + ")); }
+      else { hudWho.innerHTML = "<b>"+(scrubYear < 2014.6 ? "Mass Media, Mumbai University" : "Freelance")+"</b>"+(scrubYear < 2014.6 ? "Student" : "Independent projects"); }
+      clips.forEach(function(c){ var j = JOBS[+c.getAttribute("data-j")]; c.classList.toggle("on", scrubYear >= j.a && scrubYear <= j.b); });
+      tlItems.forEach(function(li, i){ li.classList.toggle("active", !!active.filter(function(j){return j.li===i;}).length); });
+      track.setAttribute("aria-valuenow", yr); track.setAttribute("aria-valuetext", yr+", "+hudWho.textContent);
+    }
+    function fromEvent(e){ var r = track.getBoundingClientRect(); var x = Math.max(0, Math.min(1, (e.clientX - r.left)/r.width)); setYear(Y0 + x*(Y1-Y0)); }
+    track.addEventListener("pointerdown", function(e){ scrubbing = true; track.setPointerCapture(e.pointerId); fromEvent(e); });
+    track.addEventListener("pointermove", function(e){ if (scrubbing) fromEvent(e); });
+    track.addEventListener("pointerup", function(){ scrubbing = false; });
+    track.addEventListener("pointercancel", function(){ scrubbing = false; });
+    track.addEventListener("keydown", function(e){
+      var step = e.shiftKey ? 1 : 0.25;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp"){ e.preventDefault(); setYear(scrubYear+step); }
+      else if (e.key === "ArrowLeft" || e.key === "ArrowDown"){ e.preventDefault(); setYear(scrubYear-step); }
+      else if (e.key === "Home"){ e.preventDefault(); setYear(Y0); } else if (e.key === "End"){ e.preventDefault(); setYear(Y1); }
+    });
+    // Clicking a role heading moves the playhead; reading down the timeline moves it too.
+    tlItems.forEach(function(li, i){
+      var h = li.querySelector("h3"); var job = JOBS.filter(function(j){return j.li===i;})[0]; if (!h || !job) return;
+      h.addEventListener("click", function(){ setYear(job.a + 0.2); track.scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"center"}); });
+    });
+    if ("IntersectionObserver" in window){
+      var jo = new IntersectionObserver(function(es){
+        es.forEach(function(e){ if (!e.isIntersecting || scrubbing) return; var i = tlItems.indexOf(e.target); var job = JOBS.filter(function(j){return j.li===i;})[0]; if (job) setYear(job.a + 0.2); });
+      }, {rootMargin:"-40% 0px -50% 0px"});
+      tlItems.forEach(function(li){ jo.observe(li); });
+    }
+    setYear(2026.5);
+  }
+
+  // ---------- Pipeline stages ----------
+  var STAGES = [
+    ["Brief","We lock the objective, audience, platforms, durations and the full deliverable list before anything is drawn.","Call · Deck · Deliverable sheet"],
+    ["AI pre-visualisation","Key frames for every beat, generated and iterated in hours instead of days, so the client signs off on the look before a crew is booked.","Midjourney · Sora · Veo · Higgsfield · Runway"],
+    ["Storyboard","AI frames become a shot-by-shot board with camera, lens and movement notes the DOP and AD can shoot from.","ComfyUI · Photoshop · Final Draft"],
+    ["Budget & schedule","Line budget, crew, locations and a day-by-day schedule, with vendor negotiations done up front.","Budget sheet · Call sheets"],
+    ["Shoot","On-set production and DIT: data management, on-set grading references and a clean handover to post.","DIT · Production coordination"],
+    ["Edit · VFX · Grade","Offline and online edit, compositing and motion graphics, colour in Resolve, sound design and mix.","Premiere · Resolve · After Effects · Pro Tools"],
+    ["HDR master","Finishing in HDR Dolby Vision with SDR trims, as set up for the Zee Studios slate.","Resolve · Dolby Vision"],
+    ["Delivery","Every output format, subtitles, DCP mastering and QC, delivered to spec and on the date.","DCP · Platform specs · QC"]
+  ];
+  var flow = document.getElementById("flow"), stage = document.getElementById("stage");
+  if (flow){
+    var openStage = function(btn){
+      var i = +btn.getAttribute("data-stage"), was = btn.getAttribute("aria-expanded") === "true";
+      Array.prototype.forEach.call(flow.querySelectorAll("[data-stage]"), function(b){ b.setAttribute("aria-expanded","false"); });
+      if (was){ stage.hidden = true; return; }
+      btn.setAttribute("aria-expanded","true");
+      stage.innerHTML = "<b>"+esc(STAGES[i][0])+"</b>"+esc(STAGES[i][1])+'<div class="tools">'+esc(STAGES[i][2])+"</div>"; stage.hidden = false;
+    };
+    flow.addEventListener("click", function(e){ var b = e.target.closest("[data-stage]"); if (b) openStage(b); });
+    flow.addEventListener("keydown", function(e){ var b = e.target.closest("[data-stage]"); if (b && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); openStage(b); } });
+  }
+
+  // ---------- Monitor panel ----------
+  var monT = document.getElementById("mon-toggle"), monP = document.getElementById("mon-panel");
+  if (monT){
+    monT.addEventListener("click", function(){ var open = monP.hidden; monP.hidden = !open; monT.setAttribute("aria-expanded", String(open)); });
+    document.addEventListener("click", function(e){ if (!monP.hidden && !e.target.closest("#monitor")){ monP.hidden = true; monT.setAttribute("aria-expanded","false"); } });
+    var seg = document.getElementById("theme-seg");
+    function applyTheme(v){ if (v) docEl.setAttribute("data-theme", v); else docEl.removeAttribute("data-theme");
+      Array.prototype.forEach.call(seg.querySelectorAll("button"), function(b){ b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-opt") === v)); });
+      try{ localStorage.setItem("theme", v); }catch(e){} }
+    seg.addEventListener("click", function(e){ var b = e.target.closest("button"); if (b) applyTheme(b.getAttribute("data-theme-opt")); });
+    var swG = document.getElementById("sw-grain"), swL = document.getElementById("sw-lb");
+    function applySw(btn, cls, on){ btn.setAttribute("aria-checked", String(on)); docEl.classList.toggle(cls, !on); try{ localStorage.setItem(cls, on ? "1" : "0"); }catch(e){} }
+    swG.addEventListener("click", function(){ applySw(swG, "no-grain", swG.getAttribute("aria-checked") !== "true"); });
+    swL.addEventListener("click", function(){ applySw(swL, "no-letterbox", swL.getAttribute("aria-checked") !== "true"); });
+    try{
+      var tv = localStorage.getItem("theme"); if (tv !== null) applyTheme(tv);
+      if (localStorage.getItem("no-grain") === "0") applySw(swG, "no-grain", false);
+      if (localStorage.getItem("no-letterbox") === "0") applySw(swL, "no-letterbox", false);
+    }catch(e){}
+  }
+
+  // ---------- Brief builder ----------
+  var bf = document.getElementById("brief");
+  if (bf){
+    var bOut = document.getElementById("b-out"), bCopy = document.getElementById("b-copy"), bMail = document.getElementById("b-mail");
+    function buildBrief(){
+      var type = document.getElementById("b-type").value, when = document.getElementById("b-when").value;
+      var name = document.getElementById("b-name").value.trim(), msg = document.getElementById("b-msg").value.trim();
+      var needs = Array.prototype.map.call(bf.querySelectorAll("#b-needs input:checked"), function(i){ return i.value; });
+      var txt = "Hi Rajmohan,\n\n" + (name ? "I'm " + name + ". " : "") + "I'm looking for a producer for a project: " + type + "."
+        + "\n\nWhat we need: " + (needs.length ? needs.join(", ") : "to be discussed") + "."
+        + "\nTimeline: " + when.toLowerCase() + "."
+        + (msg ? "\n\nDetails:\n" + msg : "")
+        + "\n\nCan we set up a call?";
+      bOut.textContent = txt; bCopy.setAttribute("data-copy", txt);
+      bMail.href = "mailto:rajmohanfilms@gmail.com?subject=" + encodeURIComponent("Project brief: " + type) + "&body=" + encodeURIComponent(txt);
+    }
+    bf.addEventListener("input", buildBrief); bf.addEventListener("change", buildBrief);
+    bf.addEventListener("submit", function(e){ e.preventDefault(); });
+    buildBrief();
+    bCopy.addEventListener("click", function(){
+      var v = bCopy.getAttribute("data-copy");
+      var done = function(){ bCopy.textContent = "Copied"; setTimeout(function(){ bCopy.textContent = "Copy brief"; }, 1600); };
+      var fb = function(){ var r = document.createRange(); r.selectNodeContents(bOut); var sl = window.getSelection(); sl.removeAllRanges(); sl.addRange(r); bCopy.textContent = "Selected"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(done, fb); else fb();
+    });
   }
 
   // ---------- Immersive layer ----------
@@ -867,7 +1231,7 @@ footer .bars i{flex:1}
   if (m) m.innerHTML += m.innerHTML;
 
   // Copy buttons.
-  Array.prototype.forEach.call(document.querySelectorAll(".copy"), function(b){
+  Array.prototype.forEach.call(document.querySelectorAll(".copy:not(#b-copy)"), function(b){
     b.addEventListener("click", function(){
       var v = b.getAttribute("data-copy");
       var done = function(){ b.textContent = "Copied"; b.setAttribute("data-done","1"); setTimeout(function(){ b.textContent = "Copy"; b.removeAttribute("data-done"); }, 1600); };
