@@ -1,0 +1,137 @@
+// Book My Friend — data model
+// SQLite for local development. Switch `provider` to "postgresql" for production.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// A person using the platform. Role is CUSTOMER, COMPANION or ADMIN.
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  phone     String?
+  avatarUrl String?
+  role      String   @default("CUSTOMER")
+  city      String   @default("Kochi")
+  createdAt DateTime @default(now())
+
+  companionProfile CompanionProfile?
+  bookings         Booking[]         @relation("CustomerBookings")
+  reviews          Review[]
+}
+
+/// Types of connection a customer can book, e.g. Friend, Listener, Mentor.
+model Category {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  tagline     String
+  emoji       String
+  description String
+  sortOrder   Int     @default(0)
+
+  companions CompanionCategory[]
+  bookings   Booking[]
+}
+
+/// Public profile of a person who offers their time.
+model CompanionProfile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline          String
+  bio               String
+  hourlyRate        Int // whole rupees per hour
+  currency          String   @default("INR")
+  city              String
+  languages         String // comma separated, e.g. "English,Malayalam,Hindi"
+  modes             String // comma separated subset of IN_PERSON,VIDEO,VOICE,CHAT
+  interests         String // comma separated tags
+  verified          Boolean  @default(false)
+  backgroundChecked Boolean  @default(false)
+  isActive          Boolean  @default(true)
+  minHours          Int      @default(1)
+  maxHours          Int      @default(6)
+  responseMinutes   Int      @default(30)
+  ratingAvg         Float    @default(0)
+  ratingCount       Int      @default(0)
+  completedBookings Int      @default(0)
+  createdAt         DateTime @default(now())
+
+  categories CompanionCategory[]
+  bookings   Booking[]
+  reviews    Review[]
+}
+
+model CompanionCategory {
+  companionId String
+  categoryId  String
+  companion   CompanionProfile @relation(fields: [companionId], references: [id], onDelete: Cascade)
+  category    Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([companionId, categoryId])
+}
+
+/// An hourly booking of a companion by a customer.
+model Booking {
+  id           String   @id @default(cuid())
+  customerId   String
+  customer     User     @relation("CustomerBookings", fields: [customerId], references: [id])
+  companionId  String
+  companion    CompanionProfile @relation(fields: [companionId], references: [id])
+  categoryId   String
+  category     Category @relation(fields: [categoryId], references: [id])
+  mode         String // IN_PERSON | VIDEO | VOICE | CHAT
+  startAt      DateTime
+  hours        Int
+  locationNote String?
+  notes        String?
+  status       String   @default("REQUESTED") // REQUESTED | CONFIRMED | IN_PROGRESS | COMPLETED | CANCELLED | DECLINED
+  subtotal     Int
+  platformFee  Int
+  tax          Int
+  total        Int
+  currency     String   @default("INR")
+  paymentStatus String  @default("PENDING") // PENDING | PAID | REFUNDED
+  paymentMethod String?
+  cancelledBy  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  review Review?
+
+  @@index([customerId, startAt])
+  @@index([companionId, startAt])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  bookingId   String   @unique
+  booking     Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id])
+  companionId String
+  companion   CompanionProfile @relation(fields: [companionId], references: [id], onDelete: Cascade)
+  rating      Int
+  comment     String
+  createdAt   DateTime @default(now())
+}
+
+/// One-time passcodes for phone / email login. Codes are stored hashed.
+model OtpCode {
+  id         String   @id @default(cuid())
+  identifier String // normalized phone (+91XXXXXXXXXX) or lowercase email
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int      @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([identifier, createdAt])
+}
