@@ -22,6 +22,20 @@ Other scripts:
 | `npm run build && npm start` | Production build and server |
 | `npm run lint` | ESLint |
 
+## Deploy to Vercel (one click)
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Frajmohananjapuly%2Frajmohananjapuly%2Ftree%2Fclaude%2Fbook-my-friend-app-fz461v%2Fbook-my-friend&project-name=book-my-friend&repository-name=book-my-friend&stores=%5B%7B%22type%22%3A%22postgres%22%7D%5D&env=AUTH_SECRET%2COTP_SHOW_CODE%2CSHOW_DEMO_LOGIN&envDescription=AUTH_SECRET%3A%20any%20long%20random%20text.%20OTP_SHOW_CODE%20and%20SHOW_DEMO_LOGIN%3A%20set%20to%20true%20for%20a%20test%20deployment%20so%20login%20codes%20show%20on%20screen.)
+
+The button copies the app into a new repo in your GitHub account, creates a free Postgres database, asks for three
+environment variables, and deploys. The build (`npm run vercel-build`) pushes the schema and seeds demo data on the
+first run.
+
+| Variable | Value |
+| --- | --- |
+| `AUTH_SECRET` | Any long random text (signs login cookies) |
+| `OTP_SHOW_CODE` | `true` for testing: the login code is shown on screen. Remove once an SMS provider is wired up. |
+| `SHOW_DEMO_LOGIN` | `true` to list the demo accounts on the login page |
+
 ## What's in the MVP
 
 **Customer side**
