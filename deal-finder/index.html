@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deal Finder</title>
+  <meta name="description" content="Search every major store at once, watch prices, and compare the true cost of a purchase.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏷️</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🏷️</span>
+      <div>
+        <h1>Deal Finder</h1>
+        <p class="tagline">Search every store at once, watch prices, pay the least.</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <label class="region-label">Region
+        <select id="region" aria-label="Shopping region"></select>
+      </label>
+      <button id="theme-toggle" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode">◐</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="search" aria-selected="true">Search</button>
+    <button class="tab" role="tab" data-tab="watchlist" aria-selected="false">Watchlist <span id="watch-count" class="pill">0</span></button>
+    <button class="tab" role="tab" data-tab="compare" aria-selected="false">Compare</button>
+    <button class="tab" role="tab" data-tab="deals" aria-selected="false">Deal check</button>
+  </nav>
+
+  <main>
+    <!-- SEARCH -->
+    <section id="tab-search" class="panel active" role="tabpanel">
+      <form id="search-form" class="search-form" autocomplete="off">
+        <input id="search-input" type="search" placeholder="What are you shopping for? e.g. Sony a7 IV, AirPods Pro, standing desk" aria-label="Product to search for" required>
+        <button type="submit" class="primary">Find deals</button>
+      </form>
+      <div class="search-options">
+        <label><input type="checkbox" id="open-all"> Open all stores in new tabs on search (your browser may block pop-ups)</label>
+      </div>
+      <div id="recent-searches" class="chips" aria-label="Recent searches"></div>
+
+      <div id="search-results" class="results hidden">
+        <h2>Stores</h2>
+        <p class="muted">Each card opens the store's own results for your search. Prices come from the store, so you always see the live number.</p>
+        <div id="store-grid" class="grid"></div>
+        <h2>Price history &amp; coupons</h2>
+        <div id="tool-grid" class="grid"></div>
+        <div class="callout">
+          <strong>Found a good price?</strong> Add it to your <button class="link-btn" data-goto="watchlist">watchlist</button> to track it over time, or put it in <button class="link-btn" data-goto="compare">compare</button> to see the true landed cost against other stores.
+        </div>
+      </div>
+
+      <div id="search-empty" class="empty">
+        <p>Type a product above. You'll get one-click searches for every major store in your region, plus price-history and coupon tools.</p>
+      </div>
+    </section>
+
+    <!-- WATCHLIST -->
+    <section id="tab-watchlist" class="panel" role="tabpanel">
+      <div class="section-head">
+        <h2>Watchlist</h2>
+        <div class="actions">
+          <button id="export-btn" class="ghost">Export</button>
+          <label class="ghost file-btn">Import<input id="import-file" type="file" accept="application/json" hidden></label>
+          <button id="add-item-btn" class="primary">+ Add item</button>
+        </div>
+      </div>
+      <p class="muted">Log a price whenever you check a product. Items drop to or below your target price get flagged as a deal, and the history shows whether a "sale" is really a sale.</p>
+
+      <div class="toolbar">
+        <input id="watch-filter" type="search" placeholder="Filter items" aria-label="Filter watchlist">
+        <select id="watch-sort" aria-label="Sort watchlist">
+          <option value="deal">Best deals first</option>
+          <option value="drop">Biggest drop from high</option>
+          <option value="recent">Recently updated</option>
+          <option value="name">Name A–Z</option>
+        </select>
+      </div>
+
+      <div id="watch-summary" class="summary"></div>
+      <div id="watch-list" class="cards"></div>
+      <div id="watch-empty" class="empty"><p>No items yet. Add a product and its current price, then update it each time you check. Your data stays in this browser.</p></div>
+    </section>
+
+    <!-- COMPARE -->
+    <section id="tab-compare" class="panel" role="tabpanel">
+      <div class="section-head">
+        <h2>Compare true cost</h2>
+        <div class="actions">
+          <button id="compare-clear" class="ghost">Clear</button>
+          <button id="compare-add" class="primary">+ Add store</button>
+        </div>
+      </div>
+      <p class="muted">The sticker price is not the whole story. Enter what each store charges for the same item, including shipping, tax and any coupon, and the lowest landed cost wins.</p>
+      <label class="field">Product
+        <input id="compare-product" type="text" placeholder="e.g. Sony a7 IV body">
+      </label>
+      <div class="table-wrap">
+        <table id="compare-table" class="compare">
+          <thead>
+            <tr>
+              <th>Store</th><th>Price</th><th>Shipping</th><th>Tax %</th><th>Coupon</th><th>Cashback %</th><th>Total</th><th></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div id="compare-result" class="result-box hidden"></div>
+    </section>
+
+    <!-- DEAL CHECK -->
+    <section id="tab-deals" class="panel" role="tabpanel">
+      <h2>Is it actually a deal?</h2>
+      <p class="muted">Retailers inflate "list" prices so a discount looks bigger. Enter the numbers and get an honest read.</p>
+      <div class="deal-form">
+        <label class="field">Sale price<input id="deal-sale" type="number" min="0" step="0.01" placeholder="0.00"></label>
+        <label class="field">Advertised list price<input id="deal-list" type="number" min="0" step="0.01" placeholder="0.00"></label>
+        <label class="field">Lowest price you've seen (optional)<input id="deal-low" type="number" min="0" step="0.01" placeholder="from price history"></label>
+        <label class="field">Typical price (optional)<input id="deal-typical" type="number" min="0" step="0.01" placeholder="what it usually sells for"></label>
+      </div>
+      <button id="deal-check-btn" class="primary">Check deal</button>
+      <div id="deal-result" class="result-box hidden"></div>
+
+      <h3>Tips that actually save money</h3>
+      <ul class="tips">
+        <li><strong>Check the history.</strong> A 40% off badge means nothing if the item sold for less last month. Use the price-history tools from the Search tab.</li>
+        <li><strong>Count the landed cost.</strong> Shipping, tax and return fees often flip which store is cheapest.</li>
+        <li><strong>Watch for open-box and refurbished.</strong> Manufacturer-refurbished with a warranty is often the best value on electronics and camera gear.</li>
+        <li><strong>Stack, don't choose.</strong> Store coupon + cashback portal + card rewards can be stacked on most purchases.</li>
+        <li><strong>Set a target price and wait.</strong> Most things go on sale. The watchlist will tell you when yours does.</li>
+      </ul>
+    </section>
+  </main>
+
+  <!-- Add/Edit item dialog -->
+  <dialog id="item-dialog">
+    <form id="item-form" method="dialog">
+      <h3 id="item-dialog-title">Add item</h3>
+      <input type="hidden" id="item-id">
+      <label class="field">Product name *<input id="item-name" type="text" required></label>
+      <div class="two-col">
+        <label class="field">Store<input id="item-store" type="text" placeholder="Amazon, B&H, ..."></label>
+        <label class="field">Category
+          <select id="item-category">
+            <option>Electronics</option><option>Camera &amp; video</option><option>Computers</option><option>Audio</option><option>Home</option><option>Fashion</option><option>Software</option><option>Other</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">Product link<input id="item-url" type="url" placeholder="https://"></label>
+      <div class="two-col">
+        <label class="field">Current price *<input id="item-price" type="number" min="0" step="0.01" required></label>
+        <label class="field">Target price<input id="item-target" type="number" min="0" step="0.01"></label>
+      </div>
+      <label class="field">Notes<input id="item-notes" type="text" placeholder="e.g. wait for Black Friday"></label>
+      <div class="dialog-actions">
+        <button type="button" class="ghost" id="item-cancel">Cancel</button>
+        <button type="submit" class="primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Log price dialog -->
+  <dialog id="price-dialog">
+    <form id="price-form" method="dialog">
+      <h3>Log a new price</h3>
+      <p id="price-dialog-name" class="muted"></p>
+      <input type="hidden" id="price-item-id">
+      <label class="field">Price seen today *<input id="price-value" type="number" min="0" step="0.01" required></label>
+      <label class="field">Store (optional)<input id="price-store" type="text"></label>
+      <div class="dialog-actions">
+        <button type="button" class="ghost" id="price-cancel">Cancel</button>
+        <button type="submit" class="primary">Log price</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="foot">
+    <span>Deal Finder stores everything in your browser. Nothing is sent anywhere.</span>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
