@@ -1,0 +1,63 @@
+@import "tailwindcss";
+
+:root {
+  --background: #fffaf7;
+  --foreground: #1f1a17;
+  --muted: #6b625c;
+  --card: #ffffff;
+  --border: #f0e4dc;
+  --brand: #e2574c;
+  --brand-dark: #c7463c;
+  --brand-soft: #fdeceb;
+  --accent: #2a9d8f;
+  --accent-soft: #e4f4f2;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-brand text-white shadow-sm hover:bg-brand-dark;
+}
+@utility btn-secondary {
+  @apply btn border border-border bg-card text-foreground hover:bg-brand-soft;
+}
+@utility btn-ghost {
+  @apply btn text-foreground hover:bg-brand-soft;
+}
+@utility card {
+  @apply rounded-2xl border border-border bg-card shadow-sm;
+}
+@utility input {
+  @apply w-full rounded-xl border border-border bg-card px-3 py-2.5 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-foreground;
+}
+@utility chip {
+  @apply inline-flex items-center gap-1 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted;
+}
+@utility chip-active {
+  @apply border-brand bg-brand-soft text-brand-dark;
+}
