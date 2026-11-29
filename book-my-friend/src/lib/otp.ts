@@ -68,7 +68,9 @@ export async function deliverOtp(id: Identifier, code: string): Promise<{ devCod
 
   if (!configured) {
     console.log(`[otp] ${id.kind} ${id.value} → code ${code}`);
-    return { devCode: process.env.NODE_ENV === "production" ? null : code };
+    // OTP_SHOW_CODE=true lets a test deployment show the code on screen before an SMS provider is wired up.
+    const show = process.env.NODE_ENV !== "production" || process.env.OTP_SHOW_CODE === "true";
+    return { devCode: show ? code : null };
   }
 
   // TODO: implement providers. Example shape:

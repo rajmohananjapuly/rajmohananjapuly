@@ -38,7 +38,7 @@ export function OtpLogin({ next }: { next: string }) {
           </p>
           {state.devCode && (
             <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-              Development mode: your code is <strong className="font-mono text-base tracking-widest">{state.devCode}</strong>
+              Test mode: your code is <strong className="font-mono text-base tracking-widest">{state.devCode}</strong>
             </p>
           )}
           <div>

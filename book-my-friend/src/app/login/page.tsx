@@ -12,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const user = await getCurrentUser();
   if (user) redirect(next.startsWith("/") ? next : "/");
 
-  const showDemo = process.env.NODE_ENV !== "production";
+  const showDemo = process.env.NODE_ENV !== "production" || process.env.SHOW_DEMO_LOGIN === "true";
   const demoUsers = showDemo
     ? await db.user.findMany({
         where: { email: { in: ["customer@demo.bookmyfriend.app", "anjali@demo.bookmyfriend.app", "thomas@demo.bookmyfriend.app"] } },
@@ -33,7 +33,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       {showDemo && (
         <div>
           <h2 className="text-lg font-semibold">Quick demo accounts</h2>
-          <p className="mt-1 text-sm text-muted">Visible in development only. Explore the app from either side.</p>
+          <p className="mt-1 text-sm text-muted">Test accounts to explore the app from either side.</p>
           <ul className="mt-4 grid gap-3">
             {demoUsers.map((u) => (
               <li key={u.id}>

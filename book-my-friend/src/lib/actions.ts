@@ -106,7 +106,7 @@ export async function completeSignup(_prev: OtpState, formData: FormData): Promi
 
 /** Development-only shortcut: log in as a seeded demo account. */
 export async function loginAsDemo(formData: FormData) {
-  if (process.env.NODE_ENV === "production") redirect("/login");
+  if (process.env.NODE_ENV === "production" && process.env.SHOW_DEMO_LOGIN !== "true") redirect("/login");
   const userId = String(formData.get("userId") ?? "");
   const user = await db.user.findUnique({ where: { id: userId } });
   if (!user) redirect("/login?error=unknown");
