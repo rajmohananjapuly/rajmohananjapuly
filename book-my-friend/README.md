@@ -12,7 +12,7 @@ npm run setup     # installs deps, creates the SQLite DB and seeds demo data
 npm run dev       # http://localhost:3000
 ```
 
-Demo accounts are listed on the **Log in** page: one customer and two companions. No passwords.
+**Logging in**: enter a mobile number or email and you get a 6-digit one-time code. In development the code is shown on screen (and printed in the server log), so no SMS provider is needed. The Log in page also lists quick demo accounts (one customer, two companions) in development only.
 
 Other scripts:
 
@@ -41,6 +41,11 @@ Other scripts:
 - Ratings are recomputed from real reviews after each one is posted.
 - Safety page with community rules: platonic only, ID verification, public places, in-app comms, SOS.
 
+**Auth**
+- Phone or email OTP login (6-digit code, 10-minute expiry, 5 attempts, 30-second resend throttle, codes stored hashed).
+- New users complete a short profile (name, city) after verifying.
+- Session cookie is HMAC-signed with `AUTH_SECRET`, so it can't be forged.
+
 **API** (for a future mobile app): `GET /api/categories`, `GET /api/companions?category=&city=&mode=`, `GET /api/bookings` (signed-in user).
 
 ## Tech
@@ -50,7 +55,8 @@ Switch the Prisma datasource to PostgreSQL for production.
 
 ## Not done yet (next steps)
 
-- Real auth (phone OTP / Google) – current login is a demo cookie.
+- Hook OTP delivery to a real SMS / email provider (MSG91, Twilio, Resend): see `src/lib/otp.ts` → `deliverOtp`. Login, signed session cookies and rate limiting are already done.
+- Google / Apple social login.
 - Real payments (Razorpay / Stripe) and companion payouts.
 - ID verification + background check integration.
 - In-app chat, voice and video (e.g. Twilio / 100ms) and SOS / live location.

@@ -122,3 +122,16 @@ model Review {
   comment     String
   createdAt   DateTime @default(now())
 }
+
+/// One-time passcodes for phone / email login. Codes are stored hashed.
+model OtpCode {
+  id         String   @id @default(cuid())
+  identifier String // normalized phone (+91XXXXXXXXXX) or lowercase email
+  codeHash   String
+  expiresAt  DateTime
+  attempts   Int      @default(0)
+  consumedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  @@index([identifier, createdAt])
+}

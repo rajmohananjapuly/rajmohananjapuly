@@ -8,55 +8,110 @@ import { db } from "./db";
 import { getCurrentUser } from "./auth";
 import { quote } from "./pricing";
 import { MODES, SESSION_COOKIE, splitCsv } from "./constants";
+import { createSessionToken, SESSION_MAX_AGE } from "./session";
+import { deliverOtp, issueOtp, parseIdentifier, verifyOtp } from "./otp";
 
 export type ActionState = { error?: string; ok?: boolean } | undefined;
 
 async function setSession(userId: string) {
   const store = await cookies();
-  store.set(SESSION_COOKIE, userId, {
+  store.set(SESSION_COOKIE, createSessionToken(userId), {
     httpOnly: true,
     sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: SESSION_MAX_AGE,
   });
 }
 
-// ---------- Auth (demo) ----------
-
-export async function loginAs(formData: FormData) {
-  const userId = String(formData.get("userId") ?? "");
-  const next = String(formData.get("next") ?? "/");
-  const user = await db.user.findUnique({ where: { id: userId } });
-  if (!user) redirect("/login?error=unknown");
-  await setSession(user.id);
-  redirect(next.startsWith("/") ? next : "/");
+function safeNext(value: FormDataEntryValue | null) {
+  const next = String(value ?? "/");
+  return next.startsWith("/") && !next.startsWith("//") ? next : "/";
 }
 
-const signupSchema = z.object({
-  name: z.string().trim().min(2, "Please enter your name"),
-  email: z.string().trim().email("Enter a valid email"),
+// ---------- Auth: OTP login ----------
+
+export type OtpState =
+  | { step: "identify"; error?: string }
+  | { step: "verify"; identifier: string; kind: "phone" | "email"; devCode: string | null; error?: string }
+  | { step: "profile"; identifier: string; kind: "phone" | "email"; error?: string }
+  | undefined;
+
+/** Step 1: user enters phone or email → we issue and deliver a code. */
+export async function requestOtp(_prev: OtpState, formData: FormData): Promise<OtpState> {
+  const id = parseIdentifier(String(formData.get("identifier") ?? ""));
+  if (!id) return { step: "identify", error: "Enter a valid Indian mobile number or email address." };
+  try {
+    const code = await issueOtp(id.value);
+    const { devCode } = await deliverOtp(id, code);
+    return { step: "verify", identifier: id.value, kind: id.kind, devCode };
+  } catch (e) {
+    return { step: "identify", error: e instanceof Error ? e.message : "Could not send the code. Try again." };
+  }
+}
+
+/** Step 2: user enters the code. Existing users are logged in; new users go to profile setup. */
+export async function verifyOtpAndLogin(_prev: OtpState, formData: FormData): Promise<OtpState> {
+  const identifier = String(formData.get("identifier") ?? "");
+  const kind = String(formData.get("kind") ?? "") === "email" ? "email" : "phone";
+  const code = String(formData.get("code") ?? "");
+  if (!/^\d{6}$/.test(code.trim())) return { step: "verify", identifier, kind, devCode: null, error: "Enter the 6-digit code." };
+
+  const result = await verifyOtp(identifier, code);
+  if (!result.ok) return { step: "verify", identifier, kind, devCode: null, error: result.error };
+
+  const user = await db.user.findFirst({ where: kind === "email" ? { email: identifier } : { phone: identifier } });
+  if (user) {
+    await setSession(user.id);
+    redirect(safeNext(formData.get("next")));
+  }
+  return { step: "profile", identifier, kind };
+}
+
+const profileSetupSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your name").max(60),
   city: z.string().trim().min(2),
-  phone: z.string().trim().optional(),
 });
 
-export async function signup(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  const parsed = signupSchema.safeParse({
-    name: formData.get("name"),
-    email: formData.get("email"),
-    city: formData.get("city"),
-    phone: formData.get("phone") || undefined,
-  });
-  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid details" };
+/**
+ * Step 3 (new users only): collect name and city, create the account.
+ * The identifier must have a freshly consumed OTP so this can't be called directly.
+ */
+export async function completeSignup(_prev: OtpState, formData: FormData): Promise<OtpState> {
+  const identifier = String(formData.get("identifier") ?? "");
+  const kind = String(formData.get("kind") ?? "") === "email" ? "email" : "phone";
+  const parsed = profileSetupSchema.safeParse({ name: formData.get("name"), city: formData.get("city") });
+  if (!parsed.success) return { step: "profile", identifier, kind, error: parsed.error.issues[0]?.message };
 
-  const existing = await db.user.findUnique({ where: { email: parsed.data.email.toLowerCase() } });
+  const recentlyVerified = await db.otpCode.findFirst({
+    where: { identifier, consumedAt: { gt: new Date(Date.now() - 15 * 60_000) } },
+  });
+  if (!recentlyVerified) return { step: "identify", error: "Your verification expired. Please start again." };
+
+  const existing = await db.user.findFirst({ where: kind === "email" ? { email: identifier } : { phone: identifier } });
   const user =
     existing ??
     (await db.user.create({
-      data: { ...parsed.data, email: parsed.data.email.toLowerCase(), role: "CUSTOMER" },
+      data: {
+        name: parsed.data.name,
+        city: parsed.data.city,
+        role: "CUSTOMER",
+        email: kind === "email" ? identifier : `${identifier.replace("+", "")}@phone.bookmyfriend.app`,
+        phone: kind === "phone" ? identifier : null,
+      },
     }));
   await setSession(user.id);
-  const next = String(formData.get("next") ?? "/");
-  redirect(next.startsWith("/") ? next : "/");
+  redirect(safeNext(formData.get("next")));
+}
+
+/** Development-only shortcut: log in as a seeded demo account. */
+export async function loginAsDemo(formData: FormData) {
+  if (process.env.NODE_ENV === "production") redirect("/login");
+  const userId = String(formData.get("userId") ?? "");
+  const user = await db.user.findUnique({ where: { id: userId } });
+  if (!user) redirect("/login?error=unknown");
+  await setSession(user.id);
+  redirect(safeNext(formData.get("next")));
 }
 
 export async function logout() {

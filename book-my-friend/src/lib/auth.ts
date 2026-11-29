@@ -2,14 +2,12 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { db } from "./db";
 import { SESSION_COOKIE } from "./constants";
+import { verifySessionToken } from "./session";
 
-/**
- * Demo session: the cookie simply stores the user id.
- * Replace with a real auth provider (OTP / OAuth) before launch.
- */
+/** Reads the signed session cookie and loads the user. */
 export const getCurrentUser = cache(async () => {
   const store = await cookies();
-  const id = store.get(SESSION_COOKIE)?.value;
+  const id = verifySessionToken(store.get(SESSION_COOKIE)?.value);
   if (!id) return null;
   return db.user.findUnique({
     where: { id },
