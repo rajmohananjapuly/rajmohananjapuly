@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { supabasePublic } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/env";
 import type { Category, HomepageSettings, MediaAsset, Page, Project, ProjectFull, SiteSettings } from "@/types/database";
 
 export const TAGS = {
@@ -25,6 +26,7 @@ function sortRelations(p: ProjectFull): ProjectFull {
 
 export const getSiteSettings = unstable_cache(
   async (): Promise<SiteSettings | null> => {
+    if (!isSupabaseConfigured()) return null;
     const { data } = await supabasePublic().from("site_settings").select("*").eq("id", true).maybeSingle();
     return (data as SiteSettings | null) ?? null;
   },
@@ -34,6 +36,7 @@ export const getSiteSettings = unstable_cache(
 
 export const getCategories = unstable_cache(
   async (): Promise<Category[]> => {
+    if (!isSupabaseConfigured()) return [];
     const { data } = await supabasePublic().from("categories").select("*, cover:media_assets(*)").eq("is_visible", true).order("display_order");
     return (data as Category[]) ?? [];
   },
@@ -43,6 +46,7 @@ export const getCategories = unstable_cache(
 
 export const getNavPages = unstable_cache(
   async (): Promise<Pick<Page, "slug" | "title">[]> => {
+    if (!isSupabaseConfigured()) return [];
     const { data } = await supabasePublic().from("pages").select("slug, title").eq("is_published", true).eq("show_in_nav", true).order("display_order");
     return (data as Pick<Page, "slug" | "title">[]) ?? [];
   },
@@ -53,6 +57,7 @@ export const getNavPages = unstable_cache(
 export const getPage = (slug: string) =>
   unstable_cache(
     async (): Promise<Page | null> => {
+      if (!isSupabaseConfigured()) return null;
       const { data } = await supabasePublic().from("pages").select("*, hero:media_assets(*)").eq("slug", slug).eq("is_published", true).maybeSingle();
       return (data as Page | null) ?? null;
     },
@@ -62,6 +67,7 @@ export const getPage = (slug: string) =>
 
 export const getHomepage = unstable_cache(
   async (): Promise<{ settings: HomepageSettings | null; featured: ProjectFull[]; categories: Category[] }> => {
+    if (!isSupabaseConfigured()) return { settings: null, featured: [], categories: [] };
     const sb = supabasePublic();
     const { data: settings } = await sb.from("homepage_settings").select("*, hero:media_assets(*)").eq("state", "published").maybeSingle();
     const s = settings as HomepageSettings | null;
@@ -85,6 +91,7 @@ export const getHomepage = unstable_cache(
 export const getPublishedProjects = (categorySlug?: string) =>
   unstable_cache(
     async (): Promise<ProjectFull[]> => {
+      if (!isSupabaseConfigured()) return [];
       let q = supabasePublic().from("projects").select(PROJECT_SELECT).eq("status", "published").order("display_order").order("published_at", { ascending: false });
       if (categorySlug) {
         const { data: cat } = await supabasePublic().from("categories").select("id").eq("slug", categorySlug).maybeSingle();
@@ -101,6 +108,7 @@ export const getPublishedProjects = (categorySlug?: string) =>
 export const getProjectBySlug = (slug: string) =>
   unstable_cache(
     async (): Promise<ProjectFull | null> => {
+      if (!isSupabaseConfigured()) return null;
       const { data } = await supabasePublic().from("projects").select(PROJECT_SELECT).eq("slug", slug).eq("status", "published").maybeSingle();
       return data ? sortRelations(data as ProjectFull) : null;
     },
@@ -112,6 +120,7 @@ export const getProjectBySlug = (slug: string) =>
 export const getProjectNeighbours = (project: Project) =>
   unstable_cache(
     async (): Promise<{ prev: Pick<Project, "slug" | "title"> | null; next: Pick<Project, "slug" | "title"> | null }> => {
+      if (!isSupabaseConfigured()) return { prev: null, next: null };
       const sb = supabasePublic();
       let q = sb.from("projects").select("slug, title, display_order").eq("status", "published").order("display_order");
       if (project.category_id) q = q.eq("category_id", project.category_id);
