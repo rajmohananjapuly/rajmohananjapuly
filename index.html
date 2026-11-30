@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!--ARTIFACT-START-->
-<title>Rajmohan Anjapuly</title>
+<title>Rajmohan Anjapuly Portfolio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Rajmohan Anjapuly, Senior Producer and Head of Post Production in Mumbai. Films, campaigns and the AI pipelines behind them.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -154,7 +154,12 @@ h2{font-size:clamp(34px,5vw,64px);font-weight:700;line-height:1.05}
 .tile .flow span.hi{background:linear-gradient(92deg,var(--g1),var(--g2),var(--g3));color:#fff}
 
 /* brands */
-.brands{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;margin-top:40px;font-family:var(--display);font-weight:700;font-size:clamp(16px,1.6vw,20px);letter-spacing:-.02em;color:var(--fg-3)}
+.brands{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+@media (min-width:700px){.brands{grid-template-columns:repeat(8,1fr)}}
+.logo{display:flex;align-items:center;justify-content:center;min-height:76px;padding:14px 10px;border-radius:16px;background:var(--card);box-shadow:var(--shadow);color:var(--fg-3);transition:color .5s var(--ease),transform .6s var(--ease)}
+.logo:hover{color:var(--fg);transform:translateY(-2px)}
+.logo svg{fill:currentColor;max-width:100%}
+.logo-word{font-family:var(--display);font-weight:700;font-size:clamp(13px,1.2vw,17px);letter-spacing:-.02em;text-transform:uppercase;text-align:center;line-height:1.1}
 
 /* segmented control + filters + grid */
 .seg{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:2px;padding:3px;border-radius:999px;background:var(--card-2);border:1px solid var(--line);max-width:100%}
@@ -370,7 +375,7 @@ footer .seg button{padding:6px 12px;font-size:12px}
     <p class="eyebrow up">Senior Producer · Head of Post Production · Mumbai</p>
     <h1 class="up">Rajmohan Anjapuly.</h1>
     <p class="tag display up">Films, campaigns, and <span class="grad">the AI pipelines</span> behind them.</p>
-    <p class="lede up">Ten years from the edit bay to the producer's chair. Fifty-plus features, series and brand films delivered, and a generative workflow that gets the next one there faster.</p>
+    <p class="lede up">Producer first, post head by trade. Ten years of features, series and brand films taken from the first budget to the final master, five of them leading post at Zee Studios. Today I build the generative pipelines that make the next film faster to make and better to watch.</p>
     <div class="hero-actions up">
       <a class="pill" href="#showreel" id="hero-play"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Play showreel</a>
       <a class="link" href="https://www.linkedin.com/in/rajmohananjapuly/" target="_blank" rel="noopener">LinkedIn</a>
@@ -407,9 +412,8 @@ footer .seg button{padding:6px 12px;font-size:12px}
       <div class="tile s3 rv"><span class="k">Margin</span><span class="n grad" data-count="38" data-suffix="%">38%</span><p>Profit on current annual revenue at Creativeland Productions</p></div>
       <div class="tile s3 dark rv d1"><span class="k">Delivery pipeline</span><div class="flow"><span>SDR</span><i>→</i><span class="hi">HDR Dolby Vision</span><i>→</i><span>DCP</span></div><p>Moved the Zee Studios slate to an HDR Dolby Vision finish, with cloud and AI workflows cutting timelines and cost.</p></div>
     </div>
-    <div class="brands rv" aria-label="Brands and studios">
-      <span>Pizza Hut</span><span>Uniqlo</span><span>Zee Studios</span><span>Tata Tea</span><span>Red Bull</span><span>Godrej</span><span>Kotak</span><span>India Gate</span><span>ITC</span><span>AMNS</span><span>Elle India</span><span>Yamaha</span><span>Castrol</span><span>Big Bazaar</span><span>Shriram Finance</span><span>Sony</span>
-    </div>
+    <p class="eyebrow rv" style="text-align:center;margin-top:56px">Brands and studios</p>
+    <div class="brands rv" aria-label="Brands and studios"><span class="logo logo-word" title="Pizza Hut" style="font-style:italic;font-weight:800">Pizza Hut</span><span class="logo" title="Uniqlo"><svg role="img" aria-label="Uniqlo" viewBox="0 0 24 24" style="height:28px;width:auto"><path d="M0 0v24h24V0H0zm3.006 3.236h1.52v5.051a1.007 1.007 0 1 0 2.014 0v-5.05h1.517v5.056a2.525 2.525 0 1 1-5.051 0V3.236zm7.07 0h1.514l2.023 4.328V3.236h1.516v7.575h-1.516L11.59 6.482v4.329h-1.514V3.236zm7.569.01h1.488v7.576h-1.488V3.246zM5.533 13.078a2.526 2.526 0 0 1 2.524 2.53v2.523a2.51 2.51 0 0 1-.75 1.793l.75 2.248H6.539l-.518-1.563a2.472 2.472 0 0 1-.488.043 2.524 2.524 0 0 1-2.527-2.521v-2.524a2.527 2.527 0 0 1 2.527-2.529zm4.547 0h1.514v6.057h3.535v1.517H10.08v-7.574zm8.336 0a2.526 2.526 0 0 1 2.523 2.53v2.523a2.525 2.525 0 0 1-2.523 2.521 2.53 2.53 0 0 1-2.531-2.521v-2.524a2.533 2.533 0 0 1 2.531-2.529zm-12.88 1.52a1.007 1.007 0 0 0-1.01 1.01v2.523c0 .552.45 1.006 1.01 1.006.558 0 1.003-.454 1.003-1.006v-2.524c0-.559-.445-1.01-1.004-1.01zm12.88 0a1.01 1.01 0 0 0-1.012 1.01v2.523c0 .552.453 1.006 1.012 1.006a1.012 1.012 0 0 0 1.01-1.006v-2.524c0-.559-.455-1.01-1.01-1.01z"/></svg></span><span class="logo logo-word" title="ZEE Studios" style="letter-spacing:.04em">ZEE Studios</span><span class="logo" title="Tata Tea"><svg role="img" aria-label="Tata Tea" viewBox="0 0 24 24" style="height:28px;width:auto"><path d="M9.774 11.568c.193-1.322.168-2.013-1.768-1.906-2.223.124-4.476.265-7.849 1.027A5.63 5.63 0 0 0 0 12c0 1.52.618 2.99 1.787 4.254 1.06 1.144 2.556 2.095 4.326 2.752a15.48 15.48 0 0 0 2.014.588c.13-.527.959-3.907 1.616-7.823l.03-.202m14.07-.88c-3.372-.762-5.624-.902-7.846-1.026-1.937-.107-1.962.584-1.768 1.906l.046.298c.65 3.848 1.458 7.16 1.598 7.72C20.595 18.508 24 15.516 24 12c0-.443-.054-.88-.157-1.311m-.491-1.324a7.163 7.163 0 0 0-1.14-1.618c-1.06-1.144-2.555-2.095-4.325-2.752-1.784-.662-3.82-1.011-5.887-1.011-2.068 0-4.103.35-5.887 1.01-1.77.658-3.266 1.61-4.326 2.753A7.17 7.17 0 0 0 .648 9.366c2.304-.557 6.245-1.293 9.904-1.37.353-.008.596.105.756.307.196.248.18 1.128.175 1.522l-.104 10.18a18.507 18.507 0 0 0 1.244 0l-.104-10.18c-.005-.394-.02-1.274.175-1.522.16-.202.403-.315.756-.308 3.658.078 7.597.813 9.902 1.37z"/></svg></span><span class="logo" title="Red Bull"><svg role="img" aria-label="Red Bull" viewBox="0 0 24 24" style="height:28px;width:auto"><path d="M22.381 11.374c-.389 1.244-1.019 2.33-2.142 3.082l-.33.251-.264.236-.091.107-.025.041-.011.028-.004.016v.013l.001.009.002.007.002.006.005.007.002.002.01.008.012.007.011.004a.16.16 0 0 0 .046.006h.024c.178-.007.512-.141.629-.245l-.139.137-.164.149-.173.146-.18.141-.185.136-.197.134-.204.13-.206.123-.213.118-.223.115-.226.108-.225.1-.236.097-.045.018c-1.97.763-4.327.854-5.914-.44.353.344.787.728 1.199.98-.251-.043-.429-.237-.666-.311.004.008.575.751 2.282.946l.316.032.48.031.464.014.448-.009.44-.039.464-.084.401-.107.599-.181.294-.081.128-.033c.104-.026.214-.052.333-.077l.041-.009c.073.031-.524.339-1.344.57-.361.132-.739.2-1.119.227l-.269.012-.216.001-.218-.005-.264-.015-.315-.027-.31-.034-.056-.007c-.401-.049-.781-.107-1.122-.143h-.006.006c.03.015.209.096 1.067.402-.061.022-.346.061-1.536-.448 2.417 1.392 4.988.759 7.266-.585l.352-.215.053-.034.294-.191.151-.103c.178-.121.353-.246.526-.374 0 .009-.004.021-.004.031a.963.963 0 0 0 .075.01c-.014.041-.014.041-.214.279.435-.351.659-.896 1.12-1.225-.236.473-.538.813-1.1 1.361.033-.024.064-.051.095-.078l.028-.026-.028.026a7.88 7.88 0 0 1-3.682 1.965c.126-.014.251-.039.373-.073-.22.061-.227.068-.32.099.058-.007.058-.007.358-.068-.175.086-.377.127-.865.226 2.806-.444 5.721-2.571 5.956-5.449a.142.142 0 0 1-.152-.143c.009-.562-.147-.982-.42-1.302-.163.58-.413 1.136-1.027 2.072-.26.393-.72.41-1.005.771l-.021-.013-.032-.028-.005-.003-.004-.002-.001-.001h-.003l-.007.001h-.003l-.001.001a.193.193 0 0 0-.058.051l.062-.07.067-.092.016-.031.005-.014.002-.01v-.01l-.001-.009-.001-.003-.002-.004-.001-.003-.003-.003a.027.027 0 0 0-.005-.006l-.009-.006-.04-.019-.006-.004-.004-.004-.002-.003-.002-.002-.002-.006v-.006l.001-.007.004-.011.023-.034.014-.016c.622-.687 1.192-1.306 1.438-2.228l.006-.021-.027.032c-.087.103-.147.147-.24.265l.11-.39.035-.127.065-.26.052-.225a.859.859 0 0 0-.118-.055Zm-2.257 6.199a9.006 9.006 0 0 1-1.105.547c-.38.155-.768.279-1.152.354a10.026 10.026 0 0 0 2.257-.901Zm-6.505.203.051.02-.001-.012-.05-.008Zm3.644-2.807c-.372-.201-.515-.63-.744-.945-.6-.62-.701-1.681-.858-2.549-.158-.843-.878-1.467-1.378-2.119-.443-.361-1.599-1.457-2.145-1.632-.72-.299-1.348.267-1.947.544-.487.201-1.002.258-1.432.63-.674.865-1.079.173-1.861.858-1.165 1.22-1.606.146-3.207 1.575-.429.257-.831.515-1.348.487-.823-.039-1.103-1.145-.459-1.633.449-.502 1.552-1.019 1.004-1.831-.57-.508-1.24-.292-1.918-.858-.313.49.087 1.155.601 1.318.211.131.701-.078.802.227-.217.434-.81.669-1.088 1.089-.693.8-.009 2.112.973 2.173.363.117.825-.179 1.06-.057.028.286 0 .544.057.802.027.282.348.584.172.858-.285.245-.654.37-1.03.347-.195.225-.228.48-.344.744-.142.258-.428.372-.629.487-.133.201-.265.424-.545.458-.171.201-.2.458-.257.716.716.19.87.094 1.26-.515.143-.143.344-.029.486 0 .407-.049.711-.321 1.003-.573 1.042-.272 1.032.41 2.233-.372.201-.086.287-.315.373-.487.1-.192.378-.562.028-.658-.899 1.819-2.464.338-3.665 1.715-.184.051-.041-.235 0-.287.862-1.256 2.823-.15 3.493-1.776.117-.25.051-1.247.343-1.232.029 0 .115.029.115.086-.278 1.214-.094 1.591 1.202 1.378.444-.128 1.716.325 1.69-.286 0-.114-.115-.171 0-.257.028-.029.114 0 .143.028.081.49.511.85.919 1.06.823.56.49 1.291-.459 1.26-.315-.172-.4-.487-.63-.745-.267-.234-.633-.122-.944-.057-.155.233.212.511.286.745.143.086.344-.058.458.114.115.171.172.344.344.458.496.476 1.532-.36 2.061-.401.463.051.674-.371.831-.716.261-.477-.434-.948-.487-1.374-.158-.044-.368-.167-.487 0 .088.213.579.993.544 1.231-.064.173-.21.572-.429.544.058-.2.144-.428.144-.658-.105-.245-.565-.953-.602-1.203.092-.242.562-.102.744-.344.201-.315.258-.629.316-1.03a.127.127 0 0 1 .086-.087c.279.18-.005 1.042-.172 1.232-.016.297.568.098.687 0 .221.046.67-.175.773-.029a1.545 1.545 0 0 0-.286.573c-.172.2-.458.344-.458.63.031.18.273-.11.286.114-.249.317-.218.394-.143.745.261.368.761.065 1.088-.028.552-.217 1.172.126 1.604-.459.116.01.222.074.286.172.319.335.769.513 1.231.487.188-.13-.222-.233-.286-.287-.201-.114-.459-.286-.516-.515-.075-.32-.306-.613-.458-.916.669.01.739 1.406 1.716 1.203.048-.033.043-.069.029-.115l-.259-.057Zm-16.866.687c-.339.139-.159.558-.371.773 0 .028-.058.086 0 .115.142.028.257.086.429.114.076-.256.15-.541.2-.773-.058-.086-.143-.2-.258-.229Zm17.317-.39c-.085.109-.274.115-.356.19a.115.115 0 0 0-.023.082.24.24 0 0 1-.073.242c-.087.094-.25.136-.397.126-.734.008-1.092-.351-1.392-.523-.41.265-.665.37-1.201.287-.315-.025-.596.134-.902.212.434.372 2.193.844 1.545.524-1.072-.607-.295-.203.645.019a6.905 6.905 0 0 0 1.625.2 8.043 8.043 0 0 0 2.427-1.279.342.342 0 0 1-.118-.021.192.192 0 0 1-.095-.081c-.031-.052-.048-.136.023-.251.074-.119.286-.327.734-.651a.014.014 0 0 1 .004-.003c1.097-.736 1.71-1.8 2.088-3.015a4.09 4.09 0 0 0-.798-.2c-.405 1.006-.503 1.716-1.458 2.285-1.108.725-.414.539-.403.534.086-.035.168-.079.245-.132-.429.689-1.174 1.129-2.063 1.327a.206.206 0 0 1-.057.128Zm-16.687.39c.2-.115.315-.315.401-.487-.062-.096-.136-.223-.286-.172-.137.106-.28.201-.429.287-.072.194.107.439.315.372h-.001Zm8.648-.63c.114.143.114.343.258.458a.617.617 0 0 0 .486-.143c.086-.057-.028-.143-.057-.229-.086-.115-.028-.344-.229-.344-.217.051-.455-.012-.659.057 0 .087.172.087.201.201Zm5.125-.344a1.694 1.694 0 0 1-.4.057h-.029c-.169-.156.184-.468.372-.458h.086c.105.044.078.32-.029.401Zm7.828-3.179c-.038.169-.078.328-.12.489a.142.142 0 0 1 .133.177c-.243.936-.807 1.571-1.433 2.262l.003.005c.1-.07.207-.127.313-.184.163-.088.326-.176.442-.351.632-.962.872-1.515 1.032-2.115-.11-.106-.233-.2-.37-.283Zm-.948-2.516.117.073c1.725 1.116 2.457 3.197 1.833 4.905l.006-.005c.29-.834.408-1.718.349-2.599-.306-2.281-1.087-4.283-3.87-5.019 1.721.416 1.85.631 2.075.779-1.337-1.235-3.49-1.664-5.667-1.295 1.253-.404 3.303-.361 4.61.417l.031.019c-3.108-1.906-6.839-1.075-9.134 1.114.429.083.806.366 1.157.637l.109-.059.127-.064.131-.062.27-.119.281-.11.295-.105.306-.096.285-.079.323-.079.299-.064.273-.05.17-.027.17-.025.138-.018.172-.019c1.705-.182 3.539.045 4.907.946l.013.008a4.445 4.445 0 0 1 1.518 1.685c-.033.021-.065.016-.094-.001l-.038-.029-.108-.115-.02-.015c-.014-.005-.046-.036-.061-.043l-.209-.189-.248-.186-.266-.162-.044-.024c-.773-.418-1.714-.603-2.55-.779l-.051-.01.415.146.459.135.494.143.299.099.242.094.16.071.143.072.085.046.098.058Zm-1.112 4.436c.186-.409.62-.629.762-1.123-.021.073.134.103.195.103.245-.042.251-.379.33-.449-.061.766-.578 1.393-1.144 1.912a.255.255 0 0 0-.244-.011c-.024-.144.286-.344.101-.432Zm-5.023-.402c-.032.056-.081.202-.143.201-.062-.001-.089.009-.086-.057-.005-.193-.036-.429-.201-.544-.374-.582-.468.147-.601.057-.08-.162.046-.345.115-.487.032-.038.044-.083.086-.114.061-.353.383-.152.458.057.197.245.429.521.401.802-.029-.029-.029.028-.029.085Zm-.549-3.278c-.217-.28-.442-.582-.683-.803 1.207-.431 3.157-.54 4.121-.577.228-.007.352-.022.403-.037a.18.18 0 0 0 .087-.052.143.143 0 0 0 .037-.115.15.15 0 0 0-.066-.11.573.573 0 0 0-.18-.059 8.12 8.12 0 0 0-1.056-.106h-.002c-.657 0-1.409.067-2.124.192.255-.086.515-.156.779-.209a.142.142 0 0 0 .114-.146.143.143 0 0 0-.128-.134c-.122-.013-.895.075-1.605.241-.485.113-.938.266-1.149.438a.08.08 0 0 0-.013.013c-.071-.06-.143-.119-.213-.176 1.546-.816 4.032-1.269 6.157-.782 1.178.269 2.246.83 2.973 1.785-.868-.665-2.087-.901-3.134-1.122a.142.142 0 0 0-.082.27c.762.303 1.566.393 2.28.798 1.572.902 2.381 2.603 2.161 4.159.016-.994-.449-1.573-1.164-1.938-2.191-.92-4.263.309-6 .558v-.014l-.003-.005c-.1-.215.937-.435 1.075-.518.082-.085.222-.056.315-.132.092-.091.23-.111.353-.135.323-.165.679-.219 1.039-.226.127.019.245-.052.372-.043a.347.347 0 0 1 .188-.03c.385-.029.779-.065 1.111-.299.035-.021.153-.086.053-.099-.629-.17-.932.26-1.506-.256.009-.022-.181-.103-.208-.103-.304.061-.589.197-.905.202-.144.032-.201-.04-.345-.04-.193.045-.46.169-.657.184-.092-.017-.542.218-.551.056a.017.017 0 0 1-.01 0c-.048-.182 2.822-1.254 1.641-.532.065.056.447-.105.807-.132.404-.086.941.211 1.118-.185-.007-.065-.162-.046-.2-.019-.077.042-.16.014-.241.032-.135.016-.66-.079-.779-.071-.095-.081.528-.064.583-.073.205-.031.452-.077.657-.115.091-.011.183-.013.274-.006.186.044.684-.024.153-.153-.14-.027-.581-.041-.652-.019-.108.014-.576.153-.825.095-.225-.068.7-.106.59-.168-1.148-.145-2.457-.109-4.724 1-.072-.089-.15-.183-.236-.284Zm-2.543.902c-.029.029-.058.029-.115.029-.077-.29-.104-.592-.258-.831-.08-.079-.184-.181-.115-.315a.138.138 0 0 1 .173-.029c.262.196.306.469.315.802.057.057.028.229 0 .344Zm9.227-1.658Zm-7.497-.15.213-.075.252-.076.266-.068.313-.068.36-.067.313-.049.37-.049.442-.05.467-.042.53-.036.414-.023.446-.018.194-.018.035-.008.013-.005.005-.003v-.001l.003-.002v-.001l.001-.004c0-.002-.001-.004-.004-.007l-.004-.003-.006-.003c-.113-.058-.879-.133-1.149-.136-1.19 0-2.697.224-3.712.611l.238.201Zm2.074-1.11.027.001a6.503 6.503 0 0 0-.867.238l-.496.169-.452.166-.341.132-.285.117-.209-.174c.434-.355 1.968-.598 2.491-.642l.132-.007Zm3.546.188c.08.059.363.23.812.232a.143.143 0 0 0 .131-.086.143.143 0 0 0-.028-.154c-.09-.093-.249-.173-.434-.235-.245-.082-.537-.139-.734-.184a.14.14 0 0 0-.102.016.143.143 0 0 0-.068.083.14.14 0 0 0 .008.111c.01.021.039.059.094.09.075.041.234.099.321.127Zm-.287-.278c-.003-.004-.002-.008.003-.011.302.069.834.165 1.057.344l.04.035a1.47 1.47 0 0 1-.438-.066l-.099-.035-.092-.042-.065-.037a.216.216 0 0 1-.05-.036h.001l-.277-.103-.043-.021a.106.106 0 0 1-.037-.028Zm.305.284.002.001a.203.203 0 0 0-.002-.001Z"/></svg></span><span class="logo logo-word" title="Godrej" style="font-weight:700">Godrej</span><span class="logo logo-word" title="kotak" style="font-weight:800;text-transform:none;letter-spacing:-.03em">kotak</span><span class="logo logo-word" title="India Gate" style="font-family:Georgia,serif;font-weight:600;letter-spacing:.02em">India Gate</span><span class="logo logo-word" title="ITC" style="letter-spacing:.2em;font-weight:800">ITC</span><span class="logo logo-word" title="AMNS" style="letter-spacing:.12em;font-weight:800">AMNS</span><span class="logo logo-word" title="ELLE" style="letter-spacing:.3em;font-weight:900">ELLE</span><span class="logo" title="Yamaha"><svg role="img" aria-label="Yamaha" viewBox="0 0 24 24" style="height:28px;width:auto"><path d="M12 0a12 12 0 1012 12A12 12 0 0012 0zm-.412 1.377A10.648 10.648 0 0122.664 12 10.648 10.648 0 0112 22.664a10.648 10.648 0 01-.412-21.287zM12 1.9a.184.184 0 00-.172.131l-.883 2.526a.39.39 0 000 .097.3.3 0 00.133.25.926.926 0 01.074 1.465 2.345 2.345 0 00-.82 1.79v.903L5.865 6.498l-.547.953 4.987 2.877v.692l-.602.347-4.978-2.88-.551.954L8.602 12l-.782.45a2.345 2.345 0 00-1.127 1.616.93.93 0 01-1.312.668.293.293 0 00-.277 0 .324.324 0 00-.079.063l-1.742 2.037a.188.188 0 00.176.305l2.633-.493a.36.36 0 00.09-.035.3.3 0 00.152-.238.926.926 0 011.232-.781 2.345 2.345 0 001.954-.184l.78-.451v5.104h1.098v-5.756l.598-.344.598.344v5.756h1.1v-5.123l.78.45a2.345 2.345 0 001.954.184.926.926 0 011.234.782.285.285 0 00.149.238.36.36 0 00.09.035l2.634.492a.184.184 0 00.176-.305l.004.02-1.744-2.037a.39.39 0 00-.075-.063.3.3 0 00-.28 0 .938.938 0 01-.864-.035.93.93 0 01-.434-.633 2.368 2.368 0 00-1.14-1.609l-.782-.45 4.436-2.558-.549-.955-4.98 2.873-.602-.347v-.692l4.985-2.877-.547-.953L13.7 9.062v-.904a2.345 2.345 0 00-.803-1.789.922.922 0 01.079-1.465.309.309 0 00.128-.25.27.27 0 000-.097L12.18 2.03a.184.184 0 00-.18-.13zm.021 5.512a.598.598 0 01.58.598V9.7l-.597.347-.598-.348V8.01a.598.598 0 01.615-.597zm-.017 3.818l.687.391v.781l-.687.391-.688-.39v-.782zm2.299 1.403l1.46.847a.598.598 0 01.223.817v.004a.602.602 0 01-.82.219l-1.465-.844v-.696zm-4.596.004l.602.347v.692l-1.465.844a.598.598 0 11-.598-1.036z"/></svg></span><span class="logo logo-word" title="Castrol" style="font-weight:800;font-style:italic">Castrol</span><span class="logo logo-word" title="Big Bazaar" style="font-weight:800">Big Bazaar</span><span class="logo logo-word" title="Shriram Finance" style="font-weight:700;letter-spacing:.02em">Shriram Finance</span><span class="logo" title="Sony"><svg role="img" aria-label="Sony" viewBox="0 0 24 24" style="height:28px;width:auto"><path d="M8.5505 9.8881c.921 0 1.6574.2303 2.2209.7423.3848.3485.5999.8454.5939 1.3665a1.9081 1.9081 0 0 1-.5939 1.3726c-.5272.4848-1.3483.7423-2.221.7423-.8725 0-1.6785-.2575-2.2148-.7423-.3908-.3485-.609-.8484-.603-1.3726 0-.518.2182-1.015.603-1.3665.5-.4545 1.3847-.7423 2.2149-.7423zm.003 3.6692c.4606 0 .8878-.1606 1.1878-.4575.2999-.2999.4332-.6605.4332-1.1029 0-.4242-.1484-.821-.4333-1.1029-.2938-.2908-.7332-.4545-1.1877-.4545s-.8938.1637-1.1907.4545c-.2848.2818-.4333.6787-.4333 1.103-.006.409.1485.806.4333 1.1029.2969.2939.7332.4575 1.1907.4575zm-4.8418-1.9665c.1605.0424.315.094.4666.1636a1.352 1.352 0 0 1 .3787.2576c.197.206.309.4817.306.7665a.9643.9643 0 0 1-.3787.7788 2.0662 2.0662 0 0 1-.709.3485 3.7231 3.7231 0 0 1-1.1938.1697c-.352 0-.5467-.0406-.8138-.0962l-.077-.016c-.294-.0666-.5817-.1575-.8575-.2787a.0695.0695 0 0 0-.0424-.0121c-.0454 0-.0818.0394-.0818.0848v.203H.1212v-1.4786h.5242a.7559.7559 0 0 0 .1363.418c.2121.2607.4394.3607.6575.4395.3666.1212.7514.1848 1.1362.1969.5526 0 .8756-.134.9455-.163l.009-.0037.0062-.0023c.0616-.0226.3119-.1143.3119-.3916 0-.2743-.2338-.334-.387-.373l-.022-.0058c-.1708-.046-.562-.0872-.9897-.1323l-.1526-.016c-.4848-.0515-.9696-.1273-1.1968-.1758-.4977-.1097-.6942-.2917-.816-.4045l-.0082-.0076A1.0192 1.0192 0 0 1 0 11.1608c0-.497.3394-.797.7575-.9817.4454-.2.9756-.288 1.4392-.288.8211.0031 1.4877.2697 1.727.394.097.0515.1455-.0121.1455-.0606v-.1484h.5272v1.2876h-.4727a.9056.9056 0 0 0-.2939-.4909 1.289 1.289 0 0 0-.297-.1787c-.3968-.1667-.821-.2515-1.2513-.2455-.4423 0-.8665.085-1.0786.2153-.1333.0818-.2.1848-.2.306 0 .1727.1454.2424.2182.2636.1967.0597.6328.103.972.1369.0736.0073.1426.0142.2036.0206.3272.0334 1.012.1243 1.315.2zm18.1673-.9966v-.4787H24v.4696h-.4757c-.1727 0-.2424.0334-.3727.1788l-1.4271 1.63a.098.098 0 0 0-.0182.0698v.7423a1.106 1.106 0 0 0 .0121.103.1496.1496 0 0 0 .1.0909.9368.9368 0 0 0 .1303.009h.4848v.4698h-2.5724v-.4697h.4606a.9343.9343 0 0 0 .1302-.0091.1627.1627 0 0 0 .1031-.091.5626.5626 0 0 0 .009-.1v-.7422c0-.0242 0-.0242-.0333-.0636a606.7592 606.7592 0 0 0-1.4119-1.6028c-.0758-.0788-.2061-.2061-.406-.2061h-.4576v-.4696h2.5876v.4696h-.3121c-.0697 0-.1182.0697-.0576.1455 0 0 .8696 1.0392.8787 1.0513.0091.0122.0152.0122.0273.003.0121-.009.8938-1.0453.8999-1.0543a.0912.0912 0 0 0-.0182-.1273.1095.1095 0 0 0-.0606-.0182zm-6.284-.0031h.4848c.2212 0 .2606.0848.2636.2909l.0273 1.5664-2.5815-2.324H11.944v.4697h.412c.297 0 .3182.1636.3182.309v2.2138c.0004.1285.0009.295-.1818.295h-.506v.4667h2.1634v-.4697h-.5273c-.212 0-.2211-.097-.2242-.303v-1.8816l2.9724 2.6511h.7575l-.0394-2.9966c.003-.218.0182-.2908.2424-.2908h.4726v-.4697H15.595Z"/></svg></span></div>
   </div>
 </section>
 
@@ -417,13 +421,13 @@ footer .seg button{padding:6px 12px;font-size:12px}
   <div class="wrap">
     <div class="center rv">
       <p class="eyebrow">Selected work</p>
-      <h2>Three reels. Press play.</h2>
-      <p class="lede">Trailers, TVCs, shorts and a restoration, across post production, creative direction and cinematography.</p>
+      <h2>Features first. Then the campaigns.</h2>
+      <p class="lede">Trailers and a restoration from the studio years, the brand films and fashion work, and the frames I shot myself.</p>
     </div>
     <div class="work-tools rv d1">
       <div class="seg" role="tablist" aria-label="Work reels">
-        <button class="tab" role="tab" id="tab-post" aria-selected="true" aria-controls="reel-grid" data-reel="post">Post production<b>12</b></button>
-        <button class="tab" role="tab" id="tab-cd" aria-selected="false" aria-controls="reel-grid" data-reel="cd" tabindex="-1">Creative direction<b>12</b></button>
+        <button class="tab" role="tab" id="tab-features" aria-selected="true" aria-controls="reel-grid" data-reel="features">Features &amp; series<b>12</b></button>
+        <button class="tab" role="tab" id="tab-ads" aria-selected="false" aria-controls="reel-grid" data-reel="ads" tabindex="-1">Ads &amp; campaigns<b>11</b></button>
         <button class="tab" role="tab" id="tab-dop" aria-selected="false" aria-controls="reel-grid" data-reel="dop" tabindex="-1">Cinematography<b>3</b></button>
       </div>
       <span class="kbd"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> to switch</span>
@@ -631,38 +635,37 @@ footer .seg button{padding:6px 12px;font-size:12px}
 <script>
 (function(){
   var REELS = {
-    post: {
-      note: "Head of Post Production at Zee Studios (2019–24) and Ramesh Deo Production, plus early work as AD and post supervisor.",
+    features: {
+      note: "Feature films, series and shorts. Head of Post Production at Zee Studios (2019–24), plus early work as AD and post supervisor.",
+      items: [
+        {t:"Berlin", k:"Trailer", s:"Official Trailer · Head of Post, Zee Studios", yt:"IVfHV8gTH0Q", d:"02:31"},
+        {t:"#Haddi", k:"Trailer", s:"Official Trailer · Head of Post, Zee Studios", yt:"SRhDjptowzE", d:"02:26"},
+        {t:"Hotel Mumbai", k:"Trailer", s:"Trailer · Editorial Department", yt:"58svRJKTx_0", d:"02:24"},
+        {t:"14 Phere", k:"Trailer", s:"Official Trailer · Head of Post, Zee Studios", yt:"N7leKlYUVqQ", d:"02:37"},
+        {t:"Rautu Ka Raaz", k:"Trailer", s:"Trailer · Head of Post, Zee Studios", yt:"G9q2qtyIJ00", d:"02:42"},
+        {t:"Rocket Gang", k:"Trailer", s:"Trailer · Head of Post, Zee Studios", yt:"kqp2kUkXpCs", d:"02:20"},
+        {t:"Aafat-E-Ishq", k:"Trailer", s:"Trailer · Editorial Department", yt:"5tUXwBER7zg", d:"02:11"},
+        {t:"Blurr", k:"Trailer", s:"Official · Zee Studios", vm:"931689666", d:"01:00", approx:1},
+        {t:"Suraj Pe Mangal Bhari", k:"Feature", s:"Feature · Post & Unit Production Manager", yt:"JxVENjUzYbU", d:"02:13:44"},
+        {t:"Gadar: Ek Prem Katha", k:"Restoration", s:"4K restoration for the 2023 re-release", yt:"JADZLy5HEPo", d:"02:22"},
+        {t:"Azaad", k:"Short", s:"Short film · AD & Post Supervisor", yt:"dXbBHFPdBZc", d:"24:30"},
+        {t:"Mausam Hai", k:"Short", s:"Short · Creative direction", vm:"240282832", d:"19:03", approx:1}
+      ]
+    },
+    ads: {
+      note: "TVCs, brand films, live events and fashion films: directed, produced, edited or post-produced.",
       items: [
         {t:"Play Rummy", k:"TVC", s:"Rummy.com TVC · Post Producer, Ramesh Deo Production", yt:"pOZEr86oXPI", d:"00:41"},
         {t:"Shriram Finance", k:"TVC", s:"TVC · Post Producer, Ramesh Deo Production", yt:"nmd6jpmORPs", d:"01:30"},
-        {t:"Rautu Ka Raaz", k:"Trailer", s:"Trailer · Head of Post, Zee Studios", yt:"G9q2qtyIJ00", d:"02:42"},
-        {t:"Hotel Mumbai", k:"Trailer", s:"Trailer · Editorial Department", yt:"58svRJKTx_0", d:"02:24"},
-        {t:"14 Phere", k:"Trailer", s:"Official Trailer · Head of Post, Zee Studios", yt:"N7leKlYUVqQ", d:"02:37"},
-        {t:"#Haddi", k:"Trailer", s:"Official Trailer · Head of Post, Zee Studios", yt:"SRhDjptowzE", d:"02:26"},
-        {t:"Berlin", k:"Trailer", s:"Official Trailer · Head of Post, Zee Studios", yt:"IVfHV8gTH0Q", d:"02:31"},
-        {t:"Suraj Pe Mangal Bhari", k:"Feature", s:"Feature · Post & Unit Production Manager", yt:"JxVENjUzYbU", d:"02:13:44"},
-        {t:"Azaad", k:"Short", s:"Short film · AD & Post Supervisor", yt:"dXbBHFPdBZc", d:"24:30"},
-        {t:"Rocket Gang", k:"Trailer", s:"Trailer · Head of Post, Zee Studios", yt:"kqp2kUkXpCs", d:"02:20"},
-        {t:"Aafat-E-Ishq", k:"Trailer", s:"Trailer · Editorial Department", yt:"5tUXwBER7zg", d:"02:11"},
-        {t:"Gadar: Ek Prem Katha", k:"Restoration", s:"4K restoration for the 2023 re-release", yt:"JADZLy5HEPo", d:"02:22"}
-      ]
-    },
-    cd: {
-      note: "Direction, editing and creative production for brands, fashion titles and campaign films.",
-      items: [
         {t:"Broadway TVC", k:"TVC", s:"Director & Producer", vm:"931682811", d:"00:20"},
         {t:"Big Bazaar", k:"Campaign", s:"Campaign film · Essel Vision", vm:"931681600", d:"01:50", approx:1},
-        {t:"ELLE × Shraddha Kapoor", k:"Fashion", s:"Fashion film · Editor", vm:"931683880", d:"00:41"},
-        {t:"From Vizag Across", k:"Campaign", s:"Creative direction", vm:"931686979", d:"01:00", approx:1},
-        {t:"Blurr", k:"Trailer", s:"Official · Zee Studios", vm:"931689666", d:"01:00", approx:1},
-        {t:"ELLE India", k:"Fashion", s:"Fashion film · Editor", vm:"931685991", d:"00:49", approx:1},
-        {t:"ELLE × Nayanthara", k:"Fashion", s:"Fashion film · Editor", vm:"931685730", d:"00:45"},
-        {t:"Mausam Hai", k:"Short", s:"Short · Creative direction", vm:"240282832", d:"19:03", approx:1},
-        {t:"Ascent · Red Bull TV", k:"Documentary", s:"Documentary · Cinematography & post", vm:"369532510", d:"12:37"},
         {t:"Big Bazaar Live", k:"Campaign", s:"24-hour Facebook Live event · Essel Vision", vm:"272337754", d:"01:31"},
-        {t:"Beauty With A Purpose 2017", k:"Campaign", s:"Manushi Chhillar · Editor, Times Group", vm:"271611241", d:""},
-        {t:"Gadar: Ek Prem Katha", k:"Promo", s:"Re-release promo", yt:"qCVsliRfse8", d:"00:55"}
+        {t:"From Vizag Across", k:"Campaign", s:"Creative direction", vm:"931686979", d:"01:00", approx:1},
+        {t:"Gadar: Ek Prem Katha", k:"Promo", s:"Re-release promo", yt:"qCVsliRfse8", d:"00:55"},
+        {t:"ELLE × Shraddha Kapoor", k:"Fashion", s:"Fashion film · Editor", vm:"931683880", d:"00:41"},
+        {t:"ELLE × Nayanthara", k:"Fashion", s:"Fashion film · Editor", vm:"931685730", d:"00:45"},
+        {t:"ELLE India", k:"Fashion", s:"Fashion film · Editor", vm:"931685991", d:"00:49", approx:1},
+        {t:"Beauty With A Purpose 2017", k:"Campaign", s:"Manushi Chhillar · Editor, Times Group", vm:"271611241", d:""}
       ]
     },
     dop: {
@@ -674,7 +677,6 @@ footer .seg button{padding:6px 12px;font-size:12px}
       ]
     }
   };
-
   // Showreel. Set src to a local file (e.g. "media/showreel.mp4") to play it inline; otherwise the Vimeo id is used.
   var SHOWREEL = { src:"", poster:"", vm:"1098479024", t:"AI Narrative Teaser", s:"Concept · Edit · Sound design · 2025", approx:1 };
 
@@ -742,7 +744,7 @@ footer .seg button{padding:6px 12px;font-size:12px}
       if (e.key === "ArrowRight") j = (i+1)%n; else if (e.key === "ArrowLeft") j = (i-1+n)%n; else if (e.key === "Home") j = 0; else if (e.key === "End") j = n-1;
       if (j >= 0){ e.preventDefault(); select(tabs[j].getAttribute("data-reel"), true); } });
   });
-  var start = "post"; try { var saved = localStorage.getItem("reel"); if (saved && REELS[saved]) start = saved; } catch(e){}
+  var start = "features"; try { var saved = localStorage.getItem("reel"); if (saved && REELS[saved]) start = saved; } catch(e){}
   select(start);
 
   // ---------- Lightbox ----------
@@ -775,7 +777,7 @@ footer .seg button{padding:6px 12px;font-size:12px}
   }
   document.addEventListener("keydown", function(e){
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.metaKey || e.ctrlKey || e.altKey) return;
-    var map = {"1":"post","2":"cd","3":"dop"}; if (map[e.key]){ select(map[e.key]); document.getElementById("work").scrollIntoView({behavior: reduce ? "auto" : "smooth"}); }
+    var map = {"1":"features","2":"ads","3":"dop"}; if (map[e.key]){ select(map[e.key]); document.getElementById("work").scrollIntoView({behavior: reduce ? "auto" : "smooth"}); }
   });
 
   // ---------- Reveal on scroll ----------
@@ -864,7 +866,7 @@ footer .seg button{padding:6px 12px;font-size:12px}
 
   // ---------- Credits → reel ----------
   function findReel(title){
-    var keys = ["post","cd","dop"], tl = title.toLowerCase();
+    var keys = ["features","ads","dop"], tl = title.toLowerCase();
     for (var k=0;k<keys.length;k++){ var items = REELS[keys[k]].items; for (var i=0;i<items.length;i++){ var t = items[i].t.toLowerCase(); if (t === tl || t.indexOf(tl) === 0 || tl.indexOf(t) === 0) return {key:keys[k], i:i}; } }
     return null;
   }
