@@ -1,0 +1,6 @@
+# Static portfolio project deploys from the repo root: ship only the site itself.
+book-my-friend
+deal-finder
+portfolio
+.github
+README.md
