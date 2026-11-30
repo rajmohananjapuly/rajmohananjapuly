@@ -1,0 +1,21 @@
+name: Portfolio CI
+on:
+  push: { paths: ["portfolio/**", ".github/workflows/portfolio-ci.yml"] }
+  pull_request: { paths: ["portfolio/**"] }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: portfolio } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: portfolio/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run db:check
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
+          NEXT_PUBLIC_SITE_URL: https://example.com
