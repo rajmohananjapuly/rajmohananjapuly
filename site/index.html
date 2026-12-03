@@ -1150,7 +1150,7 @@ body.locked{overflow:hidden}
     document.getElementById("cv-note").textContent = c.note;
     document.getElementById("cv-stats").innerHTML = (c.stats || []).map(function(s){ return "<div><b>"+esc(s[0])+"</b><span>"+esc(s[1])+"</span></div>"; }).join("");
     var img = document.getElementById("cv-img"); img.hidden = true; img.removeAttribute("src");
-    if (c.yt){ img.onerror = function(){ img.hidden = true; }; img.onload = function(){ img.hidden = false; }; img.src = "https://i.ytimg.com/vi/"+c.yt+"/maxresdefault.jpg"; }
+    if (c.yt){ var tried = false; img.onerror = function(){ if (!tried){ tried = true; img.src = "https://i.ytimg.com/vi/"+c.yt+"/hqdefault.jpg"; } else img.hidden = true; }; img.onload = function(){ img.hidden = img.naturalWidth <= 120; }; img.src = "https://i.ytimg.com/vi/"+c.yt+"/maxresdefault.jpg"; }
     else if (c.vm) oembed(c, function(j){ if (j.thumbnail_url && cvOpenId === c.id){ img.onload = function(){ img.hidden = false; }; img.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); } });
     var act = document.getElementById("cv-actions"), watch = c.yt ? "https://www.youtube.com/watch?v="+c.yt : c.vm ? "https://vimeo.com/"+c.vm : "";
     act.innerHTML = watch ? '<a class="pill" id="cv-play" href="'+watch+'" target="_blank" rel="noopener">'+playSvg.replace('aria-hidden="true"','class="solid" aria-hidden="true"')+(c.vm ? 'Watch the film' : 'Watch the trailer')+'</a>' : '<a class="pill" href="#contact" id="cv-contact">Start a project like this</a>';
