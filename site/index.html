@@ -807,7 +807,10 @@ body.locked{overflow:hidden}
   function pad(n){return (n<10?"0":"")+n;}
   function watchUrl(it){return it.yt ? "https://www.youtube.com/watch?v="+it.yt : "https://vimeo.com/"+it.vm;}
   function embedUrl(it){return it.yt ? "https://www.youtube-nocookie.com/embed/"+it.yt+"?autoplay=1&rel=0" : "https://player.vimeo.com/video/"+it.vm+"?autoplay=1";}
-  function thumbUrl(it){return it.yt ? "https://i.ytimg.com/vi/"+it.yt+"/hqdefault.jpg" : "";}
+  // Thumbnails are saved with the site (media/thumbs), so they show even where YouTube and Vimeo images are blocked.
+  var LOCAL_THUMBS = "vm-240282832,vm-271611241,vm-272337754,vm-369532510,vm-931681600,vm-931682811,vm-931683880,vm-931685730,vm-931685991,vm-931686979,vm-931689666,yt-58svRJKTx_0,yt-5tUXwBER7zg,yt-G9q2qtyIJ00,yt-IVfHV8gTH0Q,yt-JADZLy5HEPo,yt-JxVENjUzYbU,yt-N7leKlYUVqQ,yt-SRhDjptowzE,yt-Y6MitaG3_v8,yt-dXbBHFPdBZc,yt-kqp2kUkXpCs,yt-nmd6jpmORPs,yt-qCVsliRfse8".split(",");
+  function localThumb(it){ var k = it.yt ? "yt-"+it.yt : it.vm ? "vm-"+it.vm : ""; return k && LOCAL_THUMBS.indexOf(k) >= 0 ? "media/thumbs/"+k+".jpg" : ""; }
+  function thumbUrl(it){ return localThumb(it) || (it.yt ? "https://i.ytimg.com/vi/"+it.yt+"/hqdefault.jpg" : ""); }
   function oembed(it, cb){
     if (!EMBED || !window.fetch || !it.vm) return;
     fetch("https://vimeo.com/api/oembed.json?url=https%3A%2F%2Fvimeo.com%2F"+it.vm+"&width=1280").then(function(r){return r.ok ? r.json() : null;}).then(function(j){ if (j) cb(j); }).catch(function(){});
@@ -837,7 +840,7 @@ body.locked{overflow:hidden}
     }).join("");
     if (EMBED) Array.prototype.forEach.call(grid.querySelectorAll(".card"), function(card){
       var it = reel.items[+card.getAttribute("data-i")]; if (!it.vm) return;
-      oembed(it, function(j){ var img = card.querySelector(".vm-thumb"); if (img && j.thumbnail_url){ img.src = j.thumbnail_url; img.hidden = false; } if (it.approx && j.title){ var h = card.querySelector(".card-title"); if (h) h.textContent = j.title; } });
+      oembed(it, function(j){ var img = card.querySelector(".vm-thumb"); if (img && img.hidden && j.thumbnail_url){ img.src = j.thumbnail_url; img.hidden = false; } if (it.approx && j.title){ var h = card.querySelector(".card-title"); if (h) h.textContent = j.title; } });
     });
   }
   function select(key, focus){
@@ -925,9 +928,10 @@ body.locked{overflow:hidden}
 
   if (cover){
     document.getElementById("player-title").textContent = SHOWREEL.t; document.getElementById("player-sub").textContent = SHOWREEL.s;
+    if (!SHOWREEL.poster) SHOWREEL.poster = localThumb(SHOWREEL);
     if (SHOWREEL.poster){ posterImg.src = SHOWREEL.poster; posterImg.hidden = false; }
     if (SHOWREEL.src){ reelVideo.src = SHOWREEL.src; if (SHOWREEL.poster) reelVideo.poster = SHOWREEL.poster; }
-    else oembed(SHOWREEL, function(j){ if (j.thumbnail_url){ posterImg.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); posterImg.hidden = false; } if (SHOWREEL.approx && j.title) document.getElementById("player-title").textContent = j.title; });
+    else oembed(SHOWREEL, function(j){ if (j.thumbnail_url && posterImg.hidden){ posterImg.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); posterImg.hidden = false; } if (SHOWREEL.approx && j.title) document.getElementById("player-title").textContent = j.title; });
     var playReel = function(){
       if (SHOWREEL.src){ cover.classList.add("hidden"); reelVideo.hidden = false; var pr = reelVideo.play(); if (pr && pr.catch) pr.catch(function(){}); }
       else if (EMBED && LB_OK){ openSingle(SHOWREEL); }
@@ -946,7 +950,7 @@ body.locked{overflow:hidden}
       if (it.kind === "end") return '<div class="panel end"><h3>Have a brief that needs a generative pipeline?</h3><a class="pill" href="#contact">Build a brief</a></div>';
       var vis = "";
       if (it.kind === "video") vis = '<img src="'+esc(it.poster)+'" alt="" loading="lazy"><video muted loop playsinline preload="none" src="'+esc(it.prev)+'" aria-hidden="true"></video><span class="play">'+playSvg+'</span><span class="dur">'+esc(it.d)+'</span>';
-      else if (it.kind === "vimeo") vis = '<div class="plate2"><span class="k">Vimeo · '+esc(it.meta[1])+'</span><span class="big">'+esc(it.t)+'</span></div><img class="vm-thumb" alt="" hidden><span class="play">'+playSvg+'</span>';
+      else if (it.kind === "vimeo") vis = '<div class="plate2"><span class="k">Vimeo · '+esc(it.meta[1])+'</span><span class="big">'+esc(it.t)+'</span></div><img class="vm-thumb" alt=""'+(localThumb(it) ? ' src="'+localThumb(it)+'" loading="lazy"' : ' hidden')+'><span class="play">'+playSvg+'</span>';
       else if (it.kind === "boards") vis = '<div class="boards"><i data-n="SH 01"></i><i data-n="SH 02"></i><i data-n="SH 03"></i><i data-n="SH 04"></i><i data-n="SH 05"></i><i data-n="SH 06"></i></div>';
       else if (it.kind === "stat") vis = '<div class="plate2'+(i%2?" cool":"")+'"><span class="k">'+esc(it.k)+'</span><span class="stat">'+esc(it.stat)+'</span></div>';
       var cls = "panel" + (it.kind === "stat" || it.kind === "boards" ? " narrow" : "");
@@ -954,7 +958,7 @@ body.locked{overflow:hidden}
         + '<div class="cap"><h3>'+esc(it.t)+'</h3><p>'+esc(it.s)+'</p>'+(it.link ? '<a class="link" href="'+esc(it.link)+'">Read the case</a>' : '')+'<div class="meta"><span>'+esc(it.meta[0])+'</span><span class="ai">'+esc(it.meta[1])+'</span></div></div></article>';
     }).join("");
     AI.forEach(function(it, i){ if (it.kind !== "vimeo") return; oembed(it, function(j){ var art = aiTrack.querySelector('[data-i="'+i+'"]'); if (!art) return;
-      var img = art.querySelector(".vm-thumb"); if (img && j.thumbnail_url){ img.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); img.hidden = false; }
+      var img = art.querySelector(".vm-thumb"); if (img && img.hidden && j.thumbnail_url){ img.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); img.hidden = false; }
       if (it.approx && j.title){ art.querySelector(".cap h3").textContent = j.title; var big = art.querySelector(".big"); if (big) big.textContent = j.title; } }); });
     function openAI(art){ var it = AI[+art.getAttribute("data-i")];
       if (it.kind === "video") openSingle(it); else if (it.kind === "vimeo"){ if (EMBED && LB_OK) openSingle(it); else window.open("https://vimeo.com/"+it.vm, "_blank", "noopener"); } }
@@ -1208,14 +1212,14 @@ body.locked{overflow:hidden}
       stats:[["20+","campaigns produced"],["38%","profit margin on annual revenue"]] }
   ];
   var caseGrid = document.getElementById("case-grid"), cv = document.getElementById("case-view");
-  function caseThumb(c){ return c.yt ? "https://i.ytimg.com/vi/"+c.yt+"/hqdefault.jpg" : ""; }
+  function caseThumb(c){ return thumbUrl(c); }
   if (caseGrid){
     caseGrid.innerHTML = CASES.map(function(c, i){
       return '<li class="rv'+(i%3 ? " d"+(i%3) : "")+'"><a class="case-card" href="#case-'+c.id+'" data-case="'+c.id+'"><span class="bg"></span>'+(c.fresh ? '<span class="new">New</span>' : '')
         + (caseThumb(c) ? '<img src="'+caseThumb(c)+'" alt="" loading="lazy" onerror="this.remove()">' : '<img class="vm-thumb" alt="" hidden>')
         + '<span class="in"><span class="k">'+esc(c.kind)+'</span><h3>'+esc(c.t)+'</h3><p>'+esc(c.lede)+'</p><span class="go">Read the case</span></span></a></li>';
     }).join("");
-    CASES.forEach(function(c){ if (!c.vm) return; oembed(c, function(j){ var img = caseGrid.querySelector('[data-case="'+c.id+'"] .vm-thumb'); if (img && j.thumbnail_url){ img.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); img.hidden = false; } }); });
+    CASES.forEach(function(c){ if (!c.vm || localThumb(c)) return; oembed(c, function(j){ var img = caseGrid.querySelector('[data-case="'+c.id+'"] .vm-thumb'); if (img && j.thumbnail_url){ img.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); img.hidden = false; } }); });
   }
   var lastFocus = null, cvOpenId = null;
   function renderCase(id){
@@ -1230,7 +1234,8 @@ body.locked{overflow:hidden}
     document.getElementById("cv-note").textContent = c.note;
     document.getElementById("cv-stats").innerHTML = (c.stats || []).map(function(s){ return "<div><b>"+esc(s[0])+"</b><span>"+esc(s[1])+"</span></div>"; }).join("");
     var img = document.getElementById("cv-img"); img.hidden = true; img.removeAttribute("src");
-    if (c.yt){ var tried = false; img.onerror = function(){ if (!tried){ tried = true; img.src = "https://i.ytimg.com/vi/"+c.yt+"/hqdefault.jpg"; } else img.hidden = true; }; img.onload = function(){ img.hidden = img.naturalWidth <= 120; }; img.src = "https://i.ytimg.com/vi/"+c.yt+"/maxresdefault.jpg"; }
+    if (localThumb(c)){ img.onload = function(){ img.hidden = false; }; img.onerror = function(){ img.hidden = true; }; img.src = localThumb(c); }
+    else if (c.yt){ var tried = false; img.onerror = function(){ if (!tried){ tried = true; img.src = "https://i.ytimg.com/vi/"+c.yt+"/hqdefault.jpg"; } else img.hidden = true; }; img.onload = function(){ img.hidden = img.naturalWidth <= 120; }; img.src = "https://i.ytimg.com/vi/"+c.yt+"/maxresdefault.jpg"; }
     else if (c.vm) oembed(c, function(j){ if (j.thumbnail_url && cvOpenId === c.id){ img.onload = function(){ img.hidden = false; }; img.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); } });
     var act = document.getElementById("cv-actions"), watch = c.yt ? "https://www.youtube.com/watch?v="+c.yt : c.vm ? "https://vimeo.com/"+c.vm : "";
     act.innerHTML = watch ? '<a class="pill" id="cv-play" href="'+watch+'" target="_blank" rel="noopener">'+playSvg.replace('aria-hidden="true"','class="solid" aria-hidden="true"')+(c.vm ? 'Watch the film' : 'Watch the trailer')+'</a>' : '<a class="pill" href="#contact" id="cv-contact">Start a project like this</a>';
