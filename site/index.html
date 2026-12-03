@@ -105,6 +105,14 @@ h2.split.go .w{opacity:1;transform:none;filter:none}
 .act-bar.show{transform:none;visibility:visible;transition:transform .5s var(--ease),visibility 0s}
 @media (max-width:700px){.act-bar{display:flex}}
 @media (prefers-reduced-motion: reduce){.act-bar{transition:none}}
+/* ---------- glass: surfaces let the tesseract and the light behind them through ---------- */
+:root{--glass:color-mix(in srgb,var(--card) 54%,transparent);--glass-line:color-mix(in srgb,var(--fg) 10%,transparent)}
+.tile:not(.dark),.card,.panel,.timeline > li,.dept li,.pipeline,.contact-list li,.brief,.clip,.scrub{background:var(--glass);border:1px solid var(--glass-line)}
+.tile.dark{background:linear-gradient(140deg,rgba(33,25,13,.72),rgba(15,21,23,.6))}
+/* frosting is kept to the few large surfaces: blurring every card costs scroll speed */
+.card,.panel,.timeline > li{background:color-mix(in srgb,var(--card) 66%,transparent)}
+@media (min-width:900px){.tile,.pipeline,.brief{-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%)}}
+@media (max-width:899px){:root{--glass:color-mix(in srgb,var(--card) 74%,transparent)}}
 /* ---------- the tesseract follows the page ---------- */
 #cube-fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 @media (min-width:900px){.fx .band{background:color-mix(in srgb,var(--bg-2) 70%,transparent)}}
@@ -878,7 +886,7 @@ body.locked{overflow:hidden}
     }
   };
   // Showreel. Set src to a local file (e.g. "media/showreel.mp4") to play it inline; otherwise the Vimeo id is used.
-  var SHOWREEL = { src:"", poster:"", vm:"1098479024", t:"AI Narrative Teaser", s:"Concept · Edit · Sound design · 2025", approx:1 };
+  var SHOWREEL = { src:"", poster:"", priv:1, vm:"1098479024", t:"AI Narrative Teaser", s:"Concept · Edit · Sound design · 2025", approx:1 };
 
   // AI Lab panels. Local files live in media/ai/.
   var AI = [
@@ -895,6 +903,11 @@ body.locked{overflow:hidden}
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var fine = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
   var docEl = document.documentElement;
+  // Theme colours, read once and again only when the theme changes (reading styles every frame is costly).
+  var PAL = { g1:"#f2a93b", signal:"#62c7d9", light:false };
+  function readPal(){ var cs = getComputedStyle(docEl); PAL.g1 = cs.getPropertyValue("--g1").trim() || "#f2a93b"; PAL.signal = cs.getPropertyValue("--signal").trim() || "#62c7d9"; PAL.light = docEl.getAttribute("data-theme") === "light"; }
+  readPal();
+  if (window.MutationObserver) new MutationObserver(readPal).observe(docEl, { attributes:true, attributeFilter:["data-theme"] });
   if (!reduce) docEl.classList.add("fx");
   var grid = document.getElementById("reel-grid"), note = document.getElementById("reel-note");
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
@@ -906,10 +919,10 @@ body.locked{overflow:hidden}
   function embedUrl(it){return it.yt ? "https://www.youtube-nocookie.com/embed/"+it.yt+"?autoplay=1&rel=0" : "https://player.vimeo.com/video/"+it.vm+"?autoplay=1";}
   // Thumbnails are saved with the site (media/thumbs), so they show even where YouTube and Vimeo images are blocked.
   var LOCAL_THUMBS = "vm-240282832,vm-271611241,vm-272337754,vm-369532510,vm-931681600,vm-931682811,vm-931683880,vm-931685730,vm-931685991,vm-931686979,vm-931689666,yt-58svRJKTx_0,yt-5tUXwBER7zg,yt-G9q2qtyIJ00,yt-IVfHV8gTH0Q,yt-JADZLy5HEPo,yt-JxVENjUzYbU,yt-N7leKlYUVqQ,yt-SRhDjptowzE,yt-Y6MitaG3_v8,yt-dXbBHFPdBZc,yt-kqp2kUkXpCs,yt-nmd6jpmORPs,yt-qCVsliRfse8,yt-SPq0pnJIz-E".split(",");
-  function localThumb(it){ var k = it.yt ? "yt-"+it.yt : it.vm ? "vm-"+it.vm : ""; return k && LOCAL_THUMBS.indexOf(k) >= 0 ? "media/thumbs/"+k+".jpg" : ""; }
+  function localThumb(it){ var k = it.yt ? "yt-"+it.yt : it.vm ? "vm-"+it.vm : ""; return k && LOCAL_THUMBS.indexOf(k) >= 0 ? "media/thumbs/"+k+".webp" : ""; }
   function thumbUrl(it){ return localThumb(it) || (it.yt ? "https://i.ytimg.com/vi/"+it.yt+"/hqdefault.jpg" : ""); }
   function oembed(it, cb){
-    if (!EMBED || !window.fetch || !it.vm) return;
+    if (!EMBED || !window.fetch || !it.vm || it.priv) return;
     fetch("https://vimeo.com/api/oembed.json?url=https%3A%2F%2Fvimeo.com%2F"+it.vm+"&width=1280").then(function(r){return r.ok ? r.json() : null;}).then(function(j){ if (j) cb(j); }).catch(function(){});
   }
   var playSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>';
@@ -930,7 +943,7 @@ body.locked{overflow:hidden}
       var thumb = thumbUrl(it);
       return '<li><a class="card" href="'+watchUrl(it)+'" target="_blank" rel="noopener" data-i="'+i+'" aria-label="Play '+esc(it.t)+'">'
         + '<div class="thumb"><div class="plate"><span>'+esc(it.t)+'</span></div>'
-        + (thumb ? '<img src="'+thumb+'" alt="" loading="lazy" onerror="this.remove()">' : '<img class="vm-thumb" data-vm="'+it.vm+'" alt="" hidden>')
+        + (thumb ? '<img src="'+thumb+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '<img class="vm-thumb" data-vm="'+it.vm+'" alt="" hidden>')
         + '<span class="play">'+playSvg+'</span>' + (it.d ? '<span class="dur">'+esc(it.d)+'</span>' : '') + '</div>'
         + '<div class="card-body"><h3 class="card-title">'+esc(it.t)+'</h3><p>'+esc(it.s)+'</p>'
         + '<div class="meta"><span>'+esc(it.k)+'</span><span>'+(it.yt?"YouTube":"Vimeo")+'</span></div></div></a></li>';
@@ -1251,7 +1264,7 @@ body.locked{overflow:hidden}
     var E = []; for (var a = 0; a < 16; a++) for (var b = a+1; b < 16; b++){ var d = 0; for (var k = 0; k < 4; k++) if (V[a][k] !== V[b][k]) d++; if (d === 1) E.push([a,b]); }
     var st = { px:0, py:0, tx:0, ty:0, boost:0, phase:2.4, light:1, running:true, last:performance.now() };
     function size(){ var r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.max(1, Math.round(W*dpr)); cv.height = Math.max(1, Math.round(H*dpr)); ctx.setTransform(dpr,0,0,dpr,0,0); }
-    function col(name){ return getComputedStyle(docEl).getPropertyValue(name).trim() || "#f2a93b"; }
+    function col(name){ return name === "--signal" ? PAL.signal : PAL.g1; }
     function draw(){
       var t = st.phase, A = t*0.32, B = t*0.21, C = t*0.13;
       var ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B), cc = Math.cos(C + st.px*0.6), sc = Math.sin(C + st.px*0.6), cp = Math.cos(st.py*0.5), sp = Math.sin(st.py*0.5);
@@ -1310,7 +1323,7 @@ body.locked{overflow:hidden}
     function smooth(a, b, x){ x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }
     // The hypercube looks the same after a quarter turn in any plane, so wrap each angle into [-pi/4, pi/4] and let it settle to 0.
     function wrapQ(t){ var q = Math.PI / 2, m = ((t % q) + q) % q; return m > q / 2 ? m - q : m; }
-    function col(name){ return getComputedStyle(docEl).getPropertyValue(name).trim() || "#f2a93b"; }
+    function col(name){ return name === "--signal" ? PAL.signal : PAL.g1; }
     function size(){
       W = window.innerWidth; H = window.innerHeight; wc.width = Math.round(W * dpr); wc.height = Math.round(H * dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
       // The flight ends where the showreel frame settles: pinned at the centre on wide screens, or centred in view on phones.
@@ -1393,7 +1406,7 @@ body.locked{overflow:hidden}
   (function(){
     var bc = document.getElementById("beam"), cube = document.getElementById("tesseract"), hero = document.querySelector(".hero");
     if (!bc || !bc.getContext || !cube || !hero) return;
-    var ctx = bc.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, motes = [], running = true, t0 = performance.now(), last = t0, flick = 1, dip = 0;
+    var ctx = bc.getContext("2d"), dpr = fine ? Math.min(2, window.devicePixelRatio || 1) : 1, W = 0, H = 0, motes = [], running = true, t0 = performance.now(), last = t0, flick = 1, dip = 0, skip = false;
     var cache = document.createElement("canvas"), cacheKey = "";
     function rgb(hex){ var h = (hex || "#f2a93b").replace("#",""); if (h.length === 3) h = h.replace(/./g, "$&$&"); var n = parseInt(h, 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
     function size(){
@@ -1402,8 +1415,10 @@ body.locked{overflow:hidden}
       for (var i = 0; i < n; i++) motes.push({ u: Math.random()*1.25, v: Math.random()*2-1, s: 0.25 + Math.random()*0.6, r: 0.5 + Math.random()*1.4, ph: Math.random()*6.28 });
     }
     function frame(now){
+      // The light is soft, so a phone draws it on alternate frames.
+      if (!fine && !reduce){ skip = !skip; if (skip){ if (running) requestAnimationFrame(frame); return; } }
       var dt = Math.min(0.05, (now - last) / 1000), t = (now - t0) / 1000; last = now;
-      var light = docEl.getAttribute("data-theme") === "light";
+      var light = PAL.light;
       // flicker: a slow breathing, a faster shutter shimmer, and an occasional dip like a splice passing the gate
       if (!reduce){ if (dip > 0) dip -= dt * 6; else if (Math.random() < 0.006) dip = 1;
         flick = 0.9 + 0.05*Math.sin(t*6.1) + 0.03*Math.sin(t*23.7 + 1.3) + 0.02*Math.random() - 0.14*Math.max(0, dip); }
@@ -1414,7 +1429,7 @@ body.locked{overflow:hidden}
       var dx = tx - sx, dy = ty - sy, L = Math.hypot(dx, dy) || 1, ux = dx/L, uy = dy/L, nx = -uy, ny = ux;
       var half = cr.width * 0.42, ap = 6, far = 1.3;
       function at(u, v){ var w = ap + (half - ap) * u; return [sx + ux*L*u + nx*w*v, sy + uy*L*u + ny*w*v]; }
-      var c = rgb(getComputedStyle(docEl).getPropertyValue("--g1").trim()), base = light ? 0.10 : 0.2;
+      var c = rgb(PAL.g1), base = light ? 0.10 : 0.2;
       // The blurred cone is expensive, so it is rendered once into a cached layer and only redrawn when the cube moves.
       var key = [Math.round(W), Math.round(H), Math.round(tx), Math.round(ty), Math.round(half), light, c.join()].join("|");
       if (key !== cacheKey){
@@ -1493,7 +1508,7 @@ body.locked{overflow:hidden}
   if (caseGrid){
     caseGrid.innerHTML = CASES.map(function(c, i){
       return '<li class="rv'+(i%3 ? " d"+(i%3) : "")+'"><a class="case-card" href="#case-'+c.id+'" data-case="'+c.id+'"><span class="bg"></span>'+(c.fresh ? '<span class="new">New</span>' : '')
-        + (caseThumb(c) ? '<img src="'+caseThumb(c)+'" alt="" loading="lazy" onerror="this.remove()">' : '<img class="vm-thumb" alt="" hidden>')
+        + (caseThumb(c) ? '<img src="'+caseThumb(c)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '<img class="vm-thumb" alt="" hidden>')
         + '<span class="in"><span class="k">'+esc(c.kind)+'</span><h3>'+esc(c.t)+'</h3><p>'+esc(c.lede)+'</p><span class="go">Read the case</span></span></a></li>';
     }).join("");
     CASES.forEach(function(c){ if (!c.vm || localThumb(c)) return; oembed(c, function(j){ var img = caseGrid.querySelector('[data-case="'+c.id+'"] .vm-thumb'); if (img && j.thumbnail_url){ img.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); img.hidden = false; } }); });
@@ -1564,10 +1579,11 @@ body.locked{overflow:hidden}
                 ["services",  .94,  .34,  .40,  3.0,  .44],
                 ["contact",   .50,  .44,  .80,  3.4,  .32]].filter(function(kf){ return document.getElementById(kf[0]); });
     if (!KEYS.length) return;
-    var marks = [], y0 = 0, cur = null, sy = window.scrollY, lastY = sy, boost = 0, t = 0, last = 0, on = false, idle = 0, px = 0, py = 0, tx = 0, ty = 0, box = null, colA = "", colB = "", lastMeasure = 0, lastIdx = -1;
+    var marks = [], y0 = 0, cur = null, sy = window.scrollY, lastY = sy, boost = 0, t = 0, spd = 1, last = 0, on = false, idle = 0, px = 0, py = 0, tx = 0, ty = 0, box = null, colA = "", colB = "", colG = "242,169,59", lastMeasure = 0, lastIdx = -1;
     function clamp(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
     function smooth(x){ x = clamp(x); return x * x * (3 - 2 * x); }
-    function colours(){ var cs = getComputedStyle(docEl); colA = cs.getPropertyValue("--g1").trim() || "#f2a93b"; colB = cs.getPropertyValue("--signal").trim() || "#62c7d9"; }
+    function colours(){ var cs = getComputedStyle(docEl); colA = cs.getPropertyValue("--g1").trim() || "#f2a93b"; colB = cs.getPropertyValue("--signal").trim() || "#62c7d9";
+      var m = /^#([0-9a-f]{6})$/i.exec(colA), n = m ? parseInt(m[1], 16) : 0xf2a93b; colG = (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255); }
     function size(){ W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr,0,0,dpr,0,0); box = null; measure(); colours(); }
     // The scroll position at which each section's top reaches the middle of the screen.
     function measure(){ var s0 = window.scrollY; marks = KEYS.map(function(kf){ return document.getElementById(kf[0]).getBoundingClientRect().top + s0 - H * 0.5; }); y0 = marks[0] - H * 0.5; lastMeasure = performance.now(); }
@@ -1592,7 +1608,10 @@ body.locked{overflow:hidden}
         var k4 = 2.6 / (d - w1), k3 = 3.2 / (4.2 - z3*k4*0.35), X = cx + x2*k4*k3*s, Y = cy + y2*k4*k3*s;
         P.push([X, Y, w1]); if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y1b) y1b = Y; if (Y > y2b) y2b = Y;
       }
-      var glow = cur.a * (1 + Math.min(1.2, boost * 0.3));
+      var glow = cur.a * (1 + Math.min(1.2, boost * 0.3)), R = s * 1.7;
+      var halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); halo.addColorStop(0, "rgba(" + colG + "," + Math.min(0.3, 0.2 * glow).toFixed(3) + ")"); halo.addColorStop(1, "rgba(" + colG + ",0)");
+      ctx.fillStyle = halo; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      if (cx - R < x0) x0 = cx - R; if (cx + R > x1) x1 = cx + R; if (cy - R < y1b) y1b = cy - R; if (cy + R > y2b) y2b = cy + R;
       ctx.lineWidth = 1; ctx.strokeStyle = colA;
       for (var e = 0; e < E.length; e++){ var p = P[E[e][0]], q = P[E[e][1]]; ctx.globalAlpha = Math.min(1, (0.22 + 0.5 * ((p[2] + q[2]) / 2 + 1) / 2) * glow); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); }
       ctx.fillStyle = colB;
@@ -1600,9 +1619,11 @@ body.locked{overflow:hidden}
       ctx.globalAlpha = 1; box = [x0 - 8, y1b - 8, x1 - x0 + 16, y2b - y1b + 16];
     }
     function frame(now){
-      var dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
       var y = window.scrollY, dy = Math.abs(y - lastY); lastY = y;
       if (dy > 0.5){ idle = 0; if (now - lastMeasure > 600) measure(); } else idle += dt;
+      // After a few seconds without scrolling or pointer movement the drift slows to a halt, then the loop stops.
+      spd += ((idle > 5 ? 0 : 1) - spd) * (1 - Math.exp(-dt * 2.2)); t += dt * spd;
       boost = Math.min(5, boost * Math.pow(0.9, dt * 60) + dy * 0.02);
       var k = 1 - Math.exp(-dt * 5), tg = target(y);
       if (tg.i !== lastIdx){ if (lastIdx >= 0) boost = Math.min(5, boost + 1.6); lastIdx = tg.i; }
@@ -1612,7 +1633,7 @@ body.locked{overflow:hidden}
       px += (tx - px) * 0.06; py += (ty - py) * 0.06;
       odd = !odd; if (fine || odd) draw();
       // Off screen, or resting on a phone, there is nothing to animate: stop until the next scroll.
-      var rest = (tg.a < 0.01 && cur.a < 0.01) || (!fine && idle > 1.5) || document.hidden;
+      var rest = (tg.a < 0.01 && cur.a < 0.01) || idle > (fine ? 8 : 1.5) || document.hidden;
       if (rest) on = false; else requestAnimationFrame(frame);
     }
     function kick(){ if (on) return; on = true; idle = 0; last = performance.now(); lastY = window.scrollY; requestAnimationFrame(frame); }
@@ -1621,7 +1642,7 @@ body.locked{overflow:hidden}
     window.addEventListener("resize", function(){ size(); kick(); });
     window.addEventListener("load", function(){ measure(); kick(); });
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) kick(); });
-    if (fine) window.addEventListener("pointermove", function(e){ tx = e.clientX / W * 2 - 1; ty = e.clientY / H * 2 - 1; }, {passive:true});
+    if (fine) window.addEventListener("pointermove", function(e){ tx = e.clientX / W * 2 - 1; ty = e.clientY / H * 2 - 1; idle = 0; kick(); }, {passive:true});
     if (window.MutationObserver) new MutationObserver(function(){ colours(); kick(); }).observe(docEl, { attributes:true, attributeFilter:["data-theme"] });
     kick();
   })();
