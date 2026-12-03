@@ -346,9 +346,14 @@ footer .seg button{padding:6px 12px;font-size:12px}
 .cases{border-top:1px solid var(--line)}
 .case-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:40px;list-style:none;padding:0}
 .case-grid li{grid-column:span 2;min-width:0}
-.case-grid li:nth-child(1),.case-grid li:nth-child(2){grid-column:span 3}
-@media (max-width:900px){.case-grid li,.case-grid li:nth-child(1),.case-grid li:nth-child(2){grid-column:span 3}}
-@media (max-width:560px){.case-grid li,.case-grid li:nth-child(1),.case-grid li:nth-child(2){grid-column:span 6}}
+.case-grid li:nth-child(2),.case-grid li:nth-child(3){grid-column:span 3}
+.case-grid li:nth-child(1){grid-column:span 6}
+.case-grid li:nth-child(1) .case-card{min-height:clamp(320px,40vw,500px)}
+.case-grid li:nth-child(1) .case-card h3{font-size:clamp(30px,4.4vw,60px)}
+.case-grid li:nth-child(1) .case-card p{max-width:60ch;font-size:16px}
+.case-card .new{position:absolute;top:18px;left:20px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+@media (max-width:900px){.case-grid li,.case-grid li:nth-child(2),.case-grid li:nth-child(3){grid-column:span 3}.case-grid li:nth-child(1),.case-grid li:last-child{grid-column:span 6}}
+@media (max-width:560px){.case-grid li,.case-grid li:nth-child(2),.case-grid li:nth-child(3),.case-grid li:last-child{grid-column:span 6}}
 .case-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(260px,30vw,380px);border-radius:var(--r);overflow:hidden;background:var(--card);isolation:isolate;box-shadow:var(--shadow);transition:transform .7s var(--ease)}
 .case-card:hover{transform:translateY(-4px)}
 .case-card .bg{position:absolute;inset:0;z-index:-2;background:radial-gradient(90% 80% at 10% 0%,color-mix(in srgb,var(--g1) 34%,transparent),transparent 60%),radial-gradient(80% 80% at 100% 100%,color-mix(in srgb,var(--g3) 26%,transparent),transparent 60%),#121214}
@@ -508,7 +513,7 @@ body.locked{overflow:hidden}
   <div class="wrap">
     <div class="center rv">
       <p class="eyebrow">Case studies</p>
-      <h2>Five projects, up close.</h2>
+      <h2>Six projects, up close.</h2>
       <p class="lede">What the job actually was: the role, the scope, and how each one reached the screen.</p>
     </div>
     <ul class="case-grid" id="case-grid"></ul>
@@ -582,6 +587,7 @@ body.locked{overflow:hidden}
     <ol class="timeline">
       <li class="rv"><div class="when"><b>Apr 2025 → Present</b>Mumbai</div><div class="role"><h3>Senior Producer <span class="tag-ai">AI workflows</span></h3><div class="org">Creativeland Productions</div><ul>
         <li>End-to-end production for 20+ campaigns: Pizza Hut, Uniqlo, Tata Tea, India Gate, Gala, AMNS Optigal, Godrej Appliances, ITC, Kotak Mahindra Bank.</li>
+        <li>AI brand films for L&amp;T Realty, &ldquo;Emotions Meet Engineering&rdquo; (2026): storyboard, prompt system, and an 83-second film with a square cut for social.</li>
         <li>Profit margin above 38% on current annual revenue.</li>
         <li>Owns every phase: pre-production and budgeting, on-set execution, post and delivery.</li>
         <li>Brought AI pre-visualisation and storyboarding into the pipeline, cutting pre-production time.</li></ul></div></li>
@@ -781,6 +787,7 @@ body.locked{overflow:hidden}
 
   // AI Lab panels. Local files live in media/ai/.
   var AI = [
+    {kind:"stat", stat:"83 s", k:"L&T Realty · 2026", t:"Emotions Meet Engineering", s:"An AI brand film for L&T Realty: storyboarded shot by shot, then assembled from 57 AI-generated shots into an 83-second film and a 35-second square cut.", meta:["2026 · Creativeland","AI brand film"], link:"#case-lt-realty"},
     {kind:"vimeo", vm:"1098479024", t:"AI Narrative Teaser", s:"An AI-driven narrative teaser on surveillance, identity and consciousness. Concept, edit and sound design, with a traditional editing sensibility applied to generative footage.", meta:["2025 · Vimeo","Concept · Edit · Sound"], approx:1},
     {kind:"video", src:"media/ai/kotak-bkc.mp4", prev:"media/ai/kotak-bkc-preview.mp4", poster:"media/ai/kotak-bkc.jpg", d:"00:38", t:"Kotak · BKC Metro", s:"A fully AI-generated brand film for Kotak Mahindra Bank's BKC metro station takeover: commuters, platforms and city light, produced end to end.", meta:["2025 · Creativeland","Producer · AI film"]},
     {kind:"boards", t:"Sony ULT · AI storyboards", s:"Shot-by-shot boards generated and iterated in hours for the Sony ULT TVC with Good Films Only, so the agency signed off on the look before the crew was booked.", meta:["2025 · Good Films Only","AI storyboarding"]},
@@ -944,7 +951,7 @@ body.locked{overflow:hidden}
       else if (it.kind === "stat") vis = '<div class="plate2'+(i%2?" cool":"")+'"><span class="k">'+esc(it.k)+'</span><span class="stat">'+esc(it.stat)+'</span></div>';
       var cls = "panel" + (it.kind === "stat" || it.kind === "boards" ? " narrow" : "");
       return '<article class="'+cls+'" data-i="'+i+'"><div class="vis" '+(it.kind==="video"||it.kind==="vimeo" ? 'role="button" tabindex="0" aria-label="Play '+esc(it.t)+'"' : '')+'>'+vis+'</div>'
-        + '<div class="cap"><h3>'+esc(it.t)+'</h3><p>'+esc(it.s)+'</p><div class="meta"><span>'+esc(it.meta[0])+'</span><span class="ai">'+esc(it.meta[1])+'</span></div></div></article>';
+        + '<div class="cap"><h3>'+esc(it.t)+'</h3><p>'+esc(it.s)+'</p>'+(it.link ? '<a class="link" href="'+esc(it.link)+'">Read the case</a>' : '')+'<div class="meta"><span>'+esc(it.meta[0])+'</span><span class="ai">'+esc(it.meta[1])+'</span></div></div></article>';
     }).join("");
     AI.forEach(function(it, i){ if (it.kind !== "vimeo") return; oembed(it, function(j){ var art = aiTrack.querySelector('[data-i="'+i+'"]'); if (!art) return;
       var img = art.querySelector(".vm-thumb"); if (img && j.thumbnail_url){ img.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); img.hidden = false; }
@@ -1169,6 +1176,11 @@ body.locked{overflow:hidden}
 
   // ---------- Case studies (facts from the résumé only) ----------
   var CASES = [
+    { id:"lt-realty", t:"L&T Realty: Emotions Meet Engineering", kind:"AI brand film · 2026", studio:"Creativeland Productions", role:"Senior Producer · AI film", fresh:1,
+      lede:"Ordinary objects from across a city, carried to one site and mounted on an engineered frame until they form a heart. An AI brand film for L&T Realty.",
+      scope:["Wrote the 90-second storyboard: eight scenes and 36 shots, each timed to a line of the song and landing on the tagline \u201cEmotions meet engineering.\u201d","Designed the prompt system: one shared style block, a negative prompt and reference frames, so every shot keeps the same cast, materials and steel heart.","Developed an alternate concept with dancers and aerial performers assembling a suspended metallic heart in a white hall.","Delivered as an 83-second 16:9 film and a 35-second square cut for social, assembled from 57 AI-generated shots."],
+      note:"Made at Creativeland Productions in November 2026. A city of strangers each brings one piece: an architect, a chef, a surgeon, a pilot, a grandmother and a small girl with a flower. The engineers\u2019 frame turns them into a heart.",
+      stats:[["83 s","hero film, 16:9"],["57","AI-generated shots"]] },
     { id:"berlin", t:"Berlin", kind:"Feature film · 2024", studio:"Zee Studios", role:"Head of Post Production", yt:"IVfHV8gTH0Q",
       lede:"A period spy thriller taken from offline edit to a finished HDR Dolby Vision master.",
       scope:["Led post-production across edit, VFX, sound, music, DI and mastering.","Delivered in HDR Dolby Vision with SDR versions, on the pipeline introduced at the studio.","Used cloud-based and AI-assisted review to keep timelines and costs in check."],
@@ -1199,7 +1211,7 @@ body.locked{overflow:hidden}
   function caseThumb(c){ return c.yt ? "https://i.ytimg.com/vi/"+c.yt+"/hqdefault.jpg" : ""; }
   if (caseGrid){
     caseGrid.innerHTML = CASES.map(function(c, i){
-      return '<li class="rv'+(i%3 ? " d"+(i%3) : "")+'"><a class="case-card" href="#case-'+c.id+'" data-case="'+c.id+'"><span class="bg"></span>'
+      return '<li class="rv'+(i%3 ? " d"+(i%3) : "")+'"><a class="case-card" href="#case-'+c.id+'" data-case="'+c.id+'"><span class="bg"></span>'+(c.fresh ? '<span class="new">New</span>' : '')
         + (caseThumb(c) ? '<img src="'+caseThumb(c)+'" alt="" loading="lazy" onerror="this.remove()">' : '<img class="vm-thumb" alt="" hidden>')
         + '<span class="in"><span class="k">'+esc(c.kind)+'</span><h3>'+esc(c.t)+'</h3><p>'+esc(c.lede)+'</p><span class="go">Read the case</span></span></a></li>';
     }).join("");
