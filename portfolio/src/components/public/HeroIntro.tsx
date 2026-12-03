@@ -26,7 +26,7 @@ export function HeroIntro({ title, opening, intro, media }: { title: string; ope
       <div className="hero-3d pointer-events-none absolute inset-0 -z-10"><Tesseract className="absolute right-[-10%] top-1/2 h-[80vmin] w-[80vmin] -translate-y-1/2 opacity-80 sm:right-[4%]" /></div>
       <div className="absolute inset-0 -z-20 bg-[radial-gradient(70%_60%_at_80%_40%,rgba(242,169,59,0.14),transparent_60%),radial-gradient(60%_50%_at_10%_90%,rgba(98,199,217,0.12),transparent_60%)]" />
       <div className="mx-auto w-full max-w-[1400px]">
-        <p className="hero-up eyebrow mb-5">Producer · Head of Post · Mumbai</p>
+        <p className="hero-up eyebrow mb-5">AI Director · Producer · Head of Post · Mumbai</p>
         <h1 className="hero-up display text-[clamp(44px,9vw,128px)] font-bold leading-[0.95] text-paper">{title}</h1>
         {opening && <p className="hero-up display mt-5 max-w-[22ch] text-[clamp(20px,3vw,40px)] font-semibold leading-tight text-paper-2">{opening}</p>}
         {intro && <p className="hero-up mt-6 max-w-[62ch] text-[clamp(16px,1.4vw,19px)] leading-relaxed text-paper-2">{intro}</p>}

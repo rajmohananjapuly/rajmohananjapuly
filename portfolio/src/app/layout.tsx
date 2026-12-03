@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(env.siteUrl),
     title: { default: title, template: `%s · ${s?.site_title ?? "Rajmohan Anjapuly"}` },
-    description: s?.default_meta_description ?? "Producer, head of post production, and builder of AI pipelines.",
+    description: s?.default_meta_description ?? "AI director, producer and head of post production.",
     openGraph: { type: "website", siteName: s?.site_title ?? "Rajmohan Anjapuly" },
   };
 }
