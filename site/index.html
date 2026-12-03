@@ -7,6 +7,7 @@
 <title>Rajmohan Anjapuly Portfolio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="Rajmohan Anjapuly, AI Director, Senior Producer and Head of Post Production in Mumbai. Films, campaigns, and the AI films he directs.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230b0b0d%27/%3E%3Cg fill=%27none%27 stroke=%27%23f2a93b%27 stroke-width=%273%27 stroke-linejoin=%27round%27%3E%3Crect x=%2712%27 y=%2712%27 width=%2740%27 height=%2740%27 rx=%273%27/%3E%3Crect x=%2723%27 y=%2723%27 width=%2718%27 height=%2718%27 rx=%272%27 stroke=%27%2362c7d9%27/%3E%3Cpath d=%27M12 12l11 11M52 12L41 23M12 52l11-11M52 52L41 41%27/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&display=swap">
@@ -81,6 +82,29 @@ h2{font-size:clamp(34px,5vw,64px);font-weight:700;line-height:1.05}
 .rv.in{opacity:1;transform:none}
 .rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}.rv.d3{transition-delay:.24s}.rv.d4{transition-delay:.32s}
 
+/* section headings reveal word by word: fade, rise and un-blur, 44ms apart, ease out */
+h2 .w{display:inline-block}
+h2.split .w{opacity:0;transform:translateY(.36em);filter:blur(5px);transition:opacity .52s cubic-bezier(.2,.72,.22,1),transform .52s cubic-bezier(.2,.72,.22,1),filter .52s cubic-bezier(.2,.72,.22,1);transition-delay:calc(var(--i) * 44ms)}
+h2.split.go .w{opacity:1;transform:none;filter:none}
+/* lightbox: never a dead end */
+.lb-next{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;color:#f5f5f7;font-size:13px;flex-wrap:wrap}
+.lb-next button{display:flex;align-items:center;gap:12px;text-align:left;color:#f5f5f7;padding:6px 14px 6px 6px;border-radius:14px;background:rgba(255,255,255,.08);transition:background .3s;min-width:0;max-width:100%}
+.lb-next button:hover{background:rgba(255,255,255,.16)}
+.lb-next img{width:96px;aspect-ratio:16/9;object-fit:cover;border-radius:9px;flex:none;background:#222}
+.lb-next small{display:block;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#86868b;margin-bottom:2px}
+.lb-next strong{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-next button > span{min-width:0}
+.lb-next a{color:#f2a93b;font-weight:600;white-space:nowrap;padding:8px 4px}
+/* case study: end on the next step */
+.cv-cta{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:0 0 56px;margin-top:-28px}
+.cv-cta p{margin:0;font-family:var(--display);font-size:clamp(20px,2.2vw,26px);font-weight:600;letter-spacing:-.02em}
+/* phones: the contact actions stay under the thumb */
+.act-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:18;display:none;gap:8px;padding:8px;border-radius:18px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--line);box-shadow:var(--shadow-lg);transform:translateY(calc(100% + 24px));visibility:hidden;transition:transform .5s var(--ease),visibility 0s .5s}
+.act-bar a{flex:1;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;font-size:15px;font-weight:600;background:var(--card-2);color:var(--fg)}
+.act-bar a.main{flex:1.6;background:var(--accent);color:var(--on-accent)}
+.act-bar.show{transform:none;visibility:visible;transition:transform .5s var(--ease),visibility 0s}
+@media (max-width:700px){.act-bar{display:flex}}
+@media (prefers-reduced-motion: reduce){.act-bar{transition:none}}
 /* nav */
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 72%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:52px}
@@ -215,7 +239,7 @@ h2{font-size:clamp(34px,5vw,64px);font-weight:700;line-height:1.05}
 .boards i:nth-child(2){background:linear-gradient(160deg,rgba(255,77,109,.55),rgba(20,20,22,.2))}
 .boards i:nth-child(4){background:linear-gradient(20deg,rgba(41,151,255,.55),rgba(20,20,22,.2))}
 .boards i:nth-child(5){background:linear-gradient(200deg,rgba(255,159,67,.35),rgba(138,92,255,.35))}
-.boards i::after{content:attr(data-n);position:absolute;left:8px;bottom:6px;font-size:10px;font-weight:600;color:rgba(255,255,255,.7)}
+.boards i::after{content:attr(data-n);position:absolute;left:8px;bottom:6px;font-size:11px;font-weight:600;color:rgba(255,255,255,.7)}
 .panel .vis .play{position:absolute;left:16px;bottom:16px;z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);color:#000;display:grid;place-items:center;backdrop-filter:blur(8px)}
 .panel .vis .play svg{width:15px;height:15px;fill:currentColor;margin-left:2px}
 .panel .vis .dur{position:absolute;right:14px;bottom:16px;z-index:2;font-size:12px;font-weight:600;color:#fff;background:rgba(0,0,0,.5);padding:5px 9px;border-radius:999px;backdrop-filter:blur(8px)}
@@ -729,15 +753,18 @@ body.locked{overflow:hidden}
       <div><h3>Context</h3><p class="cv-note" id="cv-note"></p><div class="cv-stats" id="cv-stats"></div></div>
     </div>
     <nav class="cv-nav" aria-label="More case studies"><button type="button" id="cv-prev"><small>Previous</small><strong></strong></button><button type="button" id="cv-next"><small>Next</small><strong></strong></button></nav>
+    <div class="cv-cta"><p>Have a project like this?</p><a class="pill" href="#contact" id="cv-contact">Start a brief</a></div>
   </div>
 </div>
 
 <ul class="rail" id="rail" aria-label="Chapters"></ul>
+<nav class="act-bar" id="act-bar" aria-label="Contact"><a href="mailto:rajmohanfilms@gmail.com">Email</a><a href="tel:+918169510685">Call</a><a class="main" href="#contact">Start a brief</a></nav>
 
 <dialog class="lb" id="lightbox">
   <div class="lb-inner">
     <div class="lb-top"><span><span id="lb-title"></span><span class="idx" id="lb-idx"></span></span><span class="btns"><button type="button" id="lb-prev" aria-label="Previous">‹</button><button type="button" id="lb-next" aria-label="Next">›</button><span><a id="lb-open" href="#" target="_blank" rel="noopener"><button type="button">Open</button></a></span><button type="button" id="lb-close">Close</button></span></div>
     <div class="lb-video" id="lb-video"></div>
+    <div class="lb-next"><button type="button" id="lb-upnext" hidden><img id="lb-upnext-img" alt=""><span><small>Up next</small><strong id="lb-upnext-t"></strong></span></button><a href="#contact" id="lb-contact">Want one like this? Let's talk →</a></div>
   </div>
 </dialog>
 <script>
@@ -868,6 +895,9 @@ body.locked{overflow:hidden}
     if (it.src){ lbOpen.parentElement.hidden = true; lbVideo.innerHTML = '<video src="'+esc(it.src)+'" controls autoplay playsinline'+(it.poster?' poster="'+esc(it.poster)+'"':'')+'></video>'; }
     else { lbOpen.parentElement.hidden = false; lbOpen.href = watchUrl(it); lbVideo.innerHTML = '<iframe src="'+embedUrl(it)+'" title="'+esc(it.t)+'" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>'; }
     var pn = lbList.length > 1; document.getElementById("lb-prev").hidden = !pn; document.getElementById("lb-next").hidden = !pn;
+    var up = document.getElementById("lb-upnext"), nx = pn ? lbList[(pos+1)%lbList.length] : null;
+    up.hidden = !nx;
+    if (nx){ document.getElementById("lb-upnext-t").textContent = nx.t; var ui = document.getElementById("lb-upnext-img"), tu = nx.poster || thumbUrl(nx); ui.hidden = !tu; if (tu) ui.src = tu; }
   }
   var LB_OK = lb && typeof lb.showModal === "function";
   function openSingle(it){ if (!LB_OK) return false; lbList = [it]; showAt(0); lb.showModal(); return true; }
@@ -876,6 +906,8 @@ body.locked{overflow:hidden}
     document.getElementById("lb-close").addEventListener("click", closeLb);
     document.getElementById("lb-prev").addEventListener("click", function(){ showAt((lbPos-1+lbList.length)%lbList.length); });
     document.getElementById("lb-next").addEventListener("click", function(){ showAt((lbPos+1)%lbList.length); });
+    document.getElementById("lb-upnext").addEventListener("click", function(){ showAt((lbPos+1)%lbList.length); });
+    document.getElementById("lb-contact").addEventListener("click", function(e){ e.preventDefault(); closeLb(); document.getElementById("contact").scrollIntoView({behavior: reduce ? "auto" : "smooth"}); });
     lb.addEventListener("click", function(e){ if (e.target === lb) closeLb(); });
     lb.addEventListener("close", function(){ lbVideo.innerHTML = ""; });
     lb.addEventListener("keydown", function(e){ if (lbList.length < 2) return; if (e.key === "ArrowRight") showAt((lbPos+1)%lbList.length); else if (e.key === "ArrowLeft") showAt((lbPos-1+lbList.length)%lbList.length); });
@@ -891,6 +923,37 @@ body.locked{overflow:hidden}
     if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return; if (e.metaKey || e.ctrlKey || e.altKey) return;
     var map = {"1":"features","2":"ads","3":"dop"}; if (map[e.key]){ select(map[e.key]); document.getElementById("work").scrollIntoView({behavior: reduce ? "auto" : "smooth"}); }
   });
+
+  // ---------- Section headings: word-by-word reveal ----------
+  (function(){
+    var hs = Array.prototype.slice.call(document.querySelectorAll("main section h2"));
+    hs.forEach(function(h){
+      var i = 0;
+      Array.prototype.slice.call(h.childNodes).forEach(function(n){
+        if (n.nodeType !== 3) return;
+        var parts = n.textContent.split(/(\s+)/), frag = document.createDocumentFragment();
+        parts.forEach(function(w){
+          if (!w) return;
+          if (/^\s+$/.test(w)) { frag.appendChild(document.createTextNode(w)); return; }
+          var sp = document.createElement("span"); sp.className = "w"; sp.style.setProperty("--i", i++); sp.textContent = w; frag.appendChild(sp);
+        });
+        h.replaceChild(frag, n);
+      });
+    });
+    if (reduce || !("IntersectionObserver" in window)) return;
+    var ho = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("go"); ho.unobserve(e.target); } }); }, {rootMargin:"0px 0px -12% 0px"});
+    hs.forEach(function(h){ if (h.getBoundingClientRect().top > window.innerHeight){ h.classList.add("split"); ho.observe(h); } });
+  })();
+
+  // ---------- Phones: contact bar under the thumb ----------
+  (function(){
+    var bar = document.getElementById("act-bar"), heroS = document.querySelector(".hero"), contactS = document.getElementById("contact");
+    if (!bar || !heroS || !contactS || !("IntersectionObserver" in window)) return;
+    var pastHero = false, atContact = false;
+    function set(){ bar.classList.toggle("show", pastHero && !atContact); }
+    new IntersectionObserver(function(es){ pastHero = !es[0].isIntersecting; set(); }, {threshold:0.2}).observe(heroS);
+    new IntersectionObserver(function(es){ atContact = es[0].isIntersecting; set(); }).observe(contactS);
+  })();
 
   // ---------- Reveal on scroll ----------
   var rvs = Array.prototype.slice.call(document.querySelectorAll(".rv"));
@@ -1350,6 +1413,7 @@ body.locked{overflow:hidden}
   if (cv){
     window.addEventListener("hashchange", routeCase); routeCase();
     document.getElementById("cv-close").addEventListener("click", function(){ closeCase(false); });
+    document.getElementById("cv-contact").addEventListener("click", function(e){ e.preventDefault(); closeCase(true); history.replaceState(null, "", "#contact"); document.getElementById("contact").scrollIntoView({behavior: reduce ? "auto" : "smooth"}); });
     cv.addEventListener("keydown", function(e){
       if (e.key === "Escape" && !(lb && lb.open)){ e.preventDefault(); closeCase(false); return; }
       if (e.key === "Tab"){ var f = cv.querySelectorAll("a[href],button:not([disabled])"); if (!f.length) return; var a = f[0], z = f[f.length-1];
