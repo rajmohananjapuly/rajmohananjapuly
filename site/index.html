@@ -96,6 +96,7 @@ h2{font-size:clamp(34px,5vw,64px);font-weight:700;line-height:1.05}
 .hero .wrap{width:100%}
 .hero .glow{position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(55% 55% at 76% 40%,color-mix(in srgb,var(--g1) 16%,transparent),transparent 62%),radial-gradient(50% 45% at 6% 96%,color-mix(in srgb,var(--g3) 14%,transparent),transparent 62%)}
 #beam{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#warp{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0}
 #tesseract{position:absolute;z-index:-1;top:46%;right:-6%;width:min(92vmin,920px);height:min(92vmin,920px);transform:translateY(-50%);pointer-events:none}
 @media (min-width:1100px){#tesseract{right:1%}}
 @media (max-width:700px){#tesseract{right:-38%;top:30%;width:120vw;height:120vw;opacity:.75}}
@@ -439,6 +440,7 @@ body.locked{overflow:hidden}
 </header>
 
 <main>
+<canvas id="warp" aria-hidden="true"></canvas>
 <section class="hero">
   <div class="glow" aria-hidden="true"></div>
   <canvas id="beam" aria-hidden="true"></canvas>
@@ -1100,17 +1102,103 @@ body.locked{overflow:hidden}
     var cv = document.getElementById("tesseract"), heroEl = document.querySelector(".hero"); if (!cv || !heroEl || !heroCube) return;
     if (fine) window.addEventListener("pointermove", function(e){ heroCube.tx = (e.clientX / window.innerWidth - 0.5) * 2; heroCube.ty = (e.clientY / window.innerHeight - 0.5) * 2; }, {passive:true});
     if (reduce) return;
-    var lastY = window.scrollY, ticking = false;
-    window.addEventListener("scroll", function(){
-      var y = window.scrollY; heroCube.boost = Math.min(6, heroCube.boost + Math.abs(y - lastY) * 0.02); lastY = y;
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(function(){
-        var p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, heroEl.offsetHeight)));
-        cv.style.opacity = String(1 - p * 0.85); var bm = document.getElementById("beam"); if (bm) bm.style.opacity = String(1 - p);
-        cv.style.transform = "translateY(calc(-50% + " + (p * 80).toFixed(1) + "px)) scale(" + (1 - p * 0.18).toFixed(3) + ")";
-        ticking = false;
-      });
-    }, {passive:true});
+    var lastY = window.scrollY;
+    window.addEventListener("scroll", function(){ var y = window.scrollY; heroCube.boost = Math.min(6, heroCube.boost + Math.abs(y - lastY) * 0.02); lastY = y; }, {passive:true});
+  })();
+
+  // ---------- Fly into the tesseract ----------
+  // Scrolling out of the hero pushes the camera into the hypercube. Its spin settles to a straight-on view, the inner
+  // cube's front face stretches to 16:9 and lands exactly on the showreel frame, and the frame takes over from it.
+  (function(){
+    var wc = document.getElementById("warp"), cv = document.getElementById("tesseract"), heroEl = document.querySelector(".hero");
+    var reelFrame = document.getElementById("frame"), reelSec = document.getElementById("showreel"), heroWrap = heroEl && heroEl.querySelector(".wrap"), beamEl = document.getElementById("beam"), glowEl = heroEl && heroEl.querySelector(".glow");
+    if (reduce || !wc || !wc.getContext || !cv || !heroCube || !reelFrame || !reelSec) return;
+    var ctx = wc.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, yEnd = 1, on = false, last = performance.now();
+    var V = []; for (var i = 0; i < 16; i++) V.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
+    var E = []; for (var a = 0; a < 16; a++) for (var b = a+1; b < 16; b++){ var d = 0; for (var k = 0; k < 4; k++) if (V[a][k] !== V[b][k]) d++; if (d === 1) E.push([a,b]); }
+    // Half-width of the inner cube's front face (w = -1, z = +1) in the straight-on view, in units of the cube scale.
+    var INNER = (2.6 / 4.4) * (3.2 / (4.2 - (2.6 / 4.4) * 0.35));
+    function clamp(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
+    function smooth(a, b, x){ x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }
+    // The hypercube looks the same after a quarter turn in any plane, so wrap each angle into [-pi/4, pi/4] and let it settle to 0.
+    function wrapQ(t){ var q = Math.PI / 2, m = ((t % q) + q) % q; return m > q / 2 ? m - q : m; }
+    function col(name){ return getComputedStyle(docEl).getPropertyValue(name).trim() || "#f2a93b"; }
+    function size(){
+      W = window.innerWidth; H = window.innerHeight; wc.width = Math.round(W * dpr); wc.height = Math.round(H * dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+      // The flight ends where the showreel frame settles: pinned at the centre on wide screens, or centred in view on phones.
+      var sticky = getComputedStyle(reelFrame.parentNode).position === "sticky";
+      if (sticky) yEnd = reelSec.offsetTop;
+      else { var r = reelFrame.getBoundingClientRect(); yEnd = r.top + window.scrollY + r.height / 2 - H / 2; }
+      yEnd = Math.max(1, yEnd);
+    }
+    function draw(p){
+      var cr = cv.getBoundingClientRect(), fr = reelFrame.getBoundingClientRect();
+      var e = smooth(0, 1, p), f = smooth(0.08, 0.8, p);
+      var s0 = Math.min(cr.width, cr.height) * 0.24, sxF = (fr.width / 2) / INNER, syF = (fr.height / 2) / INNER;
+      // Scale grows exponentially, like a dolly, so the push feels constant instead of rushing at the end.
+      var sx = s0 * Math.pow(sxF / s0, e), sy = s0 * Math.pow(syF / s0, e);
+      var cx = cr.left + cr.width / 2 + (fr.left + fr.width / 2 - cr.left - cr.width / 2) * e;
+      var cy = cr.top + cr.height / 2 + (fr.top + fr.height / 2 - cr.top - cr.height / 2) * e;
+      var t = heroCube.phase, keep = 1 - f;
+      var A = (f > 0 ? wrapQ(t*0.32) : t*0.32) * keep, B = (f > 0 ? wrapQ(t*0.21) : t*0.21) * keep, C = (f > 0 ? wrapQ(t*0.13 + heroCube.px*0.6) : t*0.13 + heroCube.px*0.6) * keep, D = heroCube.py * 0.5 * keep;
+      var ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B), cc = Math.cos(C), sc = Math.sin(C), cp = Math.cos(D), sp = Math.sin(D), P = [];
+      for (var i = 0; i < 16; i++){
+        var x = V[i][0], y = V[i][1], z = V[i][2], w = V[i][3];
+        var x1 = x*ca - w*sa, w1 = x*sa + w*ca, y1 = y*cb - z*sb, z1 = y*sb + z*cb;
+        var x2 = x1*cc - z1*sc, z2 = x1*sc + z1*cc, y2 = y1*cp - z2*sp, z3 = y1*sp + z2*cp;
+        var k4 = 2.6 / (3.4 - w1), k3 = 3.2 / (4.2 - z3*k4*0.35);
+        P.push([cx + x2*k4*k3*sx, cy + y2*k4*k3*sy, w1, V[i][3] < 0 && V[i][2] > 0]);
+      }
+      ctx.clearRect(0,0,W,H);
+      var out = smooth(0.9, 1.06, p), light = heroCube.light;
+      // As the camera passes through, the outer cube thins out and the inner front face takes the light.
+      ctx.lineWidth = 1.1 + 0.9 * e; ctx.strokeStyle = col("--g1");
+      for (var j = 0; j < E.length; j++){
+        var u = P[E[j][0]], v = P[E[j][1]], front = u[3] && v[3];
+        var al = (0.28 + 0.42 * ((u[2] + v[2]) / 2 + 1) / 2) * light;
+        al *= front ? 1 : 1 - 0.55 * e;
+        ctx.globalAlpha = Math.max(0, Math.min(1, al) * (1 - out));
+        ctx.beginPath(); ctx.moveTo(u[0],u[1]); ctx.lineTo(v[0],v[1]); ctx.stroke();
+      }
+      ctx.fillStyle = col("--signal");
+      for (var m = 0; m < 16; m++){ ctx.globalAlpha = Math.max(0, Math.min(1, (0.55 + 0.45 * (P[m][2] + 1) / 2) * light) * (1 - out) * (1 - 0.6 * e)); ctx.beginPath(); ctx.arc(P[m][0], P[m][1], (2.2 + P[m][2]) * (1 + e), 0, Math.PI*2); ctx.fill(); }
+      // A projector-warm glow fills the inner face just before the frame appears in it.
+      var glow = smooth(0.6, 0.92, p) * (1 - out);
+      if (glow > 0.01){
+        // The inner front face is the vertices with z = +1 and w = -1: indices 4, 5, 7, 6 (bit 2 set, bit 3 clear).
+        var q = [P[4], P[5], P[7], P[6]];
+        var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(fr.width, fr.height) * 0.7);
+        g.addColorStop(0, col("--g1")); g.addColorStop(1, "transparent");
+        ctx.globalAlpha = 0.22 * glow; ctx.fillStyle = g;
+        ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (var n = 1; n < 4; n++) ctx.lineTo(q[n][0], q[n][1]); ctx.closePath(); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+    function update(){
+      var p = window.scrollY / yEnd;
+      var active = p > 0.002 && p < 1.08;
+      // Before and after the flight the in-page canvases take over, so the hand-off is seamless both ways.
+      cv.style.opacity = p > 0.002 ? "0" : "";
+      if (beamEl) beamEl.style.opacity = String(Math.max(0, 1 - p * 1.6));
+      if (glowEl) glowEl.style.opacity = String(1 - smooth(0, 0.6, p));
+      if (heroWrap){ var hw = smooth(0, 0.55, p); heroWrap.style.opacity = String(1 - hw); heroWrap.style.transform = hw > 0 ? "translateY(" + (-hw * 40).toFixed(1) + "px) scale(" + (1 - hw * 0.04).toFixed(3) + ")" : ""; }
+      reelFrame.style.opacity = String(smooth(0.84, 1, p));
+      wc.style.opacity = active ? "1" : "0";
+      if (active) draw(Math.min(p, 1.08));
+      return active;
+    }
+    function loop(now){
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      // Once the hero canvas is off screen its own loop pauses; keep the spin going here.
+      if (!heroCube.running){ heroCube.boost *= 0.92; heroCube.phase += dt * (1 + heroCube.boost); }
+      on = update();
+      if (on) requestAnimationFrame(loop);
+    }
+    function kick(){ if (on) return; if (update()){ on = true; last = performance.now(); requestAnimationFrame(loop); } }
+    size(); update();
+    window.addEventListener("scroll", kick, {passive:true});
+    window.addEventListener("resize", function(){ size(); update(); kick(); });
+    window.addEventListener("load", function(){ size(); update(); });
   })();
 
   // ---------- Projector beam: a cone of light from off-screen that lands on the cube, with drifting dust and flicker ----------
