@@ -49,6 +49,7 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:17px;line-height:1.47;-webkit-font-smoothing:antialiased;overflow-x:hidden;letter-spacing:-.01em}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
 img,svg,video{max-width:100%;display:block}
+[hidden]{display:none!important}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:inherit}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:3px;border-radius:6px}
@@ -335,6 +336,77 @@ footer .seg button{padding:6px 12px;font-size:12px}
 .lb-top button:hover{background:rgba(255,255,255,.2)}
 .lb-video{aspect-ratio:16/9;max-width:100%;background:#000}
 .lb-video iframe,.lb-video video{width:100%;height:100%;border:0;display:block}
+
+/* ---------- nav mark ---------- */
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand canvas{width:26px;height:26px;flex:none}
+
+/* ---------- case studies ---------- */
+.cases{border-top:1px solid var(--line)}
+.case-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:40px;list-style:none;padding:0}
+.case-grid li{grid-column:span 2;min-width:0}
+.case-grid li:nth-child(1),.case-grid li:nth-child(2){grid-column:span 3}
+@media (max-width:900px){.case-grid li,.case-grid li:nth-child(1),.case-grid li:nth-child(2){grid-column:span 3}}
+@media (max-width:560px){.case-grid li,.case-grid li:nth-child(1),.case-grid li:nth-child(2){grid-column:span 6}}
+.case-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:clamp(260px,30vw,380px);border-radius:var(--r);overflow:hidden;background:var(--card);isolation:isolate;box-shadow:var(--shadow);transition:transform .7s var(--ease)}
+.case-card:hover{transform:translateY(-4px)}
+.case-card .bg{position:absolute;inset:0;z-index:-2;background:radial-gradient(90% 80% at 10% 0%,color-mix(in srgb,var(--g1) 34%,transparent),transparent 60%),radial-gradient(80% 80% at 100% 100%,color-mix(in srgb,var(--g3) 26%,transparent),transparent 60%),#121214}
+.case-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:.55;transition:transform 1.4s var(--ease),opacity .6s}
+.case-card:hover img{transform:scale(1.05);opacity:.7}
+.case-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,.15) 60%,transparent)}
+.case-card .in{padding:22px 24px 24px;color:#f4f2ee}
+.case-card .k{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#f2a93b}
+.case-card h3{font-size:clamp(24px,2.6vw,34px);font-weight:700;letter-spacing:-.035em;line-height:1.02;margin-top:8px}
+.case-card p{margin:8px 0 0;font-size:14.5px;color:#d0cbc2;max-width:46ch}
+.case-card .go{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:13.5px;font-weight:600;color:#f4f2ee}
+.case-card .go::after{content:"→";transition:transform .5s var(--ease)}
+.case-card:hover .go::after{transform:translateX(4px)}
+
+/* case viewer */
+.case-view{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.case-view[hidden]{display:none!important}
+@media (prefers-reduced-motion: no-preference){.case-view.open{animation:caseIn .8s var(--ease) both}}
+@keyframes caseIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.cv-bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px var(--gutter-r) 12px var(--gutter-l);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.cv-bar .crumb{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3)}
+.cv-bar .crumb b{color:var(--accent);font-weight:600}
+.cv-hero{position:relative;min-height:min(78svh,760px);display:flex;align-items:flex-end;isolation:isolate;overflow:hidden}
+.cv-hero .bg{position:absolute;inset:0;z-index:-2;background:radial-gradient(70% 70% at 80% 20%,color-mix(in srgb,var(--g1) 26%,transparent),transparent 60%),radial-gradient(60% 60% at 0% 100%,color-mix(in srgb,var(--g3) 20%,transparent),transparent 60%),var(--bg-2)}
+.cv-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:.45}
+.cv-hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--bg) 2%,color-mix(in srgb,var(--bg) 40%,transparent) 50%,transparent)}
+.cv-hero .wrap{width:100%;padding-block:clamp(40px,8vw,96px) 40px}
+.cv-hero h2{font-size:clamp(44px,8vw,112px);line-height:.92;letter-spacing:-.05em;max-width:12ch}
+.cv-hero .lede{margin:20px 0 0;max-width:52ch}
+.cv-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.cv-meta span{font-size:13px;font-weight:500;padding:7px 12px;border-radius:999px;background:var(--card-2);border:1px solid var(--line);color:var(--fg-2)}
+.cv-body{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);padding-block:48px 64px}
+@media (max-width:900px){.cv-body{grid-template-columns:1fr}}
+.cv-body h3{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.cv-body ul{margin:0;padding-left:20px;color:var(--fg-2);font-size:17px;line-height:1.6}
+.cv-body li{margin-bottom:10px}
+.cv-body li::marker{color:var(--accent)}
+.cv-note{font-size:17px;color:var(--fg-2);line-height:1.6;margin:0}
+.cv-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.cv-stats div{background:var(--card);border-radius:var(--r-sm);padding:16px;box-shadow:var(--shadow)}
+.cv-stats b{display:block;font-family:var(--display);font-size:clamp(32px,4vw,48px);font-weight:700;letter-spacing:-.045em;line-height:1;color:var(--fg)}
+.cv-stats span{display:block;font-size:13px;color:var(--fg-3);margin-top:6px}
+.cv-nav{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid var(--line);padding-block:28px 56px}
+.cv-nav button{text-align:left;padding:18px 20px;border-radius:var(--r-sm);background:var(--card);box-shadow:var(--shadow);transition:transform .5s var(--ease)}
+.cv-nav button:hover{transform:translateY(-2px)}
+.cv-nav button:last-child{text-align:right}
+.cv-nav small{display:block;font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);margin-bottom:4px}
+.cv-nav strong{font-family:var(--display);font-size:clamp(18px,2vw,24px);letter-spacing:-.03em}
+body.locked{overflow:hidden}
+
+/* ---------- chapter rail ---------- */
+.rail{position:fixed;right:max(18px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:15;display:none;flex-direction:column;gap:6px;list-style:none;margin:0;padding:10px 6px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);opacity:0;transition:opacity .6s var(--ease)}
+.rail.show{opacity:1}
+@media (min-width:1240px){.rail{display:flex}}
+.rail a{position:relative;display:block;width:22px;height:22px;border-radius:50%}
+.rail a::before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--fg-3);transition:transform .5s var(--ease),background .3s}
+.rail a[aria-current="true"]::before{background:var(--accent);transform:scale(1.7)}
+.rail a span{position:absolute;right:30px;top:50%;transform:translate(6px,-50%);white-space:nowrap;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--fg);background:var(--card);border:1px solid var(--line);padding:5px 10px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .3s,transform .4s var(--ease)}
+.rail a:hover span,.rail a:focus-visible span,.rail a[aria-current="true"]:hover span{opacity:1;transform:translate(0,-50%)}
 </style>
 <!--ARTIFACT-END-HEAD-->
 </head>
@@ -343,11 +415,12 @@ footer .seg button{padding:6px 12px;font-size:12px}
 
 <header class="nav" id="top">
   <div class="wrap">
-    <a class="brand" href="#top">Rajmohan Anjapuly</a>
+    <a class="brand" href="#top"><canvas id="brand-mark" aria-hidden="true"></canvas>Rajmohan Anjapuly</a>
     <nav aria-label="Sections">
       <ul class="nav-links">
         <li><a href="#showreel">Showreel</a></li>
         <li><a href="#work">Work</a></li>
+        <li><a href="#cases">Case studies</a></li>
         <li><a href="#ai">AI Lab</a></li>
         <li><a href="#credits">Credits</a></li>
         <li><a href="#experience">Experience</a></li>
@@ -426,6 +499,17 @@ footer .seg button{padding:6px 12px;font-size:12px}
     <div class="filters rv d2" id="filters" role="group" aria-label="Filter by format" style="margin-top:14px"></div>
     <p class="note" id="reel-note"></p>
     <ul class="grid" id="reel-grid" aria-live="polite"></ul>
+  </div>
+</section>
+
+<section class="cases" id="cases">
+  <div class="wrap">
+    <div class="center rv">
+      <p class="eyebrow">Case studies</p>
+      <h2>Five projects, up close.</h2>
+      <p class="lede">What the job actually was: the role, the scope, and how each one reached the screen.</p>
+    </div>
+    <ul class="case-grid" id="case-grid"></ul>
   </div>
 </section>
 
@@ -616,6 +700,28 @@ footer .seg button{padding:6px 12px;font-size:12px}
   </div>
 </section>
 </main>
+
+<div class="case-view" id="case-view" role="dialog" aria-modal="true" aria-labelledby="cv-title" hidden>
+  <div class="cv-bar"><span class="crumb">Case study · <b id="cv-index"></b></span><button type="button" class="pill soft" id="cv-close">Close</button></div>
+  <div class="cv-hero"><div class="bg"></div><img id="cv-img" alt="" hidden>
+    <div class="wrap">
+      <p class="eyebrow" id="cv-kind"></p>
+      <h2 id="cv-title"></h2>
+      <p class="lede" id="cv-lede"></p>
+      <div class="cv-meta" id="cv-meta"></div>
+      <div class="hero-actions" id="cv-actions"></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="cv-body">
+      <div><h3>What I did</h3><ul id="cv-scope"></ul></div>
+      <div><h3>Context</h3><p class="cv-note" id="cv-note"></p><div class="cv-stats" id="cv-stats"></div></div>
+    </div>
+    <nav class="cv-nav" aria-label="More case studies"><button type="button" id="cv-prev"><small>Previous</small><strong></strong></button><button type="button" id="cv-next"><small>Next</small><strong></strong></button></nav>
+  </div>
+</div>
+
+<ul class="rail" id="rail" aria-label="Chapters"></ul>
 
 <dialog class="lb" id="lightbox">
   <div class="lb-inner">
@@ -933,47 +1039,162 @@ footer .seg button{padding:6px 12px;font-size:12px}
   }
 
   // ---------- Tesseract: a 4D hypercube rotating in the XW and YZ planes, perspective-projected to 2D ----------
-  (function(){
-    var cv = document.getElementById("tesseract"); if (!cv || !cv.getContext) return;
+  // One renderer drives the hero cube and the nav mark. The hero spins faster with scroll speed and recedes as you leave it.
+  function makeTesseract(cv, opt){
+    if (!cv || !cv.getContext) return null;
     var ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0;
     var V = []; for (var i = 0; i < 16; i++) V.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
     var E = []; for (var a = 0; a < 16; a++) for (var b = a+1; b < 16; b++){ var d = 0; for (var k = 0; k < 4; k++) if (V[a][k] !== V[b][k]) d++; if (d === 1) E.push([a,b]); }
-    var px = 0, py = 0, tx = 0, ty = 0, running = true, t0 = performance.now();
-    function size(){ var r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); }
+    var st = { px:0, py:0, tx:0, ty:0, boost:0, phase:2.4, running:true, last:performance.now() };
+    function size(){ var r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.max(1, Math.round(W*dpr)); cv.height = Math.max(1, Math.round(H*dpr)); ctx.setTransform(dpr,0,0,dpr,0,0); }
     function col(name){ return getComputedStyle(docEl).getPropertyValue(name).trim() || "#f2a93b"; }
-    function frame(now){
-      var t = (now - t0) / 1000, A = t*0.32, B = t*0.21, C = t*0.13;
-      px += (tx - px) * 0.05; py += (ty - py) * 0.05;
-      var ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B), cc = Math.cos(C + px*0.6), sc = Math.sin(C + px*0.6), cp = Math.cos(py*0.5), sp = Math.sin(py*0.5);
-      var s = Math.min(W, H) * 0.24, cx = W/2, cy = H/2, P = [];
+    function draw(){
+      var t = st.phase, A = t*0.32, B = t*0.21, C = t*0.13;
+      var ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B), cc = Math.cos(C + st.px*0.6), sc = Math.sin(C + st.px*0.6), cp = Math.cos(st.py*0.5), sp = Math.sin(st.py*0.5);
+      var s = Math.min(W, H) * (opt.scale || 0.24), cx = W/2, cy = H/2, P = [];
       for (var i = 0; i < 16; i++){
         var x = V[i][0], y = V[i][1], z = V[i][2], w = V[i][3];
-        var x1 = x*ca - w*sa, w1 = x*sa + w*ca;            // XW
-        var y1 = y*cb - z*sb, z1 = y*sb + z*cb;            // YZ
-        var x2 = x1*cc - z1*sc, z2 = x1*sc + z1*cc;        // XZ (+ pointer)
-        var y2 = y1*cp - z2*sp, z3 = y1*sp + z2*cp;        // YZ tilt (pointer)
+        var x1 = x*ca - w*sa, w1 = x*sa + w*ca, y1 = y*cb - z*sb, z1 = y*sb + z*cb;
+        var x2 = x1*cc - z1*sc, z2 = x1*sc + z1*cc, y2 = y1*cp - z2*sp, z3 = y1*sp + z2*cp;
         var k4 = 2.6 / (3.4 - w1), k3 = 3.2 / (4.2 - z3*k4*0.35);
         P.push([cx + x2*k4*k3*s, cy + y2*k4*k3*s, w1]);
       }
       ctx.clearRect(0,0,W,H);
-      var amber = col("--g1"), cyan = col("--signal");
-      ctx.lineWidth = 1.1;
-      for (var e = 0; e < E.length; e++){
-        var p = P[E[e][0]], q = P[E[e][1]], depth = (p[2] + q[2]) / 2;
-        ctx.globalAlpha = 0.28 + 0.42 * (depth + 1) / 2;
-        ctx.strokeStyle = amber; ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke();
-      }
-      ctx.fillStyle = cyan;
-      for (var j = 0; j < 16; j++){ ctx.globalAlpha = 0.55 + 0.45 * (P[j][2] + 1) / 2; ctx.beginPath(); ctx.arc(P[j][0], P[j][1], 2.2 + P[j][2], 0, Math.PI*2); ctx.fill(); }
+      ctx.lineWidth = opt.line || 1.1; ctx.strokeStyle = col("--g1");
+      for (var e = 0; e < E.length; e++){ var p = P[E[e][0]], q = P[E[e][1]]; ctx.globalAlpha = (opt.alpha || 0.28) + 0.42 * ((p[2] + q[2]) / 2 + 1) / 2; ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); }
+      if (opt.dots !== false){ ctx.fillStyle = col("--signal"); for (var j = 0; j < 16; j++){ ctx.globalAlpha = 0.55 + 0.45 * (P[j][2] + 1) / 2; ctx.beginPath(); ctx.arc(P[j][0], P[j][1], 2.2 + P[j][2], 0, Math.PI*2); ctx.fill(); } }
       ctx.globalAlpha = 1;
-      if (running && !reduce) requestAnimationFrame(frame);
     }
-    size(); window.addEventListener("resize", function(){ size(); if (reduce) frame(t0 + 4000); });
-    if (fine) window.addEventListener("pointermove", function(e){ tx = (e.clientX / window.innerWidth - 0.5) * 2; ty = (e.clientY / window.innerHeight - 0.5) * 2; }, {passive:true});
-    if (reduce){ frame(t0 + 4000); return; }
-    requestAnimationFrame(frame);
-    if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ var v = es[0].isIntersecting; if (v && !running){ running = true; requestAnimationFrame(frame); } else if (!v) running = false; }).observe(cv);
-    document.addEventListener("visibilitychange", function(){ if (document.hidden) running = false; else if (!running){ running = true; requestAnimationFrame(frame); } });
+    function frame(now){
+      var dt = Math.min(0.05, (now - st.last) / 1000); st.last = now;
+      st.boost *= 0.92; st.phase += dt * (opt.speed || 1) * (1 + st.boost);
+      st.px += (st.tx - st.px) * 0.05; st.py += (st.ty - st.py) * 0.05;
+      draw();
+      if (st.running && !reduce) requestAnimationFrame(frame);
+    }
+    function start(){ if (st.running) return; st.running = true; st.last = performance.now(); requestAnimationFrame(frame); }
+    size(); window.addEventListener("resize", function(){ size(); draw(); });
+    if (reduce){ draw(); return st; }
+    requestAnimationFrame(function(n){ st.last = n; frame(n); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ if (es[0].isIntersecting) start(); else st.running = false; }).observe(cv);
+    document.addEventListener("visibilitychange", function(){ if (document.hidden) st.running = false; else start(); });
+    return st;
+  }
+  var heroCube = makeTesseract(document.getElementById("tesseract"), { scale:0.24 });
+  makeTesseract(document.getElementById("brand-mark"), { scale:0.3, line:1, dots:false, alpha:0.45, speed:0.8 });
+  (function(){
+    var cv = document.getElementById("tesseract"), heroEl = document.querySelector(".hero"); if (!cv || !heroEl || !heroCube) return;
+    if (fine) window.addEventListener("pointermove", function(e){ heroCube.tx = (e.clientX / window.innerWidth - 0.5) * 2; heroCube.ty = (e.clientY / window.innerHeight - 0.5) * 2; }, {passive:true});
+    if (reduce) return;
+    var lastY = window.scrollY, ticking = false;
+    window.addEventListener("scroll", function(){
+      var y = window.scrollY; heroCube.boost = Math.min(6, heroCube.boost + Math.abs(y - lastY) * 0.02); lastY = y;
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function(){
+        var p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, heroEl.offsetHeight)));
+        cv.style.opacity = String(1 - p * 0.85);
+        cv.style.transform = "translateY(calc(-50% + " + (p * 80).toFixed(1) + "px)) scale(" + (1 - p * 0.18).toFixed(3) + ")";
+        ticking = false;
+      });
+    }, {passive:true});
+  })();
+
+  // ---------- Case studies (facts from the résumé only) ----------
+  var CASES = [
+    { id:"berlin", t:"Berlin", kind:"Feature film · 2024", studio:"Zee Studios", role:"Head of Post Production", yt:"IVfHV8gTH0Q",
+      lede:"A period spy thriller taken from offline edit to a finished HDR Dolby Vision master.",
+      scope:["Led post-production across edit, VFX, sound, music, DI and mastering.","Delivered in HDR Dolby Vision with SDR versions, on the pipeline introduced at the studio.","Used cloud-based and AI-assisted review to keep timelines and costs in check."],
+      note:"One of more than twenty features, series and campaigns finished during five years as Head of Post Production at Zee Studios (2019 to 2024).",
+      stats:[["20+","titles finished at Zee Studios"],["HDR","Dolby Vision delivery pipeline"]] },
+    { id:"gadar-restoration", t:"Gadar: Ek Prem Katha", kind:"Restoration · 2023", studio:"Zee Studios", role:"Restoration", yt:"JADZLy5HEPo",
+      lede:"Bringing a 2001 blockbuster back to cinemas for its 2023 re-release.",
+      scope:["Played a key role in restoring the original film for the re-release campaign.","Prepared the restored film for theatrical delivery.","Finished trailers and promos for the campaign alongside the restoration."],
+      note:"The re-release ran in the same year as Gadar 2, which also carries a post-production head credit on IMDb.",
+      stats:[["2001","original release"],["2023","theatrical re-release"]] },
+    { id:"haddi", t:"Haddi", kind:"Feature film · 2023", studio:"Zee Studios", role:"Head of Post Production", yt:"SRhDjptowzE",
+      lede:"A revenge drama finished end to end inside the Zee Studios post pipeline.",
+      scope:["Head of Post Production from edit through final delivery.","Oversaw VFX, sound, music, DI and mastering.","Finished the official trailer for release."],
+      note:"Credited on IMDb as Head of Post Production. Part of a Zee Studios slate that also included Berlin, Vedaa, Emergency and Rocket Gang.",
+      stats:[["IMDb","credited, Head of Post"],["2023","release"]] },
+    { id:"ascent", t:"Ascent", kind:"Documentary · 2019 · Red Bull TV", studio:"Essel Vision", role:"Cinematographer · Post supervisor", vm:"369532510",
+      lede:"An adventure documentary for Red Bull TV, shot and finished by the same hands.",
+      scope:["Cinematography for the documentary.","Supervised post-production through to delivery for Red Bull TV.","Delivered as part of branded content work at Essel Vision for Red Bull, Yamaha, Castrol and Big Bazaar."],
+      note:"Credited on IMDb as cinematographer on Red Bull's Ascent with Tuhin Satarkar.",
+      stats:[["12:37","running time"],["2 roles","camera and post"]] },
+    { id:"creativeland-2025", t:"The 2025 campaign slate", kind:"Brand films · 2025", studio:"Creativeland Productions", role:"Senior Producer",
+      lede:"More than twenty brand campaigns in a year, produced end to end with AI pre-visualisation in the pipeline.",
+      scope:["End-to-end production for Pizza Hut, Uniqlo, Tata Tea, India Gate, Gala, AMNS Optigal, Godrej Appliances, ITC and Kotak Mahindra Bank.","Owned budgeting, scheduling and vendor negotiation through on-set execution, post and delivery.","Brought AI pre-visualisation and storyboarding into pre-production, so looks were approved before crews were booked."],
+      note:"Senior Producer at Creativeland Productions since April 2025.",
+      stats:[["20+","campaigns produced"],["38%","profit margin on annual revenue"]] }
+  ];
+  var caseGrid = document.getElementById("case-grid"), cv = document.getElementById("case-view");
+  function caseThumb(c){ return c.yt ? "https://i.ytimg.com/vi/"+c.yt+"/hqdefault.jpg" : ""; }
+  if (caseGrid){
+    caseGrid.innerHTML = CASES.map(function(c, i){
+      return '<li class="rv'+(i%3 ? " d"+(i%3) : "")+'"><a class="case-card" href="#case-'+c.id+'" data-case="'+c.id+'"><span class="bg"></span>'
+        + (caseThumb(c) ? '<img src="'+caseThumb(c)+'" alt="" loading="lazy" onerror="this.remove()">' : '<img class="vm-thumb" alt="" hidden>')
+        + '<span class="in"><span class="k">'+esc(c.kind)+'</span><h3>'+esc(c.t)+'</h3><p>'+esc(c.lede)+'</p><span class="go">Read the case</span></span></a></li>';
+    }).join("");
+    CASES.forEach(function(c){ if (!c.vm) return; oembed(c, function(j){ var img = caseGrid.querySelector('[data-case="'+c.id+'"] .vm-thumb'); if (img && j.thumbnail_url){ img.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); img.hidden = false; } }); });
+  }
+  var lastFocus = null, cvOpenId = null;
+  function renderCase(id){
+    var i = CASES.findIndex(function(c){ return c.id === id; }); if (i < 0) return false;
+    var c = CASES[i], prev = CASES[(i - 1 + CASES.length) % CASES.length], next = CASES[(i + 1) % CASES.length];
+    document.getElementById("cv-index").textContent = (i + 1) + " of " + CASES.length;
+    document.getElementById("cv-kind").textContent = c.kind;
+    document.getElementById("cv-title").textContent = c.t;
+    document.getElementById("cv-lede").textContent = c.lede;
+    document.getElementById("cv-meta").innerHTML = [c.role, c.studio].map(function(m){ return "<span>"+esc(m)+"</span>"; }).join("");
+    document.getElementById("cv-scope").innerHTML = c.scope.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("");
+    document.getElementById("cv-note").textContent = c.note;
+    document.getElementById("cv-stats").innerHTML = (c.stats || []).map(function(s){ return "<div><b>"+esc(s[0])+"</b><span>"+esc(s[1])+"</span></div>"; }).join("");
+    var img = document.getElementById("cv-img"); img.hidden = true; img.removeAttribute("src");
+    if (c.yt){ img.onerror = function(){ img.hidden = true; }; img.onload = function(){ img.hidden = false; }; img.src = "https://i.ytimg.com/vi/"+c.yt+"/maxresdefault.jpg"; }
+    else if (c.vm) oembed(c, function(j){ if (j.thumbnail_url && cvOpenId === c.id){ img.onload = function(){ img.hidden = false; }; img.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); } });
+    var act = document.getElementById("cv-actions"), watch = c.yt ? "https://www.youtube.com/watch?v="+c.yt : c.vm ? "https://vimeo.com/"+c.vm : "";
+    act.innerHTML = watch ? '<a class="pill" id="cv-play" href="'+watch+'" target="_blank" rel="noopener">'+playSvg.replace('aria-hidden="true"','class="solid" aria-hidden="true"')+(c.vm ? 'Watch the film' : 'Watch the trailer')+'</a>' : '<a class="pill" href="#contact" id="cv-contact">Start a project like this</a>';
+    var play = document.getElementById("cv-play");
+    if (play && EMBED && LB_OK) play.addEventListener("click", function(e){ e.preventDefault(); openSingle({ t:c.t, yt:c.yt, vm:c.vm }); });
+    var cc = document.getElementById("cv-contact"); if (cc) cc.addEventListener("click", function(){ closeCase(true); });
+    var pb = document.getElementById("cv-prev"), nb = document.getElementById("cv-next");
+    pb.querySelector("strong").textContent = prev.t; pb.onclick = function(){ location.hash = "case-" + prev.id; };
+    nb.querySelector("strong").textContent = next.t; nb.onclick = function(){ location.hash = "case-" + next.id; };
+    return true;
+  }
+  function openCase(id){
+    if (!renderCase(id)) return;
+    if (cv.hidden){ lastFocus = document.activeElement; cv.hidden = false; cv.classList.remove("open"); void cv.offsetWidth; cv.classList.add("open"); document.body.classList.add("locked"); }
+    cvOpenId = id; cv.scrollTop = 0; document.getElementById("cv-close").focus({ preventScroll:true });
+  }
+  function closeCase(keepHash){
+    if (cv.hidden) return; cv.hidden = true; cvOpenId = null; document.body.classList.remove("locked");
+    if (!keepHash && /^#case-/.test(location.hash)) location.hash = "cases";
+    var back = caseGrid && lastFocus && caseGrid.contains(lastFocus) ? lastFocus : null; if (back) back.focus({ preventScroll:true });
+  }
+  function routeCase(){ var m = location.hash.match(/^#case-([a-z0-9-]+)$/); if (m) openCase(m[1]); else closeCase(true); }
+  if (cv){
+    window.addEventListener("hashchange", routeCase); routeCase();
+    document.getElementById("cv-close").addEventListener("click", function(){ closeCase(false); });
+    cv.addEventListener("keydown", function(e){
+      if (e.key === "Escape" && !(lb && lb.open)){ e.preventDefault(); closeCase(false); return; }
+      if (e.key === "Tab"){ var f = cv.querySelectorAll("a[href],button:not([disabled])"); if (!f.length) return; var a = f[0], z = f[f.length-1];
+        if (e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); } }
+    });
+  }
+
+  // ---------- Chapter rail ----------
+  (function(){
+    var rail = document.getElementById("rail"); if (!rail || !("IntersectionObserver" in window)) return;
+    var CH = [["showreel","Showreel"],["numbers","At a glance"],["work","Work"],["cases","Case studies"],["ai","AI Lab"],["credits","Credits"],["experience","Experience"],["services","Services"],["contact","Contact"]]
+      .filter(function(c){ return document.getElementById(c[0]); });
+    rail.innerHTML = CH.map(function(c){ return '<li><a href="#'+c[0]+'" aria-label="'+esc(c[1])+'"><span>'+esc(c[1])+'</span></a></li>'; }).join("");
+    var links = Array.prototype.slice.call(rail.querySelectorAll("a"));
+    function mark(id){ links.forEach(function(a){ a.setAttribute("aria-current", String(a.getAttribute("href") === "#" + id)); }); }
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) mark(e.target.id); }); }, { rootMargin:"-45% 0px -50% 0px" });
+    CH.forEach(function(c){ io.observe(document.getElementById(c[0])); });
+    var hero = document.querySelector(".hero");
+    if (hero) new IntersectionObserver(function(es){ rail.classList.toggle("show", !es[0].isIntersecting); }, { threshold:0.35 }).observe(hero);
   })();
 
   // ---------- Theme ----------
