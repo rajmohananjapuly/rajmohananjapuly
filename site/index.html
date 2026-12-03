@@ -95,6 +95,7 @@ h2{font-size:clamp(34px,5vw,64px);font-weight:700;line-height:1.05}
 .hero{position:relative;overflow:hidden;min-height:100svh;display:flex;align-items:flex-end;padding-block:clamp(110px,14vw,160px) clamp(56px,8vw,104px);isolation:isolate}
 .hero .wrap{width:100%}
 .hero .glow{position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(55% 55% at 76% 40%,color-mix(in srgb,var(--g1) 16%,transparent),transparent 62%),radial-gradient(50% 45% at 6% 96%,color-mix(in srgb,var(--g3) 14%,transparent),transparent 62%)}
+#beam{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 #tesseract{position:absolute;z-index:-1;top:46%;right:-6%;width:min(92vmin,920px);height:min(92vmin,920px);transform:translateY(-50%);pointer-events:none}
 @media (min-width:1100px){#tesseract{right:1%}}
 @media (max-width:700px){#tesseract{right:-38%;top:30%;width:120vw;height:120vw;opacity:.75}}
@@ -434,6 +435,7 @@ body.locked{overflow:hidden}
 <main>
 <section class="hero">
   <div class="glow" aria-hidden="true"></div>
+  <canvas id="beam" aria-hidden="true"></canvas>
   <canvas id="tesseract" aria-hidden="true"></canvas>
   <div class="wrap">
     <p class="eyebrow up">Senior Producer · Head of Post Production · Mumbai</p>
@@ -1045,7 +1047,7 @@ body.locked{overflow:hidden}
     var ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0;
     var V = []; for (var i = 0; i < 16; i++) V.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
     var E = []; for (var a = 0; a < 16; a++) for (var b = a+1; b < 16; b++){ var d = 0; for (var k = 0; k < 4; k++) if (V[a][k] !== V[b][k]) d++; if (d === 1) E.push([a,b]); }
-    var st = { px:0, py:0, tx:0, ty:0, boost:0, phase:2.4, running:true, last:performance.now() };
+    var st = { px:0, py:0, tx:0, ty:0, boost:0, phase:2.4, light:1, running:true, last:performance.now() };
     function size(){ var r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.max(1, Math.round(W*dpr)); cv.height = Math.max(1, Math.round(H*dpr)); ctx.setTransform(dpr,0,0,dpr,0,0); }
     function col(name){ return getComputedStyle(docEl).getPropertyValue(name).trim() || "#f2a93b"; }
     function draw(){
@@ -1061,8 +1063,8 @@ body.locked{overflow:hidden}
       }
       ctx.clearRect(0,0,W,H);
       ctx.lineWidth = opt.line || 1.1; ctx.strokeStyle = col("--g1");
-      for (var e = 0; e < E.length; e++){ var p = P[E[e][0]], q = P[E[e][1]]; ctx.globalAlpha = (opt.alpha || 0.28) + 0.42 * ((p[2] + q[2]) / 2 + 1) / 2; ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); }
-      if (opt.dots !== false){ ctx.fillStyle = col("--signal"); for (var j = 0; j < 16; j++){ ctx.globalAlpha = 0.55 + 0.45 * (P[j][2] + 1) / 2; ctx.beginPath(); ctx.arc(P[j][0], P[j][1], 2.2 + P[j][2], 0, Math.PI*2); ctx.fill(); } }
+      for (var e = 0; e < E.length; e++){ var p = P[E[e][0]], q = P[E[e][1]]; ctx.globalAlpha = Math.min(1, ((opt.alpha || 0.28) + 0.42 * ((p[2] + q[2]) / 2 + 1) / 2) * st.light); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); }
+      if (opt.dots !== false){ ctx.fillStyle = col("--signal"); for (var j = 0; j < 16; j++){ ctx.globalAlpha = Math.min(1, (0.55 + 0.45 * (P[j][2] + 1) / 2) * st.light); ctx.beginPath(); ctx.arc(P[j][0], P[j][1], 2.2 + P[j][2], 0, Math.PI*2); ctx.fill(); } }
       ctx.globalAlpha = 1;
     }
     function frame(now){
@@ -1092,11 +1094,77 @@ body.locked{overflow:hidden}
       if (ticking) return; ticking = true;
       requestAnimationFrame(function(){
         var p = Math.max(0, Math.min(1, window.scrollY / Math.max(1, heroEl.offsetHeight)));
-        cv.style.opacity = String(1 - p * 0.85);
+        cv.style.opacity = String(1 - p * 0.85); var bm = document.getElementById("beam"); if (bm) bm.style.opacity = String(1 - p);
         cv.style.transform = "translateY(calc(-50% + " + (p * 80).toFixed(1) + "px)) scale(" + (1 - p * 0.18).toFixed(3) + ")";
         ticking = false;
       });
     }, {passive:true});
+  })();
+
+  // ---------- Projector beam: a cone of light from off-screen that lands on the cube, with drifting dust and flicker ----------
+  (function(){
+    var bc = document.getElementById("beam"), cube = document.getElementById("tesseract"), hero = document.querySelector(".hero");
+    if (!bc || !bc.getContext || !cube || !hero) return;
+    var ctx = bc.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, motes = [], running = true, t0 = performance.now(), last = t0, flick = 1, dip = 0;
+    var cache = document.createElement("canvas"), cacheKey = "";
+    function rgb(hex){ var h = (hex || "#f2a93b").replace("#",""); if (h.length === 3) h = h.replace(/./g, "$&$&"); var n = parseInt(h, 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
+    function size(){
+      var r = hero.getBoundingClientRect(); W = r.width; H = r.height; bc.width = Math.max(1, Math.round(W*dpr)); bc.height = Math.max(1, Math.round(H*dpr)); ctx.setTransform(dpr,0,0,dpr,0,0);
+      var n = Math.round(Math.max(28, Math.min(90, W*H/14000))); motes = [];
+      for (var i = 0; i < n; i++) motes.push({ u: Math.random()*1.25, v: Math.random()*2-1, s: 0.25 + Math.random()*0.6, r: 0.5 + Math.random()*1.4, ph: Math.random()*6.28 });
+    }
+    function frame(now){
+      var dt = Math.min(0.05, (now - last) / 1000), t = (now - t0) / 1000; last = now;
+      var light = docEl.getAttribute("data-theme") === "light";
+      // flicker: a slow breathing, a faster shutter shimmer, and an occasional dip like a splice passing the gate
+      if (!reduce){ if (dip > 0) dip -= dt * 6; else if (Math.random() < 0.006) dip = 1;
+        flick = 0.9 + 0.05*Math.sin(t*6.1) + 0.03*Math.sin(t*23.7 + 1.3) + 0.02*Math.random() - 0.14*Math.max(0, dip); }
+      if (heroCube) heroCube.light = 0.78 + 0.32 * flick;
+      var hr = hero.getBoundingClientRect(), cr = cube.getBoundingClientRect();
+      var tx = cr.left - hr.left + cr.width/2, ty = cr.top - hr.top + cr.height/2;
+      var sx = Math.min(W + 60, tx + W*0.42), sy = -H*0.12;
+      var dx = tx - sx, dy = ty - sy, L = Math.hypot(dx, dy) || 1, ux = dx/L, uy = dy/L, nx = -uy, ny = ux;
+      var half = cr.width * 0.42, ap = 6, far = 1.3;
+      function at(u, v){ var w = ap + (half - ap) * u; return [sx + ux*L*u + nx*w*v, sy + uy*L*u + ny*w*v]; }
+      var c = rgb(getComputedStyle(docEl).getPropertyValue("--g1").trim()), base = light ? 0.10 : 0.2;
+      // The blurred cone is expensive, so it is rendered once into a cached layer and only redrawn when the cube moves.
+      var key = [Math.round(W), Math.round(H), Math.round(tx), Math.round(ty), Math.round(half), light, c.join()].join("|");
+      if (key !== cacheKey){
+        cacheKey = key; cache.width = bc.width; cache.height = bc.height;
+        var cc = cache.getContext("2d"); cc.setTransform(dpr,0,0,dpr,0,0); cc.clearRect(0,0,W,H);
+        [[1.35, 26, 0.55],[1.0, 8, 1]].forEach(function(layer){
+          var a = at(0, -layer[0]), b = at(0, layer[0]), e1 = at(far, layer[0]), e2 = at(far, -layer[0]);
+          var g = cc.createLinearGradient(sx, sy, sx + ux*L*far, sy + uy*L*far), k = base * layer[2];
+          g.addColorStop(0, "rgba("+c+","+(k*1.2).toFixed(3)+")"); g.addColorStop(0.55, "rgba("+c+","+(k*0.55).toFixed(3)+")"); g.addColorStop(0.8, "rgba("+c+","+(k*0.35).toFixed(3)+")"); g.addColorStop(1, "rgba("+c+",0)");
+          cc.filter = "blur(" + layer[1] + "px)"; cc.fillStyle = g;
+          cc.beginPath(); cc.moveTo(a[0], a[1]); cc.lineTo(b[0], b[1]); cc.lineTo(e1[0], e1[1]); cc.lineTo(e2[0], e2[1]); cc.closePath(); cc.fill();
+        });
+        cc.filter = "none";
+      }
+      ctx.clearRect(0,0,W,H);
+      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
+      ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = Math.min(1, flick); ctx.drawImage(cache, 0, 0); ctx.restore();
+      var hs = ctx.createRadialGradient(tx, ty, 0, tx, ty, half * 1.2);
+      hs.addColorStop(0, "rgba("+c+","+((light ? 0.08 : 0.16) * flick).toFixed(3)+")"); hs.addColorStop(1, "rgba("+c+",0)");
+      ctx.fillStyle = hs; ctx.beginPath(); ctx.arc(tx, ty, half * 1.2, 0, Math.PI*2); ctx.fill();
+      // dust drifting through the light
+      ctx.fillStyle = light ? "rgba(90,60,20,1)" : "rgba(255,240,215,1)";
+      for (var i = 0; i < motes.length; i++){
+        var m = motes[i];
+        if (!reduce){ m.u += m.s * dt * 0.05; m.v += Math.sin(t*0.7 + m.ph) * dt * 0.05; if (m.u > far){ m.u = 0.05; m.v = Math.random()*2-1; } if (m.v > 1) m.v = -1; if (m.v < -1) m.v = 1; }
+        var pt = at(m.u, m.v), edge = 1 - Math.abs(m.v), fade = Math.min(1, m.u * 4) * (1 - m.u / far);
+        ctx.globalAlpha = Math.max(0, (light ? 0.25 : 0.55) * edge * fade * (0.6 + 0.4*Math.sin(t*2 + m.ph)) * flick);
+        ctx.beginPath(); ctx.arc(pt[0], pt[1], m.r, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+      if (running && !reduce) requestAnimationFrame(frame);
+    }
+    function start(){ if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
+    size(); window.addEventListener("resize", function(){ size(); if (reduce) frame(performance.now()); });
+    if (reduce){ frame(performance.now()); return; }
+    requestAnimationFrame(frame);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ if (es[0].isIntersecting) start(); else running = false; }).observe(hero);
+    document.addEventListener("visibilitychange", function(){ if (document.hidden) running = false; else start(); });
   })();
 
   // ---------- Case studies (facts from the résumé only) ----------
