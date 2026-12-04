@@ -11,6 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&display=swap">
+<script>/* First visit, from the top: lay out the lower sections once the page is idle instead of before first paint. */
+(function(){try{var n=performance.getEntriesByType("navigation")[0];if(!location.hash&&(!n||n.type==="navigate")&&window.CSS&&CSS.supports("content-visibility","auto"))document.documentElement.className+=" lazy"}catch(e){}})()</script>
 <style>
 /* Layout concept: Rajmohan Tesseract. A dark screening room: near-black ground, warm paper type,
    tungsten amber for action, cyan signal for the AI thread. A 4D hypercube turns behind the title;
@@ -187,7 +189,8 @@ main section:not(.hero) .eyebrow::before{counter-increment:sc;content:"SC " coun
 .hero .wrap{width:100%}
 .hero .glow{position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(55% 55% at 76% 40%,color-mix(in srgb,var(--g1) 16%,transparent),transparent 62%),radial-gradient(50% 45% at 6% 96%,color-mix(in srgb,var(--g3) 14%,transparent),transparent 62%)}
 #beam{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-#warp{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0}
+#warp{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0;visibility:hidden}
+.lazy main > section:nth-of-type(n+3){content-visibility:auto;contain-intrinsic-size:auto 900px}
 #tesseract{position:absolute;z-index:-1;top:46%;right:-6%;width:min(92vmin,920px);height:min(92vmin,920px);transform:translateY(-50%);pointer-events:none}
 @media (min-width:1100px){#tesseract{right:1%}}
 @media (max-width:700px){#tesseract{right:-38%;top:30%;width:120vw;height:120vw;opacity:.75}}
@@ -907,6 +910,27 @@ body.locked{overflow:hidden}
   var PAL = { g1:"#f2a93b", signal:"#62c7d9", light:false };
   function readPal(){ var cs = getComputedStyle(docEl); PAL.g1 = cs.getPropertyValue("--g1").trim() || "#f2a93b"; PAL.signal = cs.getPropertyValue("--signal").trim() || "#62c7d9"; PAL.light = docEl.getAttribute("data-theme") === "light"; }
   readPal();
+  // Lazy layout: the sections below the showreel are laid out one at a time while the browser is idle, then the page is as normal.
+  var lazy = docEl.classList.contains("lazy"), settleFns = [];
+  function whenSettled(fn){ if (lazy) settleFns.push(fn); }
+  function belowFold(el){ return (lazy && el.closest("main > section:nth-of-type(n+3)")) ? true : el.getBoundingClientRect().top > window.innerHeight; }
+  (function(){
+    if (!lazy) return;
+    var secs = Array.prototype.slice.call(document.querySelectorAll("main > section:nth-of-type(n+3)")), i = 0;
+    var idle = window.requestIdleCallback ? function(f){ requestIdleCallback(f, {timeout:500}); } : function(f){ setTimeout(f, 80); };
+    function done(){ if (!lazy) return; lazy = false; docEl.classList.remove("lazy"); secs.forEach(function(el){ el.style.contentVisibility = ""; }); var fns = settleFns; settleFns = []; fns.forEach(function(f){ f(); }); }
+    function step(dl){
+      if (!lazy) return;
+      do { if (i >= secs.length){ done(); return; } var el = secs[i++]; el.style.contentVisibility = "visible"; void el.offsetHeight; } while (dl && dl.timeRemaining && dl.timeRemaining() > 14);
+      idle(step);
+    }
+    window.addEventListener("load", function(){ idle(step); });
+    // A jump to another section needs the real positions straight away.
+    document.addEventListener("click", function(e){ if (lazy && e.target.closest && e.target.closest('a[href^="#"],.linkable')) done(); }, true);
+    window.addEventListener("hashchange", done);
+  })();
+  // On touch devices every canvas draws on the same alternate frames (30 a second), so the page composites half as often.
+  function due(now, o){ if (fine) return true; var sl = Math.floor(now / 33.34); if (sl === o.slot) return false; o.slot = sl; return true; }
   if (window.MutationObserver) new MutationObserver(readPal).observe(docEl, { attributes:true, attributeFilter:["data-theme"] });
   if (!reduce) docEl.classList.add("fx");
   var grid = document.getElementById("reel-grid"), note = document.getElementById("reel-note");
@@ -1071,7 +1095,7 @@ body.locked{overflow:hidden}
     });
     if (reduce || !("IntersectionObserver" in window)) return;
     var ho = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("go"); ho.unobserve(e.target); } }); }, {rootMargin:"0px 0px -12% 0px"});
-    hs.forEach(function(h){ if (h.getBoundingClientRect().top > window.innerHeight){ h.classList.add("split"); ho.observe(h); } });
+    hs.forEach(function(h){ if (belowFold(h)){ h.classList.add("split"); ho.observe(h); } });
   })();
 
   // ---------- Phones: contact bar under the thumb ----------
@@ -1088,7 +1112,7 @@ body.locked{overflow:hidden}
   var rvs = Array.prototype.slice.call(document.querySelectorAll(".rv"));
   if (!reduce && "IntersectionObserver" in window){
     var ro = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); e.target.classList.remove("pre"); ro.unobserve(e.target); } }); }, {rootMargin:"0px 0px -10% 0px"});
-    rvs.forEach(function(el){ if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add("pre"); ro.observe(el); } });
+    rvs.forEach(function(el){ if (belowFold(el)) { el.classList.add("pre"); ro.observe(el); } });
   }
 
   // ---------- Count-up tiles ----------
@@ -1174,7 +1198,7 @@ body.locked{overflow:hidden}
     function step(dir){ var panels = aiTrack.querySelectorAll(".panel"); var w = panels[0] ? panels[0].getBoundingClientRect().width + 18 : 400; aiTrack.scrollBy({left: dir*w, behavior: reduce ? "auto" : "smooth"}); }
     aiPrev.addEventListener("click", function(){ step(-1); }); aiNext.addEventListener("click", function(){ step(1); });
     function paddles(){ var m = aiTrack.scrollWidth - aiTrack.clientWidth; aiPrev.disabled = aiTrack.scrollLeft <= 2; aiNext.disabled = aiTrack.scrollLeft >= m - 2; }
-    aiTrack.addEventListener("scroll", paddles, {passive:true}); window.addEventListener("resize", paddles); paddles();
+    aiTrack.addEventListener("scroll", paddles, {passive:true}); window.addEventListener("resize", paddles); if (lazy) whenSettled(paddles); else paddles();
     aiTrack.addEventListener("keydown", function(e){ if (e.key === "ArrowRight"){ e.preventDefault(); step(1); } else if (e.key === "ArrowLeft"){ e.preventDefault(); step(-1); } });
   }
 
@@ -1259,10 +1283,10 @@ body.locked{overflow:hidden}
   // One renderer drives the hero cube and the nav mark. The hero spins faster with scroll speed and recedes as you leave it.
   function makeTesseract(cv, opt){
     if (!cv || !cv.getContext) return null;
-    var ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0;
+    var ctx = cv.getContext("2d"), dpr = Math.min(fine ? 2 : 1.5, window.devicePixelRatio || 1), W = 0, H = 0;
     var V = []; for (var i = 0; i < 16; i++) V.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
     var E = []; for (var a = 0; a < 16; a++) for (var b = a+1; b < 16; b++){ var d = 0; for (var k = 0; k < 4; k++) if (V[a][k] !== V[b][k]) d++; if (d === 1) E.push([a,b]); }
-    var st = { px:0, py:0, tx:0, ty:0, boost:0, phase:2.4, light:1, running:true, last:performance.now() };
+    var st = { px:0, py:0, tx:0, ty:0, boost:0, phase:2.4, light:1, running:true, mute:false, slot:-1, drawn:0, last:performance.now() };
     function size(){ var r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.max(1, Math.round(W*dpr)); cv.height = Math.max(1, Math.round(H*dpr)); ctx.setTransform(dpr,0,0,dpr,0,0); }
     function col(name){ return name === "--signal" ? PAL.signal : PAL.g1; }
     function draw(){
@@ -1283,10 +1307,13 @@ body.locked{overflow:hidden}
       ctx.globalAlpha = 1;
     }
     function frame(now){
-      var dt = Math.min(0.05, (now - st.last) / 1000); st.last = now;
-      st.boost *= 0.92; st.phase += dt * (opt.speed || 1) * (1 + st.boost);
-      st.px += (st.tx - st.px) * 0.05; st.py += (st.ty - st.py) * 0.05;
-      draw();
+      if (!due(now, st)){ if (st.running) requestAnimationFrame(frame); return; }
+      var dt = Math.min(0.05, (now - st.last) / 1000), f = dt * 60; st.last = now;
+      st.boost *= Math.pow(0.92, f); st.phase += dt * (opt.speed || 1) * (1 + st.boost);
+      var k = 1 - Math.pow(0.95, f); st.px += (st.tx - st.px) * k; st.py += (st.ty - st.py) * k;
+      // While the fly-through covers it, the canvas is invisible: keep the spin going but skip the drawing.
+      // A small mark at rest is redrawn a few times a second; anything else every frame.
+      if (!st.mute && !(opt.rest && st.boost < 0.05 && now - st.drawn < 1000 / opt.rest)){ st.drawn = now; draw(); }
       if (st.running && !reduce) requestAnimationFrame(frame);
     }
     function start(){ if (st.running) return; st.running = true; st.last = performance.now(); requestAnimationFrame(frame); }
@@ -1298,7 +1325,7 @@ body.locked{overflow:hidden}
     return st;
   }
   var heroCube = makeTesseract(document.getElementById("tesseract"), { scale:0.24 });
-  var brandCube = makeTesseract(document.getElementById("brand-mark"), { scale:0.3, line:1, dots:false, alpha:0.45, speed:0.8 });
+  var brandCube = makeTesseract(document.getElementById("brand-mark"), { scale:0.3, line:1, dots:false, alpha:0.45, speed:0.8, rest:12 });
   (function(){
     var cv = document.getElementById("tesseract"), heroEl = document.querySelector(".hero"); if (!cv || !heroEl || !heroCube) return;
     if (fine) window.addEventListener("pointermove", function(e){ heroCube.tx = (e.clientX / window.innerWidth - 0.5) * 2; heroCube.ty = (e.clientY / window.innerHeight - 0.5) * 2; }, {passive:true});
@@ -1379,12 +1406,12 @@ body.locked{overflow:hidden}
       var p = window.scrollY / yEnd;
       var active = p > 0.002 && p < 1.08;
       // Before and after the flight the in-page canvases take over, so the hand-off is seamless both ways.
-      cv.style.opacity = p > 0.002 ? "0" : "";
+      cv.style.opacity = p > 0.002 ? "0" : ""; heroCube.mute = p > 0.002;
       if (beamEl) beamEl.style.opacity = String(Math.max(0, 1 - p * 1.6));
       if (glowEl) glowEl.style.opacity = String(1 - smooth(0, 0.6, p));
       if (heroWrap){ var hw = smooth(0, 0.55, p); heroWrap.style.opacity = String(1 - hw); heroWrap.style.transform = hw > 0 ? "translateY(" + (-hw * 40).toFixed(1) + "px) scale(" + (1 - hw * 0.04).toFixed(3) + ")" : ""; }
       reelFrame.style.opacity = String(smooth(0.84, 1, p));
-      wc.style.opacity = active ? "1" : "0";
+      wc.style.opacity = active ? "1" : "0"; wc.style.visibility = active ? "visible" : "hidden";
       if (active) draw(Math.min(p, 1.08));
       return active;
     }
@@ -1406,17 +1433,17 @@ body.locked{overflow:hidden}
   (function(){
     var bc = document.getElementById("beam"), cube = document.getElementById("tesseract"), hero = document.querySelector(".hero");
     if (!bc || !bc.getContext || !cube || !hero) return;
-    var ctx = bc.getContext("2d"), dpr = fine ? Math.min(2, window.devicePixelRatio || 1) : 1, W = 0, H = 0, motes = [], running = true, t0 = performance.now(), last = t0, flick = 1, dip = 0, skip = false;
+    var ctx = bc.getContext("2d"), dpr = 1, W = 0, H = 0, motes = [], running = true, t0 = performance.now(), last = t0, flick = 1, dip = 0, gate = { slot:-1 };
     var cache = document.createElement("canvas"), cacheKey = "";
     function rgb(hex){ var h = (hex || "#f2a93b").replace("#",""); if (h.length === 3) h = h.replace(/./g, "$&$&"); var n = parseInt(h, 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
     function size(){
-      var r = hero.getBoundingClientRect(); W = r.width; H = r.height; bc.width = Math.max(1, Math.round(W*dpr)); bc.height = Math.max(1, Math.round(H*dpr)); ctx.setTransform(dpr,0,0,dpr,0,0);
+      var r = hero.getBoundingClientRect(); W = r.width; H = r.height; cacheKey = "";
       var n = Math.round(Math.max(28, Math.min(90, W*H/14000))); motes = [];
       for (var i = 0; i < n; i++) motes.push({ u: Math.random()*1.25, v: Math.random()*2-1, s: 0.25 + Math.random()*0.6, r: 0.5 + Math.random()*1.4, ph: Math.random()*6.28 });
     }
     function frame(now){
-      // The light is soft, so a phone draws it on alternate frames.
-      if (!fine && !reduce){ skip = !skip; if (skip){ if (running) requestAnimationFrame(frame); return; } }
+      // The light is soft: it is drawn at plain resolution, on alternate frames on a phone, and not at all once it has faded out.
+      if (!reduce && (!due(now, gate) || parseFloat(bc.style.opacity) < 0.02)){ if (running) requestAnimationFrame(frame); return; }
       var dt = Math.min(0.05, (now - last) / 1000), t = (now - t0) / 1000; last = now;
       var light = PAL.light;
       // flicker: a slow breathing, a faster shutter shimmer, and an occasional dip like a splice passing the gate
@@ -1433,8 +1460,15 @@ body.locked{overflow:hidden}
       // The blurred cone is expensive, so it is rendered once into a cached layer and only redrawn when the cube moves.
       var key = [Math.round(W), Math.round(H), Math.round(tx), Math.round(ty), Math.round(half), light, c.join()].join("|");
       if (key !== cacheKey){
-        cacheKey = key; cache.width = bc.width; cache.height = bc.height;
-        var cc = cache.getContext("2d"); cc.setTransform(dpr,0,0,dpr,0,0); cc.clearRect(0,0,W,H);
+        cacheKey = key;
+        // Fit the canvas to the light: the cone, its blur and the pool on the cube.
+        var q = [at(0,-1.35), at(0,1.35), at(far,1.35), at(far,-1.35)], hp = half * 1.2, pad = 70;
+        var bx = Math.max(0, Math.floor(Math.min(q[0][0], q[1][0], q[2][0], q[3][0], tx - hp) - pad)), by = Math.max(0, Math.floor(Math.min(q[0][1], q[1][1], q[2][1], q[3][1], ty - hp) - pad));
+        var bw = Math.max(1, Math.min(Math.ceil(W), Math.ceil(Math.max(q[0][0], q[1][0], q[2][0], q[3][0], tx + hp) + pad)) - bx), bh = Math.max(1, Math.min(Math.ceil(H), Math.ceil(Math.max(q[0][1], q[1][1], q[2][1], q[3][1], ty + hp) + pad)) - by);
+        bc.style.cssText = "left:" + bx + "px;top:" + by + "px;right:auto;bottom:auto;width:" + bw + "px;height:" + bh + "px" + (bc.style.opacity ? ";opacity:" + bc.style.opacity : "");
+        bc.width = cache.width = Math.round(bw * dpr); bc.height = cache.height = Math.round(bh * dpr);
+        ctx.setTransform(dpr,0,0,dpr,-bx*dpr,-by*dpr);
+        var cc = cache.getContext("2d"); cc.setTransform(dpr,0,0,dpr,-bx*dpr,-by*dpr); cc.clearRect(0,0,W,H);
         [[1.35, 26, 0.55],[1.0, 8, 1]].forEach(function(layer){
           var a = at(0, -layer[0]), b = at(0, layer[0]), e1 = at(far, layer[0]), e2 = at(far, -layer[0]);
           var g = cc.createLinearGradient(sx, sy, sx + ux*L*far, sy + uy*L*far), k = base * layer[2];
@@ -1566,7 +1600,7 @@ body.locked{overflow:hidden}
   // each section gives it a new place, size and 4D depth, and fast scrolling makes it breathe in and brighten.
   (function(){
     var cv = document.getElementById("cube-fx"); if (reduce || !cv || !cv.getContext) return;
-    var ctx = cv.getContext("2d"), dpr = fine ? Math.min(2, window.devicePixelRatio || 1) : 1, W = 0, H = 0, odd = false;
+    var ctx = cv.getContext("2d"), dpr = fine ? Math.min(2, window.devicePixelRatio || 1) : 1, W = 0, H = 0, gate = { slot:-1 }, shown = true;
     var V = []; for (var i = 0; i < 16; i++) V.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
     var E = []; for (var a = 0; a < 16; a++) for (var b = a+1; b < 16; b++){ var d0 = 0; for (var k = 0; k < 4; k++) if (V[a][k] !== V[b][k]) d0++; if (d0 === 1) E.push([a,b]); }
     //            section      x     y    size  4D depth  light
@@ -1597,7 +1631,8 @@ body.locked{overflow:hidden}
     }
     function draw(){
       if (box) ctx.clearRect(box[0], box[1], box[2], box[3]);
-      if (cur.a < 0.01){ box = null; return; }
+      if (cur.a < 0.01){ box = null; if (shown){ shown = false; cv.style.visibility = "hidden"; } return; }
+      if (!shown){ shown = true; cv.style.visibility = "visible"; }
       var m = Math.min(W, H), s = cur.s * m * 0.5, cx = cur.x * W + px * 16, cy = cur.y * H + py * 12;
       var A = sy * 0.0019 + t * 0.05, B = sy * 0.0013 + t * 0.035, C = sy * 0.0007 + px * 0.5, D = py * 0.4, d = Math.max(2.8, cur.d - Math.min(0.5, boost * 0.1));
       var ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B), cc = Math.cos(C), sc = Math.sin(C), cp = Math.cos(D), sp = Math.sin(D), P = [], x0 = 1e9, y1b = 1e9, x1 = -1e9, y2b = -1e9;
@@ -1631,7 +1666,7 @@ body.locked{overflow:hidden}
       if (!cur) cur = { x:tg.x, y:tg.y, s:tg.s, d:tg.d, a:0 };
       cur.x += (tg.x - cur.x) * k; cur.y += (tg.y - cur.y) * k; cur.s += (tg.s - cur.s) * k; cur.d += (tg.d - cur.d) * k; cur.a += (tg.a - cur.a) * k;
       px += (tx - px) * 0.06; py += (ty - py) * 0.06;
-      odd = !odd; if (fine || odd) draw();
+      if (due(now, gate)) draw();
       // Off screen, or resting on a phone, there is nothing to animate: stop until the next scroll.
       var rest = (tg.a < 0.01 && cur.a < 0.01) || idle > (fine ? 8 : 1.5) || document.hidden;
       if (rest) on = false; else requestAnimationFrame(frame);
@@ -1640,7 +1675,7 @@ body.locked{overflow:hidden}
     size();
     window.addEventListener("scroll", kick, {passive:true});
     window.addEventListener("resize", function(){ size(); kick(); });
-    window.addEventListener("load", function(){ measure(); kick(); });
+    window.addEventListener("load", function(){ measure(); kick(); }); whenSettled(function(){ measure(); kick(); });
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) kick(); });
     if (fine) window.addEventListener("pointermove", function(e){ tx = e.clientX / W * 2 - 1; ty = e.clientY / H * 2 - 1; idle = 0; kick(); }, {passive:true});
     if (window.MutationObserver) new MutationObserver(function(){ colours(); kick(); }).observe(docEl, { attributes:true, attributeFilter:["data-theme"] });
@@ -1653,7 +1688,7 @@ body.locked{overflow:hidden}
     var ticking = false, aiT = document.getElementById("ai-track");
     function clampN(x){ return x < -1 ? -1 : x > 1 ? 1 : x; }
     function tick(){
-      ticking = false;
+      ticking = false; if (lazy) return;
       var H = window.innerHeight, W = window.innerWidth, i, r, out = [];
       // Pictures drift inside their frames, slower than the page.
       var imgs = document.querySelectorAll(".case-card img");
@@ -1669,7 +1704,7 @@ body.locked{overflow:hidden}
       for (i = 0; i < out.length; i++) out[i][0].style.translate = out[i][1].toFixed(1) + "px " + out[i][2].toFixed(1) + "px";
     }
     function req(){ if (!ticking){ ticking = true; requestAnimationFrame(tick); } }
-    window.addEventListener("scroll", req, {passive:true}); window.addEventListener("resize", req); window.addEventListener("load", req);
+    window.addEventListener("scroll", req, {passive:true}); window.addEventListener("resize", req); window.addEventListener("load", req); whenSettled(req);
     if (aiT) aiT.addEventListener("scroll", req, {passive:true});
     if (window.MutationObserver){ var g = document.getElementById("reel-grid"); if (g) new MutationObserver(req).observe(g, { childList:true }); }
     req();
