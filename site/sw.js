@@ -1,6 +1,6 @@
 /* Keeps the app usable without a connection. The page is always fetched fresh
    when online; the saved copy is only used when the network fails. */
-const CACHE = "rf-v1";
+const CACHE = "rf-v2";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())
