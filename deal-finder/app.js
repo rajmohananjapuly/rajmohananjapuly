@@ -100,9 +100,11 @@
 
   let region = store.get('df.region', 'US');
   if (!REGIONS[region]) region = 'US';
-  const fmt = n => {
+  const fmt = (n, currency) => {
     const r = REGIONS[region];
-    try { return new Intl.NumberFormat(r.locale, { style: 'currency', currency: r.currency }).format(n); }
+    const cur = currency || r.currency;
+    const loc = Object.values(REGIONS).find(x => x.currency === cur)?.locale || r.locale;
+    try { return new Intl.NumberFormat(loc, { style: 'currency', currency: cur }).format(n); }
     catch { return n.toFixed(2); }
   };
   const fmtDate = iso => { const d = new Date(iso); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
@@ -131,7 +133,7 @@
   function showTab(name) {
     $$('.tab').forEach(t => { const on = t.dataset.tab === name; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
     $$('.panel').forEach(p => p.classList.toggle('active', p.id === `tab-${name}`));
-    location.hash = name;
+    history.replaceState(null, '', `#${name}`);
   }
   function initTabs() {
     $$('.tab').forEach(t => t.addEventListener('click', () => showTab(t.dataset.tab)));
@@ -182,7 +184,7 @@
       const recent = store.get('df.recent', []).filter(x => x.toLowerCase() !== q.toLowerCase());
       recent.unshift(q); store.set('df.recent', recent.slice(0, 8));
       renderRecent(); renderSearch(q);
-      $('#compare-product').value ||= q;
+      if (!$('#compare-product').value) { $('#compare-product').value = q; store.set('df.compareProduct', q); }
       if ($('#open-all').checked) {
         REGIONS[region].stores.forEach(s => window.open(s.url(encodeURIComponent(q)), '_blank', 'noopener'));
       }
@@ -192,6 +194,7 @@
       if (b.dataset.clearRecent) { store.set('df.recent', []); renderRecent(); return; }
       $('#search-input').value = b.dataset.q; $('#search-form').requestSubmit();
     });
+    $('#search-add-watch').addEventListener('click', () => openItemDialog(null));
     renderRecent();
   }
 
@@ -204,8 +207,10 @@
     const now = it.history[it.history.length - 1].price;
     const low = Math.min(...prices), high = Math.max(...prices);
     const first = it.history[0].price;
-    return { now, low, high, first, dropFromHigh: pct(now, high), atLow: now <= low, isDeal: it.target > 0 && now <= it.target };
+    return { now, low, high, first, dropFromHigh: pct(now, high), atLow: now <= low && high > low, isDeal: it.target > 0 && now <= it.target };
   }
+
+  const fmtMoney = fmt;
 
   function sparkline(it) {
     const h = it.history; if (h.length < 2) return '';
@@ -224,6 +229,7 @@
 
   function itemCard(it) {
     const s = stats(it);
+    const fmt = n => fmtMoney(n, it.currency);
     const last = it.history[it.history.length - 1];
     let badge = '';
     if (s.isDeal) badge = `<span class="badge good">🔥 At target</span>`;
@@ -272,12 +278,14 @@
     $('#watch-count').textContent = items.length;
 
     const deals = items.filter(it => stats(it).isDeal).length;
-    const totalNow = items.reduce((a, it) => a + stats(it).now, 0);
-    const totalHigh = items.reduce((a, it) => a + stats(it).high, 0);
+    const cur = REGIONS[region].currency;
+    const same = items.filter(it => (it.currency || cur) === cur);
+    const totalNow = same.reduce((a, it) => a + stats(it).now, 0);
+    const totalHigh = same.reduce((a, it) => a + stats(it).high, 0);
     $('#watch-summary').innerHTML = items.length ? `
       <div class="stat"><div class="label">Watching</div><div class="value">${items.length}</div></div>
       <div class="stat ${deals ? 'good' : ''}"><div class="label">At target</div><div class="value">${deals}</div></div>
-      <div class="stat"><div class="label">Basket now</div><div class="value">${fmt(totalNow)}</div></div>
+      <div class="stat"><div class="label">Basket now${same.length < items.length ? ` (${cur})` : ''}</div><div class="value">${fmt(totalNow)}</div></div>
       <div class="stat good"><div class="label">Below highs by</div><div class="value">${fmt(totalHigh - totalNow)}</div></div>` : '';
   }
 
@@ -313,7 +321,7 @@
       if (id) {
         const it = items.find(x => x.id === id); Object.assign(it, data);
       } else {
-        items.push({ id: uid(), ...data, history: [{ date: new Date().toISOString(), price: num($('#item-price').value), store: data.store }] });
+        items.push({ id: uid(), ...data, currency: REGIONS[region].currency, history: [{ date: new Date().toISOString(), price: num($('#item-price').value), store: data.store }] });
       }
       saveItems(); renderWatchlist(); $('#item-dialog').close(); toast(id ? 'Item updated' : 'Added to watchlist');
     });
@@ -357,9 +365,17 @@
         const data = JSON.parse(await f.text());
         const incoming = Array.isArray(data) ? data : data.items;
         if (!Array.isArray(incoming)) throw new Error('bad');
-        const valid = incoming.filter(it => it && typeof it.name === 'string' && Array.isArray(it.history) && it.history.length);
+        const valid = incoming
+          .filter(it => it && typeof it.name === 'string' && Array.isArray(it.history))
+          .map(it => ({
+            id: typeof it.id === 'string' ? it.id : uid(), name: it.name.slice(0, 200), store: String(it.store || ''), category: String(it.category || 'Other'),
+            url: /^https?:\/\//.test(String(it.url || '')) ? String(it.url) : '', target: num(it.target), notes: String(it.notes || '').slice(0, 500),
+            currency: typeof it.currency === 'string' && /^[A-Z]{3}$/.test(it.currency) ? it.currency : undefined,
+            history: it.history.filter(h => h && Number.isFinite(parseFloat(h.price))).map(h => ({ date: isNaN(Date.parse(h.date)) ? new Date().toISOString() : h.date, price: num(h.price), store: String(h.store || '') })),
+          }))
+          .filter(it => it.history.length);
         let added = 0;
-        valid.forEach(it => { if (!items.some(x => x.id === it.id)) { items.push({ ...it, id: it.id || uid() }); added++; } });
+        valid.forEach(it => { if (!items.some(x => x.id === it.id)) { items.push(it); added++; } });
         saveItems(); renderWatchlist(); toast(`Imported ${added} item${added === 1 ? '' : 's'}`);
       } catch { toast('Could not read that file'); }
       e.target.value = '';
@@ -386,14 +402,14 @@
     const totals = rows.map(r => (num(r.price) > 0 ? rowTotal(r) : Infinity));
     const best = Math.min(...totals);
     tbody.innerHTML = rows.map((r, i) => `<tr class="${totals[i] === best && Number.isFinite(best) ? 'best' : ''}" data-i="${i}">
-      <td><input type="text" data-k="store" value="${esc(r.store)}" placeholder="Store"></td>
-      <td><input type="number" min="0" step="0.01" data-k="price" value="${esc(r.price)}" placeholder="0.00"></td>
-      <td><input type="number" min="0" step="0.01" data-k="ship" value="${esc(r.ship)}" placeholder="0.00"></td>
-      <td><input type="number" min="0" step="0.01" data-k="tax" value="${esc(r.tax)}" placeholder="0"></td>
-      <td><input type="number" min="0" step="0.01" data-k="coupon" value="${esc(r.coupon)}" placeholder="0.00"></td>
-      <td><input type="number" min="0" step="0.01" data-k="cashback" value="${esc(r.cashback)}" placeholder="0"></td>
-      <td class="total">${Number.isFinite(totals[i]) ? fmt(totals[i]) : '—'}</td>
-      <td><button class="rm" data-rm="${i}" title="Remove row" aria-label="Remove row">✕</button></td>
+      <td class="store-cell" data-label="Store"><input type="text" data-k="store" value="${esc(r.store)}" placeholder="Store ${i + 1}"></td>
+      <td data-label="Price"><input type="number" inputmode="decimal" min="0" step="0.01" data-k="price" value="${esc(r.price)}" placeholder="0.00"></td>
+      <td data-label="Shipping"><input type="number" inputmode="decimal" min="0" step="0.01" data-k="ship" value="${esc(r.ship)}" placeholder="0.00"></td>
+      <td data-label="Tax %"><input type="number" inputmode="decimal" min="0" step="0.01" data-k="tax" value="${esc(r.tax)}" placeholder="0"></td>
+      <td data-label="Coupon"><input type="number" inputmode="decimal" min="0" step="0.01" data-k="coupon" value="${esc(r.coupon)}" placeholder="0.00"></td>
+      <td data-label="Cashback %"><input type="number" inputmode="decimal" min="0" step="0.01" data-k="cashback" value="${esc(r.cashback)}" placeholder="0"></td>
+      <td class="total" data-label="Total">${Number.isFinite(totals[i]) ? fmt(totals[i]) : '—'}</td>
+      <td class="rm-cell"><button class="rm" data-rm="${i}" title="Remove row" aria-label="Remove row">✕ Remove</button></td>
     </tr>`).join('');
 
     renderCompareSummary(totals);
@@ -449,7 +465,10 @@
       const box = $('#deal-result');
       if (!(sale > 0)) { box.className = 'result-box warn'; box.innerHTML = '<div class="headline">Enter a sale price to check.</div>'; box.classList.remove('hidden'); return; }
       const notes = []; let score = 0;
-      if (list > 0) {
+      if (list > 0 && sale >= list) {
+        notes.push(`The sale price is not below the list price of ${fmt(list)}, so there is no discount at all.`);
+        score -= 1;
+      } else if (list > 0) {
         const off = pct(sale, list);
         notes.push(`Advertised discount: <strong>${off.toFixed(0)}% off</strong> (${fmt(list - sale)} below list).`);
         if (off >= 30) score += 2; else if (off >= 15) score += 1;
