@@ -1,7 +1,7 @@
 // Camera, travel and interface. The copy lives in index.html, the places in
 // world.js and the colours in theme.js.
 import * as THREE from '../vendor/three.bundle.js';
-import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from '../vendor/three.bundle.js';
+import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass, FontLoader } from '../vendor/three.bundle.js';
 import { theme } from './theme.js';
 import { buildWorld } from './world.js';
 
@@ -26,14 +26,15 @@ try {
 let pixelRatio = Math.min(devicePixelRatio || 1, 1.5);
 renderer.setPixelRatio(pixelRatio);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.9;
+renderer.shadowMap.enabled = true;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 1400);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 2600);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.62, 0.7, 0.82);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.6, 0.92);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 let useBloom = !new URLSearchParams(location.search).has('nobloom');
@@ -66,11 +67,11 @@ function pose(id) {
   const dist = dir.length();
   if (id === 'lot' || id === 'intro') {
     if (aspect < 1.2) {                                   // step back on narrow screens
+      const k = Math.min(id === 'lot' ? 1.45 : 1.9, 1.2 / aspect) - 1;
       const y = cam.y;
-      cam.addScaledVector(dir, -(Math.min(1.9, 1.2 / aspect) - 1));
-      if (id === 'intro') { cam.y = y; look.y -= dist * 0.3; }   // gate above, title below
+      cam.addScaledVector(dir, -k);
+      if (id === 'intro') { cam.y = y + k * 40; look.y -= dist * 0.12; }  // rise to see over the gate; wordmark above, title below
     }
-    else if (s.offset) look.x -= s.offset;                // leave the left of the frame for the title
     return { cam, look };
   }
   if (portrait) {
@@ -247,6 +248,7 @@ function loadLogo() {
     v.src = theme.logoVideo; wrap.hidden = false;
     v.addEventListener('ended', done); v.addEventListener('error', done);
     $('#ident-skip').onclick = done;
+    $('#ident-sound').onclick = (e) => { v.muted = !v.muted; e.currentTarget.textContent = v.muted ? 'Sound on' : 'Sound off'; };
     v.play().catch(done);
   }, { once: true });
   probe.addEventListener('error', () => {}, { once: true });   // no file yet: the placeholders stay
@@ -286,7 +288,7 @@ function frame() {
   camera.position.copy(cur.cam);
   camera.position.x += Math.sin(t * 0.23) * 0.5 * sway;
   camera.position.y += Math.sin(t * 0.31) * 0.25 * sway;
-  if (at === 'intro' && !move) camera.position.z -= Math.min(t * 0.25, 5) * sway;      // a slow push toward the gate
+  if (at === 'intro' && !move) camera.position.z -= Math.min(t * 0.2, 6) * sway;       // a slow push toward the hill
   camera.lookAt(cur.look);
   camera.rotateY(-drag.cy - pointer.x * 0.035 * sway);
   camera.rotateX(-drag.cp - pointer.y * 0.02 * sway);
@@ -308,17 +310,18 @@ function frame() {
   if (frames < 240 && t > 2) {
     frames++; if (dt > 0.04) slow++;
     if (frames === 120 && slow > 70 && pixelRatio > 1) { pixelRatio = 1; renderer.setPixelRatio(1); resize(); frames = 0; slow = 0; }
-    else if (frames === 240 && slow > 140) useBloom = false;
+    else if (frames === 240 && slow > 140) { useBloom = false; renderer.shadowMap.autoUpdate = false; }
   }
 }
 
 // ---------- start ----------
 async function start() {
   await Promise.race([
-    Promise.all([document.fonts.load('500 40px Fraunces'), document.fonts.load('italic 300 40px Fraunces'), document.fonts.load('600 20px "Instrument Sans"')]),
+    Promise.all([document.fonts.load('40px Anton'), document.fonts.load('600 20px "Instrument Sans"')]),
     new Promise((r) => setTimeout(r, 2500)),
   ]);
-  world = buildWorld(scene);
+  const font = new FontLoader().parse(await (await fetch('fonts/anton.typeface.json')).json());
+  world = buildWorld(scene, renderer, font);
   buildInterface();
   document.querySelectorAll('.label').forEach((el) => labelEls.push({ el, pos: world.stations[el.dataset.go].label }));
   resize();
@@ -330,7 +333,7 @@ async function start() {
   body.classList.remove('is-loading');
   const btn = $('#enter');
   btn.disabled = false;
-  $('.enter-label', btn).textContent = 'Enter the lot';
+  $('.enter-label', btn).textContent = 'Enter Creativeland';
   window.__lot = { go, enter, world, camera };   // handy from the console
 }
 start().catch((err) => { console.error(err); body.classList.remove('is-loading'); body.classList.add('no-webgl'); });

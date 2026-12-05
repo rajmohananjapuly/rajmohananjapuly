@@ -1,25 +1,28 @@
-// Brand tokens for the 3D world. When the motion logo arrives, set these to
-// its colours (and the matching CSS variables in css/style.css).
+// Brand tokens for the 3D world, taken from the motion logo: a sunlit valley,
+// sandstone temples, jungle green and heavy gold lettering.
+// The matching CSS variables are at the top of css/style.css.
 export const theme = {
-  ink: 0x06080e,        // sky and fog
-  horizon: 0x1b2a4a,    // glow at the horizon
-  ground: 0x0b0f18,
-  wall: 0x141a28,
-  wallLight: 0x232c40,
-  ivory: 0xf4ecdc,
-  gold: 0xffb866,       // the studio's signature light
-  // one accent per place, used for its lights, label and panel
+  skyTop: 0x2f7ad8,
+  skyHorizon: 0xf3e3c0,
+  haze: 0xdfe0d2,        // fog: distance fades into warm haze
+  sun: 0xffe2b0,
+  grass: 0x3f6b2a,
+  path: 0xdcc89c,
+  stone: 0xcdb78c,
+  stoneDark: 0x9a865f,
+  gold: 0xf5b93a,
+  water: 0x3f8794,
+  lotus: 0xf0a6c4,
+  // one accent per place, used for its label, dock button and panel
   accents: {
-    production: 0xffb866,
-    distribution: 0x6fc3ff,
-    marketing: 0xff6f91,
-    theatre: 0xe5484d,
-    syndication: 0xa78bfa,
-    backlot: 0x7fd8a8,
-    contact: 0xffb866,
+    production: 0xf0b445,
+    distribution: 0x5cc4b4,
+    marketing: 0xf29bbd,
+    theatre: 0xf07a55,
+    syndication: 0x8fb8f0,
+    backlot: 0xa9d46a,
+    contact: 0xf0b445,
   },
-  wordmark: ['CREATIVELAND', 'STUDIOS'],
-  // Drop the motion logo here and it plays as the opening ident, on the
-  // central beacon and on the preview theatre screen.
   logoVideo: 'media/logo.mp4',
+  logoPoster: 'media/logo-poster.jpg',
 };

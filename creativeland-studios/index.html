@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Creativeland Studios Entertainment</title>
-<meta name="description" content="Creativeland Studios Entertainment: film production, distribution, marketing, preview theatre and syndication. Walk the lot.">
-<meta name="theme-color" content="#06080e">
-<link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<title>Creativeland Studios Entertainment LLP</title>
+<meta name="description" content="Creativeland Studios Entertainment LLP: film production, distribution, marketing, preview theatre and syndication. Step into Creativeland.">
+<meta name="theme-color" content="#16210f">
+<link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -18,22 +18,22 @@
 <!-- Motion logo ident: plays media/logo.mp4 full screen when the file exists -->
 <div id="ident" hidden>
   <video id="ident-video" playsinline muted preload="auto"></video>
-  <button id="ident-skip" type="button">Skip</button>
+  <div class="ident-actions"><button id="ident-sound" type="button">Sound on</button><button id="ident-skip" type="button">Skip</button></div>
 </div>
 
 <header class="topbar">
-  <a class="wordmark" href="#lot" data-go="lot" aria-label="Creativeland Studios Entertainment, back to the lot map">
+  <a class="wordmark" href="#lot" data-go="lot" aria-label="Creativeland Studios Entertainment LLP, back to the map">
     <span class="wordmark-a">Creativeland</span>
-    <span class="wordmark-b">Studios Entertainment</span>
+    <span class="wordmark-b">Studios Entertainment LLP</span>
   </a>
-  <button class="map-btn" type="button" data-go="lot">Lot map</button>
+  <button class="map-btn" type="button" data-go="lot">Map</button>
 </header>
 
-<!-- Title card shown outside the gate -->
+<!-- Title card: the gold wordmark in the 3D world is the headline -->
 <section id="title" class="title" aria-labelledby="title-h">
-  <p class="eyebrow">Film studio</p>
-  <h1 id="title-h">Creativeland<br><em>Studios</em> Entertainment</h1>
-  <p class="title-sub">Films are made, sold, shown and licensed here. The whole studio is one lot, and the gate is open.</p>
+  <h1 id="title-h" class="sr-only">Creativeland Studios Entertainment LLP</h1>
+  <p class="eyebrow">A film studio</p>
+  <p class="title-sub">A whole land for making films, and for carrying them to the world. Production, distribution, marketing, a preview theatre and syndication, each with a place in the valley.</p>
   <button id="enter" class="btn-primary" type="button" disabled>
     <span class="enter-label">Raising the lights</span>
   </button>
@@ -41,14 +41,14 @@
 </section>
 
 <!-- Floating labels over the lot map; filled by JS -->
-<nav id="labels" aria-label="Places on the lot"></nav>
+<nav id="labels" aria-label="Places in the valley"></nav>
 
 <!-- Division content. One article is shown at a time in the 3D world;
      without WebGL they all show as an ordinary page. Edit the copy here. -->
 <main id="panel">
 
-  <article class="stop" id="production" data-place="Stage One" data-short="Production">
-    <p class="kicker"><span class="num">01</span> Stage One</p>
+  <article class="stop" id="production" data-place="The Stage" data-short="Production">
+    <p class="kicker"><span class="num">01</span> The Stage</p>
     <h2>Film Production</h2>
     <p class="lead">From a first draft to a finished picture. We develop, finance, shoot and finish feature films under one roof.</p>
     <ul>
@@ -73,8 +73,8 @@
     <a class="cta" href="#contact" data-go="contact">Talk to distribution</a>
   </article>
 
-  <article class="stop" id="marketing" data-place="The Boulevard" data-short="Marketing">
-    <p class="kicker"><span class="num">03</span> The Boulevard</p>
+  <article class="stop" id="marketing" data-place="The Banner Walk" data-short="Marketing">
+    <p class="kicker"><span class="num">03</span> The Banner Walk</p>
     <h2>Film Marketing</h2>
     <p class="lead">Campaigns that make a release an event. Strategy, creative and publicity, built around the film and its audience.</p>
     <ul>
@@ -86,8 +86,8 @@
     <a class="cta" href="#contact" data-go="contact">Plan a campaign</a>
   </article>
 
-  <article class="stop" id="theatre" data-place="The Screening Room" data-short="Preview Theatre">
-    <p class="kicker"><span class="num">04</span> The Screening Room</p>
+  <article class="stop" id="theatre" data-place="The Amphitheatre" data-short="Preview Theatre">
+    <p class="kicker"><span class="num">04</span> The Amphitheatre</p>
     <h2>Preview Theatre</h2>
     <p class="lead">A private room to see the film the way it will be seen. Book it for previews, checks and first looks.</p>
     <ul>
@@ -99,8 +99,8 @@
     <a class="cta" href="#contact" data-go="contact">Book the theatre</a>
   </article>
 
-  <article class="stop" id="syndication" data-place="The Tower" data-short="Syndication">
-    <p class="kicker"><span class="num">05</span> The Tower</p>
+  <article class="stop" id="syndication" data-place="The Spire" data-short="Syndication">
+    <p class="kicker"><span class="num">05</span> The Spire</p>
     <h2>Syndication</h2>
     <p class="lead">A library keeps earning long after opening weekend. We license films across broadcast, digital and ancillary windows.</p>
     <ul>
@@ -112,10 +112,10 @@
     <a class="cta" href="#contact" data-go="contact">License the library</a>
   </article>
 
-  <article class="stop" id="backlot" data-place="The Backlot" data-short="Studio Services">
-    <p class="kicker"><span class="num">06</span> The Backlot</p>
+  <article class="stop" id="backlot" data-place="The Workshops" data-short="Studio Services">
+    <p class="kicker"><span class="num">06</span> The Workshops</p>
     <h2>Studio Services</h2>
-    <p class="lead">Everything else a working studio does, a short walk from the stage.</p>
+    <p class="lead">Everything else a working studio does, in one courtyard.</p>
     <ul>
       <li><b>Music</b> Scores, soundtracks and publishing</li>
       <li><b>Brand films</b> Commercials and branded entertainment</li>
@@ -137,7 +137,7 @@
       <div><dt>Preview theatre bookings</dt><dd data-todo>Phone to be added</dd></div>
       <div><dt>Studio</dt><dd data-todo>Address to be added</dd></div>
     </dl>
-    <a class="cta" href="#lot" data-go="lot">Back to the lot map</a>
+    <a class="cta" href="#lot" data-go="lot">Back to the map</a>
   </article>
 
 </main>
