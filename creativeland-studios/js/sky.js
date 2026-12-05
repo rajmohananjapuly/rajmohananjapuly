@@ -165,9 +165,9 @@ export function createSky(scene, renderer) {
     u.top.value.copy(cur.top); u.hor.value.copy(cur.hor); u.sunCol.value.copy(cur.sun);
     dirOf(cur.az, cur.el, u.sunDir.value); u.sunVis.value = cur.vis; u.night.value = cur.night; u.cover.value = cur.cover;
     scene.fog.color.copy(cur.fog); scene.background.copy(cur.hor); envGround.material.color.copy(cur.fog).multiplyScalar(0.55);
-    hemi.color.copy(cur.hs); hemi.groundColor.copy(cur.hg); hemi.intensity = cur.hI * 0.5;
+    hemi.color.copy(cur.hs); hemi.groundColor.copy(cur.hg); hemi.intensity = cur.hI * 0.72;
     dirOf(cur.laz, cur.lel, state.dir); sun.position.copy(state.dir).multiplyScalar(240); sun.color.copy(cur.sun); sun.intensity = cur.sI * 1.3;
-    renderer.toneMappingExposure = cur.exp * 0.86; scene.environmentIntensity = cur.env;
+    renderer.toneMappingExposure = cur.exp * 0.92; scene.environmentIntensity = cur.env;
     fades.forEach(([m, k]) => { m.opacity = cur.stars * k; });
     comet.material.uniforms.k.value = Math.max(0, cur.stars - 0.35) * 1.3;
     night.visible = cur.stars > 0.01;

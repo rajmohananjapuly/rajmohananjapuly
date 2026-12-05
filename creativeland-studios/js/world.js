@@ -5,7 +5,7 @@ import * as THREE from '../vendor/three.bundle.js';
 import { TextGeometry } from '../vendor/three.bundle.js';
 import { theme } from './theme.js';
 import { createSky } from './sky.js';
-import { glassify } from './glass.js';
+import { finish } from './finish.js';
 
 const R = 78;                         // distance of each place from the hill
 const GATE_Z = 128;
@@ -55,7 +55,7 @@ export function buildWorld(scene, renderer, font) {
     water: std(theme.water, 0.05, 0.55, { transparent: true, opacity: 0.88 }),
     crimson: std(0xa8322c, 0.8),
   };
-  M.path.userData.floor = M.grassTop.userData.floor = true;
+  M.stone.userData.stone = M.stoneDark.userData.stone = true; M.path.userData.paved = true;
   {
     // moving ripples on every pool: a tiling normal map that slides
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
@@ -90,7 +90,7 @@ export function buildWorld(scene, renderer, font) {
     }
     g.computeVertexNormals(); return g;
   };
-  const canopyGeo = lump(10, 7, 0.16, 1.7), boulderGeo = lump(9, 7, 0.2, 4.2);
+  const canopyGeo = lump(20, 14, 0.16, 1.7), boulderGeo = lump(18, 12, 0.2, 4.2);
   leafMat.onBeforeCompile = (sh) => {
     sh.uniforms.uT = time;
     sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -137,7 +137,7 @@ export function buildWorld(scene, renderer, font) {
     });
     turf.wrapS = turf.wrapT = THREE.RepeatWrapping; turf.repeat.set(170, 170);
     turf.userData.grain = true;
-    const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: turf })); ground.material.userData.floor = true;
+    const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: turf })); 
     ground.receiveShadow = true; scene.add(ground);
   }
   const flat = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; scene.add(m); return m; };
@@ -393,7 +393,7 @@ export function buildWorld(scene, renderer, font) {
       // palms planted evenly along the outside of the ring road, then a few wild ones
       const rowP = []; for (let d = -120; d <= 156; d += 8) { const x = Math.sin(d * DEG) * (R + 8.5), z = Math.cos(d * DEG) * (R + 8.5); if (!placePts.some(([px, pz]) => Math.hypot(x - px, z - pz) < 21) && !(Math.abs(x) < 15 && z > 0)) rowP.push([x, z]); }
       const NP = rowP.length + 30, v = new THREE.Vector3(), sc = new THREE.Vector3();
-      const pt = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.3, 1, 6), std(0x7a6248, 0.9), NP);
+      const pt = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.3, 1, 12), std(0x7a6248, 0.9), NP);
       const fg = new THREE.ConeGeometry(0.6, 4.2, 8, 4); fg.scale(1, 1, 0.22); fg.translate(0, 2.1, 0);
       const fr = new THREE.InstancedMesh(fg, leafMat, NP * 7);
       let n = 0, tries = 0;
@@ -413,7 +413,7 @@ export function buildWorld(scene, renderer, font) {
       pt.count = n; fr.count = n * 7; pt.castShadow = fr.castShadow = true; scene.add(pt, fr);
       // cypresses, kept well back from the approach
       const rowC = [];
-      const NC = rowC.length + 40, cy = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 12, 5).translate(0, 0.5, 0), leafMat, NC);
+      const NC = rowC.length + 40, cy = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 24, 8).translate(0, 0.5, 0), leafMat, NC);
       n = 0; tries = 0;
       while (n < NC && tries++ < 8000) {
         let x, z; const row = n < rowC.length;
@@ -977,7 +977,7 @@ export function buildWorld(scene, renderer, font) {
     screenMat.map = t; screenMat.color.set(0xffffff); screenMat.needsUpdate = true;
   }
 
-  glassify(scene);       // recast the whole valley in glass (js/glass.js)
+  finish(scene);         // real materials: carved stone, worn paving, metal gold (js/finish.js)
 
   Object.entries(HOURS).forEach(([id, h]) => { if (stations[id]) stations[id].hour = h; });
 
