@@ -5,6 +5,7 @@ import * as THREE from '../vendor/three.bundle.js';
 import { TextGeometry } from '../vendor/three.bundle.js';
 import { theme } from './theme.js';
 import { createSky } from './sky.js';
+import { glassify } from './glass.js';
 
 const R = 78;                         // distance of each place from the hill
 const GATE_Z = 128;
@@ -40,7 +41,7 @@ export function buildWorld(scene, renderer, font) {
     for (let i = 0; i < 2600; i++) { x.fillStyle = `rgba(60,45,25,${r() * 0.16})`; x.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
     for (let i = 0; i < 16; i++) { x.strokeStyle = `rgba(70,52,28,${0.08 + r() * 0.12})`; x.lineWidth = 1 + r(); x.beginPath(); let px = r() * w, py = r() * h; x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += (r() - 0.5) * 70; py += r() * 50; x.lineTo(px, py); } x.stroke(); }
   });
-  const stoneMap = grain(false); stoneMap.wrapS = stoneMap.wrapT = THREE.RepeatWrapping;
+  const stoneMap = grain(false); stoneMap.userData.grain = true; stoneMap.wrapS = stoneMap.wrapT = THREE.RepeatWrapping;
   const stoneOpts = { map: stoneMap, bumpMap: stoneMap, bumpScale: 1.4 };
   const M = {
     stone: std(theme.stone, 0.92, 0, stoneOpts),
@@ -54,6 +55,7 @@ export function buildWorld(scene, renderer, font) {
     water: std(theme.water, 0.05, 0.55, { transparent: true, opacity: 0.88 }),
     crimson: std(0xa8322c, 0.8),
   };
+  M.path.userData.floor = M.grassTop.userData.floor = true;
   {
     // moving ripples on every pool: a tiling normal map that slides
     const S = 256, c = document.createElement('canvas'); c.width = c.height = S;
@@ -76,7 +78,7 @@ export function buildWorld(scene, renderer, font) {
     let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 1400; i++) { const g = 90 + r() * 165; x.fillStyle = `rgba(${g},${g},${g * 0.9},.55)`; x.beginPath(); x.ellipse(r() * w, r() * h, 3 + r() * 7, 2 + r() * 4, r() * 3, 0, 7); x.fill(); }
   });
-  leafTex.wrapS = leafTex.wrapT = THREE.RepeatWrapping; leafTex.repeat.set(3, 2);
+  leafTex.userData.grain = true; leafTex.wrapS = leafTex.wrapT = THREE.RepeatWrapping; leafTex.repeat.set(3, 2);
   const leafMat = new THREE.MeshStandardMaterial({ roughness: 0.95, map: leafTex, bumpMap: leafTex, bumpScale: 2 });
   // a lumpy ball: the basis of every canopy, bush and boulder
   const lump = (wseg, hseg, amp, sd) => {
@@ -134,7 +136,8 @@ export function buildWorld(scene, renderer, font) {
       for (let i = 0; i < 5000; i++) { const g = 140 + r() * 115; x.strokeStyle = `rgba(${g},${g},${g * 0.85},.5)`; x.lineWidth = 1; const px = r() * w, py = r() * h; x.beginPath(); x.moveTo(px, py); x.lineTo(px + (r() - 0.5) * 5, py - 2 - r() * 6); x.stroke(); }
     });
     turf.wrapS = turf.wrapT = THREE.RepeatWrapping; turf.repeat.set(170, 170);
-    const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: turf }));
+    turf.userData.grain = true;
+    const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: turf })); ground.material.userData.floor = true;
     ground.receiveShadow = true; scene.add(ground);
   }
   const flat = (geo, mat, y) => { const m = new THREE.Mesh(geo, mat); m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; scene.add(m); return m; };
@@ -253,7 +256,7 @@ export function buildWorld(scene, renderer, font) {
         for (let i = 0; i < 26; i++) { const len = h * (0.2 + r() * 0.6), g2 = x.createLinearGradient(0, 0, 0, len); g2.addColorStop(0, 'rgba(50,90,34,.6)'); g2.addColorStop(1, 'rgba(50,90,34,0)'); x.fillStyle = g2; x.fillRect(r() * w, 0, 6 + r() * 16, len); }
       });
       t.wrapS = THREE.RepeatWrapping; t.repeat.set(rep, 1);
-      return new THREE.MeshStandardMaterial({ map: t, roughness: 0.92 });
+      t.userData.grain = true; return new THREE.MeshStandardMaterial({ map: t, roughness: 0.92 });
     };
     const tier = (r, y0, hh) => {
       g.add(shade(cyl(r, r + 1.6, hh, wall(Math.round(r / 4.4)), 56, 0, y0 + hh / 2, 0)));
@@ -973,6 +976,8 @@ export function buildWorld(scene, renderer, font) {
     if (!t || screenMat.map === t) return;
     screenMat.map = t; screenMat.color.set(0xffffff); screenMat.needsUpdate = true;
   }
+
+  glassify(scene);       // recast the whole valley in glass (js/glass.js)
 
   Object.entries(HOURS).forEach(([id, h]) => { if (stations[id]) stations[id].hour = h; });
 

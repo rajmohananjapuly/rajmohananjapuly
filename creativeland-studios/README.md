@@ -44,3 +44,7 @@ Then open http://localhost:8000.
 `vendor/three.bundle.js` is three.js 0.187 with its bloom passes and text
 geometry, bundled with esbuild. `fonts/anton.typeface.json` is the Anton
 typeface (OFL) converted for the 3D lettering.
+
+## Glass world
+
+`js/glass.js` recasts the finished valley in glass after it is built: stone becomes ice-blue crystal, leaves and figures tinted glass with bright edges, the ground a dark mirror. Gold, posters and screens are left alone. Remove the `glassify(scene)` call at the end of `js/world.js` to get the stone world back.

@@ -38,7 +38,7 @@ const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 2600);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.22, 0.6, 0.92);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.26, 0.7, 0.93);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 let useBloom = !new URLSearchParams(location.search).has('nobloom');
@@ -335,7 +335,7 @@ function frame() {
     }
   }
 
-  bloom.strength = 0.16 + world.sky.state.lamp * 0.14;            // lamps bloom after dark
+  bloom.strength = 0.24 + world.sky.state.lamp * 0.16;            // lamps bloom after dark
   if (useBloom) composer.render(dt); else renderer.render(scene, camera);
 
   // if the machine is struggling, give up resolution first, then bloom
