@@ -18,8 +18,8 @@
 (function(){try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.className+=" op-on"}catch(e){}})();
 (function(){try{var n=performance.getEntriesByType("navigation")[0];if(!location.hash&&(!n||n.type==="navigate")&&window.CSS&&CSS.supports("content-visibility","auto"))document.documentElement.className+=" lazy"}catch(e){}})()</script>
 <style>
-/* Layout concept: Rajmohan Tesseract. A dark screening room: near-black ground, warm paper type,
-   tungsten amber for action, cyan signal for the AI thread. A 4D hypercube turns behind the title;
+/* Layout concept: a dark screening room. Near-black ground, warm paper type,
+   tungsten amber for action, cyan signal for the AI thread. One strip of film runs through the whole page;
    everything else keeps the rounded surfaces and one long eased curve. */
 :root{
   --bg:#0a0a0b; --bg-2:#0f0f11; --card:#151517; --card-2:#1c1c1f; --line:rgba(255,255,255,.08);
@@ -113,7 +113,7 @@ h2.split.go .w{opacity:1;transform:none;filter:none}
 /* one loud button at a time: while the bottom bar is up on a phone, the header button steps back */
 @media (max-width:700px){.pill.blue{transition:background .3s,color .3s,box-shadow .3s}body:has(.act-bar.show) header .pill.blue{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,transparent)}}
 @media (prefers-reduced-motion: reduce){.act-bar{transition:none}}
-/* ---------- glass: surfaces let the tesseract and the light behind them through ---------- */
+/* ---------- glass: surfaces let the reel and the light behind them through ---------- */
 :root{--glass:color-mix(in srgb,var(--card) 54%,transparent);--glass-line:color-mix(in srgb,var(--fg) 10%,transparent)}
 .tile:not(.dark),.card,.panel,.timeline > li,.dept li,.pipeline,.contact-list li,.brief,.clip,.scrub{background:var(--glass);border:1px solid var(--glass-line)}
 .tile.dark{background:linear-gradient(140deg,rgba(33,25,13,.72),rgba(15,21,23,.6))}
@@ -121,8 +121,8 @@ h2.split.go .w{opacity:1;transform:none;filter:none}
 .card,.panel,.timeline > li{background:color-mix(in srgb,var(--card) 66%,transparent)}
 @media (min-width:900px){.tile,.pipeline,.brief{-webkit-backdrop-filter:blur(8px) saturate(150%);backdrop-filter:blur(8px) saturate(150%)}}
 @media (max-width:899px){:root{--glass:color-mix(in srgb,var(--card) 74%,transparent)}}
-/* ---------- the tesseract follows the page ---------- */
-#cube-fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+/* ---------- the reel follows the page ---------- */
+#reel-fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 @media (min-width:900px){.fx .band{background:color-mix(in srgb,var(--bg-2) 70%,transparent)}}
 /* ---------- depth: parallax and 3D tilt ---------- */
 .fx .case-card img,.fx .panel .vis > img,.fx .panel .vis > video{scale:1.14}
@@ -196,38 +196,57 @@ main section:not(.hero) .eyebrow::before{counter-increment:sc;content:"SC " coun
 @media (max-width:700px){.op-on .hero{height:470vh}}
 .op-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(60% 55% at 70% 38%,color-mix(in srgb,var(--g1) 9%,transparent),transparent 66%)}
 #op-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* the set fades out at the bottom of the stage, so no edge shows when the strip pulls it up the page */
+.op-on .op-stage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--op-peek,0px) + 40px);z-index:1;pointer-events:none;background:linear-gradient(to top,var(--bg) 35%,transparent)}
 .op-on .op-stage::after{content:"";position:absolute;left:0;bottom:0;width:min(64rem,100%);height:52%;pointer-events:none;background:radial-gradient(ellipse 100% 100% at 0% 100%,color-mix(in srgb,var(--bg) 94%,transparent) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 42%,transparent 72%)}
 @media (max-width:700px){.op-on .op-stage::after{width:100%;height:46%;background:linear-gradient(to top,color-mix(in srgb,var(--bg) 96%,transparent) 30%,transparent)}}
-.op-cap{position:absolute;left:0;bottom:0;max-width:36rem;padding:0 var(--gutter-r) calc(108px + env(safe-area-inset-bottom,0px)) var(--gutter-l);z-index:3;pointer-events:none;opacity:0}
+/* story captions: each line is written in light, letter by letter, as its part of the film arrives */
+.op-cap{position:absolute;left:0;bottom:0;max-width:36rem;padding:0 var(--gutter-r) calc(108px + env(safe-area-inset-bottom,0px)) var(--gutter-l);z-index:3;pointer-events:none;opacity:0;will-change:opacity}
 .op-cap:first-of-type{opacity:1}
-.op-cap .n{display:block;font:700 11px/1 var(--caps);letter-spacing:.26em;text-transform:uppercase;color:var(--accent)}
-.op-cap .h{margin:12px 0 0;font:italic 600 clamp(30px,3.4vw,48px)/1.05 var(--title);letter-spacing:0;color:var(--fg);text-wrap:balance}
+.op-cap .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.op-cap .n{display:inline-block;position:relative;font:700 11px/1 var(--caps);letter-spacing:.26em;text-transform:uppercase;color:var(--accent);opacity:0;transform:translateX(-12px);transition:opacity .3s,transform .3s}
+.op-cap .n::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:1px;background:linear-gradient(90deg,var(--accent),transparent);transform:scaleX(0);transform-origin:0 50%;transition:transform .3s}
+.op-cap.on .n{opacity:1;transform:none;transition:opacity .7s ease-out,transform 1s var(--ease)}
+.op-cap.on .n::after{transform:scaleX(1);transition:transform 1.2s var(--ease) .2s}
+.op-cap .h{position:relative;margin:18px 0 0;font:italic 600 clamp(30px,3.4vw,48px)/1.05 var(--title);letter-spacing:0;color:var(--fg);text-wrap:balance}
 .op-cap .d{margin:10px 0 0;max-width:30rem;font:500 clamp(18px,1.5vw,21px)/1.35 var(--title);color:var(--fg-2)}
-.op-ctl{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:0 var(--gutter-r) calc(26px + env(safe-area-inset-bottom,0px)) 0;z-index:3;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
-.op-ctl{contain:layout style}
+.op-cap .wd{display:inline-block;white-space:nowrap}
+.op-cap .w.blk{display:block}
+.op-cap .w{display:inline-block;opacity:0;transform:translateY(.45em) scale(.86) rotate(-5deg);filter:blur(8px);transition:opacity .25s,transform .25s,filter .25s}
+.op-cap .d .w{transform:translateY(.55em);filter:blur(3px)}
+.op-cap.on .w{opacity:1;transform:none;filter:none;transition:opacity .6s ease-out,transform 1s var(--ease),filter .75s ease-out;transition-delay:calc(var(--i)*38ms + 140ms)}
+.op-cap.on .h .w{animation:op-glint 1.5s ease-out both;animation-delay:calc(var(--i)*38ms + 380ms)}
+.op-cap.on .d .w{transition-delay:calc(var(--i)*30ms + 700ms)}
+@keyframes op-glint{0%{color:inherit;text-shadow:none}35%{color:#ffe1a0;text-shadow:0 0 .5em rgba(255,200,110,.85)}100%{color:inherit;text-shadow:none}}
+[data-theme="light"] .op-cap.on .h .w{animation-name:op-glint-l}
+@keyframes op-glint-l{0%{color:inherit}35%{color:var(--accent)}100%{color:inherit}}
+.op-cap .sp{position:absolute;left:var(--x);top:var(--y);width:var(--z);height:var(--z);opacity:0;background:#ffe6ae;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%)}
+[data-theme="light"] .op-cap .sp{background:var(--accent)}
+.op-cap.on .sp{animation:op-spark var(--d) ease-out var(--t) both}
+@keyframes op-spark{0%{opacity:0;transform:translateY(6px) scale(.2)}30%{opacity:1;transform:translateY(-6px) scale(1) rotate(30deg)}100%{opacity:0;transform:translateY(-38px) scale(.25) rotate(110deg)}}
+.op-ctl{position:absolute;right:0;top:calc(var(--op-nav,52px) + 12px);display:flex;align-items:center;gap:10px;padding:0 var(--gutter-r) 0 0;z-index:3;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;contain:layout style}
 .op-ctl span{color:var(--accent);font-variant-numeric:tabular-nums;min-width:7ch;text-align:right}
-.op-cap{will-change:opacity}
+.op-ctl.tight span{display:none}
 .op-ctl button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--fg);cursor:pointer;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);border-radius:999px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
 .op-ctl button:hover{border-color:color-mix(in srgb,var(--fg) 45%,transparent)}
 html:not(.op-on) .op-cap,html:not(.op-on) .op-ctl{display:none}
-/* the frame on the screen: a colour negative with a studio title card on it. Its colours belong to the film, not the theme. */
-.neg{--ink:#1c0d04;--ink-2:rgba(28,13,4,.76);--acc:#12358f;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:0 0;width:min(calc(100vw - 32px),1040px);aspect-ratio:16/9;z-index:2;container-type:size;
-  display:grid;grid-template-columns:clamp(30px,5cqw,46px) 1fr clamp(30px,5cqw,46px);color:var(--ink);background:radial-gradient(120% 90% at 50% 45%,#f39a45,#b9531a);border-radius:3px;overflow:hidden;
+/* the frame on the screen: one large-format frame, fifteen perforations tall, on a strip that runs on down the page.
+   It starts as a colour negative; "Print it" strikes the positive. Its colours belong to the film, not the theme. */
+html{--perf-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 30' preserveAspectRatio='none'%3E%3Crect x='2' y='9' width='16' height='12' rx='3.5'/%3E%3C/svg%3E");
+  --grain-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1.5 -.4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.neg{--ink:#1c0d04;--ink-2:rgba(28,13,4,.76);--acc:#12358f;--hole:var(--bg);--rail:clamp(28px,3.4vw,44px);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:0 0;width:min(calc(100vw - 32px),940px);aspect-ratio:1.43;z-index:2;container-type:size;
+  display:grid;grid-template-columns:var(--rail) 1fr var(--rail);color:var(--ink);background:radial-gradient(120% 90% at 50% 45%,#f39a45,#b9531a);border-radius:2px;overflow:hidden;
   box-shadow:0 0 90px -10px color-mix(in srgb,var(--g1) 45%,transparent)}
-@media (max-width:700px){.neg{aspect-ratio:2/3}}
+@media (max-width:700px){.neg{aspect-ratio:1/1.43}}
 .op-on .neg{opacity:0;pointer-events:none}
-.neg.pos{--ink:#f4f2ee;--ink-2:#b8b4ad;--acc:#f2a93b;background:#0d0d0f}
-.neg-rail{position:relative;background:rgba(0,0,0,.18)}
-.neg-rail::before{content:"";position:absolute;inset:0 10% 0 38%;background:var(--bg);
-  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='34'%3E%3Crect x='1' y='8' width='18' height='18' rx='4'/%3E%3C/svg%3E") center top/100% auto repeat-y;
-  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='34'%3E%3Crect x='1' y='8' width='18' height='18' rx='4'/%3E%3C/svg%3E") center top/100% auto repeat-y}
-.neg-rail.r::before{inset:0 38% 0 10%}
+.neg-rail{position:relative;background:rgba(0,0,0,.2)}
+.neg-rail::before{content:"";position:absolute;inset:0 14% 0 46%;background:var(--hole);-webkit-mask:var(--perf-img) center top/100% calc(100%/15) repeat-y;mask:var(--perf-img) center top/100% calc(100%/15) repeat-y}
+.neg-rail.r::before{inset:0 46% 0 14%}
 .neg-edge{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:space-around;writing-mode:vertical-rl;font:500 8px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap;pointer-events:none}
-.neg-rail.l .neg-edge{left:0;width:38%}.neg-rail.r .neg-edge{right:0;width:38%;transform:rotate(180deg)}
-.neg-frame{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(8px,2.4cqh,18px);padding:clamp(14px,5cqh,44px) clamp(14px,5cqw,56px);border-block:clamp(5px,1.6cqh,12px) solid rgba(0,0,0,.34)}
-.neg.pos .neg-frame{border-block-color:#000}
+.neg-rail.l .neg-edge{left:0;width:46%}.neg-rail.r .neg-edge{right:0;width:46%;transform:rotate(180deg)}
+.neg-frame{position:relative;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(8px,2.2cqh,18px);padding:clamp(14px,5cqh,44px) clamp(14px,5cqw,56px);border-block:clamp(4px,1.1cqh,9px) solid rgba(0,0,0,.34)}
 .neg-eb{font:700 clamp(10px,1.5cqw,13px)/1.2 var(--caps);letter-spacing:.34em;text-transform:uppercase;color:var(--acc)}
-.neg h1{margin:0;max-width:none;font:400 clamp(30px,8.6cqw,92px)/1 var(--marquee);letter-spacing:.01em;color:var(--ink);text-wrap:balance;text-shadow:.045em .05em 0 color-mix(in srgb,var(--ink) 24%,transparent)}
+.neg h1{margin:0;max-width:none;font:400 clamp(30px,10.2cqw,112px)/1 var(--marquee);letter-spacing:.01em;color:var(--ink);text-wrap:balance;text-shadow:.045em .05em 0 color-mix(in srgb,var(--ink) 24%,transparent)}
 .neg-rule{display:flex;align-items:center;gap:12px;width:min(62%,22rem);color:var(--ink-2)}
 .neg-rule::before,.neg-rule::after{content:"";flex:1;height:3px;border-block:1px solid currentColor}
 .neg-rule i{width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
@@ -236,19 +255,53 @@ html:not(.op-on) .op-cap,html:not(.op-on) .op-ctl{display:none}
 .neg-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:clamp(2px,1.5cqh,10px)}
 .neg-acts a,.neg-acts button{font:700 12px/1 var(--caps);letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:13px 18px;text-decoration:none;cursor:pointer;border:1.5px solid var(--ink);color:var(--ink);background:transparent}
 .neg-acts a.main{background:var(--ink);color:#f39a45}
-.neg.pos .neg-acts a.main{color:#0d0d0f}
 .neg-acts button{border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:6px}
 .neg a:focus-visible,.neg button:focus-visible,.op-ctl button:focus-visible{outline:2px solid var(--acc,var(--accent));outline-offset:3px}
 @container (max-height:400px){.neg-frame p{display:none}}
 @container (max-height:330px){.neg-rule{display:none}}
+/* the light through the gate never holds still: grain, a faint flicker, now and then a scratch */
+.neg-fx{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.neg-fx::before{content:"";position:absolute;inset:-120px;background:var(--grain-img) 0 0/180px 180px;opacity:.17;mix-blend-mode:multiply}
+.neg-fx::after{content:"";position:absolute;inset:0;background:#000;opacity:0}
+.neg-fx i{position:absolute;top:0;bottom:0;left:30%;width:1px;background:rgba(255,246,225,.6);opacity:0}
+.fx .neg.live .neg-fx::before{animation:gr-shift .64s steps(1) infinite}
+.fx .neg.live .neg-fx::after{animation:gate-flick 2.9s steps(1) infinite}
+.fx .neg.live .neg-fx i{animation:scratch 7.3s steps(1) infinite}
+@keyframes gr-shift{0%{transform:translate(0,0)}17%{transform:translate(-44px,31px)}33%{transform:translate(27px,-52px)}50%{transform:translate(-61px,-18px)}67%{transform:translate(38px,47px)}83%{transform:translate(-19px,-66px)}}
+@keyframes gate-flick{0%{opacity:0}7%{opacity:.05}11%{opacity:0}23%{opacity:.03}26%{opacity:.08}29%{opacity:.01}44%{opacity:.045}47%{opacity:0}61%{opacity:.06}64%{opacity:.02}78%{opacity:0}83%{opacity:.07}86%{opacity:.015}94%{opacity:.04}}
+@keyframes scratch{0%{opacity:0}12%{opacity:.5;left:22%}13%{opacity:0}47%{opacity:.35;left:71%}48.5%{opacity:0}80%{opacity:.4;left:55%}81%{opacity:0}}
+/* changeover cue (top right) and the printer's flash */
+.neg-cue{position:absolute;right:calc(var(--rail) + 4%);top:9%;width:clamp(16px,3cqw,30px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff6d8 0 44%,#f2a93b 50% 64%,transparent 68%);opacity:0;z-index:4;pointer-events:none}
+.neg.cue .neg-cue{animation:cue-blink 1.15s steps(1) both}
+@keyframes cue-blink{0%{opacity:1}20%{opacity:0}52%{opacity:1}72%{opacity:0}}
+.neg-flash{position:absolute;inset:0;z-index:5;background:#fff8e6;opacity:0;pointer-events:none}
+.neg.flash .neg-flash{animation:print-flash .8s ease-out both}
+@keyframes print-flash{0%{opacity:0}20%{opacity:.96}100%{opacity:0}}
+/* the print: black stock, projector bloom, a lens streak, gold titles, letterbox */
+.neg.pos{--ink:#f7e9cc;--ink-2:#cdb991;--acc:#f2a93b;--hole:rgba(255,232,190,.24);background:#050506;box-shadow:0 0 130px -8px color-mix(in srgb,var(--g1) 60%,transparent)}
+.neg.pos .neg-rail{background:transparent}
+.neg.pos .neg-frame{border-block:clamp(12px,6.5cqh,48px) solid #000;background:radial-gradient(72% 4.5% at 50% 47%,rgba(140,185,255,.42),transparent 72%),radial-gradient(46% 62% at 50% 45%,rgba(255,206,134,.34),transparent 72%),radial-gradient(130% 120% at 50% 42%,#2b1b0d 0%,#0d0806 58%,#030303 100%)}
+.neg.pos h1{background:linear-gradient(180deg,#fff7df 0%,#f8d48a 36%,#c98a2e 60%,#ffe9b6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 0 .22em rgba(255,186,84,.5))}
+.neg.pos .neg-acts a.main{background:linear-gradient(180deg,#ffe2a6,#e3a443);color:#140b02;border-color:transparent}
+.neg.pos .neg-fx::before{mix-blend-mode:screen;opacity:.2}
+/* the same grain and breath over the whole page, kept very low */
+.grainfx{position:fixed;inset:0;z-index:15;pointer-events:none;background:var(--grain-img) 0 0/180px 180px;opacity:.07}
+.fx .grainfx{animation:breathe 3.7s steps(1) infinite}
+@media (pointer:fine){.grainfx{inset:-130px}.fx .grainfx{animation:gr-shift .7s steps(1) infinite,breathe 3.7s steps(1) infinite}}
+@keyframes breathe{0%{opacity:.07}9%{opacity:.1}13%{opacity:.06}31%{opacity:.085}36%{opacity:.11}40%{opacity:.065}58%{opacity:.09}63%{opacity:.07}81%{opacity:.105}85%{opacity:.075}}
 .lazy main > section:nth-of-type(n+3){content-visibility:auto;contain-intrinsic-size:auto 900px}
 @keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 
 /* showreel reveal */
-.reveal{position:relative;padding:0}
-.reveal-sticky{position:sticky;top:0;min-height:100svh;display:flex;align-items:center;justify-content:center;padding-block:40px}
-@media (max-width:700px){.reveal-sticky{position:static;min-height:0;padding-block:8px 48px}.reveal .caption{display:none}}
-.frame{position:relative;width:min(1240px,calc(100vw - var(--gutter-l) - var(--gutter-r)));aspect-ratio:16/9;max-width:100%;border-radius:var(--r);overflow:hidden;background:#000;box-shadow:var(--shadow-lg);transform:scale(var(--s,1));will-change:transform}
+/* the lead film is the next frame on the same strip: its top shows under the title frame, then it grows out of the strip */
+.reveal{position:relative;padding:0;z-index:1;margin-top:calc(-1*var(--op-peek,0px))}
+.reveal-sticky{position:sticky;top:0;min-height:100svh;display:flex;align-items:flex-start;justify-content:center;padding-block:12px 40px}
+@media (max-width:700px){.reveal-sticky{position:static;min-height:0;padding-block:12px 48px}}
+.rs-base{position:absolute;top:0;left:50%;width:var(--strip-w,0px);height:var(--rs-h,0px);margin-left:calc(var(--strip-w,0px)/-2);background:#050506;display:flex;justify-content:space-between;opacity:0;pointer-events:none;border-radius:0 0 2px 2px}
+.rs-base i{position:relative;width:var(--rail-w,40px)}
+.rs-base i::before{content:"";position:absolute;inset:0 14% 0 46%;background:rgba(255,232,190,.24);-webkit-mask:var(--perf-img) center top/100% var(--perf-h,40px) repeat-y;mask:var(--perf-img) center top/100% var(--perf-h,40px) repeat-y}
+.rs-base i:last-child::before{inset:0 46% 0 14%}
+.frame{position:relative;width:min(1240px,calc(100vw - var(--gutter-l) - var(--gutter-r)));aspect-ratio:16/9;max-width:100%;border-radius:calc(var(--r)*var(--e,1));overflow:hidden;background:#000;box-shadow:var(--shadow-lg);transform-origin:50% 0;transform:translate3d(0,var(--ty,0px),0) scale(var(--s,1));will-change:transform}
 .frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .frame .cover{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:clamp(18px,3vw,36px);color:#fff;text-align:left;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0) 55%),radial-gradient(80% 70% at 20% 20%,rgba(255,159,67,.45),transparent 60%),radial-gradient(70% 70% at 90% 90%,rgba(138,92,255,.45),transparent 60%),#0b0b0d}
 .frame .cover{isolation:isolate}
@@ -260,7 +313,6 @@ html:not(.op-on) .op-cap,html:not(.op-on) .op-ctl{display:none}
 .frame .cover .go{flex:none;width:clamp(56px,7vw,84px);height:clamp(56px,7vw,84px);border-radius:50%;background:rgba(255,255,255,.92);color:#000;display:grid;place-items:center;backdrop-filter:blur(10px);transition:transform .5s var(--ease)}
 .frame .cover .go svg{width:38%;height:38%;fill:currentColor;margin-left:5%}
 .frame .cover:hover .go{transform:scale(1.08)}
-.reveal .caption{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:13px;color:var(--fg-3);pointer-events:none}
 
 /* bento */
 .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:48px}
@@ -533,7 +585,7 @@ footer .seg button{padding:6px 12px;font-size:12px}
 
 /* ---------- nav mark ---------- */
 .brand{display:inline-flex;align-items:center;gap:10px}
-.brand canvas{width:26px;height:26px;flex:none}
+.brand svg{width:24px;height:24px;flex:none;color:var(--g1);will-change:transform}
 
 /* ---------- case studies ---------- */
 .cases{border-top:1px solid var(--line)}
@@ -614,7 +666,7 @@ body.locked{overflow:hidden}
 
 <header class="nav" id="top">
   <div class="wrap">
-    <a class="brand" href="#top"><canvas id="brand-mark" aria-hidden="true"></canvas>Rajmohan Anjapuly</a>
+    <a class="brand" href="#top"><svg id="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="13" cy="13" r="11.4"/><circle cx="13" cy="13" r="1.5"/></g><g fill="currentColor"><circle cx="13" cy="6.4" r="2.3"/><circle cx="19.3" cy="11" r="2.3"/><circle cx="16.9" cy="18.3" r="2.3"/><circle cx="9.1" cy="18.3" r="2.3"/><circle cx="6.7" cy="11" r="2.3"/></g></svg>Rajmohan Anjapuly</a>
     <nav aria-label="Sections">
       <ul class="nav-links">
         <li><a href="#showreel">Latest film</a></li>
@@ -632,7 +684,8 @@ body.locked{overflow:hidden}
 </header>
 
 <main>
-<canvas id="cube-fx" aria-hidden="true"></canvas>
+<canvas id="reel-fx" aria-hidden="true"></canvas>
+<div class="grainfx" aria-hidden="true"></div>
 <section class="hero" id="opening" aria-label="Opening">
   <div class="op-stage" id="op-stage">
     <canvas id="op-canvas" aria-hidden="true"></canvas>
@@ -641,7 +694,7 @@ body.locked{overflow:hidden}
     <div class="op-cap"><span class="n">2019 to 2024 · The studio</span><p class="h">Then onto the big screen.</p><p class="d">Head of Post at Zee Studios. More than twenty features and series finished, from Hotel Mumbai to Emergency.</p></div>
     <div class="op-cap"><span class="n">Today · The director’s chair</span><p class="h">Now I direct.</p><p class="d">AI films like L&amp;T Realty’s Emotions Meet Engineering, and more than twenty campaigns produced at Creativeland.</p></div>
     <article class="neg" id="op-neg">
-      <div class="neg-rail l"><span class="neg-edge" aria-hidden="true"><span>Rajmohan Films</span><span>▸ 24</span><span>Safety film</span></span></div>
+      <div class="neg-rail l"><span class="neg-edge" aria-hidden="true"><span>Rajmohan Films</span><span>▸ 01</span><span>15 perf · 65 mm</span></span></div>
       <div class="neg-frame">
         <span class="neg-eb">Rajmohan Films presents</span>
         <h1>Rajmohan Anjapuly</h1>
@@ -654,13 +707,15 @@ body.locked{overflow:hidden}
           <button type="button" id="op-print" aria-pressed="false">Print it</button>
         </div>
       </div>
-      <div class="neg-rail r"><span class="neg-edge" aria-hidden="true"><span>Rajmohan Films</span><span>▸ 24A</span><span>Safety film</span></span></div>
+      <div class="neg-rail r"><span class="neg-edge" aria-hidden="true"><span>Safety film</span><span>▸ 01A</span><span>Reel one</span></span></div>
+      <span class="neg-fx" aria-hidden="true"><i></i></span><span class="neg-cue" aria-hidden="true"></span><span class="neg-flash" aria-hidden="true"></span>
     </article>
     <div class="op-ctl"><span id="op-ft" aria-hidden="true">0000+00</span><button type="button" id="op-play">Play</button><button type="button" id="op-skip">Skip</button></div>
   </div>
 </section>
 
 <section class="reveal" id="showreel">
+  <div class="rs-base" id="rs-base" aria-hidden="true"><i></i><i></i></div>
   <div class="reveal-sticky">
     <div class="frame" id="frame">
       <video id="reel-video" preload="metadata" playsinline controls hidden></video>
@@ -673,7 +728,6 @@ body.locked{overflow:hidden}
         <div class="bar"><span><span class="st"></span><span id="vf-tc">01:00:00:00</span></span><span class="set"><span>24.000 fps</span><span>180.0°</span><span>EI 800</span><span>5600K</span></span></div>
       </div>
     </div>
-    <p class="caption" id="reveal-cap">Keep scrolling</p>
   </div>
 </section>
 
@@ -681,7 +735,7 @@ body.locked{overflow:hidden}
   <div class="wrap">
     <div class="center rv">
       <p class="eyebrow">Selected work</p>
-      <h2>Features first. Then the campaigns.</h2>
+      <h2>Cinema. Campaigns. Camera.</h2>
       <p class="lede">Trailers and a restoration from the studio years, the brand films and fashion work, and the frames I shot myself.</p>
     </div>
     <div class="work-tools rv d1">
@@ -702,7 +756,7 @@ body.locked{overflow:hidden}
   <div class="wrap">
     <div class="center rv">
       <p class="eyebrow">At a glance</p>
-      <h2>Producer's numbers.</h2>
+      <h2>The numbers behind the credits.</h2>
       <p class="lede">What ten years, two studios and one ad floor add up to.</p>
     </div>
     <div class="bento">
@@ -721,7 +775,7 @@ body.locked{overflow:hidden}
   <div class="wrap">
     <div class="center rv">
       <p class="eyebrow">Case studies</p>
-      <h2>Six projects, up close.</h2>
+      <h2>How six of them got made.</h2>
       <p class="lede">What the job actually was: the role, the scope, and how each one reached the screen.</p>
     </div>
     <ul class="case-grid" id="case-grid"></ul>
@@ -1241,19 +1295,29 @@ body.locked{overflow:hidden}
     counters.forEach(function(c){ co.observe(c); });
   }
 
-  // ---------- Showreel reveal (scale up as it enters) ----------
-  var frame = document.getElementById("frame"), reveal = document.getElementById("showreel"), revealCap = document.getElementById("reveal-cap");
+  // ---------- Lead film: the next frame on the strip ----------
+  // The opening ends on the title frame with the top of this one showing under it. Scrolling pulls the strip up,
+  // and the picture grows out of the strip to full size as it reaches the middle of the screen.
+  var OP = { cw:0, rail:0, peek:0, nav:0 };
+  var frame = document.getElementById("frame"), reveal = document.getElementById("showreel"), rsBase = document.getElementById("rs-base");
   var reelVideo = document.getElementById("reel-video"), cover = document.getElementById("player-cover"), posterImg = document.getElementById("player-poster");
-  function layoutReveal(){ var big = window.innerWidth > 700 && !reduce; reveal.style.height = big ? (window.innerHeight * 1.7) + "px" : ""; if (!big){ frame.style.setProperty("--s","1"); } }
+  var RV = { big:false, fh:0, s0:1, s1:1, ty:0, gap:12, key:"" };
+  function layoutReveal(){
+    if (!reveal || !frame) return;
+    var vw = window.innerWidth, vh = window.innerHeight, fw = frame.offsetWidth; RV.big = vw > 700 && !reduce; RV.fh = frame.offsetHeight; RV.key = "";
+    reveal.style.height = RV.big ? Math.round(vh * 1.3) + "px" : "";
+    RV.s0 = reduce || !OP.cw || !fw ? 1 : Math.min(1, (OP.cw - 2*OP.rail) / fw);
+    RV.s1 = RV.big ? Math.min(1, (vh - OP.nav - 40) / RV.fh) : 1;
+    RV.ty = RV.big ? Math.max(0, (vh + OP.nav - RV.fh*RV.s1) / 2 - RV.gap) : 0;
+    reveal.style.setProperty("--rs-h", Math.round(RV.fh*RV.s0 + RV.gap*2) + "px");
+  }
   function onScroll(){
-    if (!reveal) return;
-    var r = reveal.getBoundingClientRect(), vh = window.innerHeight;
-    if (window.innerWidth > 700 && !reduce){
-      var p = Math.max(0, Math.min(1, (-r.top + vh*0.15) / (vh*0.55)));
-      var e = 1 - Math.pow(1-p, 3);
-      frame.style.setProperty("--s", (0.82 + 0.18*e).toFixed(4));
-      if (revealCap) revealCap.style.opacity = String(1 - e);
-    }
+    if (!reveal || reduce || !OP.cw) return;
+    var top = reveal.getBoundingClientRect().top, start = Math.max(1, window.innerHeight - OP.peek);
+    var p = Math.max(0, Math.min(1, 1 - top/start)), v = Math.max(0, (p - .2) / .8), e = v*v*(3 - 2*v), sc = RV.s0 + (RV.s1 - RV.s0)*e, key = sc.toFixed(4) + e.toFixed(3);
+    if (key === RV.key) return; RV.key = key;
+    frame.style.setProperty("--s", sc.toFixed(4)); frame.style.setProperty("--ty", (RV.ty*e).toFixed(1) + "px"); frame.style.setProperty("--e", e.toFixed(3));
+    if (rsBase) rsBase.style.opacity = Math.max(0, 1 - e*2.2).toFixed(3);
   }
   var ticking = false;
   window.addEventListener("scroll", function(){ if (!ticking){ ticking = true; requestAnimationFrame(function(){ onScroll(); ticking = false; }); } }, {passive:true});
@@ -1395,53 +1459,11 @@ body.locked{overflow:hidden}
     flow.addEventListener("keydown", function(e){ var b = e.target.closest("[data-stage]"); if (b && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); openStage(b); } });
   }
 
-  // ---------- Tesseract: a 4D hypercube rotating in the XW and YZ planes, perspective-projected to 2D ----------
-  // One renderer drives the hero cube and the nav mark. The hero spins faster with scroll speed and recedes as you leave it.
-  function makeTesseract(cv, opt){
-    if (!cv || !cv.getContext) return null;
-    var ctx = cv.getContext("2d"), dpr = Math.min(fine ? 2 : 1.5, window.devicePixelRatio || 1), W = 0, H = 0;
-    var V = []; for (var i = 0; i < 16; i++) V.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
-    var E = []; for (var a = 0; a < 16; a++) for (var b = a+1; b < 16; b++){ var d = 0; for (var k = 0; k < 4; k++) if (V[a][k] !== V[b][k]) d++; if (d === 1) E.push([a,b]); }
-    var st = { px:0, py:0, tx:0, ty:0, boost:0, phase:2.4, light:1, running:true, mute:false, slot:-1, drawn:0, last:performance.now() };
-    function size(){ var r = cv.getBoundingClientRect(); W = r.width; H = r.height; cv.width = Math.max(1, Math.round(W*dpr)); cv.height = Math.max(1, Math.round(H*dpr)); ctx.setTransform(dpr,0,0,dpr,0,0); }
-    function col(name){ return name === "--signal" ? PAL.signal : PAL.g1; }
-    function draw(){
-      var t = st.phase, A = t*0.32, B = t*0.21, C = t*0.13;
-      var ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B), cc = Math.cos(C + st.px*0.6), sc = Math.sin(C + st.px*0.6), cp = Math.cos(st.py*0.5), sp = Math.sin(st.py*0.5);
-      var s = Math.min(W, H) * (opt.scale || 0.24), cx = W/2, cy = H/2, P = [];
-      for (var i = 0; i < 16; i++){
-        var x = V[i][0], y = V[i][1], z = V[i][2], w = V[i][3];
-        var x1 = x*ca - w*sa, w1 = x*sa + w*ca, y1 = y*cb - z*sb, z1 = y*sb + z*cb;
-        var x2 = x1*cc - z1*sc, z2 = x1*sc + z1*cc, y2 = y1*cp - z2*sp, z3 = y1*sp + z2*cp;
-        var k4 = 2.6 / (3.4 - w1), k3 = 3.2 / (4.2 - z3*k4*0.35);
-        P.push([cx + x2*k4*k3*s, cy + y2*k4*k3*s, w1]);
-      }
-      ctx.clearRect(0,0,W,H);
-      ctx.lineWidth = opt.line || 1.1; ctx.strokeStyle = col("--g1");
-      for (var e = 0; e < E.length; e++){ var p = P[E[e][0]], q = P[E[e][1]]; ctx.globalAlpha = Math.min(1, ((opt.alpha || 0.28) + 0.42 * ((p[2] + q[2]) / 2 + 1) / 2) * st.light); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); }
-      if (opt.dots !== false){ ctx.fillStyle = col("--signal"); for (var j = 0; j < 16; j++){ ctx.globalAlpha = Math.min(1, (0.55 + 0.45 * (P[j][2] + 1) / 2) * st.light); ctx.beginPath(); ctx.arc(P[j][0], P[j][1], 2.2 + P[j][2], 0, Math.PI*2); ctx.fill(); } }
-      ctx.globalAlpha = 1;
-    }
-    function frame(now){
-      if (!due(now, st)){ if (st.running) requestAnimationFrame(frame); return; }
-      var dt = Math.min(0.05, (now - st.last) / 1000), f = dt * 60; st.last = now;
-      st.boost *= Math.pow(0.92, f); st.phase += dt * (opt.speed || 1) * (1 + st.boost);
-      var k = 1 - Math.pow(0.95, f); st.px += (st.tx - st.px) * k; st.py += (st.ty - st.py) * k;
-      // While the fly-through covers it, the canvas is invisible: keep the spin going but skip the drawing.
-      // A small mark at rest is redrawn a few times a second; anything else every frame.
-      if (!st.mute && !(opt.rest && st.boost < 0.05 && now - st.drawn < 1000 / opt.rest)){ st.drawn = now; draw(); }
-      if (st.running && !reduce) requestAnimationFrame(frame);
-    }
-    function start(){ if (st.running) return; st.running = true; st.last = performance.now(); requestAnimationFrame(frame); }
-    size(); window.addEventListener("resize", function(){ size(); draw(); });
-    if (reduce){ draw(); return st; }
-    requestAnimationFrame(function(n){ st.last = n; frame(n); });
-    if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ if (es[0].isIntersecting) start(); else st.running = false; }).observe(cv);
-    document.addEventListener("visibilitychange", function(){ if (document.hidden) st.running = false; else start(); });
-    return st;
-  }
-  var brandCube = makeTesseract(document.getElementById("brand-mark"), { scale:0.3, line:1, dots:false, alpha:0.45, speed:0.8, rest:12 });
-  if (brandCube && !reduce){ var lastBY = window.scrollY; window.addEventListener("scroll", function(){ var y = window.scrollY; brandCube.boost = Math.min(9, brandCube.boost + Math.abs(y - lastBY) * 0.03); lastBY = y; }, {passive:true}); }
+  // ---------- Brand mark: a reel that turns with the page ----------
+  (function(){
+    var mk = document.getElementById("brand-mark"), req = false; if (!mk || reduce) return;
+    window.addEventListener("scroll", function(){ if (req) return; req = true; requestAnimationFrame(function(){ req = false; mk.style.transform = "rotate(" + (window.scrollY * .18).toFixed(1) + "deg)"; }); }, {passive:true});
+  })();
 
   // ---------- Opening: reel, camera, projector, then one frame ----------
   // Scrolling runs a single camera move through a wireframe set. Film comes off a reel, threads a camera, runs through a
@@ -1450,7 +1472,8 @@ body.locked{overflow:hidden}
     var track = document.getElementById("opening"), stage = document.getElementById("op-stage"), cv = document.getElementById("op-canvas"), neg = document.getElementById("op-neg");
     if (!track || !stage || !cv || !cv.getContext || !neg) return;
     var ctx = cv.getContext("2d"), caps = Array.prototype.slice.call(stage.querySelectorAll(".op-cap")), ft = document.getElementById("op-ft"),
-        playB = document.getElementById("op-play"), skipB = document.getElementById("op-skip"), printB = document.getElementById("op-print");
+        playB = document.getElementById("op-play"), skipB = document.getElementById("op-skip"), printB = document.getElementById("op-print"),
+        ctl = stage.querySelector(".op-ctl"), hdr = document.getElementById("top");
     var W = 0, H = 0, F = 800, cx = 0, cy = 0, dpr = 1, cw = 0, ch = 0, top0 = 0, span = 1, FG = "#f4f2ee", gate = { slot:-1 };
     function beamRgb(){ return PAL.light ? "201,122,12" : "255,236,200"; }
     function readFg(){ FG = getComputedStyle(docEl).getPropertyValue("--fg").trim() || FG; dirty = true; }
@@ -1576,6 +1599,7 @@ body.locked{overflow:hidden}
     function placeCard(on, p){
       // Hidden by opacity, not visibility, so the name and links stay readable and focusable for assistive tech.
       neg.style.pointerEvents = p > .97 ? "auto" : "none";
+      var lit = on >= .01 && window.scrollY < endY() + H; if (lit !== negLive){ negLive = lit; neg.classList.toggle("live", lit); }   // grain and flicker only while it shows
       if (on < .01){ neg.style.opacity = "0"; return; }
       var c = corners(), q = [], i; for (i = 0; i < 4; i++){ var t = tc(c[i]); if (t[2] < .3){ neg.style.opacity = "0"; return; } q.push([px(t),py(t)]); }
       neg.style.opacity = on.toFixed(3);
@@ -1599,10 +1623,26 @@ body.locked{overflow:hidden}
     function camAt(p){ for (var i = 1; i < KEYS.length; i++) if (p <= KEYS[i][0]){ var a = KEYS[i-1], b = KEYS[i], t = (p-a[0])/(b[0]-a[0]); t = t*t*(3-2*t); look(lerp3(a[1],b[1],t), lerp3(a[2],b[2],t)); return; }
       var k = KEYS[KEYS.length-1]; look(k[1],k[2]); }
 
-    var CAPR = [[-1,.2],[.25,.47],[.52,.8],[.84,.955]];
-    function caption(p){ for (var i = 0; i < caps.length && i < CAPR.length; i++){ var c = CAPR[i], o = (p >= c[0]-.03 && p <= c[1]+.03 ? Math.min(sm(c[0]-.03,c[0]+.015,p), 1-sm(c[1]-.015,c[1]+.03,p)) : 0).toFixed(2); if (o !== capO[i]){ capO[i] = o; caps[i].style.opacity = o; caps[i].style.visibility = o === "0.00" ? "hidden" : "visible"; } } }
+    var CAPR = [[-1,.2],[.25,.47],[.52,.8],[.84,.93]];
+    // Each caption is split so it can be written in, with a few glints of light around it: letters for the heading and words for
+    // the line on a desktop; words and one block on a phone, where a hundred moving pieces at once cost too much scroll speed.
+    // Screen readers get the plain sentence; the split copy is hidden from them.
+    function esc(t){ return t.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+    caps.forEach(function(c){
+      [".h",".d"].forEach(function(sel){
+        var el = c.querySelector(sel); if (!el) return; var txt = el.textContent, head = sel === ".h", letters = head && fine, n = 0, html = "", k;
+        if (!head && !fine) html = '<span class="w blk" style="--i:0">' + esc(txt) + '</span>';
+        else txt.split(" ").forEach(function(wd){
+          if (!letters){ html += '<span class="w" style="--i:' + (head ? 3*n++ : n++) + '">' + esc(wd) + '</span> '; return; }
+          html += '<span class="wd">'; for (k = 0; k < wd.length; k++) html += '<span class="w" style="--i:' + (n++) + '">' + esc(wd.charAt(k)) + '</span>'; html += '</span> ';
+        });
+        if (head) for (k = 0; k < (fine ? 12 : 5); k++) html += '<i class="sp" style="--x:' + Math.round(Math.random()*78) + '%;--y:' + Math.round(-10 + Math.random()*100) + '%;--z:' + Math.round(7 + Math.random()*11) + 'px;--t:' + Math.round(250 + Math.random()*1500) + 'ms;--d:' + Math.round(900 + Math.random()*900) + 'ms"></i>';
+        el.innerHTML = '<span class="sr">' + esc(txt) + '</span><span aria-hidden="true">' + html + '</span>';
+      });
+    });
+    function caption(p){ for (var i = 0; i < caps.length && i < CAPR.length; i++){ var c = CAPR[i], o = (p >= c[0]-.03 && p <= c[1]+.03 ? Math.min(sm(c[0]-.03,c[0]+.015,p), 1-sm(c[1]-.015,c[1]+.03,p)) : 0).toFixed(2); if (o !== capO[i]){ capO[i] = o; caps[i].style.opacity = o; caps[i].style.visibility = o === "0.00" ? "hidden" : "visible"; var lit = +o > .3; if (lit !== capOn[i]){ capOn[i] = lit; caps[i].classList.toggle("on", lit); } } } }
 
-    var dirty = true, lastP = -1, runT = 0, lastNow = 0, playing = false, playRaf = 0, lastFr = -1, lastEnd = null, capO = [];
+    var dirty = true, lastP = -1, runT = 0, lastNow = 0, playing = false, playRaf = 0, lastFr = -1, lastEnd = null, capO = [], capOn = [], negLive = null;
     function progress(){ return reduce ? 1 : clamp((window.scrollY - top0)/span, 0, 1); }
     function endY(){ return top0 + span; }
     function draw(now){
@@ -1636,24 +1676,75 @@ body.locked{overflow:hidden}
       var w = stage.clientWidth, h = stage.clientHeight; top0 = track.offsetTop; span = Math.max(1, track.offsetHeight - h);
       if (w === W && h === H){ dirty = true; return; }
       W = w; H = h; dpr = Math.min(fine ? 2 : 1.5, window.devicePixelRatio || 1);
-      cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cx = W/2; cy = H/2 + 18; F = Math.min(H*1.1, W*1.5);
-      var narrow = W < 700; cw = Math.min(W-32, 1040);
-      if (narrow) ch = Math.min(H*.7, cw*1.5); else { ch = Math.min(cw*9/16, H*.7); cw = ch*16/9; }
-      cw = Math.round(cw); ch = Math.round(ch); neg.style.left = "0"; neg.style.top = "0"; neg.style.width = cw + "px"; neg.style.height = ch + "px"; neg.style.aspectRatio = "auto"; SW = SH*cw/ch;
-      buildKeys(); dirty = true;
+      cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cx = W/2; F = Math.min(H*1.1, W*1.5);
+      // The title frame is a large-format frame, 1.43 to 1 (upright on a phone). It sits under the header and leaves room below
+      // for the top of the next frame on the strip, the lead film, so the opening never reads as the end of the page.
+      var narrow = W < 700, asp = narrow ? 1/1.43 : 1.43, nav = hdr ? hdr.offsetHeight : 52, peek0 = Math.round(H*(narrow ? .15 : .17)), topMin = nav + 14, avail = 0;
+      if (reduce){ topMin = 14; peek0 += nav; }     // without the long scroll the stage starts below the header instead of under it
+      function fit(){ cw = Math.min(W-32, 1040); ch = cw/asp; avail = H - topMin - peek0; if (ch > avail){ ch = avail; cw = ch*asp; } }
+      fit();
+      if (ctl && !reduce){ ctl.classList.remove("tight"); if ((W - cw)/2 < ctl.offsetWidth + 6){ ctl.classList.add("tight"); if ((W - cw)/2 < ctl.offsetWidth + 6){ topMin = nav + 58; fit(); } } }
+      cw = Math.round(cw); ch = Math.round(ch);
+      var cardTop = Math.round(topMin + Math.max(0, avail - ch)*.4), rail = Math.round(clamp(cw*.046, 28, 44));
+      cy = cardTop + ch/2;
+      neg.style.left = "0"; neg.style.top = "0"; neg.style.width = cw + "px"; neg.style.height = ch + "px"; neg.style.aspectRatio = "auto"; neg.style.setProperty("--rail", rail + "px"); SW = SH*cw/ch;
+      OP.cw = cw; OP.rail = rail; OP.nav = nav; OP.peek = Math.max(0, H - cardTop - ch);
+      docEl.style.setProperty("--op-peek", OP.peek + "px"); docEl.style.setProperty("--strip-w", cw + "px"); docEl.style.setProperty("--rail-w", rail + "px"); docEl.style.setProperty("--perf-h", (ch/15).toFixed(3) + "px");
+      stage.style.setProperty("--op-nav", (reduce ? 0 : nav) + "px");
+      buildKeys(); dirty = true; layoutReveal(); onScroll();
     }
     function jump(y){ try { window.scrollTo({ top:y, behavior:"instant" }); } catch (e){ window.scrollTo(0, y); } }
     function stop(){ if (!playing) return; playing = false; cancelAnimationFrame(playRaf); lastEnd = null; dirty = true; }
+    // Playing is a timed scroll, so the page ends up exactly where scrolling by hand would leave it. It slows down while a
+    // caption is on screen and moves on between them; any scroll, touch or key hands control straight back.
+    function rate(p){ return p >= .93 ? .045 : p >= .84 ? .0196 : (p < .2 || (p >= .25 && p < .47) || (p >= .52 && p < .8)) ? .04 : .071; }
     function play(){
       if (playing){ stop(); return; }
-      var from = progress(); if (from > .985) from = 0;
-      var t0 = performance.now(), dur = 22000*(1-from); playing = true; playB.textContent = "Pause";
-      (function step(now){ if (!playing) return; var t = clamp((now-t0)/dur,0,1); jump(top0 + (from + (1-from)*t)*span); if (t < 1) playRaf = requestAnimationFrame(step); else stop(); })(t0);
+      clearPrint();
+      var p = progress(); if (p > .985){ p = 0; jump(top0); }
+      var y = window.scrollY, last = performance.now(), v = 0, set = y; playing = true; if (playB) playB.textContent = "Pause";
+      playRaf = requestAnimationFrame(function step(now){
+        if (!playing) return;
+        if (Math.abs(window.scrollY - set) > 6){ stop(); return; }
+        var dt = Math.min(.05, (now - last)/1000); last = now;
+        if (y < top0) y = Math.min(top0, y + dt*top0*2.2 + .5);     // ease the stage up under the header first
+        else { v += (rate(p) - v) * (1 - Math.exp(-dt*4)); p = Math.min(1, p + v*dt); y = top0 + p*span; }
+        jump(y); set = window.scrollY;
+        if (p < 1) playRaf = requestAnimationFrame(step); else stop();
+      });
+    }
+    // The film starts by itself on a fresh visit to the top of the page.
+    var autoDone = false, autoT = 0;
+    function auto(){
+      if (reduce || playing || autoDone) return;
+      if (document.hidden){ document.addEventListener("visibilitychange", function f(){ if (!document.hidden){ document.removeEventListener("visibilitychange", f); auto(); } }); return; }
+      autoDone = true; if (window.scrollY > 8 || location.hash) return; play();
+    }
+    window.addEventListener("load", function(){ autoT = setTimeout(auto, 700); });
+    // "Print it" strikes the positive: a flash, the frame turns to a finished print, the changeover cue blinks in the corner
+    // and the strip rolls on to the next frame, the lead film.
+    var printT = [], rolling = false, rollRaf = 0;
+    function clearPrint(){ printT.forEach(clearTimeout); printT = []; neg.classList.remove("cue"); rolling = false; cancelAnimationFrame(rollRaf); }
+    function rollToFilm(){
+      var sec = document.getElementById("showreel"); if (!sec) return;
+      var y0 = window.scrollY, y1 = sec.offsetTop - (W < 700 ? OP.nav + 12 : 0), t0 = performance.now(), set = y0; rolling = true;
+      rollRaf = requestAnimationFrame(function step(now){
+        if (!rolling) return; if (Math.abs(window.scrollY - set) > 6){ rolling = false; return; }
+        var t = clamp((now - t0)/1500, 0, 1), e = t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3)/2;
+        jump(y0 + (y1 - y0)*e); set = window.scrollY; if (t < 1) rollRaf = requestAnimationFrame(step); else rolling = false;
+      });
     }
     if (playB) playB.addEventListener("click", play);
     if (skipB) skipB.addEventListener("click", function(){ stop(); jump(endY()); });
-    ["wheel","touchstart","keydown"].forEach(function(ev){ window.addEventListener(ev, function(e){ if (ev === "keydown" && (e.target === playB || e.key === "Tab")) return; stop(); }, { passive:true }); });
-    if (printB) printB.addEventListener("click", function(){ var on = neg.classList.toggle("pos"); printB.setAttribute("aria-pressed", on ? "true" : "false"); printB.textContent = on ? "Back to negative" : "Print it"; });
+    ["wheel","touchstart","keydown"].forEach(function(ev){ window.addEventListener(ev, function(e){ if (ev === "keydown" && (e.target === playB || e.key === "Tab")) return; autoDone = true; clearTimeout(autoT); stop(); clearPrint(); }, { passive:true }); });
+    if (printB) printB.addEventListener("click", function(){
+      var toPos = !neg.classList.contains("pos"); stop(); clearPrint();
+      function set(){ neg.classList.toggle("pos", toPos); printB.setAttribute("aria-pressed", toPos ? "true" : "false"); printB.textContent = toPos ? "Back to negative" : "Print it"; }
+      if (reduce){ set(); return; }
+      neg.classList.remove("flash"); void neg.offsetWidth; neg.classList.add("flash");
+      printT.push(setTimeout(set, 150));
+      if (toPos){ printT.push(setTimeout(function(){ neg.classList.add("cue"); }, 1000)); printT.push(setTimeout(function(){ neg.classList.remove("cue"); rollToFilm(); }, 2250)); }
+    });
     neg.addEventListener("focusin", function(){ if (!reduce && progress() < .97){ stop(); jump(endY()); } });
     window.addEventListener("resize", size);
     window.addEventListener("load", size);
@@ -1754,90 +1845,66 @@ body.locked{overflow:hidden}
     });
   }
 
-  // ---------- The tesseract follows the page ----------
-  // After the fly-through the hypercube stays with you, behind the content. Scrolling turns it (scroll back and it turns back),
-  // each section gives it a new place, size and 4D depth, and fast scrolling makes it breathe in and brighten.
+  // ---------- The reel follows the page ----------
+  // One continuous strip of film winds around the page behind the content, like film coming down off a reel in a wide spiral.
+  // Scrolling turns the winding (scroll back and it turns back) and runs the film through it. It is drawn only while the page moves.
   (function(){
-    var cv = document.getElementById("cube-fx"); if (reduce || !cv || !cv.getContext) return;
-    var ctx = cv.getContext("2d"), dpr = fine ? Math.min(2, window.devicePixelRatio || 1) : 1, W = 0, H = 0, gate = { slot:-1 }, shown = true;
-    var V = []; for (var i = 0; i < 16; i++) V.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
-    var E = []; for (var a = 0; a < 16; a++) for (var b = a+1; b < 16; b++){ var d0 = 0; for (var k = 0; k < 4; k++) if (V[a][k] !== V[b][k]) d0++; if (d0 === 1) E.push([a,b]); }
-    //            section      x     y    size  4D depth  light
-    var KEYS = [["work",      .06,  .60,  .50,  3.0,  .42],
-                ["numbers",   .90,  .30,  .34,  3.4,  .50],
-                ["cases",     .05,  .44,  .44,  3.9,  .42],
-                ["ai",        .91,  .26,  .38,  3.0,  .46],
-                ["credits",   .07,  .62,  .48,  3.5,  .40],
-                ["experience",.95,  .40,  .42,  4.2,  .40],
-                ["services",  .06,  .34,  .40,  3.0,  .44],
-                ["contact",   .50,  .44,  .80,  3.4,  .32]].filter(function(kf){ return document.getElementById(kf[0]); });
-    if (!KEYS.length) return;
-    var marks = [], y0 = 0, cur = null, sy = window.scrollY, lastY = sy, boost = 0, t = 0, spd = 1, last = 0, on = false, idle = 0, px = 0, py = 0, tx = 0, ty = 0, box = null, colA = "", colB = "", colG = "242,169,59", lastMeasure = 0, lastIdx = -1;
+    var cv = document.getElementById("reel-fx"); if (reduce || !cv || !cv.getContext) return;
+    var ctx = cv.getContext("2d"), dpr = fine ? Math.min(2, window.devicePixelRatio || 1) : .75, W = 0, H = 0, gate = { slot:-1 }, on = false, shown = true;
+    var sy = window.scrollY, yIn = 0, last = 0, lastMeasure = 0, EL = [], ER = [], ZS = [], TAU = 6.2832;
     function clamp(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
-    function smooth(x){ x = clamp(x); return x * x * (3 - 2 * x); }
-    function colours(){ var cs = getComputedStyle(docEl); colA = cs.getPropertyValue("--g1").trim() || "#f2a93b"; colB = cs.getPropertyValue("--signal").trim() || "#62c7d9";
-      var m = /^#([0-9a-f]{6})$/i.exec(colA), n = m ? parseInt(m[1], 16) : 0xf2a93b; colG = (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255); }
-    function size(){ W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr,0,0,dpr,0,0); box = null; measure(); colours(); }
-    // The scroll position at which each section's top reaches the middle of the screen.
-    function measure(){ var s0 = window.scrollY; marks = KEYS.map(function(kf){ return document.getElementById(kf[0]).getBoundingClientRect().top + s0 - H * 0.5; }); y0 = marks[0] - H * 0.5; lastMeasure = performance.now(); }
-    function target(y){
-      var i = 0; while (i < marks.length - 1 && y >= marks[i+1]) i++;
-      var A = KEYS[i], B = KEYS[Math.min(i+1, KEYS.length-1)], span = Math.max(1, (marks[i+1] || marks[i] + H) - marks[i]);
-      // Hold the pose for most of a section, then ease into the next one.
-      var u = i < marks.length - 1 ? smooth(((y - marks[i]) / span - 0.5) / 0.5) : 0;
-      function mix(n){ return A[n] + (B[n] - A[n]) * u; }
-      return { i: u > 0.5 ? i + 1 : i, x: mix(1), y: mix(2), s: mix(3), d: mix(4), a: mix(5) * smooth((y - y0) / (H * 0.5)) };
-    }
+    // The strip fades in as the work section arrives; above that the opening and the lead film have the screen to themselves.
+    function measure(){ var w = document.getElementById("work"); yIn = w ? w.getBoundingClientRect().top + window.scrollY - H : H*6; lastMeasure = performance.now(); }
+    function size(){ W = window.innerWidth; H = window.innerHeight; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); measure(); }
+    function line(P, a, b){ ctx.moveTo(P[a][0], P[a][1]); for (var j = a + 1; j <= b; j++) ctx.lineTo(P[j][0], P[j][1]); }
+    function mixLine(t, a, b){ for (var j = a; j <= b; j++){ var x = EL[j][0] + (ER[j][0] - EL[j][0])*t, y = EL[j][1] + (ER[j][1] - EL[j][1])*t; if (j === a) ctx.moveTo(x, y); else ctx.lineTo(x, y); } }
     function draw(){
-      if (box) ctx.clearRect(box[0], box[1], box[2], box[3]);
-      if (cur.a < 0.01){ box = null; if (shown){ shown = false; cv.style.visibility = "hidden"; } return; }
+      var vis = clamp((sy - yIn) / (H*.6));
+      if (vis < .01){ if (shown){ shown = false; ctx.clearRect(0, 0, W, H); cv.style.visibility = "hidden"; } return; }
       if (!shown){ shown = true; cv.style.visibility = "visible"; }
-      var m = Math.min(W, H), s = cur.s * m * 0.5, cx = cur.x * W + px * 16, cy = cur.y * H + py * 12;
-      var A = sy * 0.0019 + t * 0.05, B = sy * 0.0013 + t * 0.035, C = sy * 0.0007 + px * 0.5, D = py * 0.4, d = Math.max(2.8, cur.d - Math.min(0.5, boost * 0.1));
-      var ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B), cc = Math.cos(C), sc = Math.sin(C), cp = Math.cos(D), sp = Math.sin(D), P = [], x0 = 1e9, y1b = 1e9, x1 = -1e9, y2b = -1e9;
-      for (var i = 0; i < 16; i++){
-        var x = V[i][0], y = V[i][1], z = V[i][2], w = V[i][3];
-        var xa = x*ca - w*sa, w1 = x*sa + w*ca, ya = y*cb - z*sb, za = y*sb + z*cb;
-        var x2 = xa*cc - za*sc, z2 = xa*sc + za*cc, y2 = ya*cp - z2*sp, z3 = ya*sp + z2*cp;
-        var k4 = 2.6 / (d - w1), k3 = 3.2 / (4.2 - z3*k4*0.35), X = cx + x2*k4*k3*s, Y = cy + y2*k4*k3*s;
-        P.push([X, Y, w1]); if (X < x0) x0 = X; if (X > x1) x1 = X; if (Y < y1b) y1b = Y; if (Y > y2b) y2b = Y;
+      ctx.clearRect(0, 0, W, H);
+      var narrow = W < 700, P = Math.max(900, H*2.1), R0 = W*(narrow ? .66 : .5), wid = narrow ? 44 : Math.max(60, Math.min(92, W*.058)), hw = wid/2, D = W*2.4, dY = P/TAU,
+          yOff = sy*.55, STEP = P/64, i0 = Math.floor((yOff - H*.3) / STEP), n = Math.ceil(H*1.6 / STEP) + 2, i, col = PAL.g1, dim = narrow ? .6 : .82;
+      for (i = 0; i <= n; i++){
+        var Y = (i0 + i)*STEP, u = Y/P*TAU, su = Math.sin(u), cu = Math.cos(u), R = R0*(1 + .14*Math.sin(u*.31 + 1.2)), ax = W*.5 + W*.04*Math.sin(u*.19),
+            X = R*su, Z = R*cu, wl = Math.sqrt(dY*dY + R*R), wx = dY*cu/wl*hw, wy = -R/wl*hw, wz = -dY*su/wl*hw, k1 = D/(D - Z - wz), k2 = D/(D - Z + wz);
+        EL[i] = [ax + (X + wx)*k1, H/2 + (Y + wy - yOff - H/2)*k1]; ER[i] = [ax + (X - wx)*k2, H/2 + (Y - wy - yOff - H/2)*k2]; ZS[i] = Z;
       }
-      var glow = cur.a * (1 + Math.min(1.2, boost * 0.3)), R = s * 1.7;
-      var halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, R); halo.addColorStop(0, "rgba(" + colG + "," + Math.min(0.3, 0.2 * glow).toFixed(3) + ")"); halo.addColorStop(1, "rgba(" + colG + ",0)");
-      ctx.fillStyle = halo; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-      if (cx - R < x0) x0 = cx - R; if (cx + R > x1) x1 = cx + R; if (cy - R < y1b) y1b = cy - R; if (cy + R > y2b) y2b = cy + R;
-      ctx.lineWidth = 1; ctx.strokeStyle = colA;
-      for (var e = 0; e < E.length; e++){ var p = P[E[e][0]], q = P[E[e][1]]; ctx.globalAlpha = Math.min(1, (0.22 + 0.5 * ((p[2] + q[2]) / 2 + 1) / 2) * glow); ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke(); }
-      ctx.fillStyle = colB;
-      for (var j = 0; j < 16; j++){ ctx.globalAlpha = Math.min(1, (0.5 + 0.5 * (P[j][2] + 1) / 2) * glow); ctx.beginPath(); ctx.arc(P[j][0], P[j][1], 1.5 + 0.7 * (P[j][2] + 1), 0, Math.PI*2); ctx.fill(); }
-      ctx.globalAlpha = 1; box = [x0 - 8, y1b - 8, x1 - x0 + 16, y2b - y1b + 16];
+      ctx.lineJoin = "round"; ctx.strokeStyle = col; ctx.fillStyle = col;
+      // the far side of the winding first, then the near side over it
+      for (var pass = 0; pass < 2; pass++){
+        var front = pass === 1, al = vis*dim*(front ? 1 : .5), a = -1;
+        for (i = 0; i <= n + 1; i++){
+          var inRun = i <= n && (ZS[i] >= 0) === front;
+          if (inRun && a < 0) a = i;
+          else if (!inRun && a >= 0){
+            var s0 = Math.max(0, a - 1), s1 = Math.min(n, i), j;
+            ctx.beginPath(); line(EL, s0, s1); for (j = s1; j >= s0; j--) ctx.lineTo(ER[j][0], ER[j][1]); ctx.closePath(); ctx.globalAlpha = .07*al; ctx.fill();
+            ctx.beginPath(); line(EL, s0, s1); line(ER, s0, s1); ctx.globalAlpha = .3*al; ctx.lineWidth = 1; ctx.stroke();
+            ctx.beginPath(); for (j = s0; j <= s1; j++){ ctx.moveTo(EL[j][0] + (ER[j][0] - EL[j][0])*.17, EL[j][1] + (ER[j][1] - EL[j][1])*.17); ctx.lineTo(EL[j][0] + (ER[j][0] - EL[j][0])*.83, EL[j][1] + (ER[j][1] - EL[j][1])*.83); } ctx.globalAlpha = .2*al; ctx.stroke();
+            if (fine || front){ ctx.beginPath(); mixLine(.08, s0, s1); mixLine(.92, s0, s1); ctx.setLineDash([5, 7]); ctx.lineDashOffset = -sy*.35; ctx.lineWidth = Math.max(2.5, wid*.06); ctx.globalAlpha = .26*al; ctx.stroke(); ctx.setLineDash([]); }
+            a = -1;
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
     }
     function frame(now){
-      var dt = Math.min(0.05, (now - last) / 1000); last = now;
-      var y = window.scrollY, dy = Math.abs(y - lastY); lastY = y;
-      if (dy > 0.5){ idle = 0; if (now - lastMeasure > 600) measure(); } else idle += dt;
-      // After a few seconds without scrolling or pointer movement the drift slows to a halt, then the loop stops.
-      spd += ((idle > 5 ? 0 : 1) - spd) * (1 - Math.exp(-dt * 2.2)); t += dt * spd;
-      boost = Math.min(5, boost * Math.pow(0.9, dt * 60) + dy * 0.02);
-      var k = 1 - Math.exp(-dt * 5), tg = target(y);
-      if (tg.i !== lastIdx){ if (lastIdx >= 0) boost = Math.min(5, boost + 1.6); lastIdx = tg.i; }
-      sy += (y - sy) * (1 - Math.exp(-dt * 9));
-      if (!cur) cur = { x:tg.x, y:tg.y, s:tg.s, d:tg.d, a:0 };
-      cur.x += (tg.x - cur.x) * k; cur.y += (tg.y - cur.y) * k; cur.s += (tg.s - cur.s) * k; cur.d += (tg.d - cur.d) * k; cur.a += (tg.a - cur.a) * k;
-      px += (tx - px) * 0.06; py += (ty - py) * 0.06;
-      if (due(now, gate)) draw();
-      // Off screen, or resting on a phone, there is nothing to animate: stop until the next scroll.
-      var rest = (tg.a < 0.01 && cur.a < 0.01) || idle > (fine ? 8 : 1.5) || document.hidden;
+      var dt = Math.min(.05, (now - last)/1000), y = window.scrollY; last = now;
+      if (shown && now - lastMeasure > 1500) measure();
+      sy += (y - sy) * (1 - Math.exp(-dt*10)); if (Math.abs(y - sy) < .4) sy = y;
+      var rest = sy === y || document.hidden;
+      if (rest || due(now, gate)) draw();
       if (rest) on = false; else requestAnimationFrame(frame);
     }
-    function kick(){ if (on) return; on = true; idle = 0; last = performance.now(); lastY = window.scrollY; requestAnimationFrame(frame); }
+    // Above the work section there is nothing to draw, so the loop does not even start there.
+    function kick(){ if (on) return; if (!shown && window.scrollY < yIn - 40){ sy = window.scrollY; return; } on = true; last = performance.now(); requestAnimationFrame(frame); }
     size();
     window.addEventListener("scroll", kick, {passive:true});
     window.addEventListener("resize", function(){ size(); kick(); });
     window.addEventListener("load", function(){ measure(); kick(); }); whenSettled(function(){ measure(); kick(); });
     document.addEventListener("visibilitychange", function(){ if (!document.hidden) kick(); });
-    if (fine) window.addEventListener("pointermove", function(e){ tx = e.clientX / W * 2 - 1; ty = e.clientY / H * 2 - 1; idle = 0; kick(); }, {passive:true});
-    if (window.MutationObserver) new MutationObserver(function(){ colours(); kick(); }).observe(docEl, { attributes:true, attributeFilter:["data-theme"] });
+    if (window.MutationObserver) new MutationObserver(kick).observe(docEl, { attributes:true, attributeFilter:["data-theme"] });
     kick();
   })();
 
