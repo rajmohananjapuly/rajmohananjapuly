@@ -55,6 +55,13 @@ first run.
 - Ratings are recomputed from real reviews after each one is posted.
 - Safety page with community rules: platonic only, ID verification, public places, in-app comms, SOS.
 
+**Trust & operations (phase 1)**
+- Profile editing with photo upload (Vercel Blob in production, local folder in development).
+- Companion ID verification: upload a government ID, admin approves or rejects, verified badge follows.
+- Reports: either side of a booking can report a problem; admins resolve or suspend. Suspended accounts are logged out everywhere and hidden from search.
+- Admin panel at `/admin` (role ADMIN, or any email listed in `ADMIN_EMAILS`): overview, verifications, reports, users, bookings with cancel-and-refund.
+- Razorpay checkout: set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` and the booking page switches from demo payment to real Razorpay Checkout with signature verification and refunds on cancellation.
+
 **Auth**
 - Phone or email OTP login (6-digit code, 10-minute expiry, 5 attempts, 30-second resend throttle, codes stored hashed).
 - New users complete a short profile (name, city) after verifying.
@@ -71,10 +78,9 @@ Switch the Prisma datasource to PostgreSQL for production.
 
 - Hook OTP delivery to a real SMS / email provider (MSG91, Twilio, Resend): see `src/lib/otp.ts` → `deliverOtp`. Login, signed session cookies and rate limiting are already done.
 - Google / Apple social login.
-- Real payments (Razorpay / Stripe) and companion payouts.
-- ID verification + background check integration.
+- Companion payouts (RazorpayX) using the UPI ID collected on the profile.
+- Automated ID checks (DigiLocker / KYC vendor) to replace manual admin review.
 - In-app chat, voice and video (e.g. Twilio / 100ms) and SOS / live location.
-- Companion availability calendar and profile editing.
-- Admin panel for moderation and disputes.
+- Companion availability calendar.
 - Push notifications / WhatsApp alerts for booking updates.
 - Native mobile app (React Native / Expo) on top of the API routes.

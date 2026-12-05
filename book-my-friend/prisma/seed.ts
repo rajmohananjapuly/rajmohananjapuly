@@ -82,6 +82,9 @@ async function main() {
   const customer = await db.user.create({
     data: { name: "Rajmohan A", email: "customer@demo.bookmyfriend.app", role: "CUSTOMER", city: "Kochi", phone: "+91 98765 43210" },
   });
+  await db.user.create({
+    data: { name: "Admin", email: "admin@demo.bookmyfriend.app", role: "ADMIN", city: "Kochi" },
+  });
   const customer2 = await db.user.create({
     data: { name: "Sneha Varma", email: "sneha@demo.bookmyfriend.app", role: "CUSTOMER", city: "Bengaluru" },
   });
@@ -102,6 +105,7 @@ async function main() {
         modes: c.modes,
         interests: c.interests,
         verified: c.verified ?? false,
+        verificationStatus: c.verified ? "VERIFIED" : "NONE",
         backgroundChecked: c.backgroundChecked ?? false,
         ratingAvg: c.ratingAvg,
         ratingCount: c.ratingCount,

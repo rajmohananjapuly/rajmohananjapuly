@@ -18,12 +18,15 @@ model User {
   phone     String?
   avatarUrl String?
   role      String   @default("CUSTOMER")
+  status    String   @default("ACTIVE") // ACTIVE | SUSPENDED
   city      String   @default("Kochi")
   createdAt DateTime @default(now())
 
   companionProfile CompanionProfile?
   bookings         Booking[]         @relation("CustomerBookings")
   reviews          Review[]
+  reportsMade      Report[]          @relation("ReportsMade")
+  reportsReceived  Report[]          @relation("ReportsReceived")
 }
 
 /// Types of connection a customer can book, e.g. Friend, Listener, Mentor.
@@ -56,6 +59,9 @@ model CompanionProfile {
   interests         String // comma separated tags
   verified          Boolean  @default(false)
   backgroundChecked Boolean  @default(false)
+  verificationStatus String  @default("NONE") // NONE | PENDING | VERIFIED | REJECTED
+  idDocumentUrl     String?
+  payoutUpi         String?
   isActive          Boolean  @default(true)
   minHours          Int      @default(1)
   maxHours          Int      @default(6)
@@ -101,11 +107,14 @@ model Booking {
   currency     String   @default("INR")
   paymentStatus String  @default("PENDING") // PENDING | PAID | REFUNDED
   paymentMethod String?
+  razorpayOrderId   String?
+  razorpayPaymentId String?
   cancelledBy  String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  review Review?
+  review  Review?
+  reports Report[]
 
   @@index([customerId, startAt])
   @@index([companionId, startAt])
@@ -135,4 +144,21 @@ model OtpCode {
   createdAt  DateTime @default(now())
 
   @@index([identifier, createdAt])
+}
+
+/// A safety or conduct report filed by a user about another user.
+model Report {
+  id         String   @id @default(cuid())
+  reporterId String
+  reporter   User     @relation("ReportsMade", fields: [reporterId], references: [id])
+  targetId   String
+  target     User     @relation("ReportsReceived", fields: [targetId], references: [id])
+  bookingId  String?
+  booking    Booking? @relation(fields: [bookingId], references: [id])
+  reason     String
+  details    String
+  status     String   @default("OPEN") // OPEN | RESOLVED
+  resolution String?
+  createdAt  DateTime @default(now())
+  resolvedAt DateTime?
 }

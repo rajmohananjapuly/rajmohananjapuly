@@ -57,3 +57,20 @@ export function splitCsv(value: string | null | undefined): string[] {
     .map((s) => s.trim())
     .filter(Boolean);
 }
+
+export const REPORT_REASONS = [
+  "Inappropriate or romantic/sexual advances",
+  "Did not show up",
+  "Asked to meet in a private place",
+  "Asked to pay or chat outside the app",
+  "Rude, abusive or unsafe behaviour",
+  "Fake profile or photos",
+  "Something else",
+] as const;
+
+export const VERIFICATION_LABELS: Record<string, string> = {
+  NONE: "Not submitted",
+  PENDING: "Under review",
+  VERIFIED: "Verified",
+  REJECTED: "Rejected",
+};

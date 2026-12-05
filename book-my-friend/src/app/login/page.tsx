@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const showDemo = process.env.NODE_ENV !== "production" || process.env.SHOW_DEMO_LOGIN === "true";
   const demoUsers = showDemo
     ? await db.user.findMany({
-        where: { email: { in: ["customer@demo.bookmyfriend.app", "anjali@demo.bookmyfriend.app", "thomas@demo.bookmyfriend.app"] } },
+        where: { email: { in: ["customer@demo.bookmyfriend.app", "anjali@demo.bookmyfriend.app", "thomas@demo.bookmyfriend.app", "admin@demo.bookmyfriend.app"] } },
         include: { companionProfile: { select: { id: true } } },
       })
     : [];
@@ -43,7 +43,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
                   <Avatar name={u.name} src={u.avatarUrl} size={44} />
                   <div className="flex-1">
                     <div className="font-semibold">{u.name}</div>
-                    <div className="text-xs text-muted">{u.companionProfile ? "Companion account" : "Customer account"}</div>
+                    <div className="text-xs text-muted">{u.role === "ADMIN" ? "Admin account" : u.companionProfile ? "Companion account" : "Customer account"}</div>
                   </div>
                   <button className="btn-secondary">Continue</button>
                 </form>

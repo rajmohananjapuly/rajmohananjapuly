@@ -45,3 +45,5 @@ next-env.d.ts
 prisma/dev.db
 prisma/dev.db-journal
 prisma/schema.postgres.prisma
+# local photo uploads (dev fallback when Vercel Blob is not configured)
+public/uploads/

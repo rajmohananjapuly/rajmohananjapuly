@@ -6,6 +6,7 @@ import { Avatar } from "./Avatar";
 export async function Navbar() {
   const user = await getCurrentUser();
   const isCompanion = !!user?.companionProfile;
+  const isAdmin = user?.role === "ADMIN";
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-md">
@@ -27,6 +28,7 @@ export async function Navbar() {
           ) : (
             <Link href="/become-a-friend" className="btn-ghost">Become a friend</Link>
           )}
+          {isAdmin && <Link href="/admin" className="btn-ghost text-brand">Admin</Link>}
         </nav>
 
         <div className="flex items-center gap-2">
@@ -34,7 +36,9 @@ export async function Navbar() {
             <>
               <Link href="/bookings" className="btn-secondary hidden px-4 py-2 sm:inline-flex">My bookings</Link>
               <div className="flex items-center gap-2">
-                <Avatar name={user.name} src={user.avatarUrl} size={36} />
+                <Link href="/profile" title="My profile">
+                  <Avatar name={user.name} src={user.avatarUrl} size={36} />
+                </Link>
                 <form action={logout}>
                   <button className="text-xs font-semibold text-muted hover:text-foreground">Log out</button>
                 </form>
@@ -52,6 +56,8 @@ export async function Navbar() {
         <Link href={isCompanion ? "/dashboard" : "/become-a-friend"} className="chip whitespace-nowrap">
           {isCompanion ? "📥 My requests" : "💸 Become a friend"}
         </Link>
+        {user && <Link href="/profile" className="chip whitespace-nowrap">👤 Profile</Link>}
+        {isAdmin && <Link href="/admin" className="chip chip-active whitespace-nowrap">🛠 Admin</Link>}
       </nav>
     </header>
   );

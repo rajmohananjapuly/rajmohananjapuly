@@ -9,6 +9,9 @@ import { cancelBooking, payBooking } from "@/lib/actions";
 import { formatDateTime } from "@/lib/format";
 import { MODE_ICONS, MODE_LABELS, type Mode } from "@/lib/constants";
 import { ReviewForm } from "./ReviewForm";
+import { ReportForm } from "./ReportForm";
+import { RazorpayPay } from "./RazorpayPay";
+import { razorpayEnabled } from "@/lib/razorpay";
 
 export const metadata = { title: "Booking" };
 
@@ -103,7 +106,9 @@ export default async function BookingDetailPage({
           <PriceBreakdown q={q} />
         </div>
 
-        {canPay && (
+        {canPay && razorpayEnabled() && <RazorpayPay bookingId={booking.id} total={booking.total} />}
+
+        {canPay && !razorpayEnabled() && (
           <form action={payBooking} className="mt-5 rounded-xl border border-brand/30 bg-brand-soft p-4">
             <input type="hidden" name="bookingId" value={booking.id} />
             <div className="font-semibold">Confirmed! Complete your payment to lock in the slot.</div>
@@ -128,6 +133,12 @@ export default async function BookingDetailPage({
           <div className="mt-5 rounded-xl border border-border p-4">
             <div className="text-sm font-semibold">Your review · <span className="text-amber-500">{"★".repeat(booking.review.rating)}</span></div>
             <p className="mt-1 text-sm">{booking.review.comment}</p>
+          </div>
+        )}
+
+        {["CONFIRMED", "IN_PROGRESS", "COMPLETED"].includes(booking.status) && (
+          <div className="mt-6 border-t border-border pt-4">
+            <ReportForm bookingId={booking.id} otherName={other.name} />
           </div>
         )}
 

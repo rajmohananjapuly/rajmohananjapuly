@@ -9,11 +9,22 @@ export const getCurrentUser = cache(async () => {
   const store = await cookies();
   const id = verifySessionToken(store.get(SESSION_COOKIE)?.value);
   if (!id) return null;
-  return db.user.findUnique({
+  const user = await db.user.findUnique({
     where: { id },
     include: { companionProfile: true },
   });
+  // A suspended account is treated as logged out everywhere except the suspended notice.
+  if (user?.status === "SUSPENDED") return null;
+  return user;
 });
+
+/** Like getCurrentUser but returns suspended users too (for the suspension notice). */
+export async function getSessionUserRaw() {
+  const store = await cookies();
+  const id = verifySessionToken(store.get(SESSION_COOKIE)?.value);
+  if (!id) return null;
+  return db.user.findUnique({ where: { id }, select: { id: true, name: true, status: true } });
+}
 
 export async function requireUser() {
   const user = await getCurrentUser();
