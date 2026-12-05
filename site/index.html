@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="apple-touch-icon" href="/icons/apple-touch-180.png">
 <!--ARTIFACT-START-->
 <title>Rajmohan Anjapuly Portfolio</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -106,6 +109,8 @@ h2.split.go .w{opacity:1;transform:none;filter:none}
 .act-bar a.main{flex:1.6;background:var(--accent);color:var(--on-accent)}
 .act-bar.show{transform:none;visibility:visible;transition:transform .5s var(--ease),visibility 0s}
 @media (max-width:700px){.act-bar{display:flex}}
+/* one loud button at a time: while the bottom bar is up on a phone, the header button steps back */
+@media (max-width:700px){.pill.blue{transition:background .3s,color .3s,box-shadow .3s}body:has(.act-bar.show) header .pill.blue{background:transparent;color:var(--fg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--fg) 22%,transparent)}}
 @media (prefers-reduced-motion: reduce){.act-bar{transition:none}}
 /* ---------- glass: surfaces let the tesseract and the light behind them through ---------- */
 :root{--glass:color-mix(in srgb,var(--card) 54%,transparent);--glass-line:color-mix(in srgb,var(--fg) 10%,transparent)}
@@ -213,7 +218,9 @@ main section:not(.hero) .eyebrow::before{counter-increment:sc;content:"SC " coun
 .frame{position:relative;width:min(1240px,calc(100vw - var(--gutter-l) - var(--gutter-r)));aspect-ratio:16/9;max-width:100%;border-radius:var(--r);overflow:hidden;background:#000;box-shadow:var(--shadow-lg);transform:scale(var(--s,1));will-change:transform}
 .frame video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .frame .cover{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:clamp(18px,3vw,36px);color:#fff;text-align:left;background:linear-gradient(to top,rgba(0,0,0,.6),rgba(0,0,0,0) 55%),radial-gradient(80% 70% at 20% 20%,rgba(255,159,67,.45),transparent 60%),radial-gradient(70% 70% at 90% 90%,rgba(138,92,255,.45),transparent 60%),#0b0b0d}
-.frame .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.frame .cover{isolation:isolate}
+.frame .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.frame .cover::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(0,0,0,.74),rgba(0,0,0,.08) 58%,rgba(0,0,0,.18))}
 .frame .cover.hidden{display:none}
 .frame .cover .t{display:block;font-family:var(--display);font-weight:700;font-size:clamp(24px,4vw,52px);letter-spacing:-.035em;line-height:1;text-wrap:balance;max-width:16ch}
 .frame .cover .s{display:block;font-size:14px;color:rgba(255,255,255,.75);margin-top:8px;font-weight:500}
@@ -377,7 +384,7 @@ main section:not(.hero) .eyebrow::before{counter-increment:sc;content:"SC " coun
 .stack h3{font-size:13px;font-weight:600;color:var(--fg-3);margin-bottom:10px;letter-spacing:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips span{font-size:14px;font-weight:500;padding:8px 13px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
-.chips span.ai{background:linear-gradient(92deg,var(--g1),var(--g2),var(--g3));color:#fff}
+.chips span.ai{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent)}
 .pipeline{margin-top:36px;background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:28px}
 .pipeline p{margin:0;color:var(--fg-2);font-size:15px;max-width:64ch}
 .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px}
@@ -577,7 +584,7 @@ body.locked{overflow:hidden}
     <a class="brand" href="#top"><canvas id="brand-mark" aria-hidden="true"></canvas>Rajmohan Anjapuly</a>
     <nav aria-label="Sections">
       <ul class="nav-links">
-        <li><a href="#showreel">Showreel</a></li>
+        <li><a href="#showreel">Latest film</a></li>
         <li><a href="#work">Work</a></li>
         <li><a href="#cases">Case studies</a></li>
         <li><a href="#ai">AI Lab</a></li>
@@ -604,7 +611,7 @@ body.locked{overflow:hidden}
     <p class="tag display up">Films, campaigns, and <span class="grad">the AI films</span> I direct.</p>
     <p class="lede up">AI director, producer first, post head by trade. Ten years of features, series and brand films taken from the first budget to the final master, five of them leading post at Zee Studios. Today I direct AI films, like L&amp;T Realty’s “Emotions Meet Engineering”, and build the generative pipelines that make them.</p>
     <div class="hero-actions up">
-      <a class="pill" href="#showreel" id="hero-play"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Play showreel</a>
+      <a class="pill" href="#showreel" id="hero-play"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Watch the latest film</a>
       <a class="link" href="https://www.linkedin.com/in/rajmohananjapuly/" target="_blank" rel="noopener">LinkedIn</a>
       <a class="link" href="https://www.imdb.com/name/nm7105793/" target="_blank" rel="noopener">IMDb</a>
     </div>
@@ -615,9 +622,9 @@ body.locked{overflow:hidden}
   <div class="reveal-sticky">
     <div class="frame" id="frame">
       <video id="reel-video" preload="metadata" playsinline controls hidden></video>
-      <button type="button" class="cover" id="player-cover" aria-label="Play the showreel">
+      <button type="button" class="cover" id="player-cover" aria-label="Play the film">
         <img id="player-poster" alt="" hidden>
-        <span><span class="t" id="player-title">AI Narrative Teaser</span><span class="s" id="player-sub">Concept · Edit · Sound design · 2025</span></span>
+        <span><span class="t" id="player-title">AM/NS India · Smarter Steels, Brighter Futures</span><span class="s" id="player-sub">AI brand film · Creativeland · 01:21</span></span>
         <span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg></span>
       </button>
       <div class="vf" id="vf" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="x"></span>
@@ -953,8 +960,9 @@ body.locked{overflow:hidden}
       ]
     }
   };
-  // Showreel. Set src to a local file (e.g. "media/showreel.mp4") to play it inline; otherwise the Vimeo id is used.
-  var SHOWREEL = { src:"", poster:"", priv:1, vm:"1098479024", t:"AI Narrative Teaser", s:"Concept · Edit · Sound design · 2025", approx:1 };
+  // Lead film. Set src to a local file (e.g. "media/showreel.mp4") to play it inline; otherwise the YouTube or Vimeo id is used.
+  // The showreel itself (Vimeo 1098479024) is still private, so a film anyone can play holds this slot until it is public.
+  var SHOWREEL = { src:"", poster:"", kind:"yt", yt:"SPq0pnJIz-E", d:"01:21", t:"AM/NS India · Smarter Steels, Brighter Futures", s:"AI brand film · Creativeland · 01:21" };
 
   // AI Lab panels. Local files live in media/ai/.
   var AI = [
@@ -1220,7 +1228,7 @@ body.locked{overflow:hidden}
       if (SHOWREEL.src){ cover.classList.add("hidden"); reelVideo.hidden = false; var pr = reelVideo.play(); if (pr && pr.catch) pr.catch(function(){}); }
       else if (EMBED && LB_OK){ openSingle(SHOWREEL); }
     };
-    if (!SHOWREEL.src && !(EMBED && LB_OK)){ var a = document.createElement("a"); a.href = "https://vimeo.com/"+SHOWREEL.vm; a.target = "_blank"; a.rel = "noopener"; a.className = "cover"; a.innerHTML = cover.innerHTML; cover.replaceWith(a); cover = a; posterImg = a.querySelector("img"); }
+    if (!SHOWREEL.src && !(EMBED && LB_OK)){ var a = document.createElement("a"); a.href = watchUrl(SHOWREEL); a.target = "_blank"; a.rel = "noopener"; a.className = "cover"; a.innerHTML = cover.innerHTML; cover.replaceWith(a); cover = a; posterImg = a.querySelector("img"); }
     else cover.addEventListener("click", playReel);
     var heroPlay = document.getElementById("hero-play");
     if (heroPlay) heroPlay.addEventListener("click", function(){ if (SHOWREEL.src) setTimeout(playReel, 600); });
@@ -1230,8 +1238,9 @@ body.locked{overflow:hidden}
   // ---------- AI gallery ----------
   var aiTrack = document.getElementById("ai-track"), aiPrev = document.getElementById("ai-prev"), aiNext = document.getElementById("ai-next");
   if (aiTrack){
+    AI = AI.filter(function(it){ return !it.priv; });   // a private link cannot play for visitors, so it is not shown as a film
     aiTrack.innerHTML = AI.map(function(it, i){
-      if (it.kind === "end") return '<div class="panel end"><h3>Have a brief that needs a generative pipeline?</h3><a class="pill" href="#contact">Build a brief</a></div>';
+      if (it.kind === "end") return '<div class="panel end"><h3>Have a brief that needs a generative pipeline?</h3><a class="pill" href="#brief">Fill the call sheet</a></div>';
       var vis = "";
       if (it.kind === "video") vis = '<img src="'+esc(it.poster)+'" alt="" loading="lazy"><video muted loop playsinline preload="none" src="'+esc(it.prev)+'" aria-hidden="true"></video><span class="play">'+playSvg+'</span><span class="dur">'+esc(it.d)+'</span>';
       else if (it.kind === "yt") vis = '<img src="'+thumbUrl(it)+'" alt="" loading="lazy"><span class="play">'+playSvg+'</span><span class="dur">'+esc(it.d)+'</span>';
@@ -1795,7 +1804,7 @@ body.locked{overflow:hidden}
     var vf = document.getElementById("vf"), strip = document.getElementById("strip"), reels = document.getElementById("reels");
     var tcs = [document.getElementById("vf-tc"), document.getElementById("rl-tc")].filter(Boolean);
     var wa = document.getElementById("rl-wa"), wb = document.getElementById("rl-wb"), sa = document.getElementById("rl-sa"), sb = document.getElementById("rl-sb"), film = document.getElementById("rl-film"), chEl = document.getElementById("rl-ch");
-    var CH = [[".hero","Opening"],["#showreel","Showreel"],["#work","Work"],["#numbers","Numbers"],["#cases","Cases"],["#ai","AI Lab"],["#credits","Credits"],["#experience","Experience"],["#services","Services"],["#contact","Contact"]]
+    var CH = [[".hero","Opening"],["#showreel","Latest film"],["#work","Work"],["#numbers","Numbers"],["#cases","Cases"],["#ai","AI Lab"],["#credits","Credits"],["#experience","Experience"],["#services","Services"],["#contact","Contact"]]
       .map(function(c){ return [document.querySelector(c[0]), c[1]]; }).filter(function(c){ return c[0]; });
     var ticking = false, rollT = 0, lastCh = -1;
     function tc(fr){ var s = Math.floor(fr / 24); return pad(1 + Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60) + ":" + pad(fr % 24); }
@@ -1826,7 +1835,7 @@ body.locked{overflow:hidden}
   // ---------- Chapter rail ----------
   (function(){
     var rail = document.getElementById("rail"); if (!rail || !("IntersectionObserver" in window)) return;
-    var CH = [["showreel","Showreel"],["work","Work"],["numbers","At a glance"],["cases","Case studies"],["ai","AI Lab"],["credits","Credits"],["experience","Experience"],["services","Services"],["contact","Contact"]]
+    var CH = [["showreel","Latest film"],["work","Work"],["numbers","At a glance"],["cases","Case studies"],["ai","AI Lab"],["credits","Credits"],["experience","Experience"],["services","Services"],["contact","Contact"]]
       .filter(function(c){ return document.getElementById(c[0]); });
     rail.innerHTML = CH.map(function(c){ return '<li><a href="#'+c[0]+'" aria-label="'+esc(c[1])+'"><span>'+esc(c[1])+'</span></a></li>'; }).join("");
     var links = Array.prototype.slice.call(rail.querySelectorAll("a"));
@@ -1883,5 +1892,6 @@ body.locked{overflow:hidden}
 })();
 </script>
 <!--ARTIFACT-END-->
+<script>if("serviceWorker" in navigator&&location.protocol==="https:")addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})</script>
 </body>
 </html>
