@@ -947,13 +947,21 @@ body.locked{overflow:hidden}
         <legend class="cs-k">Departments called</legend>
         <div class="checks" id="b-needs">
           <label><input type="checkbox" value="Production" id="n1"><span>Production</span></label>
+          <label><input type="checkbox" value="AI films" id="n9"><span>AI films</span></label>
           <label><input type="checkbox" value="AI pre-vis" id="n2"><span>AI pre-vis</span></label>
+          <label><input type="checkbox" value="Vertical content" id="n10"><span>Vertical content</span></label>
+          <label><input type="checkbox" value="Post production" id="n11"><span>Post production</span></label>
           <label><input type="checkbox" value="Edit" checked id="n3"><span>Edit</span></label>
+          <label><input type="checkbox" value="Online" id="n12"><span>Online</span></label>
           <label><input type="checkbox" value="VFX" id="n4"><span>VFX</span></label>
+          <label><input type="checkbox" value="DI" id="n13"><span>DI</span></label>
           <label><input type="checkbox" value="Colour / HDR" id="n5"><span>Colour / HDR</span></label>
           <label><input type="checkbox" value="Sound" id="n6"><span>Sound</span></label>
+          <label><input type="checkbox" value="Mastering" id="n14"><span>Mastering</span></label>
           <label><input type="checkbox" value="DCP" id="n7"><span>DCP</span></label>
           <label><input type="checkbox" value="Subtitles" id="n8"><span>Subtitles</span></label>
+          <label><input type="checkbox" value="Adaptations" id="n15"><span>Adaptations</span></label>
+          <label><input type="checkbox" value="Interactive website" id="n16"><span>Interactive website</span></label>
         </div>
       </fieldset>
       <div class="cs-row">
@@ -1063,6 +1071,8 @@ body.locked{overflow:hidden}
   // AI Lab panels. Local files live in media/ai/.
   var AI = [
     {kind:"yt", yt:"SPq0pnJIz-E", d:"01:21", t:"AM/NS India · Smarter Steels, Brighter Futures", s:"An AI brand film for ArcelorMittal Nippon Steel India: bridges above the clouds, dams, warships and trains, and the people who build them.", meta:["YouTube · Creativeland","AI brand film"]},
+    {kind:"yt", yt:"9HMHv9Wj7Ys", t:"L&T Realty · India, The Original Purveyor of Luxury", s:"An AI film for L&T Realty on India as the original purveyor of luxury. A blue ribbon ties together a gift, a classical dancer and a book titled India.", meta:["YouTube · L&T Realty","AI film"]},
+    {kind:"yt", yt:"5p7nTr8xzCM", t:"L&T Realty · Website Film", s:"An AI film made for L&T Realty's website. The same blue ribbon runs through the Lotus Temple, a colonnade over water and towers above the clouds.", meta:["YouTube · L&T Realty","AI film"]},
     {kind:"stat", stat:"83 s", k:"L&T Realty · 2026", t:"Emotions Meet Engineering", s:"An AI brand film for L&T Realty: storyboarded shot by shot, then assembled from 57 AI-generated shots into an 83-second film and a 35-second square cut.", meta:["2026 · Creativeland","AI brand film"], link:"#case-lt-realty"},
     {kind:"vimeo", priv:1, vm:"1098479024", t:"AI Narrative Teaser", s:"An AI-driven narrative teaser on surveillance, identity and consciousness. Concept, edit and sound design, with a traditional editing sensibility applied to generative footage.", meta:["2025 · Vimeo","Concept · Edit · Sound"], approx:1},
     {kind:"video", src:"media/ai/kotak-bkc.mp4", prev:"media/ai/kotak-bkc-preview.mp4", poster:"media/ai/kotak-bkc.jpg", d:"00:38", t:"Kotak · BKC Metro", s:"A fully AI-generated brand film for Kotak Mahindra Bank's BKC metro station takeover: commuters, platforms and city light, produced end to end.", meta:["2025 · Creativeland","Producer · AI film"]},
@@ -1111,7 +1121,7 @@ body.locked{overflow:hidden}
   function watchUrl(it){return it.yt ? "https://www.youtube.com/watch?v="+it.yt : "https://vimeo.com/"+it.vm;}
   function embedUrl(it){return it.yt ? "https://www.youtube-nocookie.com/embed/"+it.yt+"?autoplay=1&rel=0" : "https://player.vimeo.com/video/"+it.vm+"?autoplay=1";}
   // Thumbnails are saved with the site (media/thumbs), so they show even where YouTube and Vimeo images are blocked.
-  var LOCAL_THUMBS = "vm-240282832,vm-271611241,vm-272337754,vm-369532510,vm-931681600,vm-931682811,vm-931683880,vm-931685730,vm-931685991,vm-931686979,vm-931689666,yt-58svRJKTx_0,yt-5tUXwBER7zg,yt-G9q2qtyIJ00,yt-IVfHV8gTH0Q,yt-JADZLy5HEPo,yt-JxVENjUzYbU,yt-N7leKlYUVqQ,yt-SRhDjptowzE,yt-Y6MitaG3_v8,yt-dXbBHFPdBZc,yt-kqp2kUkXpCs,yt-nmd6jpmORPs,yt-qCVsliRfse8,yt-SPq0pnJIz-E".split(",");
+  var LOCAL_THUMBS = "vm-240282832,vm-271611241,vm-272337754,vm-369532510,vm-931681600,vm-931682811,vm-931683880,vm-931685730,vm-931685991,vm-931686979,vm-931689666,yt-58svRJKTx_0,yt-5tUXwBER7zg,yt-G9q2qtyIJ00,yt-IVfHV8gTH0Q,yt-JADZLy5HEPo,yt-JxVENjUzYbU,yt-N7leKlYUVqQ,yt-SRhDjptowzE,yt-Y6MitaG3_v8,yt-dXbBHFPdBZc,yt-kqp2kUkXpCs,yt-nmd6jpmORPs,yt-qCVsliRfse8,yt-SPq0pnJIz-E,yt-9HMHv9Wj7Ys,yt-5p7nTr8xzCM".split(",");
   function localThumb(it){ var k = it.yt ? "yt-"+it.yt : it.vm ? "vm-"+it.vm : ""; return k && LOCAL_THUMBS.indexOf(k) >= 0 ? "media/thumbs/"+k+".webp" : ""; }
   function thumbUrl(it){ return localThumb(it) || (it.yt ? "https://i.ytimg.com/vi/"+it.yt+"/hqdefault.jpg" : ""); }
   function oembed(it, cb){
@@ -1349,7 +1359,7 @@ body.locked{overflow:hidden}
       if (it.kind === "end") return '<div class="panel end"><h3>Have a brief that needs a generative pipeline?</h3><a class="pill" href="#brief">Fill the call sheet</a></div>';
       var vis = "";
       if (it.kind === "video") vis = '<img src="'+esc(it.poster)+'" alt="" loading="lazy"><video muted loop playsinline preload="none" src="'+esc(it.prev)+'" aria-hidden="true"></video><span class="play">'+playSvg+'</span><span class="dur">'+esc(it.d)+'</span>';
-      else if (it.kind === "yt") vis = '<img src="'+thumbUrl(it)+'" alt="" loading="lazy"><span class="play">'+playSvg+'</span><span class="dur">'+esc(it.d)+'</span>';
+      else if (it.kind === "yt") vis = '<img src="'+thumbUrl(it)+'" alt="" loading="lazy"><span class="play">'+playSvg+'</span>'+(it.d ? '<span class="dur">'+esc(it.d)+'</span>' : '');
       else if (it.kind === "vimeo") vis = '<div class="plate2"><span class="k">Vimeo · '+esc(it.meta[1])+'</span><span class="big">'+esc(it.t)+'</span></div><img class="vm-thumb" alt=""'+(localThumb(it) ? ' src="'+localThumb(it)+'" loading="lazy"' : ' hidden')+'><span class="play">'+playSvg+'</span>';
       else if (it.kind === "boards") vis = '<div class="boards"><i data-n="SH 01"></i><i data-n="SH 02"></i><i data-n="SH 03"></i><i data-n="SH 04"></i><i data-n="SH 05"></i><i data-n="SH 06"></i></div>';
       else if (it.kind === "stat") vis = '<div class="plate2'+(i%2?" cool":"")+'"><span class="k">'+esc(it.k)+'</span><span class="stat">'+esc(it.stat)+'</span></div>';
