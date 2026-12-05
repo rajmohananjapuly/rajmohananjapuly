@@ -135,6 +135,7 @@ button.danger { background: var(--bad-soft); color: var(--bad); }
   margin-top: 1.25rem; padding: .9rem 1rem; border-radius: var(--radius);
   background: var(--accent-soft); color: var(--text); font-size: .92rem;
 }
+.callout-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .6rem; }
 .empty {
   margin-top: 1.5rem; padding: 2rem 1rem; text-align: center; color: var(--muted);
   border: 1px dashed var(--border); border-radius: var(--radius);
@@ -212,6 +213,7 @@ table.compare .rm { background: none; border: 0; color: var(--muted); font-size:
 dialog {
   border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text);
   padding: 1.25rem 1.4rem; width: min(520px, calc(100vw - 32px)); box-shadow: 0 20px 60px rgba(0,0,0,.3);
+  max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
 }
 dialog::backdrop { background: rgba(0,0,0,.45); }
 dialog h3 { margin-top: 0; }
@@ -227,8 +229,24 @@ dialog h3 { margin-top: 0; }
 
 @media (max-width: 600px) {
   .tagline { display: none; }
-  .tab { padding: .6rem .6rem; font-size: .92rem; }
+  .tabs { padding: .4rem 8px 0; gap: 0; }
+  .tab { padding: .55rem .5rem; font-size: .88rem; flex: 1 1 auto; text-align: center; }
+  .pill { min-width: 1.3em; padding: 0 .3em; }
+  table.compare { min-width: 0; }
+  table.compare thead { display: none; }
+  table.compare tr { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .5rem; padding: .7rem .6rem; border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: .6rem; background: var(--surface); }
+  table.compare tr.best { border-color: var(--good); }
+  table.compare td { display: block; padding: 0; border: 0; background: none !important; }
+  table.compare td[data-label]::before { content: attr(data-label); display: block; font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: .15rem; }
+  table.compare td.store-cell { grid-column: 1 / -1; }
+  table.compare td.total { grid-column: 1 / 2; font-size: 1.1rem; align-self: end; }
+  table.compare td.rm-cell { grid-column: 2 / 3; text-align: right; align-self: end; }
+  table.compare .rm { padding: .3rem .6rem; }
   .search-form { flex-direction: column; }
   .two-col { grid-template-columns: 1fr; }
   .toolbar { grid-template-columns: 1fr; }
+}
+@media (max-width: 360px) {
+  .tab { padding: .55rem .3rem; font-size: .8rem; }
+  .pill { display: none; }
 }

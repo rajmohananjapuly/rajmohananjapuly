@@ -2,7 +2,7 @@
 
 A small, private shopping helper that runs entirely in your browser. No accounts, no server, no tracking. Everything you enter is saved in your browser's local storage.
 
-**Open it:** download the folder and double-click `index.html`, or serve it from GitHub Pages (see below).
+**Open it:** download the folder and double-click `index.html`, or serve it from GitHub Pages (see below). On a phone, use your browser's **Add to Home Screen** and it installs as a standalone app with its own icon.
 
 ## What it does
 
