@@ -323,12 +323,12 @@ export function buildWorld(scene, renderer, font) {
     [-1, 1].forEach((s) => W.add(shade(box(14, 0.5, 0.8, M.gold, s * 20.5, 8.4, 2.8))));
     const low = text3d('ENTERTAINMENT LLP', 1.75, 0.7, 1.75); low.position.set(0, 3.3, 2.6); W.add(low);
     // greenery spilling over the ledge
-    const vine = new THREE.InstancedMesh(canopyGeo, std(0x356a22, 1, 0, { map: leafTex }), 34), m = new THREE.Matrix4();
-    for (let i = 0; i < 34; i++) { const end = i < 20; const x = end ? (i % 2 ? 1 : -1) * range(24, 32.5) : range(-30, 30); m.compose(new THREE.Vector3(x, end ? range(9.6, 12.4) : 12.2, range(0.5, 4.3)), new THREE.Quaternion(), new THREE.Vector3(range(0.8, 1.7), range(0.5, 1.4), range(0.8, 1.5))); vine.setMatrixAt(i, m); }
+    const vine = new THREE.InstancedMesh(canopyGeo, std(0x356a22, 1, 0, { map: leafTex }), 20), m = new THREE.Matrix4();
+    for (let i = 0; i < 20; i++) { const end = i < 20; const x = end ? (i % 2 ? 1 : -1) * range(24, 32.5) : range(-30, 30); m.compose(new THREE.Vector3(x, end ? range(9.6, 12.4) : 12.2, range(0.5, 4.3)), new THREE.Quaternion(), new THREE.Vector3(range(0.8, 1.7), range(0.5, 1.4), range(0.8, 1.5))); vine.setMatrixAt(i, m); }
     vine.castShadow = true; W.add(vine);
     {
-      const hang = new THREE.InstancedMesh(hangGeo, std(0xffffff, 1), 30), q = new THREE.Quaternion(), c = new THREE.Color();
-      for (let i = 0; i < 30; i++) {
+      const hang = new THREE.InstancedMesh(hangGeo, std(0xffffff, 1), 20), q = new THREE.Quaternion(), c = new THREE.Color();
+      for (let i = 0; i < 20; i++) {
         const side = i < 20, x = side ? (i % 2 ? 1 : -1) * range(17, 31.5) : range(-15, 15);
         hang.setMatrixAt(i, m.compose(new THREE.Vector3(x, 12.1, 4.53), q, new THREE.Vector3(range(0.5, 1.3), side ? range(1.5, 5) : range(0.5, 1.2), 1)));
         hang.setColorAt(i, c.setHSL(range(0.27, 0.33), 0.6, range(0.09, 0.16)));
@@ -337,8 +337,8 @@ export function buildWorld(scene, renderer, font) {
     }
     // strings of lamps round every terrace, and a warm light on the temple after dark
     {
-      const spots = [[35.7, 8.5, 72], [25.7, 16.5, 52], [16.7, 23.5, 36]], total = spots.reduce((n, sp) => n + sp[2], 0);
-      const lights = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 8, 6), lamp(0xffc86a, 2.4, 0.14, 1.6), total), lm = new THREE.Matrix4(); let n = 0;
+      const spots = [[35.7, 8.5, 48], [25.7, 16.5, 36], [16.7, 23.5, 24]], total = spots.reduce((n, sp) => n + sp[2], 0);
+      const lights = new THREE.InstancedMesh(new THREE.SphereGeometry(0.15, 8, 6), lamp(0xffc86a, 2.4, 0.14, 1.6), total), lm = new THREE.Matrix4(); let n = 0;
       spots.forEach(([r, y, count]) => { for (let i = 0; i < count; i++) { const la = i / count * Math.PI * 2; lights.setMatrixAt(n++, lm.makeTranslation(Math.sin(la) * r, y, Math.cos(la) * r)); } });
       g.add(lights);
       const up1 = sky.lamp(new THREE.PointLight(0xffb060, 2600, 90, 2)); up1.position.set(0, 27, 24); g.add(up1);
@@ -346,26 +346,6 @@ export function buildWorld(scene, renderer, font) {
     // a slow glint that travels across the letters
     const glint = sky.lamp(new THREE.PointLight(0xffe2b0, 420, 90, 2), 0.2); W.add(glint);
     tick.push((t) => glint.position.set(Math.sin(t * 0.35) * 44, 20, 18));
-
-    // festival flags strung from the great spire
-    {
-      const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute([-0.55, 0, 0, 0.55, 0, 0, 0, -1.3, 0], 3)); fg.computeVertexNormals();
-      const cols = [0xd8553a, 0xe9b84a, 0x5cc4b4, 0xf29bbd, 0xf4efe2], per = 20;
-      const flags = new THREE.InstancedMesh(fg, std(0xffffff, 0.8, 0, { side: THREE.DoubleSide }), 4 * per);
-      const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), one = new THREE.Vector3(1, 1, 1), base = [];
-      [[1, 1], [1, -1], [-1, -1], [-1, 1]].forEach(([sx, sz], li) => {
-        const A = new THREE.Vector3(sx * 3.1, 50, sz * 3.1), C = new THREE.Vector3(sx * 8, 37.9, sz * 8), B = new THREE.Vector3(sx * 16.3, 20, sz * 16.3);
-        g.add(shade(cyl(0.12, 0.16, 4, M.stoneDark, 6, B.x, 18, B.z)));
-        const pts = [];
-        for (let j = 0; j <= 30; j++) { const u = j / 30, p = u < 0.4 ? A.clone().lerp(C, u / 0.4) : C.clone().lerp(B, (u - 0.4) / 0.6); p.y -= Math.sin(Math.PI * (u < 0.4 ? u / 0.4 : (u - 0.4) / 0.6)) * 1.4; pts.push(p); }
-        g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x5a4630 })));
-        const yaw = Math.atan2(sx, sz) - Math.PI / 2;
-        for (let j = 0; j < per; j++) { const p = pts[1 + Math.floor(j * 29 / per)], i = li * per + j; base.push({ p, yaw, ph: i * 0.7 }); flags.setColorAt(i, c.set(cols[j % cols.length])); }
-      });
-      const e = new THREE.Euler();
-      tick.push((t) => { base.forEach((f, i) => flags.setMatrixAt(i, mm.compose(f.p, q.setFromEuler(e.set(Math.sin(t * 3 + f.ph) * 0.35, f.yaw, 0, 'YXZ')), one))); flags.instanceMatrix.needsUpdate = true; });
-      flags.frustumCulled = false; g.add(flags);
-    }
   }
 
   // ---------- jungle ----------
@@ -384,13 +364,13 @@ export function buildWorld(scene, renderer, font) {
     return true;
   };
   {
-    const N = 520, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.24, 0.52, 1, 10), std(0x5b3d24, 0.9, 0, { bumpMap: stoneMap, bumpScale: 2 }), N);
+    const N = 400, trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.24, 0.52, 1, 10), std(0x5b3d24, 0.9, 0, { bumpMap: stoneMap, bumpScale: 2 }), N);
     const leaf = new THREE.InstancedMesh(canopyGeo, leafMat, N * 4);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color(), e = new THREE.Euler();
     let i = 0, guard = 0;
     while (i < N && guard++ < 20000) {
       const a = rnd() * Math.PI * 2, r = 50 + Math.pow(rnd(), 0.7) * 330, x = Math.sin(a) * r, z = Math.cos(a) * r;
-      if (!clear(x, z)) continue;
+      if (!clear(x, z, 7)) continue;
       const s = range(0.8, 1.7) * (r > 200 ? 1.5 : 1), th = range(3.5, 6.5) * s;
       trunk.setMatrixAt(i, m.compose(new THREE.Vector3(x, th / 2, z), q.identity(), new THREE.Vector3(s, th, s)));
       const hue = range(0.25, 0.34), lum = range(0.13, 0.24);
@@ -407,15 +387,17 @@ export function buildWorld(scene, renderer, font) {
     scene.add(trunk, leaf);
     // palms and tall dark cypresses among them
     {
-      const NP = 80, v = new THREE.Vector3(), sc = new THREE.Vector3();
+      // palms planted evenly along the outside of the ring road, then a few wild ones
+      const rowP = []; for (let d = -120; d <= 156; d += 8) { const x = Math.sin(d * DEG) * (R + 8.5), z = Math.cos(d * DEG) * (R + 8.5); if (!placePts.some(([px, pz]) => Math.hypot(x - px, z - pz) < 21) && !(Math.abs(x) < 15 && z > 0)) rowP.push([x, z]); }
+      const NP = rowP.length + 30, v = new THREE.Vector3(), sc = new THREE.Vector3();
       const pt = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.3, 1, 6), std(0x7a6248, 0.9), NP);
       const fg = new THREE.ConeGeometry(0.6, 4.2, 8, 4); fg.scale(1, 1, 0.22); fg.translate(0, 2.1, 0);
       const fr = new THREE.InstancedMesh(fg, leafMat, NP * 7);
       let n = 0, tries = 0;
       while (n < NP && tries++ < 8000) {
-        const a = rnd() * Math.PI * 2, r = range(52, 215), x = Math.sin(a) * r, z = Math.cos(a) * r;
-        if (!clear(x, z)) continue;
-        const h = range(7, 11.5); q.setFromEuler(e.set(range(-0.16, 0.16), 0, range(-0.16, 0.16)));
+        let x, z; const row = n < rowP.length;
+        if (row) [x, z] = rowP[n]; else { const a = rnd() * Math.PI * 2, r = range(100, 215); x = Math.sin(a) * r; z = Math.cos(a) * r; if (!clear(x, z, 7)) continue; }
+        const h = row ? 9 : range(7, 11.5); q.setFromEuler(e.set(range(-0.16, 0.16), 0, range(-0.16, 0.16)));
         const top = v.set(0, h, 0).applyQuaternion(q).clone();
         pt.setMatrixAt(n, m.compose(v.set(x + top.x / 2, top.y / 2, z + top.z / 2), q, sc.set(1, h, 1)));
         for (let k = 0; k < 7; k++) {
@@ -426,19 +408,21 @@ export function buildWorld(scene, renderer, font) {
         n++;
       }
       pt.count = n; fr.count = n * 7; pt.castShadow = fr.castShadow = true; scene.add(pt, fr);
-      const NC = 90, cy = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 12, 5).translate(0, 0.5, 0), leafMat, NC);
+      // cypresses, kept well back from the approach
+      const rowC = [];
+      const NC = rowC.length + 40, cy = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 12, 5).translate(0, 0.5, 0), leafMat, NC);
       n = 0; tries = 0;
       while (n < NC && tries++ < 8000) {
-        const a = rnd() * Math.PI * 2, r = range(60, 320), x = Math.sin(a) * r, z = Math.cos(a) * r;
-        if (!clear(x, z)) continue;
-        const w = range(1.2, 2);
-        cy.setMatrixAt(n, m.compose(v.set(x, 0, z), q.identity(), sc.set(w, range(7, 12.5), w)));
+        let x, z; const row = n < rowC.length;
+        if (row) [x, z] = rowC[n]; else { const a = rnd() * Math.PI * 2, r = range(110, 320); x = Math.sin(a) * r; z = Math.cos(a) * r; if (!clear(x, z, 7)) continue; }
+        const w = row ? 1.4 : range(1.2, 2);
+        cy.setMatrixAt(n, m.compose(v.set(x, 0, z), q.identity(), sc.set(w, row ? 8 : range(7, 12.5), w)));
         cy.setColorAt(n++, c.setHSL(range(0.34, 0.39), 0.45, range(0.13, 0.2)));
       }
       cy.count = n; cy.castShadow = true; scene.add(cy);
     }
     // older spires standing in the jungle
-    [[-118, 40, 20], [-150, -40, 26], [128, 20, 22], [165, -70, 28], [-90, -120, 22], [70, -150, 24], [-200, 90, 30], [215, 80, 30], [20, -210, 34], [-60, 190, 20], [95, 185, 22]].forEach(([x, z, h]) => {
+    [[-124, 34, 22], [124, 34, 22], [-160, -52, 27], [160, -52, 27], [-84, -134, 23], [84, -134, 23], [-208, 86, 30], [208, 86, 30], [0, -214, 34], [-78, 188, 21], [78, 188, 21]].forEach(([x, z, h]) => {
       const s = shikhara(h, h * 0.27); s.position.set(x, 0, z); scene.add(s);
       scene.add(shade(cyl(h * 0.36, h * 0.4, 1.2, M.stoneDark, 8, x, 0.6, z)));
     });
@@ -482,7 +466,7 @@ export function buildWorld(scene, renderer, font) {
       const a = t * sp + ph; b.position.set(Math.sin(a) * r, h + Math.sin(t * 0.3 + ph) * 3, Math.cos(a) * r);
       b.rotation.y = a + (sp > 0 ? Math.PI / 2 : -Math.PI / 2); b.scale.y = 1; b.rotation.z = Math.sin(t * 6 + ph) * 0.5;
     }));
-    const n = 420, pos = new Float32Array(n * 3);
+    const n = 200, pos = new Float32Array(n * 3);
     for (let i = 0; i < n; i++) pos.set([range(-110, 110), range(1, 26), range(-60, 150)], i * 3);
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const motes = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xfff3c8, size: 0.22, transparent: true, opacity: 0.7, depthWrite: false, fog: false }));
@@ -504,14 +488,14 @@ export function buildWorld(scene, renderer, font) {
   {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), c = new THREE.Color(), v = new THREE.Vector3(), sc = new THREE.Vector3();
     const spot = (rMax, pw = 1.2) => { for (;;) { const a = rnd() * Math.PI * 2, r = 47 + Math.pow(rnd(), pw) * rMax, x = Math.sin(a) * r, z = Math.cos(a) * r; if (open(x, z)) return [x, z]; } };
-    const NT = 4200, tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.13, 1, 4).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 1 }), NT);
+    const NT = 2600, tuft = new THREE.InstancedMesh(new THREE.ConeGeometry(0.13, 1, 4).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 1 }), NT);
     for (let i = 0; i < NT; i++) {
       const [x, z] = spot(150), w = range(0.8, 1.7);
       tuft.setMatrixAt(i, m.compose(v.set(x, 0, z), q.setFromEuler(e.set(range(-0.2, 0.2), rnd() * 6, range(-0.2, 0.2))), sc.set(w, range(0.35, 0.95), w)));
       tuft.setColorAt(i, c.setHSL(range(0.24, 0.31), 0.55, range(0.2, 0.3)));
     }
     scene.add(tuft);
-    const NF = 640, bloomC = [theme.lotus, 0xf5c84a, 0xfff4e0, 0xf07a55, 0xb48cf0], flower = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 8, 6), std(0xffffff, 0.7), NF);
+    const NF = 280, bloomC = [theme.lotus, 0xf5c84a, 0xfff4e0, 0xf07a55, 0xb48cf0], flower = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 8, 6), std(0xffffff, 0.7), NF);
     for (let k = 0; k < NF / 10; k++) {
       const [cx, cz] = spot(110), col = bloomC[k % bloomC.length];
       for (let j = 0; j < 10; j++) {
@@ -521,7 +505,7 @@ export function buildWorld(scene, renderer, font) {
       }
     }
     scene.add(flower);
-    const NR = 110, rock = new THREE.InstancedMesh(boulderGeo, new THREE.MeshStandardMaterial({ roughness: 1, map: stoneMap, bumpMap: stoneMap, bumpScale: 3 }), NR);
+    const NR = 52, rock = new THREE.InstancedMesh(boulderGeo, new THREE.MeshStandardMaterial({ roughness: 1, map: stoneMap, bumpMap: stoneMap, bumpScale: 3 }), NR);
     for (let i = 0; i < NR; i++) {
       const [x, z] = spot(200, 1), s = range(0.5, 1.9), sy = range(0.4, 0.9) * s;
       rock.setMatrixAt(i, m.compose(v.set(x, sy * 0.3, z), q.setFromEuler(e.set(rnd() * 3, rnd() * 3, rnd() * 3)), sc.set(s, sy, s * range(0.7, 1.2))));
@@ -531,18 +515,18 @@ export function buildWorld(scene, renderer, font) {
 
     // low mist over the moat and in the trees
     const calm = (x, z) => !(Math.abs(x) < 26 && z > 44) && !viewPts.some(([px, pz]) => Math.hypot(x - px, z - pz) < 32);
-    for (let i = 0; i < 30; i++) {
-      const near = i < 12, a = rnd() * Math.PI * 2, r = near ? range(46, 62) : range(95, 290), x = Math.sin(a) * r, z = Math.cos(a) * r;
+    for (let i = 0; i < 20; i++) {
+      const near = i < 8, a = rnd() * Math.PI * 2, r = near ? range(46, 62) : range(95, 290), x = Math.sin(a) * r, z = Math.cos(a) * r;
       if (calm(x, z)) puff(x, near ? range(2.5, 5) : range(5, 13), z, near ? range(24, 36) : range(46, 84), near ? 0.11 : 0.07, near ? 5 : 10);
     }
 
     // shafts of sunlight
     const up = new THREE.Vector3(0, 1, 0), L = 170, shaftK = { value: 1 }, rays = [];
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 5; i++) {
       const mat = new THREE.ShaderMaterial({
         transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false, uniforms: { t: time, ph: { value: i * 1.7 }, k: shaftK },
         vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-        fragmentShader: 'uniform float t; uniform float ph; uniform float k; varying vec2 vUv; void main(){ float a=pow(1.-abs(vUv.x-.5)*2.,2.)*smoothstep(0.,.3,vUv.y)*smoothstep(1.,.45,vUv.y)*.05*k*(.65+.35*sin(t*.4+ph)); gl_FragColor=vec4(vec3(1.,.88,.62)*a,1.); }',
+        fragmentShader: 'uniform float t; uniform float ph; uniform float k; varying vec2 vUv; void main(){ float a=pow(1.-abs(vUv.x-.5)*2.,2.)*smoothstep(0.,.3,vUv.y)*smoothstep(1.,.45,vUv.y)*.034*k*(.65+.35*sin(t*.4+ph)); gl_FragColor=vec4(vec3(1.,.88,.62)*a,1.); }',
       });
       const ray = new THREE.Group(), geo = new THREE.PlaneGeometry(range(10, 26), L);
       ray.add(new THREE.Mesh(geo, mat), new THREE.Mesh(geo, mat).rotateY(Math.PI / 2));
@@ -566,7 +550,7 @@ export function buildWorld(scene, renderer, font) {
     // butterflies over the ponds
     const bw = new THREE.BufferGeometry(); bw.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.5, 0, 0, -0.5, 1.4, 0, -0.3, 0, 0, 0.5, -1.4, 0, -0.3, 0, 0, -0.5], 3));
     const flies = [];
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 8; i++) {
       const [px, pz, pr] = ponds[i % ponds.length], b = new THREE.Mesh(bw, new THREE.MeshBasicMaterial({ color: bloomC[i % bloomC.length], side: THREE.DoubleSide }));
       b.scale.setScalar(0.24); scene.add(b); flies.push({ b, px: px + range(-pr, pr) * 0.6, pz: pz + range(-pr, pr) * 0.6, r: range(1.5, 5), sp: range(0.4, 0.9) * (i % 2 ? 1 : -1), ph: rnd() * 7 });
     }
@@ -576,7 +560,7 @@ export function buildWorld(scene, renderer, font) {
     }));
   }
 
-  const lanternPost = new THREE.CylinderGeometry(0.12, 0.2, 2.8, 8), lanternBulb = new THREE.SphereGeometry(0.26, 12, 8), lanternMat = lamp(0xffc468, 2.4, 0.16, 1.5);
+  const lanternPost = new THREE.CylinderGeometry(0.12, 0.2, 2.8, 8), lanternBulb = new THREE.SphereGeometry(0.2, 12, 8), lanternMat = lamp(0xffc468, 2.4, 0.16, 1.5);
 
   // ---------- helper: a place on the ring road, facing out toward the visitor ----------
   function place(id, hitSize, camera) {
@@ -612,25 +596,55 @@ export function buildWorld(scene, renderer, font) {
     const s = shikhara(8, 3.4); s.position.y = 8.9; b.add(s);
     [-6.5, 6.5].forEach((x) => { const t = shikhara(4, 1.3); t.position.set(x, 8.9, 3.6); b.add(t); });
     b.add(shade(box(11, 5.6, 0.3, std(0xb9c7c9, 0.95), 0, 3.9, -4.4)));                       // backdrop
-    // the camera
-    const cam = new THREE.Group(); cam.position.set(2.6, 1, 2.4); cam.rotation.y = 2.6; b.add(cam);
-    [0, 2.1, 4.2].forEach((r) => cam.add(cyl(0.06, 0.06, 2.6, M.dark, 6, Math.sin(r) * 0.6, 1.2, Math.cos(r) * 0.6).rotateZ(Math.sin(r) * -0.24).rotateX(Math.cos(r) * 0.24)));
-    cam.add(box(1.5, 0.8, 0.6, M.dark, 0, 2.85, 0));
-    const lens = cyl(0.26, 0.32, 0.8, M.dark, 14, 0.95, 2.85, 0); lens.rotation.z = Math.PI / 2; cam.add(lens);
-    [[-0.25, 3.5], [-0.75, 3.4]].forEach(([x, y]) => { const reel = cyl(0.36, 0.36, 0.14, M.dark, 16, x, y, 0); reel.rotation.x = Math.PI / 2; cam.add(reel); });
-    const tally = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), lamp(0xff2a2a, 4)); tally.position.set(-0.5, 3.0, 0.32); cam.add(tally);
-    shade(cam);
-    // two lamps and a chair
-    [[-5.2, 2.6, 0.6], [5.6, 0.4, -0.7]].forEach(([x, z, ry]) => {
+    // a film camera: body, lens (looking down -z), two reels and a tally light
+    const tallies = [];
+    const camHead = () => {
+      const h = new THREE.Group();
+      h.add(box(0.6, 0.75, 1.3, M.dark, 0, 0, 0));
+      const lens = cyl(0.3, 0.24, 0.7, M.dark, 14, 0, 0, -0.95); lens.rotation.x = Math.PI / 2; h.add(lens);
+      [[0.2, 0.62], [-0.3, 0.56]].forEach(([z, y]) => { const reel = cyl(0.34, 0.34, 0.14, M.dark, 16, 0, y, z); reel.rotation.z = Math.PI / 2; h.add(reel); });
+      const tally = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), lamp(0xff2a2a, 4)); tally.position.set(0.32, 0.2, 0.4); h.add(tally); tallies.push(tally);
+      return h;
+    };
+    // track and trolley: the camera glides along the front of the set
+    [1.9, 2.7].forEach((z) => b.add(shade(box(9.4, 0.09, 0.09, M.dark, 0, 1.06, z))));
+    for (let i = 0; i < 9; i++) b.add(box(0.16, 0.05, 1.15, M.wood, -4.4 + i * 1.1, 1.03, 2.3));
+    const dolly = new THREE.Group(); dolly.position.set(0, 1.1, 2.3); b.add(dolly);
+    dolly.add(box(2.1, 0.16, 1.2, M.dark, 0, 0.22, 0), box(0.5, 0.5, 0.5, M.wood, -0.6, 0.55, 0.15));
+    [[-0.85, -0.4], [0.85, -0.4], [-0.85, 0.4], [0.85, 0.4]].forEach(([x, z]) => { const w = cyl(0.13, 0.13, 0.1, M.gold, 12, x, 0.1, z); w.rotation.x = Math.PI / 2; dolly.add(w); });
+    dolly.add(cyl(0.09, 0.14, 1.5, M.dark, 8, 0.35, 1.05, 0));
+    const dCam = camHead(); dCam.position.set(0.35, 2.15, 0); dolly.add(dCam); shade(dolly);
+    // the jib: a long arm on the forecourt, swinging its camera over the set
+    const jib = new THREE.Group(); jib.position.set(-6.2, 0, 8.6); b.add(jib);
+    jib.add(cyl(0.5, 0.85, 0.3, M.dark, 12, 0, 0.15, 0), cyl(0.12, 0.17, 2.5, M.dark, 8, 0, 1.5, 0));
+    const yaw = new THREE.Group(); yaw.position.y = 2.8; jib.add(yaw);
+    const arm = new THREE.Group(); yaw.add(arm);
+    arm.add(box(7.6, 0.16, 0.22, M.dark, 2.2, 0, 0), box(7.2, 0.05, 0.05, M.gold, 2.4, 0.3, 0), box(0.8, 0.8, 0.6, M.stoneDark, -1.5, -0.3, 0));
+    [-0.4, 3, 5.6].forEach((x) => arm.add(box(0.06, 0.34, 0.06, M.dark, x, 0.15, 0)));
+    const jHead = new THREE.Group(); jHead.position.set(5.95, 0, 0); arm.add(jHead);
+    jHead.add(box(0.08, 0.6, 0.08, M.dark, 0, -0.3, 0));
+    const jCam = camHead(); jCam.scale.setScalar(0.85); jCam.position.y = -0.95; jCam.rotation.y = -Math.PI / 2; jHead.add(jCam); shade(jib);
+    // the actors' crowns (the actors themselves walk in with everyone else, below)
+    [[-1.3, -2.4], [1.3, -2.6]].forEach(([x, z], i) => {
+      const crown = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 10), M.gold); crown.position.set(x, 3.12, z); b.add(shade(crown));
+      if (!i) b.add(box(0.05, 0.36, 0.14, std(0x1f9c8a, 0.6), x, 3.42, z));                       // a peacock feather
+    });
+    // two lamps and the director's chair
+    [[-5.7, 4.2, 0.55], [5.7, 4.2, -0.55]].forEach(([x, z, ry]) => {
       const L = new THREE.Group(); L.position.set(x, 1, z); L.rotation.y = ry; b.add(L);
       L.add(cyl(0.05, 0.05, 4.4, M.dark, 6, 0, 2.2, 0), box(1.1, 1.1, 0.5, M.dark, 0, 4.6, 0));
       const face = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), lamp(0xffe2a8, 2.6)); face.position.set(0, 4.6, -0.26); face.rotation.y = Math.PI; L.add(face);
       shade(L);
     });
-    b.add(shade(box(1, 0.1, 0.9, M.wood, -2.4, 2.0, 3)), shade(box(1, 0.8, 0.08, M.crimson, -2.4, 2.8, 2.56)));
-    [-0.45, 0.45].forEach((x) => [-0.4, 0.4].forEach((z) => b.add(cyl(0.05, 0.05, 1, M.wood, 6, -2.4 + x, 1.5, 3 + z))));
+    b.add(shade(box(1, 0.1, 0.9, M.wood, -3.3, 2.0, 4.7)), shade(box(1, 0.8, 0.08, M.crimson, -3.3, 2.8, 5.14)));
+    [-0.45, 0.45].forEach((x) => [-0.4, 0.4].forEach((z) => b.add(cyl(0.05, 0.05, 1, M.wood, 6, -3.3 + x, 1.5, 4.7 + z))));
     const key = new THREE.SpotLight(0xffd9a0, 60, 30, 0.7, 0.6, 1.6); key.position.set(0, 7, 3); key.target.position.set(0, 2, -4); b.add(key, key.target);
-    tick.push((t) => { tally.visible = (t % 1.6) < 1.1; });
+    tick.push((t) => {
+      tallies.forEach((l) => { l.visible = (t % 1.6) < 1.1; });
+      dolly.position.x = Math.sin(t * 0.22) * 3.1;
+      yaw.rotation.y = 0.42 + Math.sin(t * 0.17) * 0.3;
+      const pitch = 0.36 + Math.sin(t * 0.23) * 0.13; arm.rotation.z = pitch; jHead.rotation.z = -pitch;
+    });
   }
 
   // ---------- 02 distribution: a globe with routes leaving it ----------
@@ -692,7 +706,10 @@ export function buildWorld(scene, renderer, font) {
     });
     b.add(shade(box(22.6, 0.5, 0.9, M.stoneDark, 0, 13.4, 0)));
     [['Teaser', 338, 7], ['Trailer', 18, 21], ['Poster', 196, 44]].forEach(([label, hue, sd], i) => {
-      const banner = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 8.1), new THREE.MeshStandardMaterial({ map: art(label, hue, sd), roughness: 0.75, side: THREE.DoubleSide }));
+      const pm = new THREE.MeshStandardMaterial({ map: art(label, hue, sd), roughness: 0.75, side: THREE.DoubleSide });
+      // the film's poster replaces the placeholder as soon as it has loaded
+      if (theme.posters && theme.posters[i]) new THREE.TextureLoader().load(theme.posters[i], (t) => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; pm.map = t; pm.needsUpdate = true; }, undefined, () => {});
+      const banner = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 8.1), pm);
       banner.position.set(-7 + i * 7, 8.6, 0.1); banner.castShadow = true; b.add(banner);
       b.add(cyl(0.09, 0.09, 5.6, M.gold, 8, -7 + i * 7, 4.5, 0.1).rotateZ(Math.PI / 2));
     });
@@ -779,6 +796,12 @@ export function buildWorld(scene, renderer, font) {
     // a drum, a stack of film cans and a lantern line: music, post, and the rest
     const drum = cyl(0.9, 0.7, 1.3, M.wood, 16, -3.2, 0.65, 5); b.add(shade(drum)); b.add(cyl(0.92, 0.92, 0.08, std(0xe9dcc0), 16, -3.2, 1.34, 5));
     for (let i = 0; i < 4; i++) b.add(shade(cyl(0.85, 0.85, 0.22, i % 2 ? M.goldSoft : M.dark, 20, 3.4 + (i % 2) * 0.1, 0.12 + i * 0.24, 5.2)));
+    // musicians on a round dais: sitar, tabla and bansuri (the players are with the people, below)
+    b.add(shade(cyl(2.9, 3.1, 0.3, M.stone, 32, 0, 0.15, 6.6)), cyl(2.5, 2.5, 0.04, M.crimson, 32, 0, 0.32, 6.6));
+    const neck = cyl(0.04, 0.06, 1.9, M.wood, 8, -1.32, 1.05, 7.3); neck.rotation.z = 0.75; b.add(shade(neck));
+    const gourd = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 10), M.goldSoft); gourd.position.set(-0.7, 0.62, 7.3); b.add(shade(gourd));
+    [[-0.26, 0.2, 0.34], [0.28, 0.27, 0.3]].forEach(([x, r, h]) => { b.add(shade(cyl(r, r * 1.15, h, M.wood, 16, x, 0.32 + h / 2, 7.1)), cyl(r * 0.96, r * 0.96, 0.03, std(0xe9dcc0), 16, x, 0.33 + h, 7.1)); });
+    const flute = cyl(0.03, 0.03, 0.85, M.gold, 8, 1.95, 1.34, 7.25); flute.rotation.z = Math.PI / 2; b.add(flute);
     const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(-9.5, 5.4, 1.6), new THREE.Vector3(-3.5, 4.2, 3.4), new THREE.Vector3(3.5, 4.2, 3.4), new THREE.Vector3(9.5, 5.4, 1.6)]);
     const pts = curve.getPoints(18), lan = new THREE.InstancedMesh(new THREE.SphereGeometry(0.2, 8, 6), lamp(0xffd27a, 2, 0.35, 1.6), pts.length), m = new THREE.Matrix4();
     pts.forEach((p, i) => lan.setMatrixAt(i, m.makeTranslation(p.x, p.y, p.z))); b.add(lan);
@@ -797,7 +820,7 @@ export function buildWorld(scene, renderer, font) {
     [-7.4, -2.5, 2.5, 7.4].forEach((x) => { const p = pillar(5.4, 0.8); p.position.set(x, 0.8, 3.4); b.add(p); });
     b.add(shade(box(17, 0.7, 1.4, M.stone, 0, 6.5, 3.4)));
     // the control room behind glass, lit from inside
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 3.6), lamp(0xffb46a, 1.6, 0.3, 1.5)); glass.position.set(0, 3.2, 3.02); b.add(glass);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(13.4, 3.6), lamp(0xffb46a, 1.6, 0.3, 0.62)); glass.position.set(0, 3.2, 3.02); b.add(glass);
     [-4.5, 0, 4.5].forEach((x) => b.add(box(0.3, 3.8, 0.3, M.dark, x, 3.2, 3.1)));
     b.add(box(13.8, 0.3, 0.3, M.dark, 0, 5.1, 3.1), box(13.8, 0.3, 0.3, M.dark, 0, 1.3, 3.1));
     b.add(shade(box(6, 0.9, 1.4, M.dark, 0, 1.6, 4.2)));                                  // the mixing desk
@@ -832,10 +855,10 @@ export function buildWorld(scene, renderer, font) {
     [-1, 1].forEach((sd) => { const t = shikhara(5, 1.5); t.position.set(sd * 6.6, 6.5, -4); b.add(t); });
     // notes drifting up from the roof
     const notes = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 4; i++) {
       const n = new THREE.Group(), nm = lamp(i % 2 ? c : 0xffd27a, 1.8, 0.6, 1.5);
       n.add(new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 8).scale(1.2, 0.85, 1), nm), new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.3, 0.07).translate(0.32, 0.65, 0), nm), new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.07).translate(0.55, 1.2, 0), nm));
-      b.add(n); notes.push({ n, x: range(-7, 7), z: range(-3, 4), ph: i / 7, sp: range(0.07, 0.11) });
+      b.add(n); notes.push({ n, x: range(-7, 7), z: range(-3, 4), ph: i / 4, sp: range(0.07, 0.11) });
     }
     tick.push((t) => {
       disc.rotation.z = -t * 0.5;
@@ -870,8 +893,8 @@ export function buildWorld(scene, renderer, font) {
     const arc = 106 * DEG, placeA = Object.values(PLACES).map((d) => d * DEG);
     // the ring road, stepping round the outside of each pavilion
     const ringAt = (a, off, out) => { let b = 0; for (const pa of placeA) b = Math.max(b, Math.exp(-(((a - pa) / 0.157) ** 2))); const r = R + off + 15.6 * b; return out.set(Math.sin(a) * r, 0.06, Math.cos(a) * r); };
-    for (let i = 0; i < 24; i++) who.push({ kind: 'ring', off: range(-1.7, 1.7), sp: range(1.3, 2.3) / (2 * arc * 88), ph: rnd() * 2 });
-    for (let i = 0; i < 7; i++) who.push({ kind: 'path', x: range(0.7, 2.6) * (i % 2 ? 1 : -1), sp: range(1.3, 2.1) / 76, ph: rnd() * 2 });
+    for (let i = 0; i < 14; i++) who.push({ kind: 'ring', off: range(-1.7, 1.7), sp: range(1.3, 2.3) / (2 * arc * 88), ph: rnd() * 2 });
+    for (let i = 0; i < 5; i++) who.push({ kind: 'path', x: range(0.7, 2.6) * (i % 2 ? 1 : -1), sp: range(1.3, 2.1) / 76, ph: rnd() * 2 });
     // small groups standing at each place, looking in
     Object.entries(PLACES).forEach(([id, d]) => {
       const a = d * DEG, n = id === 'theatre' ? 2 : 3;
@@ -879,9 +902,12 @@ export function buildWorld(scene, renderer, font) {
         const lx = (i - (n - 1) / 2) * range(1.6, 2.6) + range(-0.4, 0.4), lz = range(9.6, 11.2);
         who.push({ kind: 'idle', x: Math.sin(a) * (R + lz) + Math.cos(a) * lx, z: Math.cos(a) * (R + lz) - Math.sin(a) * lx, y: 0.7, h: a + Math.PI + range(-0.3, 0.3), wave: i === 0 });
       }
-      if (id === 'production') [[4.2, 3.6, 2.4], [-0.6, -1.6, 0.3], [-4.4, 3.4, 0.9]].forEach(([lx, lz, turn], k) => {
-        who.push({ kind: 'idle', x: Math.sin(a) * (R + lz) + Math.cos(a) * lx, z: Math.cos(a) * (R + lz) - Math.sin(a) * lx, y: 1.7, h: a + turn, wave: k === 1 });
-      });
+      const at = (lx, lz) => ({ x: Math.sin(a) * (R + lz) + Math.cos(a) * lx, z: Math.cos(a) * (R + lz) - Math.sin(a) * lx });
+      if (id === 'production') {
+        [[3.4, 4.7, 3.0], [-1.9, 4.9, 3.3]].forEach(([lx, lz, turn]) => who.push({ kind: 'idle', ...at(lx, lz), y: 1.7, h: a + turn }));                       // crew
+        [[-1.3, -2.4, 1.1, 0xf2b705], [1.3, -2.6, -1.1, 0xc2185b]].forEach(([lx, lz, turn, cloth], k) => who.push({ kind: 'idle', ...at(lx, lz), y: 1.7, h: a + turn, wave: k === 0, cloth, fix: true }));   // actors
+      }
+      if (id === 'backlot') [[-1.7, 6.9, -0.95], [0, 6.3, -0.75], [1.7, 6.9, -1.95]].forEach(([lx, lz, arms], k) => who.push({ kind: 'idle', sit: true, ...at(lx, lz), y: 0.36, h: a, arms, beat: k === 1, cloth: 0xf4efe2, fix: true }));   // musicians
       if (id === 'theatre') for (let k = 0; k < 9; k++) {             // an audience in the stone rows
         const row = k % 4, r = 5 + row * 1.9, sa = range(-0.85, 0.85), lx = Math.sin(sa) * r, lz = Math.cos(sa) * r - 5.4;
         who.push({ kind: 'idle', sit: true, x: Math.sin(a) * (R + lz) + Math.cos(a) * lx, z: Math.cos(a) * (R + lz) - Math.sin(a) * lx, y: 0.7 + 0.62 + row * 0.6 - 0.66, h: a + Math.PI + sa });
@@ -896,8 +922,8 @@ export function buildWorld(scene, renderer, font) {
     const legs = mesh(new THREE.CapsuleGeometry(0.095, 0.62, 3, 8).translate(0, -0.4, 0), N * 2), arms = mesh(new THREE.CapsuleGeometry(0.07, 0.48, 3, 8).translate(0, -0.31, 0), N * 2);
     const c = new THREE.Color();
     who.forEach((w, i) => {
-      w.s = range(0.86, 1.08); w.step = rnd() * 7;
-      torso.setColorAt(i, c.set(pick(cloth))); arms.setColorAt(i * 2, c); arms.setColorAt(i * 2 + 1, c);
+      w.s = w.fix ? 1 : range(0.86, 1.08); w.step = rnd() * 7;
+      torso.setColorAt(i, c.set(w.cloth || pick(cloth))); arms.setColorAt(i * 2, c); arms.setColorAt(i * 2 + 1, c);
       head.setColorAt(i, c.set(pick(skin))); hair.setColorAt(i, c.set(pick(hairC)));
       legs.setColorAt(i * 2, c.set(pick(legC))); legs.setColorAt(i * 2 + 1, c);
     });
@@ -906,7 +932,7 @@ export function buildWorld(scene, renderer, font) {
     const tri = (x) => { const m = ((x % 2) + 2) % 2; return m < 1 ? [m, 1] : [2 - m, -1]; };
     tick.push((t) => {
       who.forEach((w, i) => {
-        let h = w.h, swing = 0, armR = 0, legA = 0, y = w.y;
+        let h = w.h, swing = 0, armR = 0, legA = 0, y = w.y, aL = null, aR = null;
         if (w.kind === 'ring') {
           const [u, dir] = tri(t * w.sp + w.ph), a = -arc + 2 * arc * u;
           ringAt(a, w.off, P); ringAt(a + 0.004 * dir, w.off, P2);
@@ -916,6 +942,7 @@ export function buildWorld(scene, renderer, font) {
           P.set(w.x * dir, 0.08, 47 + u * 76); h = dir > 0 ? 0 : Math.PI; swing = Math.sin(t * 6.5 + w.step) * 0.6; y = 0.08;
         } else {
           P.set(w.x, 0, w.z);
+          if (w.arms) { const k = w.beat ? Math.sin(t * 9) * 0.22 : Math.sin(t * 1.3 + w.step) * 0.06; aL = w.arms + k; aR = w.arms - k; }
           if (w.sit) legA = -1.5;
           else { h += Math.sin(t * 0.4 + w.step) * 0.25; swing = Math.sin(t * 1.2 + w.step) * 0.05; if (w.wave && Math.sin(t * 0.35 + w.step) > 0.3) armR = -2.5 + Math.sin(t * 4) * 0.25; }
         }
@@ -923,7 +950,7 @@ export function buildWorld(scene, renderer, font) {
         B.compose(P, q.setFromAxisAngle(Y, h), S.set(w.s, w.s, w.s));
         torso.setMatrixAt(i, B); head.setMatrixAt(i, B); hair.setMatrixAt(i, B);
         limb(legs, i * 2, -0.13, 0.8, legA || swing); limb(legs, i * 2 + 1, 0.13, 0.8, legA || -swing);
-        limb(arms, i * 2, -0.33, 1.47, -swing * 0.8); limb(arms, i * 2 + 1, 0.33, 1.47, armR || swing * 0.8);
+        limb(arms, i * 2, -0.33, 1.47, aL ?? -swing * 0.8); limb(arms, i * 2 + 1, 0.33, 1.47, aR ?? (armR || swing * 0.8));
       });
       [torso, head, hair, legs, arms].forEach((im) => { im.instanceMatrix.needsUpdate = true; });
     });

@@ -31,6 +31,9 @@ Then open http://localhost:8000.
 - Copy and contact details: `index.html` (each division is an `<article>`)
 - Brand colours: `js/theme.js` and the variables at the top of `css/style.css`
 - The 3D places: `js/world.js`
+- Music: `js/music.js` makes the ambient score in the browser (tanpura drone, bansuri line, temple bell); there is no audio file. It starts when the visitor enters and has an on/off button in the top bar
+- Marketing posters: `media/poster-1.jpg` to `poster-3.jpg`, listed in `js/theme.js` (currently made from trailer stills and the title card)
+- Lamp brightness after dark: `GLOW` and `LIGHT` at the top of `js/sky.js`
 - Sky and time of day: `js/sky.js`. Each stop has an hour between 0 (dawn) and 1 (night), set in the `HOURS` table in `js/world.js`; lamps, stars, constellations and the comet follow it
 - Rollingstone Recording Studio: the `#recording` article in `index.html` and the "recording studio" block in `js/world.js` (copy is a draft)
 - Camera, travel and controls: `js/main.js`

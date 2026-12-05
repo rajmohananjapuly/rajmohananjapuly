@@ -30,5 +30,7 @@ export const theme = {
   // what is showing in the preview theatre
   trailerVideo: 'media/trailer.mp4',
   trailerPoster: 'media/trailer-poster.jpg',
+  // posters on the marketing banners, left to right
+  posters: ['media/poster-1.jpg', 'media/poster-2.jpg', 'media/poster-3.jpg'],
   trailerTitle: 'Krishnavataram Part 1: The Heart (Hridayam)',
 };

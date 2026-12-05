@@ -4,8 +4,12 @@ import * as THREE from '../vendor/three.bundle.js';
 import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass, FontLoader } from '../vendor/three.bundle.js';
 import { theme } from './theme.js';
 import { buildWorld } from './world.js';
+import { createMusic } from './music.js';
 
 const $ = (s, el = document) => el.querySelector(s);
+const music = createMusic();
+let musicChosen = false;                 // once the visitor has used the button, leave their choice alone
+function musicLabel() { const b = $('#music-btn'); if (b) { b.textContent = music.on ? 'Music on' : 'Music off'; b.setAttribute('aria-pressed', String(music.on)); } }
 const body = document.body;
 const canvas = $('#world');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -149,10 +153,12 @@ function buildInterface() {
     go(t.dataset.go);
   });
   $('#enter').onclick = enter;
+  $('#music-btn').onclick = () => { musicChosen = true; music.toggle(); musicLabel(); };
 }
 
 function enter() {
   if (at !== 'intro') return;
+  if (!musicChosen) { music.start(); musicLabel(); }
   const want = location.hash.slice(1);
   go('lot');
   if (want && want !== 'lot' && ORDER.includes(want)) setTimeout(() => go(want), reduced ? 50 : 6200);
@@ -260,7 +266,7 @@ function loadLogo() {
 const trailer = document.createElement('video');
 trailer.muted = true; trailer.loop = true; trailer.playsInline = true; trailer.preload = 'metadata';
 let trailerReady = false;
-function trailerLabel() { const b = $('#trailer-sound'); if (b) b.textContent = trailer.muted ? 'Play with sound' : 'Mute'; }
+function trailerLabel() { const b = $('#trailer-sound'); if (b) b.textContent = trailer.muted ? 'Play with sound' : 'Mute'; music.duck(!trailer.muted); }
 function loadTrailer() {
   trailer.addEventListener('loadeddata', () => { trailerReady = true; syncTrailer(); }, { once: true });
   trailer.addEventListener('playing', () => { if (at === 'theatre') world.setScreenVideo(trailer); });
@@ -316,15 +322,20 @@ function frame() {
   world.update(t, dt);
 
   if (at === 'lot') {
+    // place each label over its building, then nudge apart any that would overlap
     for (const l of labelEls) {
       proj.copy(l.pos).project(camera);
-      const x = Math.max(74, Math.min(innerWidth - 74, (proj.x * 0.5 + 0.5) * innerWidth)), y = (-proj.y * 0.5 + 0.5) * innerHeight;
-      l.el.style.visibility = proj.z < 1 && y > 90 && y < innerHeight - 110 ? '' : 'hidden';
-      l.el.style.transform = `translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+      l.x = Math.max(74, Math.min(innerWidth - 74, (proj.x * 0.5 + 0.5) * innerWidth)); l.y = (-proj.y * 0.5 + 0.5) * innerHeight; l.z = proj.z;
+    }
+    const byY = [...labelEls].sort((p, q) => p.y - q.y);
+    byY.forEach((l, k) => { for (let j = 0; j < k; j++) { const o = byY[j]; if (Math.abs(l.x - o.x) < 190 && l.y - o.y < 46) l.y = o.y + 46; } });
+    for (const l of labelEls) {
+      l.el.style.visibility = l.z < 1 && l.y > 90 && l.y < innerHeight - 110 ? '' : 'hidden';
+      l.el.style.transform = `translate(-50%,-100%) translate(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px)`;
     }
   }
 
-  bloom.strength = 0.22 + world.sky.state.lamp * 0.42;            // lamps bloom after dark
+  bloom.strength = 0.16 + world.sky.state.lamp * 0.14;            // lamps bloom after dark
   if (useBloom) composer.render(dt); else renderer.render(scene, camera);
 
   // if the machine is struggling, give up resolution first, then bloom

@@ -4,17 +4,18 @@
 import * as THREE from '../vendor/three.bundle.js';
 
 const DEG = Math.PI / 180;
+const GLOW = 0.55, LIGHT = 0.5;        // how strongly lamps glow, and how much light they throw, after dark
 const dirOf = (az, el, out = new THREE.Vector3()) => out.set(Math.sin(az * DEG) * Math.cos(el * DEG), Math.sin(el * DEG), Math.cos(az * DEG) * Math.cos(el * DEG));
 
 // el/az: where the sun is drawn. lel/laz: where the key light comes from (the moon at night).
 const KEYS = [
-  { t: 0.00, el: 5, az: -74, lel: 14, laz: -70, sun: 0xffa868, sI: 2.6, top: 0x33549c, hor: 0xffbd8e, fog: 0xe6bfa4, hs: 0xc6cfff, hg: 0x4a4430, hI: 0.6, vis: 1, night: 0, lamp: 0.55, stars: 0.12, cover: 0.55, exp: 0.9, shaft: 1, env: 1.1 },
+  { t: 0.00, el: 5, az: -74, lel: 14, laz: -70, sun: 0xffa868, sI: 2.6, top: 0x33549c, hor: 0xffbd8e, fog: 0xe6bfa4, hs: 0xc6cfff, hg: 0x4a4430, hI: 0.6, vis: 1, night: 0, lamp: 0.3, stars: 0.12, cover: 0.55, exp: 0.9, shaft: 1, env: 1.1 },
   { t: 0.20, el: 24, az: -58, lel: 26, laz: -58, sun: 0xffdcae, sI: 3.5, top: 0x2c72d4, hor: 0xf4e2c2, fog: 0xe8dcc4, hs: 0xcfe0ff, hg: 0x5a5a2a, hI: 0.7, vis: 1, night: 0, lamp: 0, stars: 0, cover: 0.4, exp: 0.9, shaft: 0.9, env: 1.25 },
   { t: 0.42, el: 56, az: -18, lel: 54, laz: -22, sun: 0xfff2dc, sI: 3.8, top: 0x2468d8, hor: 0xd6e6f4, fog: 0xdbe4e6, hs: 0xd6e6ff, hg: 0x5c6030, hI: 0.8, vis: 1, night: 0, lamp: 0, stars: 0, cover: 0.42, exp: 0.88, shaft: 0.35, env: 1.3 },
   { t: 0.60, el: 20, az: 52, lel: 24, laz: 50, sun: 0xffc47c, sI: 3.5, top: 0x3668bc, hor: 0xffd49a, fog: 0xecd0aa, hs: 0xd0d8ff, hg: 0x5a5028, hI: 0.68, vis: 1, night: 0, lamp: 0.1, stars: 0, cover: 0.5, exp: 0.9, shaft: 1, env: 1.2 },
   { t: 0.74, el: 4, az: 68, lel: 12, laz: 66, sun: 0xff7a44, sI: 2.5, top: 0x35408c, hor: 0xff8c58, fog: 0xd49a7e, hs: 0xb8b4f0, hg: 0x4a3828, hI: 0.55, vis: 1, night: 0.1, lamp: 0.7, stars: 0.2, cover: 0.62, exp: 0.92, shaft: 0.8, env: 1.0 },
-  { t: 0.87, el: -8, az: 76, lel: 30, laz: 20, sun: 0x8088d8, sI: 0.55, top: 0x121a46, hor: 0x74466c, fog: 0x3c3458, hs: 0x6a70c0, hg: 0x2a2434, hI: 0.42, vis: 0, night: 0.6, lamp: 1, stars: 0.7, cover: 0.45, exp: 1.05, shaft: 0, env: 0.55 },
-  { t: 1.00, el: -30, az: 90, lel: 40, laz: -38, sun: 0x9fb6ff, sI: 1.0, top: 0x040818, hor: 0x141e4a, fog: 0x0e1634, hs: 0x4458a8, hg: 0x161a2c, hI: 0.4, vis: 0, night: 1, lamp: 1, stars: 1, cover: 0.28, exp: 1.15, shaft: 0, env: 0.4 },
+  { t: 0.87, el: -8, az: 76, lel: 30, laz: 20, sun: 0x8088d8, sI: 0.55, top: 0x121a46, hor: 0x74466c, fog: 0x3c3458, hs: 0x6a70c0, hg: 0x2a2434, hI: 0.42, vis: 0, night: 0.6, lamp: 1, stars: 0.7, cover: 0.45, exp: 0.98, shaft: 0, env: 0.55 },
+  { t: 1.00, el: -30, az: 90, lel: 40, laz: -38, sun: 0x9fb6ff, sI: 1.0, top: 0x040818, hor: 0x141e4a, fog: 0x0e1634, hs: 0x4458a8, hg: 0x161a2c, hI: 0.4, vis: 0, night: 1, lamp: 1, stars: 1, cover: 0.28, exp: 1.02, shaft: 0, env: 0.4 },
 ];
 const NUM = ['el', 'az', 'lel', 'laz', 'sI', 'hI', 'vis', 'night', 'lamp', 'stars', 'cover', 'exp', 'shaft', 'env'];
 const COL = ['sun', 'top', 'hor', 'fog', 'hs', 'hg'];
@@ -23,7 +24,9 @@ KEYS.forEach((k) => COL.forEach((c) => { k[c] = new THREE.Color(k[c]); }));
 // stick figures, in degrees around each constellation's own centre
 const FIGURES = [
   { name: 'Orion', az: 217, el: 34, s: 1.25, pts: [[-4, 6], [4, 5.5], [-1.6, 0], [0, 0.4], [1.6, 0.8], [-3.2, -6], [4.2, -5.5], [0.3, 8.5]], lines: [[0, 7], [1, 7], [0, 2], [1, 4], [2, 3], [3, 4], [2, 5], [4, 6]] },
-  { name: 'Scorpius', az: 176, el: 24, s: 1.1, pts: [[-7, 7], [-8, 4], [-7, 1], [-3, 3], [0, 0], [2, -4], [3, -8], [6, -10], [9, -9], [10, -6]], lines: [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9]] },
+  // Vrishabha (Rishabh), the bull: the V of its face, the red eye, two long horns
+  { name: 'Vrishabha', az: 193, el: 33, s: 1.15, pts: [[0, -3], [-1.6, -1.2], [-3.2, 0.8], [1.8, -1.4], [3.4, 0.4], [-7.5, 8], [7, 9.5], [1.5, -8], [-3, -9]], lines: [[0, 1], [1, 2], [0, 3], [3, 4], [2, 5], [4, 6], [0, 7], [0, 8]] },
+  { name: 'Scorpius', az: 164, el: 24, s: 1.1, pts: [[-7, 7], [-8, 4], [-7, 1], [-3, 3], [0, 0], [2, -4], [3, -8], [6, -10], [9, -9], [10, -6]], lines: [[0, 1], [1, 2], [1, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9]] },
   { name: 'Cygnus', az: 250, el: 40, s: 1.2, pts: [[0, 8], [0, 2], [0, -8], [-6, 3], [6, 1]], lines: [[0, 1], [1, 2], [3, 1], [1, 4]] },
   { name: 'Saptarishi', az: -22, el: 30, s: 1.3, pts: [[-12, 3], [-7, 4.5], [-3, 3.5], [0, 2], [1, -2], [6, -2.5], [7, 2]], lines: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 3]] },
   { name: 'Cassiopeia', az: 16, el: 36, s: 1.2, pts: [[-8, 2], [-4, -2], [0, 1], [4, -2.5], [8, 1.5]], lines: [[0, 1], [1, 2], [2, 3], [3, 4]] },
@@ -139,7 +142,9 @@ export function createSky(scene, renderer) {
   });
   // one great comet hanging over the temple
   const comet = new THREE.Mesh(new THREE.PlaneGeometry(250, 46), streak(0.55));
-  dirOf(198, 21, comet.position).multiplyScalar(RS - 30); comet.lookAt(0, 0, 0); comet.rotateZ(-0.6); night.add(comet);
+  night.add(comet);
+  const placeComet = (t) => { dirOf(200 + Math.sin(t * 0.021) * 13, 22 + Math.sin(t * 0.013 + 1) * 3, comet.position).multiplyScalar(RS - 30); comet.lookAt(0, 0, 0); comet.rotateZ(-0.6 + Math.sin(t * 0.021) * 0.12); };
+  placeComet(0);
   // and shooting stars now and then
   const shots = [];
   for (let i = 0; i < 3; i++) {
@@ -166,8 +171,8 @@ export function createSky(scene, renderer) {
     fades.forEach(([m, k]) => { m.opacity = cur.stars * k; });
     comet.material.uniforms.k.value = Math.max(0, cur.stars - 0.35) * 1.3;
     night.visible = cur.stars > 0.01;
-    glows.forEach((g) => g.mat.color.copy(g.c).multiplyScalar(g.day + (g.night - g.day) * cur.lamp));
-    lights.forEach((l) => { l.light.intensity = l.base * (l.day + (1 - l.day) * cur.lamp); });
+    glows.forEach((g) => g.mat.color.copy(g.c).multiplyScalar(g.day + (g.night * GLOW - g.day) * cur.lamp));
+    lights.forEach((l) => { l.light.intensity = l.base * LIGHT * (l.day + (1 - l.day) * cur.lamp); });
     Object.assign(state, { T, night: cur.night, lamp: cur.lamp, shaft: cur.shaft, stars: cur.stars }); state.fog.copy(cur.fog);
     listeners.forEach((fn) => fn(state));
     envDirty = true;
@@ -178,17 +183,18 @@ export function createSky(scene, renderer) {
     if (state.T < 0) { apply(state.target); bakeEnv(); }
     else if (Math.abs(state.target - state.T) > 0.0015) apply(state.T + (state.target - state.T) * (1 - Math.exp(-dt * 1.5)));
     else if (envDirty) bakeEnv();                                  // reflections catch up once the hour settles
+    if (state.stars > 0.3) placeComet(t);
     if (state.stars > 0.3) shots.forEach((s) => {
       if (s.t0 < 0 && t > s.next) {
-        dirOf(rnd() * 360, 22 + rnd() * 40, s.from); dirOf(0, 0, s.to).copy(s.from).add(new THREE.Vector3(rnd() - 0.5, -0.25 - rnd() * 0.2, rnd() - 0.5).multiplyScalar(0.5)).normalize();
+        dirOf(rnd() * 360, 22 + rnd() * 40, s.from); dirOf(0, 0, s.to).copy(s.from).add(new THREE.Vector3(rnd() - 0.5, -0.25 - rnd() * 0.2, rnd() - 0.5).multiplyScalar(0.42)).normalize();
         s.t0 = t; s.m.visible = true;
       }
       if (s.t0 >= 0) {
-        const p = (t - s.t0) / 1.1;
-        if (p >= 1) { s.t0 = -1; s.m.visible = false; s.next = t + 3 + rnd() * 7; return; }
+        const p = (t - s.t0) / 7;
+        if (p >= 1) { s.t0 = -1; s.m.visible = false; s.next = t + 6 + rnd() * 12; return; }
         s.m.position.copy(s.from).lerp(s.to, p).normalize().multiplyScalar(RS - 60);
         s.m.up.copy(s.to).sub(s.from).cross(s.m.position).normalize(); s.m.lookAt(0, 0, 0);
-        s.m.material.uniforms.k.value = Math.sin(Math.PI * p) * state.stars * 1.6;
+        s.m.material.uniforms.k.value = Math.sin(Math.PI * p) * state.stars * 1.2;
       }
     });
   }
