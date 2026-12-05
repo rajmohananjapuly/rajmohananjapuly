@@ -1,0 +1,38 @@
+# Creativeland Studios Entertainment LLP
+
+An interactive 3D website for the studio, built from its motion logo. The logo
+film plays as the opening, then hands over to the same place in 3D: a sunlit
+valley with a temple hill carrying the gold wordmark. Each division is a
+pavilion on the ring road around the hill.
+
+| Place | Division |
+| --- | --- |
+| The Stage | Film Production |
+| The Globe | Film Distribution |
+| The Banner Walk | Film Marketing |
+| The Amphitheatre | Preview Theatre (the logo film plays on its screen) |
+| The Spire | Syndication |
+| The Workshops | Studio Services |
+| The Gate | Contact |
+
+## Run it
+
+It is a static site with no build step. Serve the folder with any web server:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Edit
+
+- Copy and contact details: `index.html` (each division is an `<article>`)
+- Brand colours: `js/theme.js` and the variables at the top of `css/style.css`
+- The 3D places: `js/world.js`
+- Camera, travel and controls: `js/main.js`
+- Logo film: `media/logo.mp4` (1920 wide, letterbox cropped from the 4K master) and `media/logo-poster.jpg`
+
+`vendor/three.bundle.js` is three.js 0.187 with its bloom passes and text
+geometry, bundled with esbuild. `fonts/anton.typeface.json` is the Anton
+typeface (OFL) converted for the 3D lettering.
