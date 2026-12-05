@@ -118,8 +118,8 @@ body[data-at="intro"] #dock{opacity:0;transform:translate(-50%,30px);pointer-eve
 /* ---------- small screens ---------- */
 @media (max-width:860px){
   .dock-btn .t{display:none}
-  .dock-btn{padding:9px 8px}
-  .dock-arrow{width:30px}
+  .dock-btn{padding:9px 6px}
+  .dock-arrow{width:28px}
   .dock-btn .n{font-size:12px}
   #panel{top:auto;right:12px;left:12px;bottom:76px;width:auto;transform:none;max-height:46vh}
   .stop{padding:22px 20px 18px}

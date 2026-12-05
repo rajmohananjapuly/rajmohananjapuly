@@ -21,6 +21,7 @@ export const theme = {
     theatre: 0xf07a55,
     syndication: 0x8fb8f0,
     backlot: 0xa9d46a,
+    recording: 0xb99cff,
     vision: 0xffd98a,
     contact: 0xf0b445,
   },

@@ -117,6 +117,7 @@ function setAt(id, travelling) {
   $('#dock-next').disabled = i >= ORDER.length - 1;
   drag.yaw = drag.pitch = 0;
   syncTrailer();
+  if (st && st.hour != null) world.sky.setTime(st.hour);        // each stop has its own hour of the day
   if (id !== 'intro') history.replaceState(null, '', '#' + id);
   // show the panel a moment before the camera settles
   clearTimeout(setAt.timer);
@@ -323,6 +324,7 @@ function frame() {
     }
   }
 
+  bloom.strength = 0.22 + world.sky.state.lamp * 0.42;            // lamps bloom after dark
   if (useBloom) composer.render(dt); else renderer.render(scene, camera);
 
   // if the machine is struggling, give up resolution first, then bloom

@@ -31,6 +31,8 @@ Then open http://localhost:8000.
 - Copy and contact details: `index.html` (each division is an `<article>`)
 - Brand colours: `js/theme.js` and the variables at the top of `css/style.css`
 - The 3D places: `js/world.js`
+- Sky and time of day: `js/sky.js`. Each stop has an hour between 0 (dawn) and 1 (night), set in the `HOURS` table in `js/world.js`; lamps, stars, constellations and the comet follow it
+- Rollingstone Recording Studio: the `#recording` article in `index.html` and the "recording studio" block in `js/world.js` (copy is a draft)
 - Camera, travel and controls: `js/main.js`
 - Logo film: `media/logo.mp4` (1920 wide, letterbox cropped from the 4K master) and `media/logo-poster.jpg`
 - Theatre film: `media/trailer.mp4` (1280 wide, about 16 MB) and `media/trailer-poster.jpg`; paths and title are in `js/theme.js`
