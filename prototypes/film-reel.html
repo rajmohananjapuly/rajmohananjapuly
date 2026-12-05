@@ -1,13 +1,13 @@
 <title>Reel to Frame</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&display=swap">
 <style>
 /* Layout: one pinned stage. Scrolling drives a single camera move: reel, camera, projector, then a push in on one frame. */
 :root{
   --bg:#0a0a0b;--fg:#f4f2ee;--fg-2:#b8b4ad;--fg-3:#7d7a74;--amber:#f2a93b;--beam:255,236,200;--blend:add;--hair:rgba(244,242,238,.14);
   --neg-a:#f39a45;--neg-b:#b9531a;--neg-ink:#1c0d04;--neg-ink-2:rgba(28,13,4,.74);--neg-accent:#12358f;
   --pos-bg:#0d0d0f;--pos-ink:#f4f2ee;--pos-ink-2:#b8b4ad;--pos-accent:#f2a93b;
-  --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--display:"Inter Tight","Inter",system-ui,sans-serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",sans-serif;--display:"Limelight","Broadway","Bodoni 72",Georgia,serif;--caps:"Cinzel","Trajan Pro","Times New Roman",serif;--text:"Cormorant Garamond","Hoefler Text",Garamond,Georgia,serif;--mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f3efe8;--fg:#17150f;--fg-2:#4f4a41;--fg-3:#847c70;--amber:#c97a0c;--beam:201,122,12;--blend:normal;--hair:rgba(23,21,15,.16);color-scheme:light}}
 :root[data-theme="light"]{--bg:#f3efe8;--fg:#17150f;--fg-2:#4f4a41;--fg-3:#847c70;--amber:#c97a0c;--beam:201,122,12;--blend:normal;--hair:rgba(23,21,15,.16);color-scheme:light}
@@ -19,15 +19,15 @@ body{background:var(--bg);color:var(--fg);font-family:var(--sans);overflow-x:hid
 .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;
   padding-block:calc(14px + env(safe-area-inset-top,0px)) 14px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
   font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-2);z-index:3}
-.hud b{font-weight:500;color:var(--fg)}
+.hud b{font:700 12px/1 var(--caps);letter-spacing:.22em;color:var(--fg)}
 .hud .r{display:flex;align-items:center;gap:10px}
 #ft{font-variant-numeric:tabular-nums;color:var(--amber)}
 .btn{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--fg);background:transparent;border:1px solid var(--hair);border-radius:999px;padding:9px 13px;cursor:pointer}
 .btn:hover{border-color:var(--fg-3)}
 .btn:focus-visible,.neg a:focus-visible,.neg button:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
 .cap{position:absolute;left:0;bottom:0;max-width:30rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(34px + env(safe-area-inset-bottom,0px));z-index:2;pointer-events:none}
-.cap .n{font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--amber)}
-.cap p{margin:10px 0 0;font:600 clamp(20px,2.4vw,30px)/1.15 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.cap .n{font:700 11px/1 var(--caps);letter-spacing:.26em;text-transform:uppercase;color:var(--amber)}
+.cap p{margin:10px 0 0;font:italic 600 clamp(24px,2.9vw,38px)/1.1 var(--text);text-wrap:balance}
 .hint{position:absolute;right:0;bottom:0;padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(36px + env(safe-area-inset-bottom,0px));font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);z-index:2;transition:opacity .4s}
 .bar{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);height:2px;background:var(--hair);z-index:3}
 .bar i{display:block;height:100%;width:0;background:var(--amber)}
@@ -46,19 +46,24 @@ body{background:var(--bg);color:var(--fg);font-family:var(--sans);overflow-x:hid
 .edge{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:space-around;writing-mode:vertical-rl;font:500 8px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap;pointer-events:none}
 .rail.r::before{inset:0 38% 0 10%}
 .rail.l .edge{left:0;width:38%}.rail.r .edge{right:0;width:38%;transform:rotate(180deg)}
-.frame{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:clamp(8px,2.4cqh,18px);padding:clamp(14px,5cqh,44px) clamp(14px,5cqw,56px);
+.frame{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(8px,2.4cqh,18px);padding:clamp(14px,5cqh,44px) clamp(14px,5cqw,56px);
   border-block:clamp(5px,1.6cqh,12px) solid rgba(0,0,0,.34)}
 .neg.pos .frame{border-block-color:#000}
-.frame .eb{font:500 11px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
-.frame h1{margin:0;font:800 clamp(28px,8cqw,84px)/.96 var(--display);letter-spacing:-.035em;text-wrap:balance}
-.frame p{margin:0;max-width:36em;font:400 clamp(14px,1.9cqw,18px)/1.5 var(--sans);color:var(--ink-2)}
-.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:clamp(2px,1.5cqh,10px)}
-.acts a,.acts button{font:600 14px/1 var(--sans);border-radius:999px;padding:13px 18px;text-decoration:none;cursor:pointer;border:1.5px solid var(--ink);color:var(--ink);background:transparent}
+.frame .eb{font:700 clamp(10px,1.5cqw,13px)/1.2 var(--caps);letter-spacing:.34em;text-transform:uppercase;color:var(--acc)}
+.frame h1{margin:0;font:400 clamp(30px,8.6cqw,92px)/1 var(--display);letter-spacing:.01em;text-wrap:balance;text-shadow:.045em .05em 0 color-mix(in srgb,var(--ink) 24%,transparent)}
+.frame .rule{display:flex;align-items:center;gap:12px;width:min(62%,22rem);color:var(--ink-2)}
+.frame .rule::before,.frame .rule::after{content:"";flex:1;height:3px;border-block:1px solid currentColor}
+.frame .rule i{width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
+.frame .role{font:700 clamp(10px,1.45cqw,13px)/1.4 var(--caps);letter-spacing:.3em;text-transform:uppercase}
+.frame p{margin:0;max-width:30em;font:italic 500 clamp(17px,2.2cqw,22px)/1.35 var(--text);color:var(--ink-2)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:clamp(2px,1.5cqh,10px)}
+.acts a,.acts button{font:700 12px/1 var(--caps);letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:13px 18px;text-decoration:none;cursor:pointer;border:1.5px solid var(--ink);color:var(--ink);background:transparent}
 .acts a.main{background:var(--ink);color:var(--neg-a)}
 .neg.pos .acts a.main{color:var(--pos-bg)}
 .acts button{border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:6px}
 @container (max-height:400px){.frame p{display:none}}
-@media (max-width:640px){.hud .tag{display:none}.cap p{font-size:20px}.hint{display:none}}
+@container (max-height:330px){.frame .rule{display:none}}
+@media (max-width:640px){.hud .tag{display:none}.cap p{font-size:24px}.hint{display:none}}
 @media (prefers-reduced-motion:reduce){#track{height:100vh;height:100dvh}.hint,.cap,#play,#skip{display:none}}
 </style>
 
@@ -73,9 +78,11 @@ body{background:var(--bg);color:var(--fg);font-family:var(--sans);overflow-x:hid
     <article class="neg" id="neg">
       <div class="rail l"><span class="edge"><span>Rajmohan Films</span><span>▸ 24</span><span>Safety film</span></span></div>
       <div class="frame">
-        <span class="eb">Frame 24 · Mumbai</span>
+        <span class="eb">Rajmohan Films presents</span>
         <h1>Rajmohan Anjapuly</h1>
-        <p>AI director, producer first, post head by trade. Ten years of features, series and brand films, taken from the first budget to the final master.</p>
+        <span class="rule" aria-hidden="true"><i></i></span>
+        <span class="role">AI Director · Producer · Head of Post</span>
+        <p>Ten years of features, series and brand films, taken from the first budget to the final master.</p>
         <div class="acts">
           <a class="main" href="https://rajmohanfilms.vercel.app/#work">See the work</a>
           <a href="https://rajmohanfilms.vercel.app/#brief">Fill the call sheet</a>
@@ -140,6 +147,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--sans);overflow-x:hid
     box(.1,1.45,.2,.46,.45,.72), [{c:1,p:circX(1.62,.33,.585,.2,18)},{p:[[1.45,.2,.45],[1.62,.13,.585]]},{p:[[1.45,.46,.72],[1.62,.53,.585]]}],
     box(-.5,.5,-.86,-.7,-.35,.35), [{p:[[0,-.86,0],[-1.5,G,1.0]]},{p:[[0,-.86,0],[1.5,G,1.0]]},{p:[[0,-.86,0],[0,G,-1.6]]}]
   );
+  CAMERA.forEach(function(o){ o.p = o.p.map(function(q){ return [-q[0], q[1], q[2]]; }); });   // lens points toward the projector and screen
   var PROJECTOR = [].concat(
     box(7.1,8.9,-0.9,0.5,-0.95,-0.25), box(8.47,8.9,-.5,.3,-.25,.25), barrel(8.9,LENS[0],-0.1,0,.3,.34,true),
     box(7.15,7.95,.5,.98,-.9,-.3),
@@ -163,7 +171,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--sans);overflow-x:hid
   }
 
   /* film path: control points in the XY plane, smoothed, then resampled every DS */
-  var CP = [[-6.79,1.42],[-6.23,1.68],[-5.3,2.4],[-4.3,2.95],[-3.2,3.05],[-2.0,2.6],[-1.05,2.05],[-.35,1.6],[-.15,1.25],[-.41,.87],[-.7,.3],[-.72,0],[-.7,-.3],[-.45,-.52],[0,-.42],[.2,.25],[.17,1.11],[.24,1.51],[.62,1.64],
+  var CP = [[-6.79,1.42],[-6.23,1.68],[-5.3,2.4],[-4.3,2.95],[-3.2,3.05],[-2.0,2.6],[-1.05,2.05],[-.35,1.6],[-.15,1.25],[-.41,.87],[-.62,.35],[-.55,-.3],[-.1,-.55],[.5,-.45],[.72,0],[.52,.62],[.17,1.11],[.24,1.51],[.62,1.64],
     [1.8,1.75],[3.2,2.4],[4.6,3.15],[6.0,3.45],[7.3,3.2],[8.19,2.81],[8.84,2.51],[8.77,1.8],[8.52,1.3],[8.42,.9],[8.42,.45],[8.42,-.1],[8.42,-.55],[8.2,-.8],[7.8,-.72],[7.5,-.2],[7.14,.89],[7.07,1.6],[6.39,1.78],[5.98,1.2],[6.39,.62]];
   var DS = 0.06, HW = 0.17, S = [], CL = [];
   (function(){ var fine = [], lens = [0], i, j, n = CP.length, SUB = 14;
@@ -241,7 +249,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--sans);overflow-x:hid
   function buildKeys(){ var dist = SH*F/ch; KEYS = [
     [0,   [-8.6,3.6,6.2],  [-6.6,2.3,0]],
     [.24, [-4.6,3.2,7.5],  [-2.6,1.9,0]],
-    [.42, [-2.9,1.5,7.2],  [-.2,.45,0]],
+    [.42, [3.0,1.5,7.2],   [.3,.45,0]],
     [.58, [4.2,3.4,8.6],   [4.8,2.2,0]],
     [.74, [10.9,1.9,7.8],  [8.9,.9,0]],
     [.86, [5.4,2.7,2.8],   [SX,SY,0]],

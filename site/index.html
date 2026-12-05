@@ -13,8 +13,9 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230b0b0d%27/%3E%3Cg fill=%27none%27 stroke=%27%23f2a93b%27 stroke-width=%273%27 stroke-linejoin=%27round%27%3E%3Crect x=%2712%27 y=%2712%27 width=%2740%27 height=%2740%27 rx=%273%27/%3E%3Crect x=%2723%27 y=%2723%27 width=%2718%27 height=%2718%27 rx=%272%27 stroke=%27%2362c7d9%27/%3E%3Cpath d=%27M12 12l11 11M52 12L41 23M12 52l11-11M52 52L41 41%27/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=Caveat:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700;800&family=Caveat:wght@500;600&family=Limelight&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;1,500;1,600&display=swap">
 <script>/* First visit, from the top: lay out the lower sections once the page is idle instead of before first paint. */
+(function(){try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.className+=" op-on"}catch(e){}})();
 (function(){try{var n=performance.getEntriesByType("navigation")[0];if(!location.hash&&(!n||n.type==="navigate")&&window.CSS&&CSS.supports("content-visibility","auto"))document.documentElement.className+=" lazy"}catch(e){}})()</script>
 <style>
 /* Layout concept: Rajmohan Tesseract. A dark screening room: near-black ground, warm paper type,
@@ -190,25 +191,57 @@ main section:not(.hero) .eyebrow::before{counter-increment:sc;content:"SC " coun
 .nav .pill{padding:8px 16px;font-size:13px}
 
 /* hero */
-.hero{position:relative;overflow:hidden;min-height:100svh;display:flex;align-items:flex-end;padding-block:clamp(110px,14vw,160px) clamp(56px,8vw,104px);isolation:isolate}
-.hero .wrap{width:100%}
-.hero .glow{position:absolute;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(55% 55% at 76% 40%,color-mix(in srgb,var(--g1) 16%,transparent),transparent 62%),radial-gradient(50% 45% at 6% 96%,color-mix(in srgb,var(--g3) 14%,transparent),transparent 62%)}
-#beam{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-#warp{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;opacity:0;visibility:hidden}
+.hero{position:relative;min-height:100svh;padding:0;--marquee:"Limelight","Broadway","Bodoni 72",Georgia,serif;--caps:"Cinzel","Trajan Pro","Times New Roman",serif;--title:"Cormorant Garamond","Hoefler Text",Garamond,Georgia,serif}
+.op-on .hero{height:560vh}
+@media (max-width:700px){.op-on .hero{height:470vh}}
+.op-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:radial-gradient(60% 55% at 70% 38%,color-mix(in srgb,var(--g1) 9%,transparent),transparent 66%)}
+#op-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.op-on .op-stage::after{content:"";position:absolute;left:0;bottom:0;width:min(64rem,100%);height:52%;pointer-events:none;background:radial-gradient(ellipse 100% 100% at 0% 100%,color-mix(in srgb,var(--bg) 94%,transparent) 0%,color-mix(in srgb,var(--bg) 70%,transparent) 42%,transparent 72%)}
+@media (max-width:700px){.op-on .op-stage::after{width:100%;height:46%;background:linear-gradient(to top,color-mix(in srgb,var(--bg) 96%,transparent) 30%,transparent)}}
+.op-cap{position:absolute;left:0;bottom:0;max-width:36rem;padding:0 var(--gutter-r) calc(108px + env(safe-area-inset-bottom,0px)) var(--gutter-l);z-index:3;pointer-events:none;opacity:0}
+.op-cap:first-of-type{opacity:1}
+.op-cap .n{display:block;font:700 11px/1 var(--caps);letter-spacing:.26em;text-transform:uppercase;color:var(--accent)}
+.op-cap .h{margin:12px 0 0;font:italic 600 clamp(30px,3.4vw,48px)/1.05 var(--title);letter-spacing:0;color:var(--fg);text-wrap:balance}
+.op-cap .d{margin:10px 0 0;max-width:30rem;font:500 clamp(18px,1.5vw,21px)/1.35 var(--title);color:var(--fg-2)}
+.op-ctl{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:0 var(--gutter-r) calc(26px + env(safe-area-inset-bottom,0px)) 0;z-index:3;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.op-ctl{contain:layout style}
+.op-ctl span{color:var(--accent);font-variant-numeric:tabular-nums;min-width:7ch;text-align:right}
+.op-cap{will-change:opacity}
+.op-ctl button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--fg);cursor:pointer;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);border-radius:999px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
+.op-ctl button:hover{border-color:color-mix(in srgb,var(--fg) 45%,transparent)}
+html:not(.op-on) .op-cap,html:not(.op-on) .op-ctl{display:none}
+/* the frame on the screen: a colour negative with a studio title card on it. Its colours belong to the film, not the theme. */
+.neg{--ink:#1c0d04;--ink-2:rgba(28,13,4,.76);--acc:#12358f;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);transform-origin:0 0;width:min(calc(100vw - 32px),1040px);aspect-ratio:16/9;z-index:2;container-type:size;
+  display:grid;grid-template-columns:clamp(30px,5cqw,46px) 1fr clamp(30px,5cqw,46px);color:var(--ink);background:radial-gradient(120% 90% at 50% 45%,#f39a45,#b9531a);border-radius:3px;overflow:hidden;
+  box-shadow:0 0 90px -10px color-mix(in srgb,var(--g1) 45%,transparent)}
+@media (max-width:700px){.neg{aspect-ratio:2/3}}
+.op-on .neg{opacity:0;pointer-events:none}
+.neg.pos{--ink:#f4f2ee;--ink-2:#b8b4ad;--acc:#f2a93b;background:#0d0d0f}
+.neg-rail{position:relative;background:rgba(0,0,0,.18)}
+.neg-rail::before{content:"";position:absolute;inset:0 10% 0 38%;background:var(--bg);
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='34'%3E%3Crect x='1' y='8' width='18' height='18' rx='4'/%3E%3C/svg%3E") center top/100% auto repeat-y;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='34'%3E%3Crect x='1' y='8' width='18' height='18' rx='4'/%3E%3C/svg%3E") center top/100% auto repeat-y}
+.neg-rail.r::before{inset:0 38% 0 10%}
+.neg-edge{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:space-around;writing-mode:vertical-rl;font:500 8px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap;pointer-events:none}
+.neg-rail.l .neg-edge{left:0;width:38%}.neg-rail.r .neg-edge{right:0;width:38%;transform:rotate(180deg)}
+.neg-frame{min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(8px,2.4cqh,18px);padding:clamp(14px,5cqh,44px) clamp(14px,5cqw,56px);border-block:clamp(5px,1.6cqh,12px) solid rgba(0,0,0,.34)}
+.neg.pos .neg-frame{border-block-color:#000}
+.neg-eb{font:700 clamp(10px,1.5cqw,13px)/1.2 var(--caps);letter-spacing:.34em;text-transform:uppercase;color:var(--acc)}
+.neg h1{margin:0;max-width:none;font:400 clamp(30px,8.6cqw,92px)/1 var(--marquee);letter-spacing:.01em;color:var(--ink);text-wrap:balance;text-shadow:.045em .05em 0 color-mix(in srgb,var(--ink) 24%,transparent)}
+.neg-rule{display:flex;align-items:center;gap:12px;width:min(62%,22rem);color:var(--ink-2)}
+.neg-rule::before,.neg-rule::after{content:"";flex:1;height:3px;border-block:1px solid currentColor}
+.neg-rule i{width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
+.neg-role{font:700 clamp(10px,1.45cqw,13px)/1.4 var(--caps);letter-spacing:.3em;text-transform:uppercase}
+.neg-frame p{margin:0;max-width:30em;font:italic 500 clamp(18px,2.4cqw,24px)/1.3 var(--title);color:var(--ink-2)}
+.neg-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:clamp(2px,1.5cqh,10px)}
+.neg-acts a,.neg-acts button{font:700 12px/1 var(--caps);letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:13px 18px;text-decoration:none;cursor:pointer;border:1.5px solid var(--ink);color:var(--ink);background:transparent}
+.neg-acts a.main{background:var(--ink);color:#f39a45}
+.neg.pos .neg-acts a.main{color:#0d0d0f}
+.neg-acts button{border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:6px}
+.neg a:focus-visible,.neg button:focus-visible,.op-ctl button:focus-visible{outline:2px solid var(--acc,var(--accent));outline-offset:3px}
+@container (max-height:400px){.neg-frame p{display:none}}
+@container (max-height:330px){.neg-rule{display:none}}
 .lazy main > section:nth-of-type(n+3){content-visibility:auto;contain-intrinsic-size:auto 900px}
-#tesseract{position:absolute;z-index:-1;top:46%;right:-6%;width:min(92vmin,920px);height:min(92vmin,920px);transform:translateY(-50%);pointer-events:none}
-@media (min-width:1100px){#tesseract{right:1%}}
-@media (max-width:700px){#tesseract{right:-38%;top:30%;width:120vw;height:120vw;opacity:.75}}
-.hero h1{font-size:clamp(54px,10.5vw,148px);font-weight:700;line-height:.9;letter-spacing:-.05em;max-width:10ch}
-.hero .tag{font-size:clamp(22px,3vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.15;margin-top:18px;max-width:22ch;color:var(--fg-2)}
-.hero .lede{margin:22px 0 0;max-width:46ch}
-.hero-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:14px 22px;margin-top:34px;align-items:center}
-.hero .scroll-hint{position:absolute;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-3);writing-mode:vertical-rl}
-@media (max-width:700px){.hero .scroll-hint{display:none}}
-@media (prefers-reduced-motion: no-preference){
-  .hero .up{animation:up 1.3s var(--ease) both}
-  .hero .up:nth-child(2){animation-delay:.08s}.hero .up:nth-child(3){animation-delay:.16s}.hero .up:nth-child(4){animation-delay:.24s}.hero .up:nth-child(5){animation-delay:.32s}
-}
 @keyframes up{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
 
 /* showreel reveal */
@@ -599,22 +632,31 @@ body.locked{overflow:hidden}
 </header>
 
 <main>
-<canvas id="warp" aria-hidden="true"></canvas>
 <canvas id="cube-fx" aria-hidden="true"></canvas>
-<section class="hero">
-  <div class="glow" aria-hidden="true"></div>
-  <canvas id="beam" aria-hidden="true"></canvas>
-  <canvas id="tesseract" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <p class="eyebrow up"><span class="nw">AI Director</span> · <span class="nw">Senior Producer</span> · <span class="nw">Head of Post</span> · <span class="nw">Mumbai</span></p>
-    <h1 class="up">Rajmohan Anjapuly.</h1>
-    <p class="tag display up">Films, campaigns, and <span class="grad">the AI films</span> I direct.</p>
-    <p class="lede up">AI director, producer first, post head by trade. Ten years of features, series and brand films taken from the first budget to the final master, five of them leading post at Zee Studios. Today I direct AI films, like L&amp;T Realty’s “Emotions Meet Engineering”, and build the generative pipelines that make them.</p>
-    <div class="hero-actions up">
-      <a class="pill" href="#showreel" id="hero-play"><svg class="solid" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>Watch the latest film</a>
-      <a class="link" href="https://www.linkedin.com/in/rajmohananjapuly/" target="_blank" rel="noopener">LinkedIn</a>
-      <a class="link" href="https://www.imdb.com/name/nm7105793/" target="_blank" rel="noopener">IMDb</a>
-    </div>
+<section class="hero" id="opening" aria-label="Opening">
+  <div class="op-stage" id="op-stage">
+    <canvas id="op-canvas" aria-hidden="true"></canvas>
+    <div class="op-cap"><span class="n">2014 · The cutting room</span><p class="h">It starts in an edit bay.</p><p class="d">Editor, assistant director and post producer at Trigno Media, with a first feature credit on Dharam Sankat Mein.</p></div>
+    <div class="op-cap"><span class="n">2018 · On set</span><p class="h">Then behind the camera.</p><p class="d">Branded films for Yamaha, Red Bull and Castrol, and the documentary Ascent, shot for Red Bull TV.</p></div>
+    <div class="op-cap"><span class="n">2019 to 2024 · The studio</span><p class="h">Then onto the big screen.</p><p class="d">Head of Post at Zee Studios. More than twenty features and series finished, from Hotel Mumbai to Emergency.</p></div>
+    <div class="op-cap"><span class="n">Today · The director’s chair</span><p class="h">Now I direct.</p><p class="d">AI films like L&amp;T Realty’s Emotions Meet Engineering, and more than twenty campaigns produced at Creativeland.</p></div>
+    <article class="neg" id="op-neg">
+      <div class="neg-rail l"><span class="neg-edge" aria-hidden="true"><span>Rajmohan Films</span><span>▸ 24</span><span>Safety film</span></span></div>
+      <div class="neg-frame">
+        <span class="neg-eb">Rajmohan Films presents</span>
+        <h1>Rajmohan Anjapuly</h1>
+        <span class="neg-rule" aria-hidden="true"><i></i></span>
+        <span class="neg-role">AI Director · Producer · Head of Post</span>
+        <p>Films, campaigns, and the AI films I direct.</p>
+        <div class="neg-acts">
+          <a class="main" href="#work">See the work</a>
+          <a href="#brief">Fill the call sheet</a>
+          <button type="button" id="op-print" aria-pressed="false">Print it</button>
+        </div>
+      </div>
+      <div class="neg-rail r"><span class="neg-edge" aria-hidden="true"><span>Rajmohan Films</span><span>▸ 24A</span><span>Safety film</span></span></div>
+    </article>
+    <div class="op-ctl"><span id="op-ft" aria-hidden="true">0000+00</span><button type="button" id="op-play">Play</button><button type="button" id="op-skip">Skip</button></div>
   </div>
 </section>
 
@@ -1177,7 +1219,7 @@ body.locked{overflow:hidden}
     if (!bar || !heroS || !contactS || !("IntersectionObserver" in window)) return;
     var pastHero = false, atContact = false;
     function set(){ bar.classList.toggle("show", pastHero && !atContact); }
-    new IntersectionObserver(function(es){ pastHero = !es[0].isIntersecting; set(); }, {threshold:0.2}).observe(heroS);
+    new IntersectionObserver(function(es){ pastHero = !es[0].isIntersecting; set(); }).observe(heroS);
     new IntersectionObserver(function(es){ atContact = es[0].isIntersecting; set(); }).observe(contactS);
   })();
 
@@ -1398,185 +1440,228 @@ body.locked{overflow:hidden}
     document.addEventListener("visibilitychange", function(){ if (document.hidden) st.running = false; else start(); });
     return st;
   }
-  var heroCube = makeTesseract(document.getElementById("tesseract"), { scale:0.24 });
   var brandCube = makeTesseract(document.getElementById("brand-mark"), { scale:0.3, line:1, dots:false, alpha:0.45, speed:0.8, rest:12 });
-  (function(){
-    var cv = document.getElementById("tesseract"), heroEl = document.querySelector(".hero"); if (!cv || !heroEl || !heroCube) return;
-    if (fine) window.addEventListener("pointermove", function(e){ heroCube.tx = (e.clientX / window.innerWidth - 0.5) * 2; heroCube.ty = (e.clientY / window.innerHeight - 0.5) * 2; }, {passive:true});
-    if (reduce) return;
-    var lastY = window.scrollY;
-    window.addEventListener("scroll", function(){ var y = window.scrollY; var dv = Math.abs(y - lastY) * 0.02; heroCube.boost = Math.min(6, heroCube.boost + dv); if (brandCube) brandCube.boost = Math.min(9, brandCube.boost + dv * 1.6); lastY = y; }, {passive:true});
-  })();
+  if (brandCube && !reduce){ var lastBY = window.scrollY; window.addEventListener("scroll", function(){ var y = window.scrollY; brandCube.boost = Math.min(9, brandCube.boost + Math.abs(y - lastBY) * 0.03); lastBY = y; }, {passive:true}); }
 
-  // ---------- Fly into the tesseract ----------
-  // Scrolling out of the hero pushes the camera into the hypercube. Its spin settles to a straight-on view, the inner
-  // cube's front face stretches to 16:9 and lands exactly on the showreel frame, and the frame takes over from it.
+  // ---------- Opening: reel, camera, projector, then one frame ----------
+  // Scrolling runs a single camera move through a wireframe set. Film comes off a reel, threads a camera, runs through a
+  // projector, and the view pushes in on the frame it throws: the title card. Four captions tell the career in order.
   (function(){
-    var wc = document.getElementById("warp"), cv = document.getElementById("tesseract"), heroEl = document.querySelector(".hero");
-    var reelFrame = document.getElementById("frame"), reelSec = document.getElementById("showreel"), heroWrap = heroEl && heroEl.querySelector(".wrap"), beamEl = document.getElementById("beam"), glowEl = heroEl && heroEl.querySelector(".glow");
-    if (reduce || !wc || !wc.getContext || !cv || !heroCube || !reelFrame || !reelSec) return;
-    var ctx = wc.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, yEnd = 1, on = false, last = performance.now();
-    var V = []; for (var i = 0; i < 16; i++) V.push([(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1,(i&8)?1:-1]);
-    var E = []; for (var a = 0; a < 16; a++) for (var b = a+1; b < 16; b++){ var d = 0; for (var k = 0; k < 4; k++) if (V[a][k] !== V[b][k]) d++; if (d === 1) E.push([a,b]); }
-    // Half-width of the inner cube's front face (w = -1, z = +1) in the straight-on view, in units of the cube scale.
-    var INNER = (2.6 / 4.4) * (3.2 / (4.2 - (2.6 / 4.4) * 0.35));
-    function clamp(x){ return x < 0 ? 0 : x > 1 ? 1 : x; }
-    function smooth(a, b, x){ x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); }
-    // The hypercube looks the same after a quarter turn in any plane, so wrap each angle into [-pi/4, pi/4] and let it settle to 0.
-    function wrapQ(t){ var q = Math.PI / 2, m = ((t % q) + q) % q; return m > q / 2 ? m - q : m; }
-    function col(name){ return name === "--signal" ? PAL.signal : PAL.g1; }
-    function size(){
-      W = window.innerWidth; H = window.innerHeight; wc.width = Math.round(W * dpr); wc.height = Math.round(H * dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
-      // The flight ends where the showreel frame settles: pinned at the centre on wide screens, or centred in view on phones.
-      var sticky = getComputedStyle(reelFrame.parentNode).position === "sticky";
-      if (sticky) yEnd = reelSec.offsetTop;
-      else { var r = reelFrame.getBoundingClientRect(); yEnd = r.top + window.scrollY + r.height / 2 - H / 2; }
-      yEnd = Math.max(1, yEnd);
+    var track = document.getElementById("opening"), stage = document.getElementById("op-stage"), cv = document.getElementById("op-canvas"), neg = document.getElementById("op-neg");
+    if (!track || !stage || !cv || !cv.getContext || !neg) return;
+    var ctx = cv.getContext("2d"), caps = Array.prototype.slice.call(stage.querySelectorAll(".op-cap")), ft = document.getElementById("op-ft"),
+        playB = document.getElementById("op-play"), skipB = document.getElementById("op-skip"), printB = document.getElementById("op-print");
+    var W = 0, H = 0, F = 800, cx = 0, cy = 0, dpr = 1, cw = 0, ch = 0, top0 = 0, span = 1, FG = "#f4f2ee", gate = { slot:-1 };
+    function beamRgb(){ return PAL.light ? "201,122,12" : "255,236,200"; }
+    function readFg(){ FG = getComputedStyle(docEl).getPropertyValue("--fg").trim() || FG; dirty = true; }
+
+    var N = 0.18, cam = { p:[0,0,0], r:[1,0,0], u:[0,1,0], f:[0,0,-1] };
+    function look(p, t){ var fx = t[0]-p[0], fy = t[1]-p[1], fz = t[2]-p[2], l = Math.hypot(fx,fy,fz); fx/=l; fy/=l; fz/=l;
+      var rx = -fz, rz = fx, rl = Math.hypot(rx,rz) || 1; rx/=rl; rz/=rl;
+      cam.p = p; cam.f = [fx,fy,fz]; cam.r = [rx,0,rz]; cam.u = [-rz*fy, rz*fx - rx*fz, rx*fy]; }
+    function tc(P){ var dx = P[0]-cam.p[0], dy = P[1]-cam.p[1], dz = P[2]-cam.p[2], r = cam.r, u = cam.u, f = cam.f;
+      return [dx*r[0]+dy*r[1]+dz*r[2], dx*u[0]+dy*u[1]+dz*u[2], dx*f[0]+dy*f[1]+dz*f[2]]; }
+    function px(c){ return cx + c[0]/c[2]*F; } function py(c){ return cy - c[1]/c[2]*F; }
+    function cl(a, b){ var t = (N-a[2])/(b[2]-a[2]); return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, N]; }
+    function segc(a, b){ if (a[2] < N && b[2] < N) return; if (a[2] < N) a = cl(a,b); else if (b[2] < N) b = cl(b,a); ctx.moveTo(px(a),py(a)); ctx.lineTo(px(b),py(b)); }
+    function pl(pts, closed){ var n = pts.length, prev = tc(pts[closed ? n-1 : 0]); for (var i = closed ? 0 : 1; i < n; i++){ var cur = tc(pts[i]); segc(prev,cur); prev = cur; } }
+    function polyPath(pts){ var c = [], out = [], i, n = pts.length; for (i = 0; i < n; i++) c.push(tc(pts[i]));
+      for (i = 0; i < n; i++){ var a = c[i], b = c[(i+1)%n]; if (a[2] >= N){ out.push(a); if (b[2] < N) out.push(cl(b,a)); } else if (b[2] >= N) out.push(cl(a,b)); }
+      if (out.length < 3) return false; ctx.beginPath(); ctx.moveTo(px(out[0]),py(out[0])); for (i = 1; i < out.length; i++) ctx.lineTo(px(out[i]),py(out[i])); ctx.closePath(); return true; }
+    function clamp(v,a,b){ return v < a ? a : v > b ? b : v; }
+    function sm(a,b,v){ v = clamp((v-a)/(b-a),0,1); return v*v*(3-2*v); }
+    function fade(z){ return clamp(1.3 - z/24, 0.22, 1); }
+    function lerp3(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, a[2]+(b[2]-a[2])*t]; }
+
+    function circ(x,y,z,r,n){ var o = []; for (var i = 0; i < n; i++){ var a = i/n*6.2832; o.push([x+Math.cos(a)*r, y+Math.sin(a)*r, z]); } return o; }
+    function circX(x,y,z,r,n){ var o = []; for (var i = 0; i < n; i++){ var a = i/n*6.2832; o.push([x, y+Math.cos(a)*r, z+Math.sin(a)*r]); } return o; }
+    function box(x0,x1,y0,y1,z0,z1){ return [ {c:1,p:[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0]]}, {c:1,p:[[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]]},
+      {p:[[x0,y0,z0],[x0,y0,z1]]}, {p:[[x1,y0,z0],[x1,y0,z1]]}, {p:[[x1,y1,z0],[x1,y1,z1]]}, {p:[[x0,y1,z0],[x0,y1,z1]]} ]; }
+    function barrel(x0,x1,y,z,r0,r1,mid){ var o = [{c:1,p:circX(x0,y,z,r0,28)},{c:1,p:circX(x1,y,z,r1,28)}]; if (mid) o.push({c:1,p:circX((x0+x1)/2,y,z,(r0+r1)/2,28)});
+      for (var i = 0; i < 4; i++){ var a = i/4*6.2832+.785; o.push({p:[[x0,y+Math.cos(a)*r0,z+Math.sin(a)*r0],[x1,y+Math.cos(a)*r1,z+Math.sin(a)*r1]]}); } return o; }
+    var G = -3.6, SX = 16.5, SY = 0.35, SH = 2.9, SW = 5.15, LENS = [9.72,-0.1,0];
+    var CAMERA = [].concat(
+      box(-0.9,0.9,-0.7,0.7,-0.45,0.45), barrel(-0.9,-1.9,0,0,.38,.42,true),
+      [{c:1,p:[[-1.9,-.42,-.5],[-1.9,.42,-.5],[-1.9,.42,.5],[-1.9,-.42,.5]]},{c:1,p:[[-2.45,-.6,-.75],[-2.45,.6,-.75],[-2.45,.6,.75],[-2.45,-.6,.75]]},
+       {p:[[-1.9,-.42,-.5],[-2.45,-.6,-.75]]},{p:[[-1.9,.42,-.5],[-2.45,.6,-.75]]},{p:[[-1.9,.42,.5],[-2.45,.6,.75]]},{p:[[-1.9,-.42,.5],[-2.45,-.6,.75]]}],
+      [{c:1,p:circ(-.55,1.25,.22,.55,30)},{c:1,p:circ(-.55,1.25,-.22,.55,30)},{c:1,p:circ(.55,1.25,.22,.55,30)},{c:1,p:circ(.55,1.25,-.22,.55,30)},
+       {p:[[-.55,1.8,.22],[.55,1.8,.22]]},{p:[[-.55,1.8,-.22],[.55,1.8,-.22]]},{p:[[-.55,1.8,.22],[-.55,1.8,-.22]]},{p:[[.55,1.8,.22],[.55,1.8,-.22]]},
+       {p:[[-1.1,1.25,.22],[-1.1,1.25,-.22]]},{p:[[1.1,1.25,.22],[1.1,1.25,-.22]]}],
+      box(.1,1.45,.2,.46,.45,.72), [{c:1,p:circX(1.62,.33,.585,.2,18)},{p:[[1.45,.2,.45],[1.62,.13,.585]]},{p:[[1.45,.46,.72],[1.62,.53,.585]]}],
+      box(-.5,.5,-.86,-.7,-.35,.35), [{p:[[0,-.86,0],[-1.5,G,1.0]]},{p:[[0,-.86,0],[1.5,G,1.0]]},{p:[[0,-.86,0],[0,G,-1.6]]}]
+    );
+    CAMERA.forEach(function(o){ o.p = o.p.map(function(q){ return [-q[0], q[1], q[2]]; }); });   // the lens points toward the projector and screen
+    var PROJECTOR = [].concat(
+      box(7.1,8.9,-0.9,0.5,-0.95,-0.25), box(8.47,8.9,-.5,.3,-.25,.25), barrel(8.9,LENS[0],-0.1,0,.3,.34,true),
+      box(7.15,7.95,.5,.98,-.9,-.3),
+      [{p:[[8.55,.5,-.25],[8.3,2.2,-.25],[8.3,2.2,0]]},{p:[[7.4,.5,-.25],[6.6,1.2,-.25],[6.6,1.2,0]]}],
+      box(6.6,9.4,-1.05,-.9,-1.2,.5), [{p:[[6.7,-1.05,-1.1],[6.7,G,-1.1]]},{p:[[9.3,-1.05,-1.1],[9.3,G,-1.1]]},{p:[[6.7,-1.05,.4],[6.7,G,.4]]},{p:[[9.3,-1.05,.4],[9.3,G,.4]]}]
+    );
+    var STAND = [{p:[[-7,2.6,-.2],[-7,2.6,-.5],[-7,G,-.5]]},{p:[[-7.9,G,-.5],[-6.1,G,-.5]]},{p:[[-7,G,-1.2],[-7,G,.2]]}];
+    var GRID = []; (function(){ var z, x; for (z = -4; z <= 4; z += 2) GRID.push({p:[[-13,G,z],[21,G,z]]}); for (x = -12; x <= 20; x += 2) GRID.push({p:[[x,G,-4],[x,G,4]]}); })();
+    function strokeSet(set, alpha, col, lw){ ctx.beginPath(); for (var i = 0; i < set.length; i++) pl(set[i].p, set[i].c); ctx.globalAlpha = alpha; ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke(); }
+
+    var RT = (function(){ var o = [circ(0,0,0,1,44), circ(0,0,0,.2,14)], i; for (i = 0; i < 5; i++){ var a = i/5*6.2832; o.push(circ(Math.cos(a)*.57, Math.sin(a)*.57, 0, .2, 14)); } return o; })();
+    function reel(x, y, R, rot, filmR, hi){
+      var c = Math.cos(rot), s = Math.sin(rot), zc = tc([x,y,0])[2], a = fade(zc), i, j, k;
+      if (filmR > .26*R + .02 && polyPath(circ(x,y,0,filmR,36))){ ctx.globalAlpha = .2*a; ctx.fillStyle = PAL.g1; ctx.fill(); ctx.globalAlpha = .55*a; ctx.strokeStyle = PAL.g1; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); pl(circ(x,y,0,filmR*.82,30),1); pl(circ(x,y,0,filmR*.64,26),1); ctx.globalAlpha = .22*a; ctx.stroke(); }
+      ctx.beginPath();
+      for (k = -1; k <= 1; k += 2) for (i = 0; i < RT.length; i++){ var t = RT[i], pts = []; for (j = 0; j < t.length; j++) pts.push([x + (t[j][0]*c - t[j][1]*s)*R, y + (t[j][0]*s + t[j][1]*c)*R, k*.2]); pl(pts,1); }
+      for (i = 0; i < 6; i++){ var an = rot + i/6*6.2832; segc(tc([x+Math.cos(an)*R, y+Math.sin(an)*R, -.2]), tc([x+Math.cos(an)*R, y+Math.sin(an)*R, .2])); }
+      ctx.globalAlpha = (hi ? .9 : .7)*a; ctx.strokeStyle = FG; ctx.lineWidth = 1.1; ctx.stroke();
     }
-    function draw(p){
-      var cr = cv.getBoundingClientRect(), fr = reelFrame.getBoundingClientRect();
-      var e = smooth(0, 1, p), f = smooth(0.08, 0.8, p);
-      var s0 = Math.min(cr.width, cr.height) * 0.24, sxF = (fr.width / 2) / INNER, syF = (fr.height / 2) / INNER;
-      // Scale grows exponentially, like a dolly, so the push feels constant instead of rushing at the end.
-      var sx = s0 * Math.pow(sxF / s0, e), sy = s0 * Math.pow(syF / s0, e);
-      var cx = cr.left + cr.width / 2 + (fr.left + fr.width / 2 - cr.left - cr.width / 2) * e;
-      var cy = cr.top + cr.height / 2 + (fr.top + fr.height / 2 - cr.top - cr.height / 2) * e;
-      var t = heroCube.phase, keep = 1 - f;
-      var A = (f > 0 ? wrapQ(t*0.32) : t*0.32) * keep, B = (f > 0 ? wrapQ(t*0.21) : t*0.21) * keep, C = (f > 0 ? wrapQ(t*0.13 + heroCube.px*0.6) : t*0.13 + heroCube.px*0.6) * keep, D = heroCube.py * 0.5 * keep;
-      var ca = Math.cos(A), sa = Math.sin(A), cb = Math.cos(B), sb = Math.sin(B), cc = Math.cos(C), sc = Math.sin(C), cp = Math.cos(D), sp = Math.sin(D), P = [];
-      for (var i = 0; i < 16; i++){
-        var x = V[i][0], y = V[i][1], z = V[i][2], w = V[i][3];
-        var x1 = x*ca - w*sa, w1 = x*sa + w*ca, y1 = y*cb - z*sb, z1 = y*sb + z*cb;
-        var x2 = x1*cc - z1*sc, z2 = x1*sc + z1*cc, y2 = y1*cp - z2*sp, z3 = y1*sp + z2*cp;
-        var k4 = 2.6 / (3.4 - w1), k3 = 3.2 / (4.2 - z3*k4*0.35);
-        P.push([cx + x2*k4*k3*sx, cy + y2*k4*k3*sy, w1, V[i][3] < 0 && V[i][2] > 0]);
+
+    // The film's path: control points in the XY plane, smoothed, then resampled every DS.
+    var CP = [[-6.79,1.42],[-6.23,1.68],[-5.3,2.4],[-4.3,2.95],[-3.2,3.05],[-2.0,2.6],[-1.05,2.05],[-.35,1.6],[-.15,1.25],[-.41,.87],[-.62,.35],[-.55,-.3],[-.1,-.55],[.5,-.45],[.72,0],[.52,.62],[.17,1.11],[.24,1.51],[.62,1.64],
+      [1.8,1.75],[3.2,2.4],[4.6,3.15],[6.0,3.45],[7.3,3.2],[8.19,2.81],[8.84,2.51],[8.77,1.8],[8.52,1.3],[8.42,.9],[8.42,.45],[8.42,-.1],[8.42,-.55],[8.2,-.8],[7.8,-.72],[7.5,-.2],[7.14,.89],[7.07,1.6],[6.39,1.78],[5.98,1.2],[6.39,.62]];
+    var DS = 0.06, HW = 0.17, S = [], CL = [];
+    (function(){ var fineP = [], lens = [0], i, j, n = CP.length, SUB = 14;
+      for (i = 0; i < n-1; i++){ var p0 = CP[Math.max(0,i-1)], p1 = CP[i], p2 = CP[i+1], p3 = CP[Math.min(n-1,i+2)];
+        for (j = 0; j < SUB; j++){ var t = j/SUB, t2 = t*t, t3 = t2*t;
+          fineP.push([.5*(2*p1[0] + (-p0[0]+p2[0])*t + (2*p0[0]-5*p1[0]+4*p2[0]-p3[0])*t2 + (-p0[0]+3*p1[0]-3*p2[0]+p3[0])*t3),
+                      .5*(2*p1[1] + (-p0[1]+p2[1])*t + (2*p0[1]-5*p1[1]+4*p2[1]-p3[1])*t2 + (-p0[1]+3*p1[1]-3*p2[1]+p3[1])*t3)]); } }
+      fineP.push(CP[n-1]);
+      for (i = 1; i < fineP.length; i++) lens.push(lens[i-1] + Math.hypot(fineP[i][0]-fineP[i-1][0], fineP[i][1]-fineP[i-1][1]));
+      for (i = 0; i < n; i++) CL.push(lens[Math.min(i*SUB, lens.length-1)]);
+      var total = lens[lens.length-1], k = 0;
+      for (var d = 0; d <= total; d += DS){ while (k < lens.length-2 && lens[k+1] < d) k++; var u = (d-lens[k])/((lens[k+1]-lens[k]) || 1); S.push([fineP[k][0]+(fineP[k+1][0]-fineP[k][0])*u, fineP[k][1]+(fineP[k+1][1]-fineP[k][1])*u]); }
+    })();
+    var TOTAL = (S.length-1)*DS;
+    var HK = [[0,0.9],[.05,0.9],[.24,CL[7]],[.42,CL[18]],[.58,CL[24]],[.74,TOTAL]];
+    function headAt(p){ for (var i = 1; i < HK.length; i++) if (p <= HK[i][0]){ var t = (p-HK[i-1][0])/((HK[i][0]-HK[i-1][0]) || 1); return HK[i-1][1] + (HK[i][1]-HK[i-1][1])*t; } return TOTAL; }
+
+    var SA = [], SB = [];
+    function strip(head, run){
+      var n = Math.min(S.length-1, Math.floor(head/DS)), i, off = Math.floor(run/DS), CHK = 16;
+      for (i = 0; i <= n; i++){ SA[i] = tc([S[i][0],S[i][1],HW]); SB[i] = tc([S[i][0],S[i][1],-HW]); }
+      for (var i0 = 0; i0 < n; i0 += CHK){ var i1 = Math.min(n, i0+CHK), ok = true, zs = 0;
+        for (i = i0; i <= i1; i++){ if (SA[i][2] < N || SB[i][2] < N){ ok = false; break; } zs += SA[i][2]; }
+        if (!ok) continue; var a = fade(zs/(i1-i0+1));
+        ctx.beginPath(); ctx.moveTo(px(SA[i0]),py(SA[i0])); for (i = i0+1; i <= i1; i++) ctx.lineTo(px(SA[i]),py(SA[i])); for (i = i1; i >= i0; i--) ctx.lineTo(px(SB[i]),py(SB[i])); ctx.closePath();
+        ctx.globalAlpha = .17*a; ctx.fillStyle = PAL.g1; ctx.fill();
+        ctx.beginPath(); ctx.moveTo(px(SA[i0]),py(SA[i0])); for (i = i0+1; i <= i1; i++) ctx.lineTo(px(SA[i]),py(SA[i])); ctx.moveTo(px(SB[i0]),py(SB[i0])); for (i = i0+1; i <= i1; i++) ctx.lineTo(px(SB[i]),py(SB[i]));
+        ctx.globalAlpha = .85*a; ctx.strokeStyle = PAL.g1; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.beginPath();
+        for (i = i0; i < i1; i++){ var m = ((i - n + off) % 8 + 8) % 8, A = SA[i], B = SB[i], A2 = SA[i+1], B2 = SB[i+1];
+          if (m % 2 === 0){ ctx.moveTo(px(A)+(px(B)-px(A))*.13, py(A)+(py(B)-py(A))*.13); ctx.lineTo(px(A2)+(px(B2)-px(A2))*.13, py(A2)+(py(B2)-py(A2))*.13);
+                            ctx.moveTo(px(A)+(px(B)-px(A))*.87, py(A)+(py(B)-py(A))*.87); ctx.lineTo(px(A2)+(px(B2)-px(A2))*.87, py(A2)+(py(B2)-py(A2))*.87); }
+          if (m === 0){ ctx.moveTo(px(A)+(px(B)-px(A))*.24, py(A)+(py(B)-py(A))*.24); ctx.lineTo(px(A)+(px(B)-px(A))*.76, py(A)+(py(B)-py(A))*.76); } }
+        ctx.globalAlpha = .6*a; ctx.lineWidth = 1; ctx.stroke();
       }
-      ctx.clearRect(0,0,W,H);
-      var out = smooth(0.9, 1.06, p), light = heroCube.light;
-      // As the camera passes through, the outer cube thins out and the inner front face takes the light.
-      ctx.lineWidth = 1.1 + 0.9 * e; ctx.strokeStyle = col("--g1");
-      for (var j = 0; j < E.length; j++){
-        var u = P[E[j][0]], v = P[E[j][1]], front = u[3] && v[3];
-        var al = (0.28 + 0.42 * ((u[2] + v[2]) / 2 + 1) / 2) * light;
-        al *= front ? 1 : 1 - 0.55 * e;
-        ctx.globalAlpha = Math.max(0, Math.min(1, al) * (1 - out));
-        ctx.beginPath(); ctx.moveTo(u[0],u[1]); ctx.lineTo(v[0],v[1]); ctx.stroke();
-      }
-      ctx.fillStyle = col("--signal");
-      for (var m = 0; m < 16; m++){ ctx.globalAlpha = Math.max(0, Math.min(1, (0.55 + 0.45 * (P[m][2] + 1) / 2) * light) * (1 - out) * (1 - 0.6 * e)); ctx.beginPath(); ctx.arc(P[m][0], P[m][1], (2.2 + P[m][2]) * (1 + e), 0, Math.PI*2); ctx.fill(); }
-      // A projector-warm glow fills the inner face just before the frame appears in it.
-      var glow = smooth(0.6, 0.92, p) * (1 - out);
-      if (glow > 0.01){
-        // The inner front face is the vertices with z = +1 and w = -1: indices 4, 5, 7, 6 (bit 2 set, bit 3 clear).
-        var q = [P[4], P[5], P[7], P[6]];
-        var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(fr.width, fr.height) * 0.7);
-        g.addColorStop(0, col("--g1")); g.addColorStop(1, "transparent");
-        ctx.globalAlpha = 0.22 * glow; ctx.fillStyle = g;
-        ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); for (var n = 1; n < 4; n++) ctx.lineTo(q[n][0], q[n][1]); ctx.closePath(); ctx.fill();
-      }
+      if (head < TOTAL - .05 && SA[n][2] > N){ var hx = (px(SA[n])+px(SB[n]))/2, hy = (py(SA[n])+py(SB[n]))/2, r = clamp(F/SA[n][2]*.5, 8, 90), g = ctx.createRadialGradient(hx,hy,0,hx,hy,r), b = beamRgb();
+        g.addColorStop(0,"rgba("+b+",.55)"); g.addColorStop(1,"rgba("+b+",0)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx,hy,r,0,6.2832); ctx.fill(); }
+    }
+
+    var MOTES = []; (function(){ for (var i = 0; i < 70; i++) MOTES.push([Math.random(), Math.random()*2-1, Math.random()*2-1, Math.random()*6.28, .3+Math.random()*.7]); })();
+    function corners(){ var h = SH/2, w = SW/2; return [[SX,SY+h,-w],[SX,SY+h,w],[SX,SY-h,w],[SX,SY-h,-w]]; }
+    function beam(on, now){
+      var c = corners(), i, fl = .86 + .14*Math.sin(now*.031)*Math.sin(now*.0127 + 1.3), b = beamRgb();
+      ctx.globalCompositeOperation = PAL.light ? "source-over" : "lighter";
+      for (i = 0; i < 4; i++) if (polyPath([LENS, c[i], c[(i+1)%4]])){ ctx.globalAlpha = 1; ctx.fillStyle = "rgba("+b+","+(.055*on*fl).toFixed(3)+")"; ctx.fill(); }
+      ctx.beginPath(); for (i = 0; i < 4; i++) segc(tc(LENS), tc(c[i])); ctx.globalAlpha = .16*on; ctx.strokeStyle = "rgb("+b+")"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "rgb("+b+")";
+      for (i = 0; i < MOTES.length; i++){ var m = MOTES[i], t = (m[0] + now*.000012*m[4]) % 1, u = .08 + t*.9, wob = Math.sin(now*.0006*m[4] + m[3])*.08,
+          P = tc([LENS[0] + (SX-LENS[0])*u, LENS[1] + (SY-LENS[1])*u + (m[1]+wob)*SH*.5*u, (m[2]+wob)*SW*.5*u]);
+        if (P[2] < N*2) continue; ctx.globalAlpha = clamp(.5*on*m[4]*fade(P[2]),0,1); var r = clamp(F/P[2]*.012, .6, 3); ctx.fillRect(px(P)-r/2, py(P)-r/2, r, r); }
+      var Lc = tc(LENS); if (Lc[2] > N){ var lx = px(Lc), ly = py(Lc), lr = clamp(F/Lc[2]*.55, 6, 260), g = ctx.createRadialGradient(lx,ly,0,lx,ly,lr);
+        g.addColorStop(0,"rgba("+b+","+(.8*on*fl).toFixed(3)+")"); g.addColorStop(1,"rgba("+b+",0)"); ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(lx,ly,lr,0,6.2832); ctx.fill(); }
+      ctx.globalCompositeOperation = "source-over";
+      if (polyPath(c)){ ctx.globalAlpha = .1*on; ctx.fillStyle = "rgb("+b+")"; ctx.fill(); }
+    }
+    function screenFrame(a){ var c = corners(), w = SW/2*.86, h = SH/2;
+      ctx.beginPath(); pl(c,1); segc(tc([SX,SY-h,-w]), tc([SX,G,-w])); segc(tc([SX,SY-h,w]), tc([SX,G,w])); ctx.globalAlpha = .5*a; ctx.strokeStyle = FG; ctx.lineWidth = 1.1; ctx.stroke(); }
+
+    // The title card rides on the screen: a homography from its own box to the four projected corners.
+    function placeCard(on, p){
+      // Hidden by opacity, not visibility, so the name and links stay readable and focusable for assistive tech.
+      neg.style.pointerEvents = p > .97 ? "auto" : "none";
+      if (on < .01){ neg.style.opacity = "0"; return; }
+      var c = corners(), q = [], i; for (i = 0; i < 4; i++){ var t = tc(c[i]); if (t[2] < .3){ neg.style.opacity = "0"; return; } q.push([px(t),py(t)]); }
+      neg.style.opacity = on.toFixed(3);
+      if (p > .997){ neg.style.transform = "translate(" + Math.round(cx - cw/2) + "px," + Math.round(cy - ch/2) + "px)"; return; }
+      var x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1], x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1],
+          dx1 = x1-x2, dx2 = x3-x2, sx = x0-x1+x2-x3, dy1 = y1-y2, dy2 = y3-y2, sy = y0-y1+y2-y3, den = dx1*dy2 - dx2*dy1;
+      if (Math.abs(den) < 1e-6){ neg.style.opacity = "0"; return; }
+      var g = (sx*dy2 - dx2*sy)/den, h = (dx1*sy - sx*dy1)/den, a = x1-x0+g*x1, b = x3-x0+h*x3, d = y1-y0+g*y1, e = y3-y0+h*y3;
+      neg.style.transform = "matrix3d(" + [a/cw, d/cw, 0, g/cw, b/ch, e/ch, 0, h/ch, 0, 0, 1, 0, x0, y0, 0, 1].map(function(v){ return +v.toFixed(7); }).join(",") + ")";
+    }
+
+    var KEYS;
+    function buildKeys(){ var dist = SH*F/ch; KEYS = [
+      [0,   [-8.6,3.6,6.2],  [-6.6,2.3,0]],
+      [.24, [-4.6,3.2,7.5],  [-2.6,1.9,0]],
+      [.42, [3.0,1.5,7.2],   [.3,.45,0]],
+      [.58, [4.2,3.4,8.6],   [4.8,2.2,0]],
+      [.74, [10.9,1.9,7.8],  [8.9,.9,0]],
+      [.86, [5.4,2.7,2.8],   [SX,SY,0]],
+      [1,   [SX-dist,SY,0],  [SX,SY,0]] ]; }
+    function camAt(p){ for (var i = 1; i < KEYS.length; i++) if (p <= KEYS[i][0]){ var a = KEYS[i-1], b = KEYS[i], t = (p-a[0])/(b[0]-a[0]); t = t*t*(3-2*t); look(lerp3(a[1],b[1],t), lerp3(a[2],b[2],t)); return; }
+      var k = KEYS[KEYS.length-1]; look(k[1],k[2]); }
+
+    var CAPR = [[-1,.2],[.25,.47],[.52,.8],[.84,.955]];
+    function caption(p){ for (var i = 0; i < caps.length && i < CAPR.length; i++){ var c = CAPR[i], o = (p >= c[0]-.03 && p <= c[1]+.03 ? Math.min(sm(c[0]-.03,c[0]+.015,p), 1-sm(c[1]-.015,c[1]+.03,p)) : 0).toFixed(2); if (o !== capO[i]){ capO[i] = o; caps[i].style.opacity = o; caps[i].style.visibility = o === "0.00" ? "hidden" : "visible"; } } }
+
+    var dirty = true, lastP = -1, runT = 0, lastNow = 0, playing = false, playRaf = 0, lastFr = -1, lastEnd = null, capO = [];
+    function progress(){ return reduce ? 1 : clamp((window.scrollY - top0)/span, 0, 1); }
+    function endY(){ return top0 + span; }
+    function draw(now){
+      requestAnimationFrame(draw);
+      if (window.scrollY > endY() + H && !dirty) return;
+      var p = progress(), on = sm(.66,.77,p), live = on > .01 && !reduce && window.scrollY < endY() + H*.9 && !document.hidden;
+      var dt = Math.min(64, now - lastNow); lastNow = now; if (live) runT += dt*.0016;
+      if (!dirty && p === lastP && !live) return;
+      if (!dirty && !due(now, gate)) return;
+      dirty = false; lastP = p;
+      var head = headAt(p), run = head + Math.max(0,p-.74)*14 + runT, hf = head/TOTAL;
+      camAt(p);
+      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H); ctx.lineJoin = "round"; ctx.lineCap = "round";
+      strokeSet(GRID, .07, FG, 1);
+      strokeSet(STAND, .45*fade(tc([-7,0,0])[2]), FG, 1.1);
+      strokeSet(CAMERA, .78*fade(tc([0,0,0])[2]), FG, 1.15);
+      strokeSet(PROJECTOR, .78*fade(tc([8,0,0])[2]), FG, 1.15);
+      screenFrame(fade(tc([SX,SY,0])[2]));
+      if (on > .01) beam(on, now);
+      reel(-7, 2.6, 1.7, -run/1.3, 1.5 - .35*hf, p < .2);
+      reel(8.3, 2.2, .9, head > CL[24] ? -(run-CL[24])/.62 : 0, head > CL[24] ? .62 : 0);
+      reel(6.6, 1.2, .9, head > CL[35] ? (run-CL[35])/.7 : 0, head > CL[35] ? .62 + .26*sm(.74,1,p) : 0);
+      strip(head, run);
       ctx.globalAlpha = 1;
+      placeCard(on, p); caption(p);
+      // Write to the page only when a value changes: a text write every frame forces a layout every frame.
+      if (ft){ var fr = Math.round(run/.48); if (fr !== lastFr){ lastFr = fr; var s = String(Math.floor(fr/16)); while (s.length < 4) s = "0" + s; ft.firstChild.nodeValue = s + "+" + (fr%16 < 10 ? "0" : "") + fr%16; } }
+      var atEnd = p > .985; if (atEnd !== lastEnd){ lastEnd = atEnd; if (playB && !playing) playB.textContent = atEnd ? "Replay" : "Play"; if (skipB) skipB.hidden = atEnd; }
     }
-    function update(){
-      var p = window.scrollY / yEnd;
-      var active = p > 0.002 && p < 1.08;
-      // Before and after the flight the in-page canvases take over, so the hand-off is seamless both ways.
-      cv.style.opacity = p > 0.002 ? "0" : ""; heroCube.mute = p > 0.002;
-      if (beamEl) beamEl.style.opacity = String(Math.max(0, 1 - p * 1.6));
-      if (glowEl) glowEl.style.opacity = String(1 - smooth(0, 0.6, p));
-      if (heroWrap){ var hw = smooth(0, 0.55, p); heroWrap.style.opacity = String(1 - hw); heroWrap.style.transform = hw > 0 ? "translateY(" + (-hw * 40).toFixed(1) + "px) scale(" + (1 - hw * 0.04).toFixed(3) + ")" : ""; }
-      reelFrame.style.opacity = String(smooth(0.84, 1, p));
-      wc.style.opacity = active ? "1" : "0"; wc.style.visibility = active ? "visible" : "hidden";
-      if (active) draw(Math.min(p, 1.08));
-      return active;
+    function size(){
+      var w = stage.clientWidth, h = stage.clientHeight; top0 = track.offsetTop; span = Math.max(1, track.offsetHeight - h);
+      if (w === W && h === H){ dirty = true; return; }
+      W = w; H = h; dpr = Math.min(fine ? 2 : 1.5, window.devicePixelRatio || 1);
+      cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); cx = W/2; cy = H/2 + 18; F = Math.min(H*1.1, W*1.5);
+      var narrow = W < 700; cw = Math.min(W-32, 1040);
+      if (narrow) ch = Math.min(H*.7, cw*1.5); else { ch = Math.min(cw*9/16, H*.7); cw = ch*16/9; }
+      cw = Math.round(cw); ch = Math.round(ch); neg.style.left = "0"; neg.style.top = "0"; neg.style.width = cw + "px"; neg.style.height = ch + "px"; neg.style.aspectRatio = "auto"; SW = SH*cw/ch;
+      buildKeys(); dirty = true;
     }
-    function loop(now){
-      var dt = Math.min(0.05, (now - last) / 1000); last = now;
-      // Once the hero canvas is off screen its own loop pauses; keep the spin going here.
-      if (!heroCube.running){ heroCube.boost *= 0.92; heroCube.phase += dt * (1 + heroCube.boost); }
-      on = update();
-      if (on) requestAnimationFrame(loop);
+    function jump(y){ try { window.scrollTo({ top:y, behavior:"instant" }); } catch (e){ window.scrollTo(0, y); } }
+    function stop(){ if (!playing) return; playing = false; cancelAnimationFrame(playRaf); lastEnd = null; dirty = true; }
+    function play(){
+      if (playing){ stop(); return; }
+      var from = progress(); if (from > .985) from = 0;
+      var t0 = performance.now(), dur = 22000*(1-from); playing = true; playB.textContent = "Pause";
+      (function step(now){ if (!playing) return; var t = clamp((now-t0)/dur,0,1); jump(top0 + (from + (1-from)*t)*span); if (t < 1) playRaf = requestAnimationFrame(step); else stop(); })(t0);
     }
-    function kick(){ if (on) return; if (update()){ on = true; last = performance.now(); requestAnimationFrame(loop); } }
-    size(); update();
-    window.addEventListener("scroll", kick, {passive:true});
-    window.addEventListener("resize", function(){ size(); update(); kick(); });
-    window.addEventListener("load", function(){ size(); update(); });
+    if (playB) playB.addEventListener("click", play);
+    if (skipB) skipB.addEventListener("click", function(){ stop(); jump(endY()); });
+    ["wheel","touchstart","keydown"].forEach(function(ev){ window.addEventListener(ev, function(e){ if (ev === "keydown" && (e.target === playB || e.key === "Tab")) return; stop(); }, { passive:true }); });
+    if (printB) printB.addEventListener("click", function(){ var on = neg.classList.toggle("pos"); printB.setAttribute("aria-pressed", on ? "true" : "false"); printB.textContent = on ? "Back to negative" : "Print it"; });
+    neg.addEventListener("focusin", function(){ if (!reduce && progress() < .97){ stop(); jump(endY()); } });
+    window.addEventListener("resize", size);
+    window.addEventListener("load", size);
+    window.addEventListener("scroll", function(){ dirty = true; }, { passive:true });
+    if (window.MutationObserver) new MutationObserver(readFg).observe(docEl, { attributes:true, attributeFilter:["data-theme"] });
+    readFg(); size(); requestAnimationFrame(draw);
   })();
 
-  // ---------- Projector beam: a cone of light from off-screen that lands on the cube, with drifting dust and flicker ----------
-  (function(){
-    var bc = document.getElementById("beam"), cube = document.getElementById("tesseract"), hero = document.querySelector(".hero");
-    if (!bc || !bc.getContext || !cube || !hero) return;
-    var ctx = bc.getContext("2d"), dpr = 1, W = 0, H = 0, motes = [], running = true, t0 = performance.now(), last = t0, flick = 1, dip = 0, gate = { slot:-1 };
-    var cache = document.createElement("canvas"), cacheKey = "";
-    function rgb(hex){ var h = (hex || "#f2a93b").replace("#",""); if (h.length === 3) h = h.replace(/./g, "$&$&"); var n = parseInt(h, 16); return [(n>>16)&255, (n>>8)&255, n&255]; }
-    function size(){
-      var r = hero.getBoundingClientRect(); W = r.width; H = r.height; cacheKey = "";
-      var n = Math.round(Math.max(28, Math.min(90, W*H/14000))); motes = [];
-      for (var i = 0; i < n; i++) motes.push({ u: Math.random()*1.25, v: Math.random()*2-1, s: 0.25 + Math.random()*0.6, r: 0.5 + Math.random()*1.4, ph: Math.random()*6.28 });
-    }
-    function frame(now){
-      // The light is soft: it is drawn at plain resolution, on alternate frames on a phone, and not at all once it has faded out.
-      if (!reduce && (!due(now, gate) || parseFloat(bc.style.opacity) < 0.02)){ if (running) requestAnimationFrame(frame); return; }
-      var dt = Math.min(0.05, (now - last) / 1000), t = (now - t0) / 1000; last = now;
-      var light = PAL.light;
-      // flicker: a slow breathing, a faster shutter shimmer, and an occasional dip like a splice passing the gate
-      if (!reduce){ if (dip > 0) dip -= dt * 6; else if (Math.random() < 0.006) dip = 1;
-        flick = 0.9 + 0.05*Math.sin(t*6.1) + 0.03*Math.sin(t*23.7 + 1.3) + 0.02*Math.random() - 0.14*Math.max(0, dip); }
-      if (heroCube) heroCube.light = 0.78 + 0.32 * flick;
-      var hr = hero.getBoundingClientRect(), cr = cube.getBoundingClientRect();
-      var tx = cr.left - hr.left + cr.width/2, ty = cr.top - hr.top + cr.height/2;
-      var sx = Math.min(W + 60, tx + W*0.42), sy = -H*0.12;
-      var dx = tx - sx, dy = ty - sy, L = Math.hypot(dx, dy) || 1, ux = dx/L, uy = dy/L, nx = -uy, ny = ux;
-      var half = cr.width * 0.42, ap = 6, far = 1.3;
-      function at(u, v){ var w = ap + (half - ap) * u; return [sx + ux*L*u + nx*w*v, sy + uy*L*u + ny*w*v]; }
-      var c = rgb(PAL.g1), base = light ? 0.10 : 0.2;
-      // The blurred cone is expensive, so it is rendered once into a cached layer and only redrawn when the cube moves.
-      var key = [Math.round(W), Math.round(H), Math.round(tx), Math.round(ty), Math.round(half), light, c.join()].join("|");
-      if (key !== cacheKey){
-        cacheKey = key;
-        // Fit the canvas to the light: the cone, its blur and the pool on the cube.
-        var q = [at(0,-1.35), at(0,1.35), at(far,1.35), at(far,-1.35)], hp = half * 1.2, pad = 70;
-        var bx = Math.max(0, Math.floor(Math.min(q[0][0], q[1][0], q[2][0], q[3][0], tx - hp) - pad)), by = Math.max(0, Math.floor(Math.min(q[0][1], q[1][1], q[2][1], q[3][1], ty - hp) - pad));
-        var bw = Math.max(1, Math.min(Math.ceil(W), Math.ceil(Math.max(q[0][0], q[1][0], q[2][0], q[3][0], tx + hp) + pad)) - bx), bh = Math.max(1, Math.min(Math.ceil(H), Math.ceil(Math.max(q[0][1], q[1][1], q[2][1], q[3][1], ty + hp) + pad)) - by);
-        bc.style.cssText = "left:" + bx + "px;top:" + by + "px;right:auto;bottom:auto;width:" + bw + "px;height:" + bh + "px" + (bc.style.opacity ? ";opacity:" + bc.style.opacity : "");
-        bc.width = cache.width = Math.round(bw * dpr); bc.height = cache.height = Math.round(bh * dpr);
-        ctx.setTransform(dpr,0,0,dpr,-bx*dpr,-by*dpr);
-        var cc = cache.getContext("2d"); cc.setTransform(dpr,0,0,dpr,-bx*dpr,-by*dpr); cc.clearRect(0,0,W,H);
-        [[1.35, 26, 0.55],[1.0, 8, 1]].forEach(function(layer){
-          var a = at(0, -layer[0]), b = at(0, layer[0]), e1 = at(far, layer[0]), e2 = at(far, -layer[0]);
-          var g = cc.createLinearGradient(sx, sy, sx + ux*L*far, sy + uy*L*far), k = base * layer[2];
-          g.addColorStop(0, "rgba("+c+","+(k*1.2).toFixed(3)+")"); g.addColorStop(0.55, "rgba("+c+","+(k*0.55).toFixed(3)+")"); g.addColorStop(0.8, "rgba("+c+","+(k*0.35).toFixed(3)+")"); g.addColorStop(1, "rgba("+c+",0)");
-          cc.filter = "blur(" + layer[1] + "px)"; cc.fillStyle = g;
-          cc.beginPath(); cc.moveTo(a[0], a[1]); cc.lineTo(b[0], b[1]); cc.lineTo(e1[0], e1[1]); cc.lineTo(e2[0], e2[1]); cc.closePath(); cc.fill();
-        });
-        cc.filter = "none";
-      }
-      ctx.clearRect(0,0,W,H);
-      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
-      ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.globalAlpha = Math.min(1, flick); ctx.drawImage(cache, 0, 0); ctx.restore();
-      var hs = ctx.createRadialGradient(tx, ty, 0, tx, ty, half * 1.2);
-      hs.addColorStop(0, "rgba("+c+","+((light ? 0.08 : 0.16) * flick).toFixed(3)+")"); hs.addColorStop(1, "rgba("+c+",0)");
-      ctx.fillStyle = hs; ctx.beginPath(); ctx.arc(tx, ty, half * 1.2, 0, Math.PI*2); ctx.fill();
-      // dust drifting through the light
-      ctx.fillStyle = light ? "rgba(90,60,20,1)" : "rgba(255,240,215,1)";
-      for (var i = 0; i < motes.length; i++){
-        var m = motes[i];
-        if (!reduce){ m.u += m.s * dt * 0.05; m.v += Math.sin(t*0.7 + m.ph) * dt * 0.05; if (m.u > far){ m.u = 0.05; m.v = Math.random()*2-1; } if (m.v > 1) m.v = -1; if (m.v < -1) m.v = 1; }
-        var pt = at(m.u, m.v), edge = 1 - Math.abs(m.v), fade = Math.min(1, m.u * 4) * (1 - m.u / far);
-        ctx.globalAlpha = Math.max(0, (light ? 0.25 : 0.55) * edge * fade * (0.6 + 0.4*Math.sin(t*2 + m.ph)) * flick);
-        ctx.beginPath(); ctx.arc(pt[0], pt[1], m.r, 0, Math.PI*2); ctx.fill();
-      }
-      ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
-      if (running && !reduce) requestAnimationFrame(frame);
-    }
-    function start(){ if (running) return; running = true; last = performance.now(); requestAnimationFrame(frame); }
-    size(); window.addEventListener("resize", function(){ size(); if (reduce) frame(performance.now()); });
-    if (reduce){ frame(performance.now()); return; }
-    requestAnimationFrame(frame);
-    if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ if (es[0].isIntersecting) start(); else running = false; }).observe(hero);
-    document.addEventListener("visibilitychange", function(){ if (document.hidden) running = false; else start(); });
-  })();
 
   // ---------- Case studies (facts from the résumé only) ----------
   var CASES = [
@@ -1843,7 +1928,7 @@ body.locked{overflow:hidden}
     var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) mark(e.target.id); }); }, { rootMargin:"-45% 0px -50% 0px" });
     CH.forEach(function(c){ io.observe(document.getElementById(c[0])); });
     var hero = document.querySelector(".hero");
-    if (hero) new IntersectionObserver(function(es){ rail.classList.toggle("show", !es[0].isIntersecting); }, { threshold:0.35 }).observe(hero);
+    if (hero) new IntersectionObserver(function(es){ rail.classList.toggle("show", !es[0].isIntersecting); }).observe(hero);
   })();
 
   // ---------- Theme ----------
