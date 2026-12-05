@@ -241,8 +241,10 @@ function loadLogo() {
     world.setLogoVideo(probe);
     probe.play().catch(() => {});
     // 2. as the opening ident, once per visit
-    if (sessionStorage.getItem('ident') || reduced) return;
-    sessionStorage.setItem('ident', '1');
+    // storage can be missing or throw (private mode, sandboxed frames)
+    let seen = false;
+    try { seen = !!sessionStorage.getItem('ident'); sessionStorage.setItem('ident', '1'); } catch (e) {}
+    if (seen || reduced) return;
     const wrap = $('#ident'), v = $('#ident-video');
     const done = () => { wrap.classList.add('is-out'); setTimeout(() => { wrap.hidden = true; v.pause(); }, 1000); };
     v.src = theme.logoVideo; wrap.hidden = false;
