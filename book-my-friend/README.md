@@ -1,5 +1,7 @@
 # Book My Friend
 
+Live: https://bookmyfriend.vercel.app
+
 Book a friend, a listener, a mentor, a plus-one, or a parent-like presence **by the hour**.
 The booking model mirrors home-services marketplaces (Urban Company style): browse → book a slot →
 provider accepts → pay → meet → rate. Here the "service" is platonic human company.
