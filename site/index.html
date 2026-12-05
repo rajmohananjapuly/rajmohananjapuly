@@ -636,7 +636,27 @@ footer .seg button{padding:6px 12px;font-size:12px}
 .cv-body ul{margin:0;padding-left:20px;color:var(--fg-2);font-size:17px;line-height:1.6}
 .cv-body li{margin-bottom:10px}
 .cv-body li::marker{color:var(--accent)}
-.cv-note{font-size:17px;color:var(--fg-2);line-height:1.6;margin:0}
+.cv-note{font-size:15.5px;color:var(--fg-2);line-height:1.6;margin:0}
+.cv-story .blk + .blk{margin-top:40px}
+.cv-story p{font-size:clamp(17px,1.5vw,19px);line-height:1.65;color:var(--fg-2);margin:0 0 14px;max-width:62ch}
+.cv-story .blk:first-child p:first-of-type{font-size:clamp(20px,2.2vw,26px);line-height:1.4;letter-spacing:-.015em;color:var(--fg)}
+.cv-story p:last-child{margin-bottom:0}
+.cv-side{align-self:start}
+.cv-side ul{font-size:15.5px}
+.cv-side .cv-stats{margin:22px 0 28px}
+@media (min-width:901px) and (min-height:860px){.cv-side{position:sticky;top:84px}}
+.cv-films{padding-block:0 56px}
+.cv-films h3{font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.cv-films ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.cv-film{display:block;width:100%;text-align:left;border-radius:var(--r-sm);overflow:hidden;background:var(--card);box-shadow:var(--shadow);color:inherit;text-decoration:none;transition:transform .5s var(--ease)}
+.cv-film:hover{transform:translateY(-3px)}
+.cv-film .th{position:relative;display:block;aspect-ratio:16/9;background:var(--bg-2);overflow:hidden}
+.cv-film .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.cv-film:hover .th img{transform:scale(1.04)}
+.cv-film .th svg{position:absolute;left:14px;bottom:14px;width:40px;height:40px;padding:12px;border-radius:50%;background:rgba(0,0,0,.6);fill:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.cv-film .tx{display:block;padding:14px 16px 16px}
+.cv-film b{display:block;font-family:var(--display);font-size:18px;letter-spacing:-.02em;line-height:1.2}
+.cv-film .tx span{display:block;font-size:13px;color:var(--fg-3);margin-top:4px}
 .cv-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
 .cv-stats div{background:var(--card);border-radius:var(--r-sm);padding:16px;box-shadow:var(--shadow)}
 .cv-stats b{display:block;font-family:var(--display);font-size:clamp(32px,4vw,48px);font-weight:700;letter-spacing:-.045em;line-height:1;color:var(--fg)}
@@ -775,8 +795,8 @@ body.locked{overflow:hidden}
   <div class="wrap">
     <div class="center rv">
       <p class="eyebrow">Case studies</p>
-      <h2>How six of them got made.</h2>
-      <p class="lede">What the job actually was: the role, the scope, and how each one reached the screen.</p>
+      <h2>How three of them got made.</h2>
+      <p class="lede">Three jobs written up in full: the brief, the work, and how each one reached the screen.</p>
     </div>
     <ul class="case-grid" id="case-grid"></ul>
   </div>
@@ -1000,9 +1020,10 @@ body.locked{overflow:hidden}
   </div>
   <div class="wrap">
     <div class="cv-body">
-      <div><h3>What I did</h3><ul id="cv-scope"></ul></div>
-      <div><h3>Context</h3><p class="cv-note" id="cv-note"></p><div class="cv-stats" id="cv-stats"></div></div>
+      <div class="cv-story" id="cv-story"></div>
+      <aside class="cv-side"><h3>My role</h3><ul id="cv-scope"></ul><div class="cv-stats" id="cv-stats"></div><h3>Context</h3><p class="cv-note" id="cv-note"></p></aside>
     </div>
+    <div class="cv-films" id="cv-films" hidden><h3 id="cv-films-h"></h3><ul id="cv-films-list"></ul></div>
     <nav class="cv-nav" aria-label="More case studies"><button type="button" id="cv-prev"><small>Previous</small><strong></strong></button><button type="button" id="cv-next"><small>Next</small><strong></strong></button></nav>
     <div class="cv-cta"><p>Have a project like this?</p><a class="pill" href="#brief" id="cv-contact">Fill the call sheet</a></div>
   </div>
@@ -1764,38 +1785,11 @@ body.locked{overflow:hidden}
   })();
 
 
-  // ---------- Case studies (facts from the résumé only) ----------
+  // ---------- Case studies (facts from the résumé, the L&T storyboard and public release coverage) ----------
   var CASES = [
-    { id:"lt-realty", t:"L&T Realty: Emotions Meet Engineering", kind:"AI brand film · 2026", studio:"Creativeland Productions", role:"AI Director · Senior Producer", fresh:1,
-      lede:"Ordinary objects from across a city, carried to one site and mounted on an engineered frame until they form a heart. An AI brand film for L&T Realty.",
-      scope:["Wrote the 90-second storyboard: eight scenes and 36 shots, each timed to a line of the song and landing on the tagline \u201cEmotions meet engineering.\u201d","Designed the prompt system: one shared style block, a negative prompt and reference frames, so every shot keeps the same cast, materials and steel heart.","Developed an alternate concept with dancers and aerial performers assembling a suspended metallic heart in a white hall.","Delivered as an 83-second 16:9 film and a 35-second square cut for social, assembled from 57 AI-generated shots."],
-      note:"Made at Creativeland Productions in November 2026. A city of strangers each brings one piece: an architect, a chef, a surgeon, a pilot, a grandmother and a small girl with a flower. The engineers\u2019 frame turns them into a heart.",
-      stats:[["83 s","hero film, 16:9"],["57","AI-generated shots"]] },
-    { id:"berlin", t:"Berlin", kind:"Feature film · 2024", studio:"Zee Studios", role:"Head of Post Production", yt:"IVfHV8gTH0Q",
-      lede:"A period spy thriller taken from offline edit to a finished HDR Dolby Vision master.",
-      scope:["Led post-production across edit, VFX, sound, music, DI and mastering.","Delivered in HDR Dolby Vision with SDR versions, on the pipeline introduced at the studio.","Used cloud-based and AI-assisted review to keep timelines and costs in check."],
-      note:"One of more than twenty features, series and campaigns finished during five years as Head of Post Production at Zee Studios (2019 to 2024).",
-      stats:[["20+","titles finished at Zee Studios"],["HDR","Dolby Vision delivery pipeline"]] },
-    { id:"gadar-restoration", t:"Gadar: Ek Prem Katha", kind:"Restoration · 2023", studio:"Zee Studios", role:"Restoration", yt:"JADZLy5HEPo",
-      lede:"Bringing a 2001 blockbuster back to cinemas for its 2023 re-release.",
-      scope:["Played a key role in restoring the original film for the re-release campaign.","Prepared the restored film for theatrical delivery.","Finished trailers and promos for the campaign alongside the restoration."],
-      note:"The re-release ran in the same year as Gadar 2, which also carries a post-production head credit on IMDb.",
-      stats:[["2001","original release"],["2023","theatrical re-release"]] },
-    { id:"haddi", t:"Haddi", kind:"Feature film · 2023", studio:"Zee Studios", role:"Head of Post Production", yt:"SRhDjptowzE",
-      lede:"A revenge drama finished end to end inside the Zee Studios post pipeline.",
-      scope:["Head of Post Production from edit through final delivery.","Oversaw VFX, sound, music, DI and mastering.","Finished the official trailer for release."],
-      note:"Credited on IMDb as Head of Post Production. Part of a Zee Studios slate that also included Berlin, Vedaa, Emergency and Rocket Gang.",
-      stats:[["IMDb","credited, Head of Post"],["2023","release"]] },
-    { id:"ascent", t:"Ascent", kind:"Documentary · 2019 · Red Bull TV", studio:"Essel Vision", role:"Cinematographer · Post supervisor", vm:"369532510",
-      lede:"An adventure documentary for Red Bull TV, shot and finished by the same hands.",
-      scope:["Cinematography for the documentary.","Supervised post-production through to delivery for Red Bull TV.","Delivered as part of branded content work at Essel Vision for Red Bull, Yamaha, Castrol and Big Bazaar."],
-      note:"Credited on IMDb as cinematographer on Red Bull's Ascent with Tuhin Satarkar.",
-      stats:[["12:37","running time"],["2 roles","camera and post"]] },
-    { id:"creativeland-2025", t:"The 2025 campaign slate", kind:"Brand films · 2025", studio:"Creativeland Productions", role:"Senior Producer",
-      lede:"More than twenty brand campaigns in a year, produced end to end with AI pre-visualisation in the pipeline.",
-      scope:["End-to-end production for Pizza Hut, Uniqlo, Tata Tea, India Gate, Gala, AMNS Optigal, Godrej Appliances, ITC and Kotak Mahindra Bank.","Owned budgeting, scheduling and vendor negotiation through on-set execution, post and delivery.","Brought AI pre-visualisation and storyboarding into pre-production, so looks were approved before crews were booked."],
-      note:"Senior Producer at Creativeland Productions since April 2025.",
-      stats:[["20+","campaigns produced"],["38%","profit margin on annual revenue"]] }
+    {"id":"ascent","t":"Ascent","kind":"Documentary · 2019 · Red Bull TV","studio":"Essel Vision","role":"Cinematographer · Post supervisor","vm":"369532510","lede":"A Red Bull TV documentary with climber Tuhin Satarkar, shot on the rock and finished by the same hands.","body":[{"h":"The brief","p":["Red Bull’s film follows Tuhin Satarkar, a climber from Pune and a Red Bull athlete. It was made at Essel Vision, as part of branded content work that also covered Yamaha, Castrol and Big Bazaar, and it was delivered for Red Bull TV."]},{"h":"Behind the camera","p":["I was the cinematographer. The title frame sets the scale the film works at: one climber in red, small against a wall of rock."]},{"h":"Through post","p":["I also supervised post-production through to delivery. The person who framed each shot stayed with it until the master went to Red Bull TV, so the shoot and the finish were one job."]},{"h":"The film","p":["Ascent runs 12 minutes and 37 seconds. It is listed on IMDb as Tuhin Satarkar’s Ascent (2019), with a cinematographer credit."]}],"scope":["Cinematography for the documentary.","Supervised post-production through to delivery for Red Bull TV.","Delivered as part of branded content work at Essel Vision for Red Bull, Yamaha, Castrol and Big Bazaar."],"note":"Credited on IMDb as cinematographer on Red Bull’s Ascent with Tuhin Satarkar.","stats":[["12:37","running time"],["2 roles","camera and post"]]},
+    {"id":"lt-realty","t":"L&T Realty: Emotions Meet Engineering","kind":"AI brand film · 2026","studio":"Creativeland Productions","role":"AI Director · Senior Producer","fresh":1,"lede":"A city carries pieces of its everyday life to one site, where an engineered steel frame turns them into a heart. An AI brand film for L&T Realty, boarded shot by shot and built from 57 generated shots.","body":[{"h":"The brief","p":["L&T Realty’s line is “Emotions meet engineering.” The job was a brand film that shows both halves of that sentence in a single image. I made it as an AI film, with every shot generated."]},{"h":"The story","p":["A city brings the pieces of its everyday life to one site, where engineers are already building a slender steel frame. An architect brings her T-square, a chef his copper saucepan, a surgeon his instrument tray, a pilot a chrome control wheel, a grandmother a tall brass lamp. The lead engineer hands each of them a numbered tag, and each object is hung on its numbered mount.","From the ground the frame reads as abstract steel. Only the final drone rise shows what the people and the engineers have made together: a heart. The last mount stays empty until a small girl places a flower from her balcony plant."]},{"h":"Boarded to the song","p":["The lyrics were the locked script. Before a single shot was generated, every line was mapped to a scene, a shot and a timecode: eight scenes and 36 shots across 90 seconds, ending on the tagline.","The music is a soft ballad at about 72 beats a minute, with piano, nylon guitar and a single cello, and no drums. It falls almost to silence at the empty mount, so the flower lands in a pause and not on a hit."]},{"h":"Keeping 57 shots in one world","p":["Generated shots drift. Faces change, metals change, the heart changes shape. I designed a prompt system to hold them together: one shared style block, a negative prompt and a set of reference frames, used on every shot.","The objects were designed to match as well. They stay in one family of metals (steel, brass, copper and chrome), so the finished heart reads as designed and not as a heap."]},{"h":"What was delivered","p":["An 83-second film in 16:9 and a 35-second square cut for social, assembled from 57 AI-generated shots. I also developed an alternate concept, with dancers and aerial performers assembling a suspended metallic heart in a white hall."]}],"scope":["Wrote the 90-second storyboard: eight scenes and 36 shots, each timed to a line of the song.","Designed the prompt system: one shared style block, a negative prompt and reference frames.","Directed the generation and assembly of 57 AI shots into the finished film.","Delivered an 83-second 16:9 film, a 35-second square cut and an alternate concept."],"note":"Made at Creativeland Productions. The storyboard is dated October 2026 and the film was finished in November 2026.","stats":[["83 s","hero film, 16:9"],["57","AI-generated shots"],["36","shots boarded, in 8 scenes"],["35 s","square cut for social"]],"filmsH":"Also for L&T Realty","films":[{"t":"India, The Original Purveyor of Luxury","s":"AI film · L&T Realty","yt":"9HMHv9Wj7Ys"},{"t":"Website Film","s":"AI film · L&T Realty","yt":"5p7nTr8xzCM"}]},
+    {"id":"gadar-restoration","t":"Gadar: Ek Prem Katha","kind":"Restoration · 2023","studio":"Zee Studios","role":"Restoration · Head of Post Production","yt":"JADZLy5HEPo","lede":"A 2001 blockbuster restored for the big screen and returned to cinemas in 4K and Dolby Atmos, 22 years after its first release.","body":[{"h":"The brief","p":["In June 2023 Zee Studios brought Gadar: Ek Prem Katha back to cinemas for a limited run, two months before Gadar 2. Audiences knew the film from 2001. It now had to hold a 2023 screen, in 4K picture and Dolby Atmos sound, next to brand new releases."]},{"h":"The restoration","p":["I was Head of Post Production at Zee Studios and played a key role in the restoration. The film’s footage, its visual effects shots, its sound and its background score were brought back together and finished as a new 4K master, with the sound restored for Dolby Atmos.","The aim was the film people remember, on screens and sound systems that did not exist when it was made."]},{"h":"The campaign","p":["The restoration was also the story of the re-release. Zee Studios put out a new 4K trailer and a before-and-after film that sets the old picture against the restored one. Both were finished alongside the feature."]},{"h":"The release","p":["The restored film opened in cinemas on 9 June 2023. ZEE5 then announced the digital premiere of the 4K Dolby Atmos version."]}],"scope":["Played a key role in restoring the original film for its re-release.","Prepared the restored film for theatrical delivery.","Finished the trailer and promos for the campaign alongside the restoration."],"note":"Gadar 2 followed in August 2023, with a Post Production Head credit on IMDb.","stats":[["22","years between releases"],["4K","restored picture master"],["Atmos","Dolby Atmos sound"],["9 June","2023, back in cinemas"]],"filmsH":"From the campaign","films":[{"t":"Before and after","s":"Re-release promo · 00:55","yt":"qCVsliRfse8"}]}
   ];
   var caseGrid = document.getElementById("case-grid"), cv = document.getElementById("case-view");
   function caseThumb(c){ return thumbUrl(c); }
@@ -1818,13 +1812,21 @@ body.locked{overflow:hidden}
     document.getElementById("cv-meta").innerHTML = [c.role, c.studio].map(function(m){ return "<span>"+esc(m)+"</span>"; }).join("");
     document.getElementById("cv-scope").innerHTML = c.scope.map(function(x){ return "<li>"+esc(x)+"</li>"; }).join("");
     document.getElementById("cv-note").textContent = c.note;
+    document.getElementById("cv-story").innerHTML = (c.body || []).map(function(b){ return '<div class="blk"><h3>'+esc(b.h)+"</h3>"+b.p.map(function(x){ return "<p>"+esc(x)+"</p>"; }).join("")+"</div>"; }).join("");
+    var fw = document.getElementById("cv-films"), films = c.films || [];
+    fw.hidden = !films.length; document.getElementById("cv-films-h").textContent = c.filmsH || "Watch";
+    document.getElementById("cv-films-list").innerHTML = films.map(function(f, n){
+      return '<li><a class="cv-film" data-n="'+n+'" href="https://www.youtube.com/watch?v='+f.yt+'" target="_blank" rel="noopener"><span class="th">'+(thumbUrl(f) ? '<img src="'+thumbUrl(f)+'" alt="" loading="lazy" decoding="async" onerror="this.remove()">' : '')+playSvg+'</span><span class="tx"><b>'+esc(f.t)+'</b><span>'+esc(f.s)+'</span></span></a></li>';
+    }).join("");
+    if (EMBED && LB_OK) fw.querySelectorAll(".cv-film").forEach(function(a){ a.addEventListener("click", function(e){ e.preventDefault(); var f = films[+a.getAttribute("data-n")]; openSingle({ t:c.t.split(":")[0] + " · " + f.t, yt:f.yt }); }); });
     document.getElementById("cv-stats").innerHTML = (c.stats || []).map(function(s){ return "<div><b>"+esc(s[0])+"</b><span>"+esc(s[1])+"</span></div>"; }).join("");
     var img = document.getElementById("cv-img"); img.hidden = true; img.removeAttribute("src");
     if (localThumb(c)){ img.onload = function(){ img.hidden = false; }; img.onerror = function(){ img.hidden = true; }; img.src = localThumb(c); }
     else if (c.yt){ var tried = false; img.onerror = function(){ if (!tried){ tried = true; img.src = "https://i.ytimg.com/vi/"+c.yt+"/hqdefault.jpg"; } else img.hidden = true; }; img.onload = function(){ img.hidden = img.naturalWidth <= 120; }; img.src = "https://i.ytimg.com/vi/"+c.yt+"/maxresdefault.jpg"; }
     else if (c.vm) oembed(c, function(j){ if (j.thumbnail_url && cvOpenId === c.id){ img.onload = function(){ img.hidden = false; }; img.src = j.thumbnail_url.replace(/_\d+x\d+/,"_1280x720"); } });
     var act = document.getElementById("cv-actions"), watch = c.yt ? "https://www.youtube.com/watch?v="+c.yt : c.vm ? "https://vimeo.com/"+c.vm : "";
-    act.innerHTML = watch ? '<a class="pill" id="cv-play" href="'+watch+'" target="_blank" rel="noopener">'+playSvg.replace('aria-hidden="true"','class="solid" aria-hidden="true"')+(c.vm ? 'Watch the film' : 'Watch the trailer')+'</a>' : '<a class="pill" href="#contact" id="cv-contact">Start a project like this</a>';
+    act.innerHTML = watch ? '<a class="pill" id="cv-play" href="'+watch+'" target="_blank" rel="noopener">'+playSvg.replace('aria-hidden="true"','class="solid" aria-hidden="true"')+(c.vm ? 'Watch the film' : 'Watch the trailer')+'</a>' : films.length ? '<button type="button" class="pill" id="cv-tofilms">'+playSvg.replace('aria-hidden="true"','class="solid" aria-hidden="true"')+'Watch the L&amp;T films</button>' : '<a class="pill" href="#contact" id="cv-contact">Start a project like this</a>';
+    var tf = document.getElementById("cv-tofilms"); if (tf) tf.addEventListener("click", function(){ fw.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start" }); });
     var play = document.getElementById("cv-play");
     if (play && EMBED && LB_OK) play.addEventListener("click", function(e){ e.preventDefault(); openSingle({ t:c.t, yt:c.yt, vm:c.vm }); });
     var cc = document.getElementById("cv-contact"); if (cc) cc.addEventListener("click", function(){ closeCase(true); });
