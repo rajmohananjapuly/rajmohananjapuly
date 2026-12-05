@@ -45,9 +45,8 @@ a{color:inherit}
 /* ---------- top bar ---------- */
 .topbar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:22px clamp(18px,3vw,40px);pointer-events:none}
 .topbar>*{pointer-events:auto}
-.wordmark{text-decoration:none;display:flex;flex-direction:column;line-height:1}
-.wordmark-a{font-family:var(--display);font-size:24px;font-weight:400;letter-spacing:.02em;text-transform:uppercase;color:var(--gold);text-shadow:0 1px 0 var(--gold-deep),0 2px 14px rgba(0,0,0,.5)}
-.wordmark-b{font-size:10px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--ivory);margin-top:6px;text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.wordmark{text-decoration:none;display:block;line-height:0;background:#fff;border-radius:10px;padding:9px 14px;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.wordmark-logo{display:block;height:30px;width:auto}
 .top-actions{display:flex;gap:10px;align-items:center}
 .map-btn,.music-btn{white-space:nowrap;padding:10px 18px;border:1px solid var(--line);border-radius:999px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;background:var(--glass);backdrop-filter:blur(10px);transition:border-color .2s,color .2s,opacity .4s}
 .map-btn:hover,.music-btn:hover,.music-btn[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
@@ -131,7 +130,7 @@ body[data-at="intro"] #dock{opacity:0;transform:translate(-50%,30px);pointer-eve
   .label-name{font-size:13px}
   .label-num{display:none}
   .label-chip{padding:6px 11px;gap:7px}
-  .wordmark-a{font-size:19px}
+  .wordmark{padding:7px 10px;border-radius:8px}.wordmark-logo{height:22px}
 }
 
 /* ---------- no WebGL / no JS: an ordinary page ---------- */

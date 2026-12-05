@@ -545,7 +545,7 @@ export function buildWorld(scene, renderer, font) {
     const flame = new THREE.InstancedMesh(new THREE.ConeGeometry(0.34, 1, 6).translate(0, 0.5, 0), lamp(0xff8a20, 2, 0.6, 1.8), spots.length);
     spots.forEach(([x, z], i) => { post.setMatrixAt(i, m.makeTranslation(x, 1.3, z)); bowl.setMatrixAt(i, m.makeTranslation(x, 2.8, z)); });
     post.castShadow = bowl.castShadow = true; scene.add(post, bowl, flame);
-    tick.push((t) => { spots.forEach(([x, z], i) => { const k = 0.8 + 0.25 * Math.sin(t * 11 + i * 2.1) * Math.sin(t * 7.3 + i); flame.setMatrixAt(i, m.compose(v.set(x, 2.95, z), q.identity(), sc.set(k, 0.8 + k * 0.5, k))); }); flame.instanceMatrix.needsUpdate = true; });
+    tick.push((t) => { spots.forEach(([x, z], i) => { const k = 0.8 + 0.25 * Math.sin(t * 5 + i * 2.1) * Math.sin(t * 3.3 + i); flame.setMatrixAt(i, m.compose(v.set(x, 2.95, z), q.identity(), sc.set(k, 0.8 + k * 0.5, k))); }); flame.instanceMatrix.needsUpdate = true; });
 
     // butterflies over the ponds
     const bw = new THREE.BufferGeometry(); bw.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.5, 0, 0, -0.5, 1.4, 0, -0.3, 0, 0, 0.5, -1.4, 0, -0.3, 0, 0, -0.5], 3));
@@ -715,7 +715,7 @@ export function buildWorld(scene, renderer, font) {
     });
     tick.push((t) => flags.forEach((f, i) => {
       const p = f.geometry.attributes.position;
-      for (let k = 0; k < p.count; k++) p.setZ(k, Math.sin(p.getX(k) * 2.4 - t * 4 + i) * 0.18 * p.getX(k));
+      for (let k = 0; k < p.count; k++) p.setZ(k, Math.sin(p.getX(k) * 2.4 - t * 1.8 + i) * 0.18 * p.getX(k));
       p.needsUpdate = true;
     }));
   }
@@ -772,8 +772,8 @@ export function buildWorld(scene, renderer, font) {
     }
     const col = new THREE.Color();
     tick.push((t) => {
-      rings.forEach((r, i) => { const p = (t * 0.2 + i / rings.length) % 1; r.scale.setScalar(1 + p * 15); r.material.opacity = (1 - p) * 0.9; });
-      tiles.forEach((s) => { const step = Math.floor(t * s.rate + s.ph); s.mat.color.copy(col.setHSL(((s.hue + step * 67) % 360) / 360, 0.6, 0.42 + 0.12 * Math.sin(t * 5 * s.rate + s.ph))); });
+      rings.forEach((r, i) => { const p = (t * 0.09 + i / rings.length) % 1; r.scale.setScalar(1 + p * 15); r.material.opacity = (1 - p) * 0.9; });
+      tiles.forEach((s) => { const step = Math.floor(t * s.rate * 0.3 + s.ph); s.mat.color.copy(col.setHSL(((s.hue + step * 67) % 360) / 360, 0.6, 0.42 + 0.12 * Math.sin(t * 1.4 * s.rate + s.ph))); });
     });
     void c;
   }
@@ -861,10 +861,10 @@ export function buildWorld(scene, renderer, font) {
       b.add(n); notes.push({ n, x: range(-7, 7), z: range(-3, 4), ph: i / 4, sp: range(0.07, 0.11) });
     }
     tick.push((t) => {
-      disc.rotation.z = -t * 0.5;
-      const beat = Math.pow(Math.abs(Math.sin(t * 3.3)), 6);
+      disc.rotation.z = -t * 0.22;
+      const beat = Math.pow(Math.abs(Math.sin(t * 1.4)), 6);
       cones.forEach((cn) => { cn.position.z = 0.82 + beat * 0.12; });
-      bars.forEach((bar, i) => { bar.scale.y = 0.3 + 2.6 * Math.abs(Math.sin(t * (2.2 + (i % 5) * 0.7) + i * 1.3) * Math.sin(t * 1.1 + i * 0.5)); });
+      bars.forEach((bar, i) => { bar.scale.y = 0.3 + 2.6 * Math.abs(Math.sin(t * (0.7 + (i % 5) * 0.2) + i * 1.3) * Math.sin(t * 0.45 + i * 0.5)); });
       notes.forEach((o) => { const u = (t * o.sp + o.ph) % 1; o.n.position.set(o.x + Math.sin(u * 9 + o.ph * 20) * 0.9, 9 + u * 9, o.z); o.n.rotation.z = Math.sin(u * 6) * 0.3; o.n.scale.setScalar(Math.sin(Math.PI * u) * 1.1 + 0.001); });
     });
   }
@@ -942,7 +942,7 @@ export function buildWorld(scene, renderer, font) {
           P.set(w.x * dir, 0.08, 47 + u * 76); h = dir > 0 ? 0 : Math.PI; swing = Math.sin(t * 6.5 + w.step) * 0.6; y = 0.08;
         } else {
           P.set(w.x, 0, w.z);
-          if (w.arms) { const k = w.beat ? Math.sin(t * 9) * 0.22 : Math.sin(t * 1.3 + w.step) * 0.06; aL = w.arms + k; aR = w.arms - k; }
+          if (w.arms) { const k = w.beat ? Math.sin(t * 4.5) * 0.22 : Math.sin(t * 1.3 + w.step) * 0.06; aL = w.arms + k; aR = w.arms - k; }
           if (w.sit) legA = -1.5;
           else { h += Math.sin(t * 0.4 + w.step) * 0.25; swing = Math.sin(t * 1.2 + w.step) * 0.05; if (w.wave && Math.sin(t * 0.35 + w.step) > 0.3) armR = -2.5 + Math.sin(t * 4) * 0.25; }
         }
