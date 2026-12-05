@@ -71,6 +71,12 @@ Three families, no more.
 
 The loud moments are the opening and "Print it". Keep everything else calm so they stay special.
 
+## Sound
+
+- Off until the visitor presses Sound in the opening. Browsers allow no sound before a tap, and nobody should be surprised by one. The choice is remembered.
+- Only the opening has sound: a projector tied to the speed of the film, dust crackle, and a slow chord with a few music-box notes on a slightly unsteady pitch. It fades out as the opening leaves the screen and stops while a film on the page plays.
+- It is made in the browser, with no audio files. Three one-off sounds: the lamp striking, the frame settling, and "Print it".
+
 ## Voice
 
 First person, plain, specific. Written the way Rajmohan would say it across a table.

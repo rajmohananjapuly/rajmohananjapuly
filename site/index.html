@@ -247,6 +247,7 @@ main section:not(.hero) .eyebrow::before{counter-increment:sc;content:"SC " coun
 .op-ctl.tight span{display:none}
 .op-ctl button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--fg);cursor:pointer;border:1px solid color-mix(in srgb,var(--fg) 18%,transparent);border-radius:999px;padding:10px 16px;min-height:44px;background:color-mix(in srgb,var(--bg) 55%,transparent)}
 .op-ctl button:hover{border-color:color-mix(in srgb,var(--fg) 45%,transparent)}
+.op-ctl button.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 60%,transparent)}
 html:not(.op-on) .op-cap,html:not(.op-on) .op-ctl{display:none}
 /* the frame on the screen: one large-format frame, fifteen perforations tall, on a strip that runs on down the page.
    It starts as a colour negative; "Print it" strikes the positive. Its colours belong to the film, not the theme. */
@@ -755,7 +756,7 @@ body.locked{overflow:hidden}
       <div class="neg-rail r"><span class="neg-edge" aria-hidden="true"><span>Safety film</span><span>▸ 01A</span><span>Reel one</span></span></div>
       <span class="neg-fx" aria-hidden="true"><i></i></span><span class="neg-cue" aria-hidden="true"></span><span class="neg-flash" aria-hidden="true"></span>
     </article>
-    <div class="op-ctl"><span id="op-ft" aria-hidden="true">0000+00</span><button type="button" id="op-play">Play</button><button type="button" id="op-skip">Skip</button></div>
+    <div class="op-ctl"><span id="op-ft" aria-hidden="true">0000+00</span><button type="button" id="op-snd">Sound</button><button type="button" id="op-play">Play</button><button type="button" id="op-skip">Skip</button></div>
   </div>
 </section>
 
@@ -1526,6 +1527,93 @@ body.locked{overflow:hidden}
     window.addEventListener("scroll", function(){ if (req) return; req = true; requestAnimationFrame(function(){ req = false; mk.style.transform = "rotate(" + (window.scrollY * .18).toFixed(1) + "deg)"; }); }, {passive:true});
   })();
 
+  // ---------- Sound for the opening ----------
+  // Off until the visitor asks for it (browsers allow no sound before a tap, and nobody should be surprised by one).
+  // Everything is made in the browser, with no audio files: a projector (motor, claw and sprockets, tied to how fast the film
+  // is running), dust crackle and hiss, and a slow chord with a few music-box notes over it, on a slightly unsteady pitch
+  // like an old tape. It plays only while the opening is on screen.
+  var SND = (function(){
+    var AC = window.AudioContext || window.webkitAudioContext, ac = null, master, room, G = {}, clat, clatBP, wow, timer = 0, nextChord = 0, chordI = 0, lastSet = 0, quietT = 0, duck = 1;
+    var api = { ok: !!AC, want: false, live: false, onchange: null, tick: tick, hit: hit, toggle: toggle };
+    try { api.want = api.ok && localStorage.getItem("snd") === "1"; } catch (e){}
+    function gain(v, to){ var g = ac.createGain(); g.gain.value = v; g.connect(to); return g; }
+    function filt(type, f, q, to){ var b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q || .7; b.connect(to); return b; }
+    function buf(sec, fn){ var b = ac.createBuffer(1, Math.round(ac.sampleRate*sec), ac.sampleRate); fn(b.getChannelData(0), ac.sampleRate); return b; }
+    function loop(b, to){ var s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.connect(to); s.start(); return s; }
+    function hz(m){ return 440*Math.pow(2, (m-69)/12); }
+    function build(){
+      ac = new AC();
+      var comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.connect(ac.destination);
+      master = gain(0, comp);
+      // a soft echo stands in for the room
+      var wet = gain(.3, master), lp = filt("lowpass", 1700, .5, wet), dl = ac.createDelay(1); dl.delayTime.value = .29; dl.connect(lp);
+      var fb = ac.createGain(); fb.gain.value = .38; lp.connect(fb); fb.connect(dl); room = dl;
+      // motor: low rumble
+      var brown = buf(3, function(d){ var v = 0; for (var i = 0; i < d.length; i++){ v = (v + .02*(Math.random()*2-1))/1.02; d[i] = v*3.2; } });
+      G.hum = gain(0, master); loop(brown, filt("bandpass", 240, .5, G.hum));
+      // claw and sprockets: 24 pulls a second, each a short tick with a softer rattle behind it
+      var ticks = buf(1, function(d, sr){ var amp = [1,.62,.84,.55,.92,.6], k, i;
+        for (k = 0; k < 24; k++){ var a = amp[k % 6]*(.9 + .2*Math.random()), i0 = Math.round(k/24*sr), i1 = Math.round((k + .5)/24*sr);
+          for (i = 0; i < sr*.014; i++) d[i0+i] += (Math.random()*2-1)*a*Math.exp(-i/(sr*.0021));
+          for (i = 0; i < sr*.009; i++) d[i1+i] += (Math.random()*2-1)*a*.3*Math.exp(-i/(sr*.0014)); } });
+      G.clat = gain(0, master); clatBP = filt("bandpass", 2000, .8, G.clat); clat = loop(ticks, clatBP);
+      // dust and scratches on the print
+      var dust = buf(5, function(d, sr){ for (var n = 0; n < 60; n++){ var i0 = Math.floor(Math.random()*(d.length-40)), a = Math.pow(Math.random(), 3)*.9 + .08, w = 2 + Math.floor(Math.random()*5);
+        for (var i = 0; i < w*4; i++) d[i0+i] += (Math.random()*2-1)*a*Math.exp(-i/w); } });
+      G.dust = gain(0, master); loop(dust, filt("highpass", 1300, .6, G.dust));
+      var white = buf(2, function(d){ for (var i = 0; i < d.length; i++) d[i] = Math.random()*2-1; });
+      G.hiss = gain(0, master); loop(white, filt("highpass", 4200, .5, filt("lowpass", 9000, .5, G.hiss)));
+      // music: a slow chord and a few high notes, through a dark filter, a little unsteady in pitch
+      G.mus = gain(0, master); G.bus = filt("lowpass", 1500, .4, G.mus);
+      var send = ac.createGain(); send.gain.value = .5; G.bus.connect(send); send.connect(room);
+      wow = ac.createGain(); wow.gain.value = 7; var l1 = ac.createOscillator(); l1.frequency.value = .47; l1.connect(wow); l1.start();
+      var l2 = ac.createOscillator(), g2 = ac.createGain(); l2.frequency.value = .11; g2.gain.value = .8; l2.connect(g2); g2.connect(wow); l2.start();
+      nextChord = ac.currentTime + .15;
+      timer = setInterval(sched, 350);
+    }
+    // D major seventh, B minor seventh, G major seventh, A with an added ninth: the F sharp on top stays put through the first three.
+    var CH = [[[50,57,61,66],[[.9,78],[3.7,81]]], [[47,57,62,66],[[.7,74],[3.0,78],[4.8,76]]], [[43,59,62,66],[[.9,83],[3.5,81]]], [[45,52,59,61],[[.7,76],[2.7,73],[4.9,69]]]], BAR = 6.4;
+    function osc(type, f, det, to, t0, t1){ var o = ac.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = det; wow.connect(o.detune); o.connect(to); o.start(t0); o.stop(t1); }
+    function pad(m, t){ var g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + 2.4); g.gain.setTargetAtTime(0, t + BAR, 1.3); g.connect(G.bus);
+      osc("sine", hz(m), -5, g, t, t + BAR + 7); osc("triangle", hz(m), 6, g, t, t + BAR + 7); }
+    function bell(m, t, v, len, to){ var g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .006); g.gain.setTargetAtTime(0, t + .02, len); g.connect(to || G.bus);
+      var g2 = ac.createGain(); g2.gain.value = .22; g2.connect(g); osc("sine", hz(m), 0, g, t, t + len*6); osc("sine", hz(m)*2.01, 0, g2, t, t + len*3); }
+    function sched(){ if (!ac || ac.state !== "running") return;
+      while (nextChord < ac.currentTime + 1.2){ var c = CH[chordI++ % CH.length], i; for (i = 0; i < c[0].length; i++) pad(c[0][i], nextChord + i*.07); for (i = 0; i < c[1].length; i++) bell(c[1][i][1], nextChord + c[1][i][0], .085, .55); nextChord += BAR; } }
+    function burst(t, f, q, v, len, to){ var s = ac.createBufferSource(), g = ac.createGain(); s.buffer = G.white || (G.white = buf(.4, function(d){ for (var i = 0; i < d.length; i++) d[i] = Math.random()*2-1; }));
+      g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(filt("bandpass", f, q, g)); g.connect(to || master); s.start(t); s.stop(t + len + .02); }
+    function thud(t, f0, f1, v, len){ var o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g); g.connect(master); o.start(t); o.stop(t + len + .02); }
+    // One-off sounds: the lamp striking, the frame settling, and the print being struck.
+    function hit(name){ if (!ac || !api.live || ac.state !== "running") return; var t = ac.currentTime + .01;
+      if (name === "lamp"){ thud(t, 150, 60, .5, .32); burst(t, 900, 1.2, .35, .07); burst(t + .05, 2600, .6, .1, .5); }
+      else if (name === "settle"){ bell(74, t, .1, 1.1); bell(81, t + .09, .09, 1.2); bell(86, t + .2, .06, 1.3); }
+      else if (name === "print"){ burst(t, 3200, 1.5, .5, .035); burst(t + .06, 2300, 1.5, .4, .05); thud(t, 220, 90, .3, .12); bell(78, t + .2, .08, 1.2); bell(85, t + .32, .05, 1.2); } }
+    function to(param, v, t, k){ param.setTargetAtTime(v, t, k || .12); }
+    // Called every frame by the opening: progress, how bright the lamp is, how fast the film is running, and how much of the opening is on screen.
+    function tick(p, lamp, speed, vis){
+      if (!ac || !api.live) return; var now = performance.now(); if (now - lastSet < 70) return; lastSet = now;
+      var v = vis*duck;
+      if (v <= 0){ if (!quietT) quietT = now; else if (now - quietT > 1500 && ac.state === "running") ac.suspend(); } else { quietT = 0; if (ac.state === "suspended") ac.resume(); }
+      var t = ac.currentTime, k = Math.min(1.5, speed/1.6), run = Math.min(1, k);
+      to(master.gain, .85*v, t, .25);
+      to(G.clat.gain, .6*Math.pow(run, .6), t); to(clat.playbackRate, .72 + .3*k, t, .2); to(clatBP.frequency, p > .25 && p < .5 ? 2900 : 2000 - 250*lamp, t, .4);
+      to(G.hum.gain, (.1 + .16*lamp)*Math.min(1, run*2), t, .3);
+      to(G.dust.gain, .22 + .1*run, t); to(G.hiss.gain, .008 + .006*lamp, t); to(G.mus.gain, .7, t, .6);
+    }
+    function start(){ if (!api.ok) return; try { if (!ac) build(); if (ac.state !== "running") ac.resume(); api.live = true; quietT = 0; } catch (e){ api.ok = false; } }
+    function toggle(){ api.want = !api.want; try { localStorage.setItem("snd", api.want ? "1" : "0"); } catch (e){}
+      if (api.want) start(); else if (ac){ api.live = false; master.gain.setTargetAtTime(0, ac.currentTime, .08); setTimeout(function(){ if (!api.live && ac.state === "running") ac.suspend(); }, 600); }
+      if (api.onchange) api.onchange(api.want); }
+    // A choice made on an earlier visit comes back at the first tap or key, the earliest a browser allows.
+    if (api.want){ var arm = function(){ ["pointerdown","keydown","touchend"].forEach(function(ev){ window.removeEventListener(ev, arm, true); }); if (api.want) start(); };
+      ["pointerdown","keydown","touchend"].forEach(function(ev){ window.addEventListener(ev, arm, true); }); }
+    document.addEventListener("visibilitychange", function(){ if (!ac || !api.live) return; if (document.hidden) ac.suspend(); else { quietT = 0; lastSet = 0; ac.resume(); } });
+    // Step back while a film on the page is playing.
+    document.addEventListener("play", function(e){ if (e.target && e.target.tagName === "VIDEO" && !e.target.muted) duck = 0; }, true);
+    ["pause","ended"].forEach(function(ev){ document.addEventListener(ev, function(e){ if (e.target && e.target.tagName === "VIDEO") duck = 1; }, true); });
+    return api;
+  })();
+
   // ---------- Opening: reel, camera, projector, then one frame ----------
   // Scrolling runs a single camera move through a wireframe set. Film comes off a reel, threads a camera, runs through a
   // projector, and the view pushes in on the frame it throws: the title card. Four captions tell the career in order.
@@ -1613,7 +1701,12 @@ body.locked{overflow:hidden}
     })();
     var TOTAL = (S.length-1)*DS;
     var HK = [[0,0.9],[.05,0.9],[.24,CL[7]],[.42,CL[18]],[.58,CL[24]],[.74,TOTAL]];
-    function headAt(p){ for (var i = 1; i < HK.length; i++) if (p <= HK[i][0]){ var t = (p-HK[i-1][0])/((HK[i][0]-HK[i-1][0]) || 1); return HK[i-1][1] + (HK[i][1]-HK[i-1][1])*t; } return TOTAL; }
+    // The head follows a monotone curve through those points, so the film never changes speed in a step. It arrives at the
+    // take-up reel at the speed the film then keeps running at.
+    var HM = (function(){ var n = HK.length, d = [], m = [], i; for (i = 0; i < n-1; i++) d.push((HK[i+1][1]-HK[i][1])/(HK[i+1][0]-HK[i][0]));
+      m[0] = d[0]; m[n-1] = Math.min(14, 3*d[n-2]); for (i = 1; i < n-1; i++) m[i] = d[i-1]*d[i] <= 0 ? 0 : 2*d[i-1]*d[i]/(d[i-1]+d[i]); return m; })();
+    function headAt(p){ for (var i = 1; i < HK.length; i++) if (p <= HK[i][0]){ var h = HK[i][0]-HK[i-1][0], t = (p-HK[i-1][0])/h, t2 = t*t, t3 = t2*t;
+      return (2*t3-3*t2+1)*HK[i-1][1] + (t3-2*t2+t)*h*HM[i-1] + (3*t2-2*t3)*HK[i][1] + (t3-t2)*h*HM[i]; } return TOTAL; }
 
     var SA = [], SB = [];
     function strip(head, run){
@@ -1680,8 +1773,16 @@ body.locked{overflow:hidden}
       [.58, [4.2,3.4,8.6],   [4.8,2.2,0]],
       [.74, [10.9,1.9,7.8],  [8.9,.9,0]],
       [.86, [5.4,2.7,2.8],   [SX,SY,0]],
-      [1,   [SX-dist,SY,0],  [SX,SY,0]] ]; }
-    function camAt(p){ for (var i = 1; i < KEYS.length; i++) if (p <= KEYS[i][0]){ var a = KEYS[i-1], b = KEYS[i], t = (p-a[0])/(b[0]-a[0]); t = t*t*(3-2*t); look(lerp3(a[1],b[1],t), lerp3(a[2],b[2],t)); return; }
+      [1,   [SX-dist,SY,0],  [SX,SY,0]] ];
+      // Tangents for one continuous curve through the keys: the move starts from rest, ends at rest and never stops in between.
+      KT = KEYS.map(function(k, i){ if (i === 0 || i === KEYS.length-1) return [[0,0,0],[0,0,0]];
+        var a = KEYS[i-1], b = KEYS[i+1], h0 = k[0]-a[0], h1 = b[0]-k[0];
+        return [1,2].map(function(j){ return [0,1,2].map(function(c){ return ((k[j][c]-a[j][c])/h0 + (b[j][c]-k[j][c])/h1)/2; }); }); }); }
+    var KT, cp3 = [0,0,0], ct3 = [0,0,0];
+    function herm(o, a, b, ma, mb, h, t){ var t2 = t*t, t3 = t2*t, h00 = 2*t3-3*t2+1, h10 = (t3-2*t2+t)*h, h01 = 3*t2-2*t3, h11 = (t3-t2)*h;
+      for (var c = 0; c < 3; c++) o[c] = h00*a[c] + h10*ma[c] + h01*b[c] + h11*mb[c]; return o; }
+    function camAt(p){ for (var i = 1; i < KEYS.length; i++) if (p <= KEYS[i][0]){ var a = KEYS[i-1], b = KEYS[i], h = b[0]-a[0], t = (p-a[0])/h;
+        look(herm(cp3, a[1], b[1], KT[i-1][0], KT[i][0], h, t), herm(ct3, a[2], b[2], KT[i-1][1], KT[i][1], h, t)); return; }
       var k = KEYS[KEYS.length-1]; look(k[1],k[2]); }
 
     var CAPR = [[-1,.2],[.25,.47],[.52,.8],[.84,.93]];
@@ -1704,18 +1805,29 @@ body.locked{overflow:hidden}
     function caption(p){ for (var i = 0; i < caps.length && i < CAPR.length; i++){ var c = CAPR[i], o = (p >= c[0]-.03 && p <= c[1]+.03 ? Math.min(sm(c[0]-.03,c[0]+.015,p), 1-sm(c[1]-.015,c[1]+.03,p)) : 0).toFixed(2); if (o !== capO[i]){ capO[i] = o; caps[i].style.opacity = o; caps[i].style.visibility = o === "0.00" ? "hidden" : "visible"; var lit = +o > .3; if (lit !== capOn[i]){ capOn[i] = lit; caps[i].classList.toggle("on", lit); } } } }
 
     var dirty = true, lastP = -1, runT = 0, lastNow = 0, playing = false, playRaf = 0, lastFr = -1, lastEnd = null, capO = [], capOn = [], negLive = null;
+    // pv is the progress that is drawn. While the film plays it is the player's own exact value, not the page's scroll position
+    // (which moves in whole pixels and makes a slow move stutter). Scrolled by hand, it eases after the scroll.
+    var pv = -1, playP = 0, snap = true, lastRun = 0, runV = 0, sndP = 0;
     function progress(){ return reduce ? 1 : clamp((window.scrollY - top0)/span, 0, 1); }
     function endY(){ return top0 + span; }
     function draw(now){
       requestAnimationFrame(draw);
       if (!KEYS){ size(); if (!KEYS) return; }
-      if (window.scrollY > endY() + H && !dirty) return;
-      var p = progress(), on = sm(.66,.77,p), live = on > .01 && !reduce && window.scrollY < endY() + H*.9 && !document.hidden;
-      var dt = Math.min(64, now - lastNow); lastNow = now; if (live) runT += dt*.0016;
+      var dt = Math.min(64, now - lastNow), tgt = playing ? playP : progress(), sy = window.scrollY; lastNow = now;
+      if (sy > endY() + H && !dirty){ pv = tgt; SND.tick(1, 0, 0, 0); return; }
+      if (pv < 0 || snap || playing || reduce){ pv = tgt; snap = false; }
+      else if (pv !== tgt){ pv += (tgt - pv)*(1 - Math.exp(-dt*.014)); if (Math.abs(tgt - pv) < .0004) pv = tgt; }
+      var p = pv, on = sm(.66,.77,p), live = on > .01 && !reduce && sy < endY() + H*.9 && !document.hidden;
+      if (live) runT += dt*.0016;
+      var head = headAt(p), run = head + Math.max(0,p-.74)*14 + runT, hf = head/TOTAL;
+      if (dt > 0){ runV += (Math.abs(run - lastRun)/(dt*.001) - runV)*.12; } lastRun = run;
+      if (SND.live){
+        if (p - sndP > 0 && p - sndP < .1){ if (sndP < .7 && p >= .7) SND.hit("lamp"); if (sndP < .985 && p >= .985) SND.hit("settle"); }
+        sndP = p; SND.tick(p, on, runV, 1 - clamp((sy - endY())/(H*.5), 0, 1));
+      } else sndP = p;
       if (!dirty && p === lastP && !live) return;
       if (!dirty && !due(now, gate)) return;
       dirty = false; lastP = p;
-      var head = headAt(p), run = head + Math.max(0,p-.74)*14 + runT, hf = head/TOTAL;
       camAt(p);
       ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H); ctx.lineJoin = "round"; ctx.lineCap = "round";
       strokeSet(GRID, .07, FG, 1);
@@ -1765,14 +1877,14 @@ body.locked{overflow:hidden}
       if (playing){ stop(); return; }
       clearPrint();
       var p = progress(); if (p > .985){ p = 0; jump(top0); }
-      var y = window.scrollY, last = performance.now(), v = 0, set = y; playing = true; if (playB) playB.textContent = "Pause";
+      var y = window.scrollY, last = performance.now(), v = 0, set = y; playP = p; playing = true; if (playB) playB.textContent = "Pause";
       playRaf = requestAnimationFrame(function step(now){
         if (!playing) return;
         if (Math.abs(window.scrollY - set) > 6){ stop(); return; }
         var dt = Math.min(.05, (now - last)/1000); last = now;
         if (y < top0) y = Math.min(top0, y + dt*top0*2.2 + .5);     // ease the stage up under the header first
         else { v += (rate(p) - v) * (1 - Math.exp(-dt*4)); p = Math.min(1, p + v*dt); y = top0 + p*span; }
-        jump(y); set = window.scrollY;
+        playP = p; jump(y); set = window.scrollY;
         if (p < 1) playRaf = requestAnimationFrame(step); else stop();
       });
     }
@@ -1798,17 +1910,19 @@ body.locked{overflow:hidden}
       });
     }
     if (playB) playB.addEventListener("click", play);
-    if (skipB) skipB.addEventListener("click", function(){ stop(); jump(endY()); });
+    if (skipB) skipB.addEventListener("click", function(){ stop(); snap = true; jump(endY()); });
+    var sndB = document.getElementById("op-snd");
+    if (sndB){ if (!SND.ok) sndB.hidden = true; else { SND.onchange = function(w){ sndB.textContent = w ? "Mute" : "Sound"; sndB.classList.toggle("on", w); }; SND.onchange(SND.want); sndB.addEventListener("click", function(){ SND.toggle(); }); } }
     ["wheel","touchstart","keydown"].forEach(function(ev){ window.addEventListener(ev, function(e){ if (ev === "keydown" && (e.target === playB || e.key === "Tab")) return; autoDone = true; clearTimeout(autoT); stop(); clearPrint(); }, { passive:true }); });
     if (printB) printB.addEventListener("click", function(){
       var toPos = !neg.classList.contains("pos"); stop(); clearPrint();
       function set(){ neg.classList.toggle("pos", toPos); printB.setAttribute("aria-pressed", toPos ? "true" : "false"); printB.textContent = toPos ? "Back to negative" : "Print it"; }
       if (reduce){ set(); return; }
-      neg.classList.remove("flash"); void neg.offsetWidth; neg.classList.add("flash");
+      neg.classList.remove("flash"); void neg.offsetWidth; neg.classList.add("flash"); SND.hit("print");
       printT.push(setTimeout(set, 150));
       if (toPos){ printT.push(setTimeout(function(){ neg.classList.add("cue"); }, 1000)); printT.push(setTimeout(function(){ neg.classList.remove("cue"); rollToFilm(); }, 2250)); }
     });
-    neg.addEventListener("focusin", function(){ if (!reduce && progress() < .97){ stop(); jump(endY()); } });
+    neg.addEventListener("focusin", function(){ if (!reduce && progress() < .97){ stop(); snap = true; jump(endY()); } });
     window.addEventListener("resize", size);
     window.addEventListener("load", size);
     window.addEventListener("scroll", function(){ dirty = true; }, { passive:true });
