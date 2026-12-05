@@ -88,9 +88,9 @@ export function createSky(scene, renderer) {
   const hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 0.7);
   const sun = new THREE.DirectionalLight(0xffffff, 3.5);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 2.5;
   Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 20, far: 520 });
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+  sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.25;
   scene.add(hemi, sun, sun.target);
 
   // ---------- stars, constellations, comets ----------
@@ -165,9 +165,9 @@ export function createSky(scene, renderer) {
     u.top.value.copy(cur.top); u.hor.value.copy(cur.hor); u.sunCol.value.copy(cur.sun);
     dirOf(cur.az, cur.el, u.sunDir.value); u.sunVis.value = cur.vis; u.night.value = cur.night; u.cover.value = cur.cover;
     scene.fog.color.copy(cur.fog); scene.background.copy(cur.hor); envGround.material.color.copy(cur.fog).multiplyScalar(0.55);
-    hemi.color.copy(cur.hs); hemi.groundColor.copy(cur.hg); hemi.intensity = cur.hI * 0.72;
-    dirOf(cur.laz, cur.lel, state.dir); sun.position.copy(state.dir).multiplyScalar(240); sun.color.copy(cur.sun); sun.intensity = cur.sI * 1.3;
-    renderer.toneMappingExposure = cur.exp * 0.92; scene.environmentIntensity = cur.env;
+    hemi.color.copy(cur.hs); hemi.groundColor.copy(cur.hg); hemi.intensity = cur.hI * 0.5;
+    dirOf(cur.laz, cur.lel, state.dir); sun.position.copy(state.dir).multiplyScalar(240).add(sun.target.position); sun.color.copy(cur.sun); sun.intensity = cur.sI * (1.75 - cur.night * 0.5);
+    renderer.toneMappingExposure = cur.exp * 0.9; scene.environmentIntensity = cur.env * 0.55;
     fades.forEach(([m, k]) => { m.opacity = cur.stars * k; });
     comet.material.uniforms.k.value = Math.max(0, cur.stars - 0.35) * 1.3;
     night.visible = cur.stars > 0.01;
@@ -176,6 +176,16 @@ export function createSky(scene, renderer) {
     Object.assign(state, { T, night: cur.night, lamp: cur.lamp, shaft: cur.shaft, stars: cur.stars }); state.fog.copy(cur.fog);
     listeners.forEach((fn) => fn(state));
     envDirty = true;
+  }
+
+  // the shadow map covers only what the camera is looking at, so its detail is spent where it shows
+  let span = 150;
+  function focus(look, dist) {
+    const want = Math.min(170, Math.max(46, dist * 1.25));
+    if (Math.abs(want - span) > 4) { span = want; Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span }); sun.shadow.camera.updateProjectionMatrix(); }
+    const step = span / 64;                               // move in steps so shadow edges do not crawl
+    sun.target.position.set(Math.round(look.x / step) * step, 0, Math.round(look.z / step) * step);
+    sun.position.copy(state.dir).multiplyScalar(240).add(sun.target.position);
   }
 
   function update(t, dt) {
@@ -203,6 +213,7 @@ export function createSky(scene, renderer) {
     time, state, update,
     setTime(T, now) { state.target = T; if (now) state.T = -1; },
     // a glowing material: colour times `day` in daylight, times `night` after dark
+    focus,
     glow(mat, color, day, nightK) { glows.push({ mat, c: new THREE.Color(color), day, night: nightK }); return mat; },
     // a light that only comes up after dark (day = the share of it that stays on in daylight)
     lamp(light, day = 0) { lights.push({ light, base: light.intensity, day }); return light; },

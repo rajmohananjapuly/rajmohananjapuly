@@ -1,7 +1,7 @@
 // Camera, travel and interface. The copy lives in index.html, the places in
 // world.js and the colours in theme.js.
 import * as THREE from '../vendor/three.bundle.js';
-import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass, FontLoader } from '../vendor/three.bundle.js';
+import { EffectComposer, RenderPass, UnrealBloomPass, OutputPass, FontLoader, GTAOPass } from '../vendor/three.bundle.js';
 import { theme } from './theme.js';
 import { buildWorld } from './world.js';
 import { createMusic } from './music.js';
@@ -32,13 +32,31 @@ renderer.setPixelRatio(pixelRatio);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.9;
 renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;          // filtered, soft-edged shadows
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 2600);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.26, 0.7, 0.93);
+// contact shadows: corners, undersides and the ground beneath things go darker, as they do in real light
+const ao = new GTAOPass(scene, camera, 1, 1);
+ao.updateGtaoMaterial({ radius: 3.6, distanceExponent: 1.2, thickness: 2, scale: 1.7, samples: 12, screenSpaceRadius: false });
+ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 });
+ao.blendIntensity = 1;
+// light beams, mist, glows and other see-through things cast no contact shadow
+ao._overrideVisibility = function () {
+  const cache = this._visibilityCache;
+  this.scene.traverse((o) => {
+    if (!o.visible) return;
+    const m = Array.isArray(o.material) ? o.material[0] : o.material;
+    if (o.isPoints || o.isLine || o.isSprite || (m && (m.depthWrite === false || m.transparent))) { o.visible = false; cache.push(o); }
+  });
+};
+ao.enabled = !new URLSearchParams(location.search).has('noao') && !matchMedia('(pointer: coarse)').matches;   // too heavy for phones
+let aoN = 0, aoT = 0;
+composer.addPass(ao);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.2, 0.6, 0.95);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 let useBloom = !new URLSearchParams(location.search).has('nobloom');
@@ -289,7 +307,7 @@ let frames = 0, slow = 0;
 
 function frame() {
   requestAnimationFrame(frame);
-  const now = performance.now(), dt = Math.min((now - last) / 1000, 0.05); last = now;
+  const now = performance.now(), raw = (now - last) / 1000, dt = Math.min(raw, 0.05); last = now;
   if (document.hidden) return;
   t += dt;
 
@@ -319,6 +337,7 @@ function frame() {
   camera.rotateY(-drag.cy - pointer.x * 0.035 * sway);
   camera.rotateX(-drag.cp - pointer.y * 0.02 * sway);
 
+  world.sky.focus(cur.look, cur.cam.distanceTo(cur.look));       // keep the sharp part of the shadow where we are looking
   world.update(t, dt);
 
   if (at === 'lot') {
@@ -335,13 +354,15 @@ function frame() {
     }
   }
 
-  bloom.strength = 0.24 + world.sky.state.lamp * 0.16;            // lamps bloom after dark
+  bloom.strength = 0.14 + world.sky.state.lamp * 0.2;            // lamps bloom after dark
   if (useBloom) composer.render(dt); else renderer.render(scene, camera);
 
-  // if the machine is struggling, give up resolution first, then bloom
+  // contact shadows cost a second pass over the scene: drop them at once if the first frames are slow
+  if (ao.enabled && t > 0.5 && aoN < 20) { aoN++; aoT += raw; if (aoN === 20 && aoT / 20 > 0.045) ao.enabled = false; }
+  // if the machine is struggling, give up resolution first, then contact shadows, then bloom
   if (frames < 240 && t > 2) {
     frames++; if (dt > 0.04) slow++;
-    if (frames === 120 && slow > 70 && pixelRatio > 1) { pixelRatio = 1; renderer.setPixelRatio(1); resize(); frames = 0; slow = 0; }
+    if (frames === 120 && slow > 70 && (pixelRatio > 1 || ao.enabled)) { if (pixelRatio > 1) { pixelRatio = 1; renderer.setPixelRatio(1); resize(); } else ao.enabled = false; frames = 0; slow = 0; }
     else if (frames === 240 && slow > 140) { useBloom = false; renderer.shadowMap.autoUpdate = false; }
   }
 }

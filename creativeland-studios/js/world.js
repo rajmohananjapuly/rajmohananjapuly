@@ -977,6 +977,7 @@ export function buildWorld(scene, renderer, font) {
     screenMat.map = t; screenMat.color.set(0xffffff); screenMat.needsUpdate = true;
   }
 
+  hits.forEach((h) => { h.visible = false; });      // click targets: still hit by the pointer, never drawn
   finish(scene);         // real materials: carved stone, worn paving, metal gold (js/finish.js)
 
   Object.entries(HOURS).forEach(([id, h]) => { if (stations[id]) stations[id].hour = h; });

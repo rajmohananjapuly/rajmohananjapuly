@@ -48,3 +48,7 @@ typeface (OFL) converted for the 3D lettering.
 ## Materials
 
 `js/finish.js` runs once after the valley is built and sets the finish of every surface: carved stone, worn paving that catches the sky, metal gold, matte leaves and cloth.
+
+## Light
+
+The sun's shadow map follows what the camera looks at, so shadows stay sharp close up. A contact-shadow pass (ambient occlusion) darkens corners and the ground under things; it is skipped on touch devices and switches itself off if the first frames are slow. Add `?noao` to the address to turn it off.
