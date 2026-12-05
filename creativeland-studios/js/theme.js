@@ -3,14 +3,14 @@
 // The matching CSS variables are at the top of css/style.css.
 export const theme = {
   skyTop: 0x2f7ad8,
-  skyHorizon: 0xf3e3c0,
-  haze: 0xdfe0d2,        // fog: distance fades into warm haze
-  sun: 0xffe2b0,
+  skyHorizon: 0xf6dfb4,
+  haze: 0xe9dcc0,        // fog: distance fades into warm haze
+  sun: 0xffd9a0,
   grass: 0x3f6b2a,
   path: 0xdcc89c,
   stone: 0xcdb78c,
   stoneDark: 0x9a865f,
-  gold: 0xf5b93a,
+  gold: 0xeaa932,
   water: 0x3f8794,
   lotus: 0xf0a6c4,
   // one accent per place, used for its label, dock button and panel
@@ -21,8 +21,13 @@ export const theme = {
     theatre: 0xf07a55,
     syndication: 0x8fb8f0,
     backlot: 0xa9d46a,
+    vision: 0xffd98a,
     contact: 0xf0b445,
   },
   logoVideo: 'media/logo.mp4',
   logoPoster: 'media/logo-poster.jpg',
+  // what is showing in the preview theatre
+  trailerVideo: 'media/trailer.mp4',
+  trailerPoster: 'media/trailer-poster.jpg',
+  trailerTitle: 'Krishnavataram Part 1: The Heart (Hridayam)',
 };

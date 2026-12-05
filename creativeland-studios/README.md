@@ -10,7 +10,8 @@ pavilion on the ring road around the hill.
 | The Stage | Film Production |
 | The Globe | Film Distribution |
 | The Banner Walk | Film Marketing |
-| The Amphitheatre | Preview Theatre (the logo film plays on its screen) |
+| The Amphitheatre | Preview Theatre (the Krishnavataram trailer plays on its screen, with a sound button in the panel) |
+| The Temple | The Vision: a note on the founder, Sajan Raj Kurup (a draft from public press coverage, to be approved) |
 | The Spire | Syndication |
 | The Workshops | Studio Services |
 | The Gate | Contact |
@@ -32,6 +33,8 @@ Then open http://localhost:8000.
 - The 3D places: `js/world.js`
 - Camera, travel and controls: `js/main.js`
 - Logo film: `media/logo.mp4` (1920 wide, letterbox cropped from the 4K master) and `media/logo-poster.jpg`
+- Theatre film: `media/trailer.mp4` (1280 wide, about 16 MB) and `media/trailer-poster.jpg`; paths and title are in `js/theme.js`
+- People, mist, clouds, light shafts, grass and flags are all built in `js/world.js`; the walkers are in the "people exploring the valley" block
 
 `vendor/three.bundle.js` is three.js 0.187 with its bloom passes and text
 geometry, bundled with esbuild. `fonts/anton.typeface.json` is the Anton

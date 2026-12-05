@@ -118,7 +118,8 @@ body[data-at="intro"] #dock{opacity:0;transform:translate(-50%,30px);pointer-eve
 /* ---------- small screens ---------- */
 @media (max-width:860px){
   .dock-btn .t{display:none}
-  .dock-btn{padding:9px 11px}
+  .dock-btn{padding:9px 8px}
+  .dock-arrow{width:30px}
   .dock-btn .n{font-size:12px}
   #panel{top:auto;right:12px;left:12px;bottom:76px;width:auto;transform:none;max-height:46vh}
   .stop{padding:22px 20px 18px}
@@ -142,3 +143,16 @@ body.no-webgl{overflow:auto;background:linear-gradient(180deg,rgba(16,24,13,.55)
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
+
+/* what is on in the preview theatre */
+.showing{margin:10px 0 8px;padding:9px 12px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:10px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}
+.showing p{margin:0;font-size:13px;line-height:1.4;flex:1 1 180px}
+.showing span{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:2px}
+.btn-ghost{font:inherit;font-size:13px;font-weight:600;letter-spacing:.04em;color:var(--ink);background:var(--accent);border:0;border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+.btn-ghost:hover{filter:brightness(1.08)}
+.btn-ghost:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
+
+/* the founder's note */
+.stop .note{margin:0 0 12px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.stop .sig{margin:18px 0 20px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.stop .sig b{display:block;font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:.02em;color:var(--accent);margin-bottom:2px}

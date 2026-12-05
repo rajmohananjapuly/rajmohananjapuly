@@ -116,6 +116,7 @@ function setAt(id, travelling) {
   $('#dock-prev').disabled = i <= 1;
   $('#dock-next').disabled = i >= ORDER.length - 1;
   drag.yaw = drag.pitch = 0;
+  syncTrailer();
   if (id !== 'intro') history.replaceState(null, '', '#' + id);
   // show the panel a moment before the camera settles
   clearTimeout(setAt.timer);
@@ -235,12 +236,9 @@ addEventListener('keydown', (e) => {
 // ---------- the motion logo ----------
 function loadLogo() {
   const probe = document.createElement('video');
-  probe.muted = true; probe.loop = true; probe.playsInline = true; probe.preload = 'auto';
+  probe.muted = true; probe.playsInline = true; probe.preload = 'auto';
   probe.addEventListener('loadeddata', () => {
-    // 1. on the beacon and the theatre screen, looping
-    world.setLogoVideo(probe);
-    probe.play().catch(() => {});
-    // 2. as the opening ident, once per visit
+    // the opening ident, once per visit
     // storage can be missing or throw (private mode, sandboxed frames)
     let seen = false;
     try { seen = !!sessionStorage.getItem('ident'); sessionStorage.setItem('ident', '1'); } catch (e) {}
@@ -255,6 +253,25 @@ function loadLogo() {
   }, { once: true });
   probe.addEventListener('error', () => {}, { once: true });   // no file yet: the placeholders stay
   probe.src = theme.logoVideo;
+}
+
+// ---------- the trailer in the preview theatre ----------
+const trailer = document.createElement('video');
+trailer.muted = true; trailer.loop = true; trailer.playsInline = true; trailer.preload = 'metadata';
+let trailerReady = false;
+function trailerLabel() { const b = $('#trailer-sound'); if (b) b.textContent = trailer.muted ? 'Play with sound' : 'Mute'; }
+function loadTrailer() {
+  trailer.addEventListener('loadeddata', () => { trailerReady = true; syncTrailer(); }, { once: true });
+  trailer.addEventListener('playing', () => { if (at === 'theatre') world.setScreenVideo(trailer); });
+  trailer.addEventListener('error', () => {}, { once: true });      // no file: the poster stays on the screen
+  trailer.src = theme.trailerVideo;
+  const b = $('#trailer-sound');
+  if (b) b.onclick = () => { trailer.muted = !trailer.muted; if (!trailer.muted) trailer.currentTime = 0; trailer.play().catch(() => { trailer.muted = true; trailerLabel(); }); trailerLabel(); };
+}
+// it runs while you are at the theatre and rests everywhere else
+function syncTrailer() {
+  if (at === 'theatre') { if (trailer.paused) { if (!trailerReady) trailer.load(); trailer.play().catch(() => {}); } }
+  else { trailer.muted = true; trailerLabel(); if (!trailer.paused) trailer.pause(); if (world) world.setScreenVideo(null); }
 }
 
 // ---------- frame ----------
@@ -330,6 +347,7 @@ async function start() {
   snap(pose('intro'));
   setAt('intro');
   loadLogo();
+  loadTrailer();
   renderer.compile(scene, camera);
   frame();
   body.classList.remove('is-loading');
