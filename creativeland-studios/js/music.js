@@ -1,16 +1,22 @@
-// The valley's score, made in the browser with no audio files. Soothing and
-// devotional, in the spirit of the Krishnavataram album without quoting it:
-// a soft tanpura, a slow bansuri (Krishna's flute) in a sweet five-note raga
-// (Bhupali), and a swarmandal's harp-like ripple now and then.
+// The valley's score, made in the browser with no audio files. It is written in
+// the manner of 1970s Hindi film music (the Kalyanji-Anandji sound) without
+// quoting any song: a gentle keherwa on tabla, a walking bass, warm strings on
+// simple chords, a singing reed lead that slides between notes, and a
+// vibraphone that answers it. Every tune is made up afresh as it plays.
 // It only ever starts from a click or a key press.
 const SA = 146.83;                                             // the tonic (D)
-const SCALE = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2, 3];    // Sa Re Ga Pa Dha, over two octaves
-const REST = [3, 5, 8];                                     // phrases come to rest on Sa or Pa
+const MAJOR = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8];
+const note = (d) => SA * MAJOR[((d % 7) + 7) % 7] * Math.pow(2, Math.floor(d / 7));   // scale degree to pitch
+const CHORDS = [[0, 2, 4], [0, 2, 4], [5, 7, 9], [5, 7, 9], [3, 5, 7], [4, 6, 8], [0, 2, 4], [0, 2, 4]];   // I I vi vi IV V I I, a bar each
+const STEP = 60 / 88 / 2;                                    // an eighth note at an easy 88
+// keherwa: dha ge na ti | na ka dhi na  (low drum, high drum, loudness)
+const TAAL = [[1, 1, 1], [1, 0, 0.5], [0, 1, 0.8], [0, 1, 0.5], [0, 1, 0.8], [0, 0, 0.35], [1, 1, 0.9], [0, 1, 0.7]];
 
 export function createMusic() {
   let ctx = null, master = null, wet = null, tanWave = null, timer = null, want = false, ducked = false;
-  const next = { tan: 0, tanI: 0, flute: 0, deg: 5, bell: 0 };
-  const level = () => (want ? (ducked ? 0.0001 : 0.5) : 0.0001);
+  const next = { tan: 0, tanI: 0, step: 0, n: 0, deg: 9, hold: 0, last: 0 };
+  let noise = null;
+  const level = () => (want ? (ducked ? 0.0001 : 0.8) : 0.0001);
   const out = (node) => { node.connect(master); node.connect(wet); };
 
   function build() {
@@ -38,57 +44,86 @@ export function createMusic() {
     const wind = ctx.createBufferSource(), wf = ctx.createBiquadFilter(), wg = ctx.createGain(), wl = ctx.createOscillator(), wla = ctx.createGain();
     wind.buffer = nb; wind.loop = true; wf.type = 'lowpass'; wf.frequency.value = 420; wg.gain.value = 0.05; wl.frequency.value = 0.06; wla.gain.value = 0.03;
     wl.connect(wla); wla.connect(wg.gain); wind.connect(wf); wf.connect(wg); wg.connect(master); wind.start(); wl.start();
+    noise = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const t = ctx.currentTime;
-    next.tan = t + 0.3; next.flute = t + 6; next.bell = t + 16;
+    next.tan = t + 0.3; next.step = t + 3;
   }
 
   function pluck(f, t) {
     const o = ctx.createOscillator(), a = ctx.createGain(), lp = ctx.createBiquadFilter();
     o.setPeriodicWave(tanWave); o.frequency.value = f;
     lp.type = 'lowpass'; lp.Q.value = 2; lp.frequency.setValueAtTime(500, t); lp.frequency.linearRampToValueAtTime(1100, t + 2); lp.frequency.exponentialRampToValueAtTime(360, t + 7);
-    a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(0.036, t + 0.2); a.gain.exponentialRampToValueAtTime(0.0001, t + 8);
+    a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(0.02, t + 0.2); a.gain.exponentialRampToValueAtTime(0.0001, t + 8);
     o.connect(lp); lp.connect(a); out(a); o.start(t); o.stop(t + 8.1);
   }
 
-  function flute(f, from, t, dur) {
-    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), a = ctx.createGain(), a2 = ctx.createGain(), v = ctx.createOscillator(), va = ctx.createGain();
-    o.type = 'sine'; o2.type = 'sine'; a2.gain.value = 0.1;
-    [o, o2].forEach((x, i) => { const k = i + 1; x.frequency.setValueAtTime(from * k, t); x.frequency.exponentialRampToValueAtTime(f * k, t + 0.45); });
-    v.frequency.value = 4.2; va.gain.setValueAtTime(0, t); va.gain.linearRampToValueAtTime(f * 0.005, t + Math.min(1, dur * 0.6));
-    v.connect(va); va.connect(o.frequency);
-    a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(0.045, t + 1); a.gain.setValueAtTime(0.045, t + dur - 0.2); a.gain.exponentialRampToValueAtTime(0.0001, t + dur + 1.4);
-    o.connect(a); o2.connect(a2); a2.connect(a); out(a);
-    [o, o2, v].forEach((x) => { x.start(t); x.stop(t + dur + 1.5); });
+  const env = (g, t, peak, attack, len) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + len); };
+
+  // tabla: the bayan is a low thump that bends, the dayan a short ringing tap on Sa
+  function tabla(low, high, vol, t) {
+    if (low) { const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.setValueAtTime(118, t); o.frequency.exponentialRampToValueAtTime(64, t + 0.16); env(a, t, 0.085 * vol, 0.006, 0.34); o.connect(a); out(a); o.start(t); o.stop(t + 0.4); }
+    if (high) { const o = ctx.createOscillator(), a = ctx.createGain(); o.type = 'triangle'; o.frequency.value = SA * 2; env(a, t, 0.03 * vol, 0.003, 0.16); o.connect(a); out(a); o.start(t); o.stop(t + 0.2); }
+    const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), a = ctx.createGain(); n.buffer = noise; f.type = 'bandpass'; f.frequency.value = high ? 2600 : 900; f.Q.value = 1.2;
+    env(a, t, 0.012 * vol, 0.002, 0.05); n.connect(f); f.connect(a); out(a); n.start(t); n.stop(t + 0.08);
   }
 
-  // a swarmandal: a soft ripple up the raga
-  function bell(t) {
-    const up = Math.random() < 0.7, n = 9;
-    for (let i = 0; i < n; i++) {
-      const deg = up ? i : n - 1 - i, at = t + i * 0.2, o = ctx.createOscillator(), a = ctx.createGain();
-      o.type = 'triangle'; o.frequency.value = SA * 2 * SCALE[deg];
-      a.gain.setValueAtTime(0.0001, at); a.gain.exponentialRampToValueAtTime(0.01, at + 0.03); a.gain.exponentialRampToValueAtTime(0.0001, at + 3.5);
-      o.connect(a); out(a); o.start(at); o.stop(at + 3.6);
-    }
+  function bass(f, t, len) {
+    const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), a = ctx.createGain(); o.type = 'triangle'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.value = 420;
+    env(a, t, 0.085, 0.02, len); o.connect(lp); lp.connect(a); a.connect(master); o.start(t); o.stop(t + len + 0.05);
+  }
+
+  // strings: a few slightly detuned voices per note, swelling in and out over the bar
+  function strings(chord, t, len) {
+    chord.forEach((d) => [-5, 6].forEach((cents) => {
+      const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), a = ctx.createGain(); o.type = 'sawtooth'; o.frequency.value = note(d + 7); o.detune.value = cents; lp.type = 'lowpass'; lp.frequency.value = 1300;
+      a.gain.setValueAtTime(0.0001, t); a.gain.linearRampToValueAtTime(0.0085, t + len * 0.4); a.gain.linearRampToValueAtTime(0.0001, t + len + 0.6);
+      o.connect(lp); lp.connect(a); out(a); o.start(t); o.stop(t + len + 0.7);
+    }));
+  }
+
+  // the lead: a reedy, singing voice that slides up to each note and wavers as it holds
+  function lead(f, from, t, len) {
+    const o = ctx.createOscillator(), bp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), a = ctx.createGain(), v = ctx.createOscillator(), va = ctx.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.09);
+    bp.type = 'peaking'; bp.frequency.value = 1150; bp.Q.value = 1.4; bp.gain.value = 9; lp.type = 'lowpass'; lp.frequency.value = 2400;
+    v.frequency.value = 5.4; va.gain.setValueAtTime(0, t); va.gain.linearRampToValueAtTime(f * 0.007, t + Math.min(0.5, len));
+    v.connect(va); va.connect(o.frequency);
+    a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(0.03, t + 0.05); a.gain.setValueAtTime(0.03, t + Math.max(0.06, len - 0.05)); a.gain.exponentialRampToValueAtTime(0.0001, t + len + 0.25);
+    o.connect(bp); bp.connect(lp); lp.connect(a); out(a); [o, v].forEach((x) => { x.start(t); x.stop(t + len + 0.3); });
+  }
+
+  function vibes(f, t) {
+    const o = ctx.createOscillator(), o2 = ctx.createOscillator(), a = ctx.createGain(), a2 = ctx.createGain(); o.frequency.value = f; o2.frequency.value = f * 4; a2.gain.value = 0.18;
+    env(a, t, 0.022, 0.004, 1.6); o.connect(a); o2.connect(a2); a2.connect(a); out(a); [o, o2].forEach((x) => { x.start(t); x.stop(t + 1.7); });
+  }
+
+  // one eighth note of the arrangement
+  function step(n, t) {
+    const bar = Math.floor(n / 8), beat = n % 8, chord = CHORDS[bar % 8], phrase = Math.floor(bar / 2) % 2 === 0;   // the lead sings two bars, the vibraphone answers for two
+    const [lo, hi, vol] = TAAL[beat]; tabla(lo, hi, vol, t);
+    if (beat === 0) { strings(chord, t, STEP * 8); bass(note(chord[0] - 7), t, STEP * 3); }
+    if (beat === 3) bass(note(chord[2] - 7), t, STEP * 1.5);
+    if (beat === 4) bass(note(chord[0] - 7), t, STEP * 2.5);
+    if (phrase) {
+      if (n >= next.hold) {
+        const end = bar % 2 === 1 && beat >= 5, from = note(next.deg);
+        if (end) next.deg = chord[0] + 7;                                   // come home to the root of the chord
+        else if (beat % 4 === 0) next.deg = chord.map((d) => d + 7).reduce((b, d) => (Math.abs(d - next.deg) < Math.abs(b - next.deg) ? d : b)) + (Math.random() < 0.3 ? 2 : 0);
+        else next.deg = Math.max(6, Math.min(15, next.deg + [-1, -1, 1, 1, 2, -2][Math.floor(Math.random() * 6)]));
+        const len = end ? 8 - beat : [1, 1, 2, 2, 3][Math.floor(Math.random() * 5)];
+        if (Math.random() < 0.88 || end) lead(note(next.deg), from, t, len * STEP * 0.95);
+        next.hold = n + len;
+      }
+    } else if (beat % 2 === 0 || Math.random() < 0.3) vibes(note(chord[(beat >> 1) % 3] + 14 + (beat === 6 ? 2 : 0)), t);
   }
 
   // keep a little music written ahead of the clock
   function schedule() {
     if (!ctx || ctx.state !== 'running') return;
     const now = ctx.currentTime, ahead = now + 1.2;
-    while (next.tan < ahead) { pluck([SA * 0.75, SA, SA, SA / 2][next.tanI++ % 4], Math.max(next.tan, now)); next.tan += 3.4; }
-    if (next.flute < ahead) {
-      let t = Math.max(next.flute, now); const n = 2 + Math.floor(Math.random() * 3);
-      for (let i = 0; i < n; i++) {
-        const from = SA * SCALE[next.deg];
-        if (i === n - 1) next.deg = REST.reduce((b, d) => (Math.abs(d - next.deg) < Math.abs(b - next.deg) ? d : b), REST[0]);
-        else next.deg = Math.max(3, Math.min(SCALE.length - 1, next.deg + [-1, -1, 1, 1, -2, 2, 1, -1][Math.floor(Math.random() * 8)]));
-        const dur = i === n - 1 ? 6 : 2.6 + Math.random() * 2.4;
-        flute(SA * SCALE[next.deg], from, t, dur); t += dur;
-      }
-      next.flute = t + 9 + Math.random() * 9;
-    }
-    if (next.bell < ahead) { bell(Math.max(next.bell, now)); next.bell += 40 + Math.random() * 30; }
+    while (next.tan < ahead) { pluck([SA * 0.75, SA, SA, SA / 2][next.tanI++ % 4], Math.max(next.tan, now)); next.tan += STEP * 8; }
+    if (next.step < now - 0.5) next.step = now + 0.1;              // after a pause, pick the beat up from now
+    while (next.step < ahead) { step(next.n++, next.step); next.step += STEP; }
   }
 
   function fade(seconds) { if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, seconds / 3); }
