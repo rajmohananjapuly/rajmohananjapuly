@@ -112,10 +112,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </div>
 
       {next && (
-        <div className="mt-6 rounded-2xl bg-ink p-5 text-white">
+        <div className="mt-6 rounded-2xl border border-marigold/40 bg-marigold-soft p-5">
           <div className="eyebrow text-marigold">Next up</div>
           <div className="mt-1 display text-xl">{next.customer.name.split(" ")[0]} · {next.category.emoji} {next.category.name}</div>
-          <div className="mt-1 text-sm text-white/80">{formatDateTime(next.startAt)} · {next.hours} hr{next.hours > 1 ? "s" : ""} · {MODE_LABELS[next.mode as Mode]}{next.locationNote ? ` · ${next.locationNote}` : ""}</div>
+          <div className="mt-1 text-sm text-muted">{formatDateTime(next.startAt)} · {next.hours} hr{next.hours > 1 ? "s" : ""} · {MODE_LABELS[next.mode as Mode]}{next.locationNote ? ` · ${next.locationNote}` : ""}</div>
         </div>
       )}
 

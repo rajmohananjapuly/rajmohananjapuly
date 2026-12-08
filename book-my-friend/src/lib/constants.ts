@@ -49,6 +49,7 @@ export const CITIES = [
 ] as const;
 
 export const SESSION_COOKIE = "bmf_session";
+export const CITY_COOKIE = "bmf_city";
 
 export function splitCsv(value: string | null | undefined): string[] {
   if (!value) return [];

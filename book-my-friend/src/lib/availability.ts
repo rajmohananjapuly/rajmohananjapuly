@@ -46,3 +46,45 @@ export const FIRST_HOUR: Record<string, string[]> = {
   "travel-buddy": ["Pick a day trip or city walk in the notes", "They know the local spots and the local language", "Split costs for food and tickets as you go", "Public places and daylight only for first bookings"],
   "language-partner": ["Pick the language and your level", "Casual conversation, corrections only if you want them", "Topics you choose: work, films, cricket", "Book a weekly slot to actually improve"],
 };
+
+export type When = "now" | "tonight" | "tomorrow" | "weekend";
+export const WHEN_LABELS: Record<When, string> = { now: "Free now", tonight: "Tonight", tomorrow: "Tomorrow", weekend: "This weekend" };
+
+/** Start/end of a discovery window in local server time. */
+export function whenWindow(when: When, now = new Date()): { start: Date; end: Date } {
+  const d = new Date(now);
+  if (when === "now") return { start: d, end: new Date(d.getTime() + 2 * HOUR) };
+  if (when === "tonight") {
+    const start = new Date(d); start.setHours(18, 0, 0, 0);
+    const end = new Date(d); end.setHours(23, 30, 0, 0);
+    return { start: start < d ? d : start, end };
+  }
+  if (when === "tomorrow") {
+    const start = new Date(d); start.setDate(d.getDate() + 1); start.setHours(9, 0, 0, 0);
+    const end = new Date(start); end.setHours(23, 0, 0, 0);
+    return { start, end };
+  }
+  const day = d.getDay();
+  const toSat = (6 - day + 7) % 7 || (day === 6 ? 0 : 7);
+  const start = new Date(d); start.setDate(d.getDate() + toSat); start.setHours(9, 0, 0, 0);
+  const end = new Date(start); end.setDate(start.getDate() + 1); end.setHours(23, 0, 0, 0);
+  return { start: start < d ? d : start, end };
+}
+
+/** Free in a window when the booked hours inside it leave at least two free. */
+export function isFreeIn(window: { start: Date; end: Date }, bookings: Pick<Booking, "status" | "startAt" | "hours">[]) {
+  const ws = window.start.getTime(), we = window.end.getTime();
+  let booked = 0;
+  for (const b of bookings) {
+    if (!ACTIVE.includes(b.status)) continue;
+    const bs = b.startAt.getTime(), be = bs + b.hours * HOUR;
+    const overlap = Math.min(be, we) - Math.max(bs, ws);
+    if (overlap > 0) booked += overlap;
+  }
+  return we - ws - booked >= 2 * HOUR;
+}
+
+/** Bookings to fetch for any discovery window (covers now + the coming week). */
+export function discoveryWindow(now = Date.now()) {
+  return { status: { in: ACTIVE }, startAt: { lt: new Date(now + 8 * 24 * HOUR), gt: new Date(now - 12 * HOUR) } };
+}

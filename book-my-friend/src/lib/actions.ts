@@ -6,8 +6,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "./db";
 import { getCurrentUser } from "./auth";
-import { quote } from "./pricing";
-import { MODES, SESSION_COOKIE, splitCsv } from "./constants";
+import { PROMOS, quote } from "./pricing";
+import { CITIES, CITY_COOKIE, MODES, SESSION_COOKIE, splitCsv } from "./constants";
 import { createSessionToken, SESSION_MAX_AGE } from "./session";
 import { deliverOtp, issueOtp, parseIdentifier, verifyOtp } from "./otp";
 import { storeImage } from "./upload";
@@ -122,6 +122,14 @@ export async function loginAsDemo(formData: FormData) {
   redirect(safeNext(formData.get("next")));
 }
 
+/** Remembers the city a person is browsing. */
+export async function setCity(city: string) {
+  if (!(CITIES as readonly string[]).includes(city)) return;
+  const store = await cookies();
+  store.set(CITY_COOKIE, city, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  revalidatePath("/", "layout");
+}
+
 export async function logout() {
   const store = await cookies();
   store.delete(SESSION_COOKIE);
@@ -139,6 +147,7 @@ const bookingSchema = z.object({
   hours: z.coerce.number().int().min(1).max(12),
   locationNote: z.string().trim().max(200).optional(),
   notes: z.string().trim().max(1000).optional(),
+  promoCode: z.string().trim().max(20).optional(),
 });
 
 export async function createBooking(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -157,9 +166,22 @@ export async function createBooking(_prev: ActionState, formData: FormData): Pro
     hours: formData.get("hours"),
     locationNote: formData.get("locationNote") || undefined,
     notes: formData.get("notes") || undefined,
+    promoCode: formData.get("promoCode") || undefined,
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Please check the form" };
   const d = parsed.data;
+
+  let promoCode: string | null = null;
+  if (d.promoCode) {
+    const code = d.promoCode.toUpperCase();
+    const promo = PROMOS[code];
+    if (!promo) return { error: "That offer code isn't valid." };
+    if (promo.firstBookingOnly) {
+      const prior = await db.booking.count({ where: { customerId: user.id, status: { not: "DECLINED" } } });
+      if (prior > 0) return { error: `${code} is for your first booking only.` };
+    }
+    promoCode = code;
+  }
 
   const companion = await db.companionProfile.findUnique({
     where: { id: d.companionId },
@@ -191,7 +213,7 @@ export async function createBooking(_prev: ActionState, formData: FormData): Pro
     if (clashEnd > startAt) return { error: "That slot overlaps another booking. Try a different time." };
   }
 
-  const q = quote(companion.hourlyRate, d.hours);
+  const q = quote(companion.hourlyRate, d.hours, promoCode);
   const booking = await db.booking.create({
     data: {
       customerId: user.id,
@@ -205,6 +227,8 @@ export async function createBooking(_prev: ActionState, formData: FormData): Pro
       subtotal: q.subtotal,
       platformFee: q.platformFee,
       tax: q.tax,
+      discount: q.discount,
+      promoCode: q.promoCode,
       total: q.total,
     },
   });

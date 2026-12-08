@@ -40,7 +40,7 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
   const script = (primary && FIRST_HOUR[primary.slug]) || FIRST_HOUR.friend;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+    <div className="mx-auto max-w-6xl px-4 py-6 pb-24 sm:py-8 md:pb-8">
       <Link href="/companions" className="text-sm text-muted hover:text-ink">← Explore</Link>
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -49,7 +49,7 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
             {companion.user.avatarUrl ? (
               <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-2xl border-4 border-card shadow-xl shadow-ink/15 sm:w-60">
                 <Image src={companion.user.avatarUrl} alt={companion.user.name} fill priority sizes="(max-width: 640px) 100vw, 240px" className="object-cover" />
-                {freeNow && <span className="absolute left-3 top-3 sticker bg-marigold text-ink">● Free now</span>}
+                {freeNow && <span className="absolute left-3 top-3 sticker bg-marigold text-background">● Free now</span>}
               </div>
             ) : (
               <Avatar name={companion.user.name} size={112} />
@@ -58,7 +58,7 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-3xl sm:text-4xl">{companion.user.name}</h1>
                 {companion.verified && <span className="sticker bg-monsoon text-white">✔ ID verified</span>}
-                {companion.backgroundChecked && <span className="sticker bg-ink text-white">🛡 Background checked</span>}
+                {companion.backgroundChecked && <span className="sticker bg-ink text-background">🛡 Background checked</span>}
               </div>
               <p className="mt-1 display-italic text-lg text-muted">{companion.headline}</p>
               <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -118,7 +118,7 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
             )}
           </section>
 
-          <section className="rounded-2xl border border-marigold bg-marigold-soft p-6">
+          <section className="rounded-2xl border border-marigold/40 bg-marigold-soft p-6">
             <div className="eyebrow">No awkward first minutes</div>
             <h2 className="mt-1 text-xl">How an hour with {first} usually goes</h2>
             <ol className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -153,6 +153,16 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
         </div>
 
         <aside className="lg:sticky lg:top-24 lg:self-start">
+          {/* Phone: sticky book bar above the tab bar */}
+          <div className="fixed inset-x-0 bottom-[60px] z-30 border-t border-border bg-card/95 px-4 py-2.5 backdrop-blur md:hidden">
+            <div className="mx-auto flex max-w-md items-center justify-between gap-3">
+              <div>
+                <div className="display text-lg leading-none">{formatINR(companion.hourlyRate)}<span className="text-xs text-muted"> / hr</span></div>
+                <div className="text-[11px] text-muted">{freeNow ? "Free in the next 2 hrs" : replyLabel(companion.responseMinutes)}</div>
+              </div>
+              <Link href={`/book/${companion.id}`} className="btn-brand px-6 py-2.5">Book {first}</Link>
+            </div>
+          </div>
           <div className="card p-5 sm:p-6">
             <div className="flex items-baseline gap-1">
               <span className="display text-3xl">{formatINR(companion.hourlyRate)}</span>

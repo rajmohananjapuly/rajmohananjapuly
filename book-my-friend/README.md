@@ -40,9 +40,11 @@ first run.
 
 ## Identity
 
-**"Company, by the hour."** Cream paper background with a faint dot grain, chai orange (#e2681f) as the action colour, monsoon teal (#1f7a6d) for trust, marigold (#f6c445) for highlights, ink (#1e1b2b) for type. Headlines in Fraunces (a soft serif, italics for emphasis), body in Geist. The logo is two overlapping circles: the overlap is the hour spent together.
+**"Company, by the hour."** Night edition: ink surfaces (#121019 / #1b1826) with a faint dot grain and cream type (#f4efe6), chai orange (#f0742a) as the action colour, monsoon teal (#2a9d8a) for trust, marigold (#f6c445) for highlights. Headlines in Fraunces (a soft serif, italics for emphasis), body in Geist. The logo is two overlapping circles: the overlap is the hour spent together.
 
 Product lessons baked into the design, drawn from how rent-a-friend and dinner-with-strangers services are received online: trust is the whole product (verification and public-places rules shown before anything else); the first minutes are the scary part (every profile shows how an hour usually goes); people want someone like them (languages, interests and what others book the person for); no shame in the copy ("company", never "lonely"); real reviews as proof.
+
+Discovery borrows from District (Zomato): your city sits in the header and drives every list, "Tonight / Tomorrow / This weekend" chips filter by real calendars, horizontal rails (Free this evening, Trending, Under ₹400, New), a search box, an offer strip (`FIRST100`), and a sticky book bar on profiles on phones.
 
 ## What's in the MVP
 

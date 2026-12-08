@@ -19,6 +19,7 @@ export default async function BookPage({ params }: { params: Promise<{ companion
     include: { user: true, categories: { include: { category: true } } },
   });
   if (!companion || !companion.isActive) notFound();
+  const prior = await db.booking.count({ where: { customerId: user.id, status: { not: "DECLINED" } } });
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
@@ -48,6 +49,7 @@ export default async function BookPage({ params }: { params: Promise<{ companion
             name: category.name,
             emoji: category.emoji,
           }))}
+          firstBooking={prior === 0}
         />
       </div>
     </div>

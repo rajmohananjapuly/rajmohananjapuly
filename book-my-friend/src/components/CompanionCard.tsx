@@ -36,8 +36,8 @@ export function CompanionCard({ companion }: { companion: CompanionWithRelations
           </div>
         )}
         <div className="absolute left-2 top-2 flex flex-wrap gap-1 sm:left-3 sm:top-3">
-          {companion.freeNow && <span className="sticker bg-marigold text-ink">● Free now</span>}
-          {companion.verified && <span className="sticker bg-white/90 text-ink">✔ Verified</span>}
+          {companion.freeNow && <span className="sticker bg-marigold text-background">● Free now</span>}
+          {companion.verified && <span className="sticker bg-background/80 text-ink backdrop-blur">✔ Verified</span>}
         </div>
         {companion.sharedLanguage && (
           <span className="absolute bottom-2 left-2 sticker bg-monsoon text-white sm:bottom-3 sm:left-3">Speaks {companion.sharedLanguage}</span>

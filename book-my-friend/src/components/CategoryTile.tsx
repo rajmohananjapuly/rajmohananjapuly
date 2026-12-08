@@ -7,7 +7,7 @@ export function CategoryTile({ category, size = "md" }: { category: Category; si
   return (
     <Link
       href={`/companions?category=${category.slug}`}
-      className={`group relative block overflow-hidden rounded-2xl bg-ink transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ink/15 ${aspect}`}
+      className={`group relative block overflow-hidden rounded-2xl bg-paper transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ink/15 ${aspect}`}
     >
       {category.imageUrl ? (
         <Image src={category.imageUrl} alt={category.name} fill sizes="(max-width: 640px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-[1.03]" />

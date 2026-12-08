@@ -14,6 +14,7 @@ type Props = {
   maxHours: number;
   modes: Mode[];
   categories: { id: string; name: string; emoji: string }[];
+  firstBooking: boolean;
 };
 
 function tomorrowISO() {
@@ -26,7 +27,8 @@ export function BookingForm(p: Props) {
   const [state, action, pending] = useActionState<ActionState, FormData>(createBooking, undefined);
   const [hours, setHours] = useState(Math.max(p.minHours, 1));
   const [mode, setMode] = useState<Mode>(p.modes[0]);
-  const q = useMemo(() => quote(p.hourlyRate, hours), [p.hourlyRate, hours]);
+  const [promo, setPromo] = useState(p.firstBooking ? "FIRST100" : "");
+  const q = useMemo(() => quote(p.hourlyRate, hours, promo), [p.hourlyRate, hours, promo]);
   const hourOptions = Array.from({ length: p.maxHours - p.minHours + 1 }, (_, i) => p.minHours + i);
 
   return (
@@ -115,6 +117,18 @@ export function BookingForm(p: Props) {
           <h2 className="font-semibold">Price summary</h2>
           <div className="mt-3">
             <PriceBreakdown q={q} />
+          </div>
+          <div className="mt-3">
+            <label className="label" htmlFor="promoCode">Offer code</label>
+            <input
+              id="promoCode"
+              name="promoCode"
+              value={promo}
+              onChange={(e) => setPromo(e.target.value.toUpperCase())}
+              className="input uppercase"
+              placeholder="e.g. FIRST100"
+            />
+            {p.firstBooking && <p className="mt-1 text-xs text-monsoon">FIRST100 applied: ₹100 off your first booking.</p>}
           </div>
           {state?.error && (
             <p role="alert" className="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700">

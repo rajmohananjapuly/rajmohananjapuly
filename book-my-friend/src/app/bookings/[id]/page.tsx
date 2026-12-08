@@ -41,7 +41,7 @@ export default async function BookingDetailPage({
   const canCancel = ["REQUESTED", "CONFIRMED"].includes(booking.status);
   const canPay = isCustomer && booking.status === "CONFIRMED" && booking.paymentStatus === "PENDING";
   const canReview = isCustomer && booking.status === "COMPLETED" && !booking.review;
-  const q = { hours: booking.hours, hourlyRate: booking.companion.hourlyRate, subtotal: booking.subtotal, platformFee: booking.platformFee, tax: booking.tax, total: booking.total };
+  const q = { hours: booking.hours, hourlyRate: booking.companion.hourlyRate, subtotal: booking.subtotal, platformFee: booking.platformFee, tax: booking.tax, discount: booking.discount, promoCode: booking.promoCode, total: booking.total };
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">

@@ -4,7 +4,7 @@ const styles: Record<BookingStatus, string> = {
   REQUESTED: "bg-marigold-soft text-ink border-marigold",
   CONFIRMED: "bg-monsoon-soft text-monsoon border-monsoon/40",
   IN_PROGRESS: "bg-brand-soft text-brand-dark border-brand/40",
-  COMPLETED: "bg-ink text-white border-ink",
+  COMPLETED: "bg-ink text-background border-ink",
   CANCELLED: "bg-background text-muted border-border",
   DECLINED: "bg-rose/10 text-rose border-rose/30",
 };

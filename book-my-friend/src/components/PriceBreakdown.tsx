@@ -17,6 +17,12 @@ export function PriceBreakdown({ q }: { q: Quote }) {
         <dt className="text-muted">GST on fee (18%)</dt>
         <dd>{formatINR(q.tax)}</dd>
       </div>
+      {q.discount > 0 && (
+        <div className="flex justify-between text-monsoon">
+          <dt>Offer {q.promoCode}</dt>
+          <dd>− {formatINR(q.discount)}</dd>
+        </div>
+      )}
       <div className="flex justify-between border-t border-border pt-2 text-base font-bold">
         <dt>Total</dt>
         <dd>{formatINR(q.total)}</dd>
