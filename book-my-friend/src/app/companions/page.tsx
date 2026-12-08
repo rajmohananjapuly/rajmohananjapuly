@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { CompanionCard } from "@/components/CompanionCard";
+import { TicketCard } from "@/components/TicketCard";
 import { CITIES, MODES, MODE_LABELS, splitCsv } from "@/lib/constants";
 import { discoveryWindow, isFreeIn, isFreeNow, WHEN_LABELS, whenWindow, type When } from "@/lib/availability";
 import { SearchBar } from "@/components/SearchBar";
@@ -71,9 +71,9 @@ export default async function CompanionsPage({ searchParams }: { searchParams: P
       <div className="relative mb-5 overflow-hidden rounded-2xl border border-border bg-paper text-ink">
         {activeCategory?.imageUrl && <Image src={activeCategory.imageUrl} alt="" fill sizes="100vw" className="object-cover opacity-50" priority />}
         <div className="img-overlay absolute inset-0" />
-        <div className="relative px-5 py-8 sm:px-10 sm:py-12">
+        <div className="relative px-5 py-6 sm:px-8 sm:py-8">
           <div className="eyebrow text-marigold">{whenNow ? "● Right now" : activeCategory ? `${activeCategory.emoji} Category` : "Explore"}</div>
-          <h1 className="mt-2 text-3xl sm:text-5xl">{title}</h1>
+          <h1 className="giant mt-2 text-5xl sm:text-7xl">{title}</h1>
           <p className="mt-2 max-w-xl text-sm text-muted sm:text-base">{subtitle}</p>
         </div>
       </div>
@@ -143,8 +143,8 @@ export default async function CompanionsPage({ searchParams }: { searchParams: P
         <>
           <p className="mb-3 text-sm text-muted">{companions.length} {companions.length === 1 ? "person" : "people"}{when ? ` free ${WHEN_LABELS[when].toLowerCase()}` : ""}{city ? ` in ${city}` : ""}</p>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {companions.map((c) => (
-              <CompanionCard key={c.id} companion={c} />
+            {companions.map((c, i) => (
+              <TicketCard key={c.id} companion={c} index={i} />
             ))}
           </div>
         </>

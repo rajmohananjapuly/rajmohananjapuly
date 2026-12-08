@@ -45,47 +45,43 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[1fr_340px]">
         <div className="space-y-8">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
-            {companion.user.avatarUrl ? (
-              <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-2xl border-4 border-card shadow-xl shadow-ink/15 sm:w-60">
-                <Image src={companion.user.avatarUrl} alt={companion.user.name} fill priority sizes="(max-width: 640px) 100vw, 240px" className="object-cover" />
-                {freeNow && <span className="absolute left-3 top-3 sticker bg-marigold text-background">● Free now</span>}
-              </div>
-            ) : (
-              <Avatar name={companion.user.name} size={112} />
-            )}
-            <div className="flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-3xl sm:text-4xl">{companion.user.name}</h1>
+          <div className="relative -mx-4 overflow-hidden sm:mx-0 sm:rounded-3xl">
+            <div className="relative aspect-[4/5] sm:aspect-[16/10]">
+              {companion.user.avatarUrl ? (
+                <Image src={companion.user.avatarUrl} alt={companion.user.name} fill priority sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover object-[50%_25%]" />
+              ) : (
+                <div className="grid h-full w-full place-items-center bg-monsoon-soft"><Avatar name={companion.user.name} size={160} /></div>
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-background via-background/40 to-transparent" />
+              <div className="absolute left-4 top-4 flex gap-2 sm:left-6 sm:top-6">
+                {freeNow && <span className="stamp">Free now</span>}
                 {companion.verified && <span className="sticker bg-monsoon text-white">✔ ID verified</span>}
-                {companion.backgroundChecked && <span className="sticker bg-ink text-background">🛡 Background checked</span>}
+                {companion.backgroundChecked && <span className="sticker bg-background/80 text-ink backdrop-blur">🛡 Background checked</span>}
               </div>
-              <p className="mt-1 display-italic text-lg text-muted">{companion.headline}</p>
-              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-                {[
-                  ["Rating", companion.ratingCount ? `★ ${companion.ratingAvg.toFixed(1)} (${companion.ratingCount})` : "New"],
-                  ["Replies", replyLabel(companion.responseMinutes).replace("Replies ", "")],
-                  ["Bookings", String(companion.completedBookings)],
-                  ["City", companion.city],
-                ].map(([k, v]) => (
-                  <div key={k} className="rounded-xl border border-border bg-card px-3 py-2">
-                    <dt className="text-[11px] uppercase tracking-wide text-muted">{k}</dt>
-                    <dd className="font-semibold">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {companion.categories.map(({ category }) => (
-                  <Link key={category.id} href={`/companions?category=${category.slug}`} className="chip hover:bg-ink hover:text-white">
-                    {category.emoji} {category.name}
-                  </Link>
-                ))}
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-8">
+                <div className="eyebrow">{companion.categories.map(({ category }) => category.name).join(" · ")}</div>
+                <h1 className="giant mt-1 text-[16vw] text-ink sm:text-7xl lg:text-8xl">{first}</h1>
+                <p className="display-italic mt-1 text-lg text-ink/85 sm:text-2xl">{companion.headline}</p>
               </div>
             </div>
           </div>
 
+          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[
+              ["Rating", companion.ratingCount ? `★ ${companion.ratingAvg.toFixed(1)} (${companion.ratingCount})` : "New"],
+              ["Replies", replyLabel(companion.responseMinutes).replace("Replies ", "")],
+              ["Hours booked", String(companion.completedBookings)],
+              ["City", companion.city],
+            ].map(([k, v]) => (
+              <div key={k} className="rounded-xl border border-border bg-card px-3 py-2.5">
+                <dt className="text-[10px] font-bold uppercase tracking-widest text-muted">{k}</dt>
+                <dd className="display truncate text-lg" title={v}>{v}</dd>
+              </div>
+            ))}
+          </dl>
+
           <section className="card p-6">
-            <h2 className="text-xl">About {first}</h2>
+            <h2 className="text-2xl">About <span className="display-italic text-brand">{companion.user.name}</span></h2>
             <p className="mt-2 whitespace-pre-line leading-relaxed">{companion.bio}</p>
             <div className="mt-5 grid gap-4 sm:grid-cols-3">
               <div>
@@ -120,7 +116,7 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
 
           <section className="rounded-2xl border border-marigold/40 bg-marigold-soft p-6">
             <div className="eyebrow">No awkward first minutes</div>
-            <h2 className="mt-1 text-xl">How an hour with {first} usually goes</h2>
+            <h2 className="mt-1 text-2xl">How an hour with {first} <span className="display-italic">usually goes</span></h2>
             <ol className="mt-3 grid gap-2 sm:grid-cols-2">
               {script.map((s, i) => (
                 <li key={s} className="flex gap-3 text-sm">
@@ -133,7 +129,7 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
           </section>
 
           <section>
-            <h2 className="text-xl">What people say</h2>
+            <h2 className="text-2xl">What people say</h2>
             {companion.reviews.length === 0 ? (
               <p className="mt-2 text-muted">No reviews yet. Be the first to book {first}.</p>
             ) : (
@@ -163,9 +159,10 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
               <Link href={`/book/${companion.id}`} className="btn-brand px-6 py-2.5">Book {first}</Link>
             </div>
           </div>
-          <div className="card p-5 sm:p-6">
-            <div className="flex items-baseline gap-1">
-              <span className="display text-3xl">{formatINR(companion.hourlyRate)}</span>
+          <div className="ticket border border-marigold/40 p-5 sm:p-6">
+            <div className="text-[10px] font-black uppercase tracking-[0.22em] text-muted">Admit one hour with {first}</div>
+            <div className="mt-1 flex items-baseline gap-1">
+              <span className="giant text-5xl">{formatINR(companion.hourlyRate)}</span>
               <span className="text-muted">/ hour</span>
             </div>
             <p className="mt-1 text-xs text-muted">What you&apos;d pay, fees included:</p>
@@ -179,7 +176,8 @@ export default async function CompanionPage({ params }: { params: Promise<{ id: 
             </ul>
             <Link href={`/book/${companion.id}`} className="btn-brand mt-4 w-full">Book {first}</Link>
             <p className="mt-2 text-center text-xs text-muted">{freeNow ? `${first} is free in the next 2 hours` : replyLabel(companion.responseMinutes)} · pay after they accept</p>
-            <ul className="mt-4 space-y-1.5 text-xs text-muted">
+            <div className="ticket-seam mt-4 pt-3" />
+            <ul className="space-y-1.5 text-xs text-muted">
               <li>✔ Free cancellation up to 2 hours before</li>
               <li>✔ Public places only for in-person</li>
               <li>✔ Chats and calls stay inside the app</li>

@@ -1,21 +1,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import { db } from "@/lib/db";
-import { getCurrentUser } from "@/lib/auth";
 import { getCity } from "@/lib/city";
-import { CompanionCard } from "@/components/CompanionCard";
+import { TicketCard } from "@/components/TicketCard";
 import { CategoryTile } from "@/components/CategoryTile";
 import { Avatar } from "@/components/Avatar";
 import { Rail } from "@/components/Rail";
 import { SearchBar } from "@/components/SearchBar";
+import { Marquee } from "@/components/Marquee";
+import { HeroCarousel, type HeroSlide } from "@/components/HeroCarousel";
 import { discoveryWindow, isFreeIn, isFreeNow, MOODS, whenWindow } from "@/lib/availability";
-import { formatINR } from "@/lib/pricing";
 import { nowMs } from "@/lib/format";
 
 export default async function HomePage() {
-  const [user, city] = await Promise.all([getCurrentUser(), getCity()]);
+  const city = await getCity();
   const since30 = new Date(nowMs() - 30 * 86_400_000);
-  const [categories, companions, reviews, trendingRows] = await Promise.all([
+  const [categories, companions, reviews, trendingRows, counts] = await Promise.all([
     db.category.findMany({ orderBy: { sortOrder: "asc" } }),
     db.companionProfile.findMany({
       where: { isActive: true, user: { status: "ACTIVE" } },
@@ -24,145 +24,139 @@ export default async function HomePage() {
     }),
     db.review.findMany({ where: { rating: { gte: 4 } }, include: { author: true, companion: { include: { user: true } } }, orderBy: { createdAt: "desc" }, take: 3 }),
     db.booking.groupBy({ by: ["companionId"], where: { createdAt: { gte: since30 }, status: { not: "DECLINED" } }, _count: { _all: true }, orderBy: { _count: { companionId: "desc" } }, take: 8 }),
+    db.booking.count({ where: { status: "COMPLETED" } }),
   ]);
 
-  const all = companions.map((c) => ({ ...c, freeNow: isFreeNow(c.responseMinutes, c.bookings) }));
-  const inCity = all.filter((c) => c.city === city);
-  const online = all.filter((c) => /VIDEO|VOICE|CHAT/.test(c.modes));
   const tonight = whenWindow("tonight");
-  const tonightList = (inCity.length ? inCity : online).filter((c) => isFreeIn(tonight, c.bookings)).slice(0, 8);
+  const all = companions.map((c) => ({ ...c, freeNow: isFreeNow(c.responseMinutes, c.bookings), freeTonight: isFreeIn(tonight, c.bookings) }));
+  const inCity = all.filter((c) => c.city === city);
+  const pool = inCity.length >= 3 ? inCity : all;
+  const slides: HeroSlide[] = pool.filter((c) => c.user.avatarUrl).slice(0, 5).map((c) => ({
+    id: c.id,
+    name: c.user.name,
+    first: c.user.name.split(" ")[0],
+    headline: c.headline,
+    avatarUrl: c.user.avatarUrl!,
+    city: c.city,
+    rate: c.hourlyRate,
+    category: c.categories[0]?.category.name ?? "Friend",
+    freeTonight: c.freeTonight,
+    rating: c.ratingCount ? `★ ${c.ratingAvg.toFixed(1)}` : "New",
+  }));
+  const tonightList = pool.filter((c) => c.freeTonight).slice(0, 8);
+  const freeNowCount = inCity.filter((c) => c.freeNow).length;
   const trendingIds = trendingRows.map((r) => r.companionId);
   const trending = trendingIds.map((id) => all.find((c) => c.id === id)).filter((c): c is (typeof all)[number] => !!c);
-  const fresh = [...all].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 8);
   const budget = all.filter((c) => c.hourlyRate <= 400).slice(0, 8);
-  const firstName = user?.name.split(" ")[0];
+  const ticker = [
+    `${freeNowCount || tonightList.length} people free in ${city} right now`,
+    `${all.length} verified companions across ${new Set(all.map((c) => c.city)).size} cities`,
+    `${counts} hours of company booked so far`,
+    "Platonic, always",
+    "₹100 off your first hour with FIRST100",
+    ...tonightList.slice(0, 4).map((c) => `${c.user.name.split(" ")[0]} is free this evening`),
+  ];
 
   return (
     <>
-      {/* Hero */}
-      <section className="mx-auto max-w-6xl px-4 pt-6 sm:pt-10">
-        <div className="grid gap-8 md:grid-cols-[1.1fr_0.9fr] md:items-center">
-          <div>
-            <div className="eyebrow">{firstName ? `Hi ${firstName} · ` : ""}{city} tonight</div>
-            <h1 className="mt-2 text-[2.4rem] leading-[1.02] sm:text-6xl">
-              Company, <span className="display-italic text-brand">by the hour.</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-base text-muted sm:text-lg">
-              A listener tonight. A plus-one on Saturday. A mentor before the interview. Verified people in {city}, for the moments you&apos;d rather not do alone.
-            </p>
-            <div className="mt-5 max-w-lg"><SearchBar city={city} /></div>
-            <ul className="mt-4 flex flex-wrap gap-2">
+      <HeroCarousel slides={slides} city={city} />
+      <Marquee items={ticker} />
+
+      {/* Moods */}
+      <section className="mx-auto max-w-6xl px-4 pt-10">
+        <div className="grid gap-6 md:grid-cols-[0.9fr_1.1fr] md:items-end">
+          <div className="rise">
+            <div className="eyebrow">Start here</div>
+            <h2 className="giant mt-2 text-5xl sm:text-6xl">What do you<br /><span className="display-italic font-medium text-brand">need tonight?</span></h2>
+          </div>
+          <div className="rise rise-1">
+            <SearchBar city={city} />
+            <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
               {MOODS.map((m) => (
                 <li key={m.key}>
-                  <Link href={`${m.href}&city=${encodeURIComponent(city)}`} className="chip px-3.5 py-2 text-sm hover:border-ink hover:bg-ink hover:text-background">
-                    <span>{m.emoji}</span> {m.label}
+                  <Link href={`${m.href}&city=${encodeURIComponent(city)}`} className="flex h-full items-start gap-2 rounded-xl border border-border bg-card p-3 text-sm font-semibold transition hover:-translate-y-0.5 hover:border-marigold/60 hover:bg-paper">
+                    <span className="text-lg leading-none">{m.emoji}</span>
+                    <span className="leading-snug">{m.label}</span>
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
-          <div className="relative mx-auto hidden w-full max-w-sm md:block">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[1.5rem] shadow-2xl shadow-black/50">
-              <Image src="/images/hero-portrait.jpg" alt="Friends laughing over chai on the steps of a Fort Kochi café" fill priority sizes="40vw" className="object-cover" />
-              <div className="img-overlay absolute inset-0" />
-              <div className="absolute inset-x-0 bottom-0 p-5">
-                <div className="eyebrow text-marigold">Saturday · Fort Kochi</div>
-                <div className="display text-2xl text-white">Walk, chai, bookshops</div>
-                <div className="text-sm text-white/80">2 hrs with Anjali · {formatINR(1116)} all in</div>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* Offer strip */}
-      <section className="mx-auto max-w-6xl px-4 pt-6">
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-marigold/40 bg-marigold-soft px-4 py-3 text-sm">
-          <span className="sticker bg-marigold text-background">OFFER</span>
-          <span><strong>₹100 off your first booking</strong> with code <code className="rounded bg-background px-1.5 py-0.5 font-mono text-xs">FIRST100</code>. Applied automatically at checkout.</span>
-        </div>
-      </section>
-
-      {/* Tonight */}
+      {/* Tonight rail */}
       {tonightList.length > 0 && (
-        <Rail eyebrow={`● ${inCity.length ? city : "Online"} tonight`} title="Free this evening" href={`/companions?when=tonight&city=${encodeURIComponent(city)}`}>
-          {tonightList.map((c) => (
-            <div key={c.id} className="rail-item"><CompanionCard companion={c} /></div>
+        <Rail eyebrow={`● ${inCity.length >= 3 ? city : "Online"} tonight`} title="Free this evening" href={`/companions?when=tonight&city=${encodeURIComponent(city)}`}>
+          {tonightList.map((c, i) => (
+            <div key={c.id} className="rail-item"><TicketCard companion={c} index={i} /></div>
           ))}
         </Rail>
       )}
 
-      {/* Categories */}
-      <section className="mx-auto max-w-6xl px-4 py-5">
-        <div className="mb-3 flex items-end justify-between">
+      {/* Kinds */}
+      <section className="mx-auto max-w-6xl px-4 py-8">
+        <div className="mb-4 flex items-end justify-between gap-4">
           <div>
-            <div className="eyebrow">Browse by kind</div>
-            <h2 className="mt-0.5 text-xl sm:text-2xl">Twelve kinds of company</h2>
+            <div className="eyebrow">Twelve kinds of company</div>
+            <h2 className="mt-1 text-2xl sm:text-3xl">Whoever you need, <span className="display-italic text-brand">someone&apos;s here.</span></h2>
           </div>
         </div>
-        <div className="rail">
-          {categories.map((c) => (
-            <div key={c.id} className="w-[40vw] shrink-0 snap-start sm:w-44"><CategoryTile category={c} size="sm" /></div>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          {categories.map((c, i) => (
+            <div key={c.id} className={`rise rise-${i % 4} ${i === 0 ? "col-span-2 row-span-2" : ""}`}>
+              <CategoryTile category={c} size={i === 0 ? "fill" : "sm"} />
+            </div>
           ))}
         </div>
       </section>
 
-      {/* Trending */}
+      {/* How it works: chai block with giant numerals */}
+      <section className="mx-auto max-w-6xl px-4 py-6">
+        <div className="relative overflow-hidden rounded-3xl bg-brand p-7 text-background sm:p-12">
+          <div className="pointer-events-none absolute -right-10 -top-16 giant text-[18rem] leading-none text-background/10 sm:text-[26rem]">1</div>
+          <div className="relative grid gap-8 md:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <div className="eyebrow text-background/70">How it works</div>
+              <h2 className="giant mt-2 text-5xl sm:text-6xl">One hour.<br />Four taps.</h2>
+              <p className="mt-4 max-w-sm text-background/85">You only pay once they say yes. Cancel free up to two hours before. Everything stays inside the app.</p>
+            </div>
+            <ol className="grid gap-4 sm:grid-cols-2">
+              {[
+                ["01", "Pick a vibe", "A listener, a plus-one, a mentor, a mum-for-an-afternoon."],
+                ["02", "Pick an hour", "Tonight, tomorrow, the weekend. In person, video, voice or chat."],
+                ["03", "They say yes", "Your request lands on their phone. Most reply within minutes."],
+                ["04", "Meet. Then rate.", "Public place, your terms. Leave a review so the next person knows."],
+              ].map(([n, t, d]) => (
+                <li key={n} className="rounded-2xl bg-background/10 p-4 backdrop-blur-sm">
+                  <div className="giant text-3xl text-marigold">{n}</div>
+                  <div className="mt-1 font-bold">{t}</div>
+                  <p className="mt-1 text-sm text-background/80">{d}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
       {trending.length > 0 && (
         <Rail eyebrow="Most booked this month" title="Trending" href="/companions?sort=rating">
-          {trending.map((c) => (
-            <div key={c.id} className="rail-item"><CompanionCard companion={c} /></div>
+          {trending.map((c, i) => (
+            <div key={c.id} className="rail-item"><TicketCard companion={c} index={i} /></div>
           ))}
         </Rail>
       )}
 
-      {/* Trust */}
-      <section className="mx-auto max-w-6xl px-4 py-5">
-        <div className="grid gap-3 rounded-2xl border border-border bg-card p-5 sm:grid-cols-4 sm:p-6">
-          <div className="sm:col-span-1">
-            <div className="eyebrow">Read this first</div>
-            <h2 className="mt-1 text-xl sm:text-2xl">Not a dating app. <span className="display-italic text-brand">On purpose.</span></h2>
-          </div>
-          {[
-            ["🪪", "Everyone is verified", "Government ID and a selfie before the first booking."],
-            ["🏙️", "Public places only", "Cafés, parks, events, malls. No homes, no hotel rooms."],
-            ["🤍", "Platonic, always", "Any romantic or sexual ask ends the booking and the account."],
-          ].map(([icon, t, d]) => (
-            <div key={t}>
-              <div className="text-xl">{icon}</div>
-              <div className="mt-1 font-bold">{t}</div>
-              <p className="mt-0.5 text-sm text-muted">{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Under 400 */}
-      {budget.length > 0 && (
-        <Rail eyebrow="Easy on the wallet" title="Under ₹400 an hour" href="/companions?maxRate=400">
-          {budget.map((c) => (
-            <div key={c.id} className="rail-item"><CompanionCard companion={c} /></div>
-          ))}
-        </Rail>
-      )}
-
-      {/* New */}
-      {fresh.length > 0 && (
-        <Rail eyebrow="Just joined" title="New on Book My Friend" href="/companions?sort=reply">
-          {fresh.map((c) => (
-            <div key={c.id} className="rail-item"><CompanionCard companion={c} /></div>
-          ))}
-        </Rail>
-      )}
-
-      {/* Reviews */}
+      {/* Pull quotes */}
       {reviews.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 py-5">
+        <section className="mx-auto max-w-6xl px-4 py-10">
           <div className="eyebrow">In their words</div>
-          <div className="mt-3 grid gap-3 md:grid-cols-3">
-            {reviews.map((r) => (
-              <figure key={r.id} className="rounded-2xl border border-border bg-card p-5">
-                <blockquote className="display-italic text-lg leading-snug">&ldquo;{r.comment}&rdquo;</blockquote>
+          <div className="mt-4 grid gap-6 md:grid-cols-3">
+            {reviews.map((r, i) => (
+              <figure key={r.id} className={`rise rise-${i}`}>
+                <blockquote className="giant text-3xl leading-[1.05] text-ink sm:text-4xl">
+                  <span className="text-marigold">“</span>{r.comment}<span className="text-marigold">”</span>
+                </blockquote>
                 <figcaption className="mt-4 flex items-center gap-2 text-xs text-muted">
                   <Avatar name={r.author.name} src={r.author.avatarUrl} size={28} />
                   <span><strong className="text-ink">{r.author.name.split(" ")[0]}</strong> about {r.companion.user.name.split(" ")[0]} · <span className="text-marigold">{"★".repeat(r.rating)}</span></span>
@@ -173,17 +167,41 @@ export default async function HomePage() {
         </section>
       )}
 
+      {/* Trust */}
+      <section className="mx-auto max-w-6xl px-4 py-4">
+        <div className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-3">
+          {[
+            ["Everyone is verified", "Government ID and a selfie before the first booking. Companions with the shield passed a background check."],
+            ["Public places only", "Cafés, parks, events, malls. No homes, no hotel rooms, no exceptions."],
+            ["Not a dating app. On purpose.", "Any romantic or sexual ask ends the booking and the account. Companions can decline anything."],
+          ].map(([t, d], i) => (
+            <div key={t} className="bg-card p-6">
+              <div className="giant text-4xl text-marigold">{String(i + 1).padStart(2, "0")}</div>
+              <div className="mt-2 font-bold">{t}</div>
+              <p className="mt-1 text-sm text-muted">{d}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {budget.length > 0 && (
+        <Rail eyebrow="Easy on the wallet" title="Under ₹400 an hour" href="/companions?maxRate=400">
+          {budget.map((c, i) => (
+            <div key={c.id} className="rail-item"><TicketCard companion={c} index={i} /></div>
+          ))}
+        </Rail>
+      )}
+
       {/* Earn */}
-      <section className="mx-auto max-w-6xl px-4 py-6">
-        <div className="grid overflow-hidden rounded-2xl border border-border bg-card md:grid-cols-2">
-          <div className="p-7 sm:p-10">
+      <section className="mx-auto max-w-6xl px-4 py-10">
+        <div className="relative overflow-hidden rounded-3xl">
+          <Image src="/images/hero-wide.jpg" alt="" fill sizes="100vw" className="object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/30" />
+          <div className="relative p-8 sm:p-14">
             <div className="eyebrow text-marigold">Earn as a friend</div>
-            <h2 className="mt-2 text-2xl sm:text-3xl">Good listener? <span className="display-italic text-marigold">Great company?</span></h2>
-            <p className="mt-3 text-muted">Set your rate and hours. Decline anything. Most friends earn ₹300–₹900 an hour by showing up and being kind.</p>
-            <Link href="/become-a-friend" className="btn-brand mt-5">Start your profile →</Link>
-          </div>
-          <div className="relative min-h-56">
-            <Image src="/images/hero-wide.jpg" alt="Friends on a rooftop in Bengaluru" fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
+            <h2 className="giant mt-2 max-w-lg text-5xl sm:text-6xl">Good listener? <span className="display-italic font-medium text-marigold">Get paid for it.</span></h2>
+            <p className="mt-4 max-w-md text-ink/85">Set your rate and hours. Decline anything. Most friends earn ₹300–₹900 an hour by showing up and being kind.</p>
+            <Link href="/become-a-friend" className="btn-lime mt-6">Start your profile →</Link>
           </div>
         </div>
       </section>
