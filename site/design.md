@@ -8,6 +8,12 @@ A dark screening room. Near-black ground, warm paper-white type, tungsten amber 
 
 The genre is **atmosphere**: dark palette, large imagery, slow motion, little text. The site is not a dashboard and not a brochure.
 
+## Positioning
+
+AI Director first. The name carries one role, "AI Director", in the header, on the title card, in the page title and on the share image. Producing and post production are the craft behind it, never an equal billing.
+
+The page runs in that order: lead film (an AI film), AI films, case studies with the AI film first, the numbers, then the film and campaign work, credits, experience, services and contact.
+
 ## The one material
 
 The amber film negative with perforations belongs to this site. Use it for anything that stands for the site as a whole:
