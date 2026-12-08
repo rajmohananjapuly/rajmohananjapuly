@@ -38,6 +38,12 @@ first run.
 | `OTP_SHOW_CODE` | `true` for testing: the login code is shown on screen. Remove once an SMS provider is wired up. |
 | `SHOW_DEMO_LOGIN` | `true` to list the demo accounts on the login page |
 
+## Identity
+
+**"Company, by the hour."** Cream paper background with a faint dot grain, chai orange (#e2681f) as the action colour, monsoon teal (#1f7a6d) for trust, marigold (#f6c445) for highlights, ink (#1e1b2b) for type. Headlines in Fraunces (a soft serif, italics for emphasis), body in Geist. The logo is two overlapping circles: the overlap is the hour spent together.
+
+Product lessons baked into the design, drawn from how rent-a-friend and dinner-with-strangers services are received online: trust is the whole product (verification and public-places rules shown before anything else); the first minutes are the scary part (every profile shows how an hour usually goes); people want someone like them (languages, interests and what others book the person for); no shame in the copy ("company", never "lonely"); real reviews as proof.
+
 ## What's in the MVP
 
 **Customer side**

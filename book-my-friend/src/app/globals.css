@@ -1,21 +1,23 @@
 @import "tailwindcss";
 
+/* Book My Friend identity: cream paper, chai orange, monsoon teal, marigold highlights. */
 :root {
-  --background: #fffaf5;
-  --foreground: #17141d;
-  --muted: #6f6878;
-  --card: #ffffff;
-  --border: #ebe4ee;
-  --brand: #ff4d6d;
-  --brand-dark: #e5365a;
-  --brand-soft: #ffe4ea;
-  --violet: #7c3aed;
-  --violet-soft: #ede4ff;
-  --lime: #d4f55a;
-  --lime-soft: #f3fbd0;
-  --ink: #17141d;
-  --accent: #0ea5a4;
-  --accent-soft: #dcf7f5;
+  --background: #f8f3ea;
+  --foreground: #1e1b2b;
+  --muted: #6b667a;
+  --card: #fffdf9;
+  --border: #e6ddd0;
+  --brand: #e2681f;        /* chai */
+  --brand-dark: #c4540f;
+  --brand-soft: #fbe6d6;
+  --violet: #1f7a6d;       /* monsoon (kept under its old token name for existing classes) */
+  --violet-soft: #d9efe9;
+  --lime: #f6c445;         /* marigold */
+  --lime-soft: #fdf0c7;
+  --ink: #1e1b2b;
+  --accent: #1f7a6d;
+  --accent-soft: #d9efe9;
+  --rose: #c9365e;
 }
 
 @theme inline {
@@ -29,11 +31,16 @@
   --color-brand-soft: var(--brand-soft);
   --color-violet: var(--violet);
   --color-violet-soft: var(--violet-soft);
+  --color-monsoon: var(--violet);
+  --color-monsoon-soft: var(--violet-soft);
   --color-lime: var(--lime);
   --color-lime-soft: var(--lime-soft);
+  --color-marigold: var(--lime);
+  --color-marigold-soft: var(--lime-soft);
   --color-ink: var(--ink);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-rose: var(--rose);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-display);
@@ -41,38 +48,43 @@
 
 body {
   background: var(--background);
+  background-image: radial-gradient(rgba(30, 27, 43, 0.06) 0.6px, transparent 0.6px);
+  background-size: 18px 18px;
   color: var(--foreground);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
 
 h1, h2, h3, .display {
-  font-family: var(--font-display), var(--font-geist-sans), sans-serif;
-  letter-spacing: -0.02em;
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variation-settings: "SOFT" 60, "WONK" 0;
 }
+.display-italic { font-style: italic; font-weight: 500; }
 
 @utility btn {
-  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
 }
 @utility btn-primary {
-  @apply btn bg-ink text-white shadow-lg shadow-ink/20 hover:bg-brand hover:shadow-brand/30;
+  @apply btn bg-ink text-white hover:bg-brand;
 }
 @utility btn-brand {
-  @apply btn bg-brand text-white shadow-lg shadow-brand/30 hover:bg-brand-dark;
+  @apply btn bg-brand text-white shadow-md shadow-brand/25 hover:bg-brand-dark;
 }
 @utility btn-secondary {
-  @apply btn border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-white;
+  @apply btn border border-ink/80 bg-transparent text-ink hover:bg-ink hover:text-white;
 }
 @utility btn-ghost {
-  @apply btn px-4 py-2 text-ink hover:bg-brand-soft;
+  @apply btn px-4 py-2 text-ink hover:bg-ink/5;
 }
 @utility btn-lime {
-  @apply btn bg-lime text-ink hover:bg-white;
+  @apply btn bg-marigold text-ink hover:bg-white;
 }
 @utility card {
-  @apply rounded-3xl border border-border bg-card shadow-sm;
+  @apply rounded-2xl border border-border bg-card;
 }
 @utility input {
-  @apply w-full rounded-2xl border-2 border-border bg-card px-4 py-3 text-sm outline-none transition focus:border-ink;
+  @apply w-full rounded-xl border border-border bg-card px-4 py-3 text-sm outline-none transition focus:border-ink;
 }
 @utility label {
   @apply mb-1.5 block text-sm font-semibold text-foreground;
@@ -84,17 +96,22 @@ h1, h2, h3, .display {
   @apply border-ink bg-ink text-white;
 }
 @utility sticker {
-  @apply inline-block rounded-xl px-2 py-1 text-xs font-bold shadow-md sm:rounded-2xl sm:px-3 sm:py-1.5 sm:text-sm;
+  @apply inline-block rounded-lg px-2 py-1 text-xs font-bold sm:px-2.5;
+}
+@utility eyebrow {
+  @apply text-[11px] font-bold uppercase tracking-[0.18em] text-brand;
 }
 @utility gradient-text {
-  background: linear-gradient(90deg, #ff4d6d 0%, #7c3aed 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--brand);
+  font-style: italic;
+  font-weight: 500;
 }
 @utility blob {
   @apply pointer-events-none absolute rounded-full blur-3xl;
 }
 @utility img-overlay {
-  background: linear-gradient(180deg, rgba(23, 20, 29, 0) 35%, rgba(23, 20, 29, 0.85) 100%);
+  background: linear-gradient(180deg, rgba(30, 27, 43, 0) 40%, rgba(30, 27, 43, 0.82) 100%);
+}
+@utility hairline {
+  @apply border-t border-border;
 }

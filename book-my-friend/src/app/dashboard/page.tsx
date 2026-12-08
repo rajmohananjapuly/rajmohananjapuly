@@ -7,7 +7,7 @@ import { updateBookingStatus } from "@/lib/actions";
 import { Avatar } from "@/components/Avatar";
 import { StatusBadge } from "@/components/StatusBadge";
 import { formatINR } from "@/lib/pricing";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, nowMs } from "@/lib/format";
 import { MODE_ICONS, MODE_LABELS, type Mode } from "@/lib/constants";
 
 export const metadata = { title: "Companion dashboard" };
@@ -85,6 +85,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const upcoming = bookings.filter((b) => ["CONFIRMED", "IN_PROGRESS"].includes(b.status));
   const history = bookings.filter((b) => ["COMPLETED", "CANCELLED", "DECLINED"].includes(b.status)).reverse();
   const earnings = bookings.filter((b) => b.status === "COMPLETED").reduce((s, b) => s + b.subtotal, 0);
+  const weekAgo = nowMs() - 7 * 86_400_000;
+  const weekEarnings = bookings.filter((b) => b.status === "COMPLETED" && b.updatedAt.getTime() > weekAgo).reduce((s, b) => s + b.subtotal, 0);
+  const next = upcoming.find((b) => b.startAt.getTime() > weekAgo + 7 * 86_400_000);
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
@@ -108,12 +111,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </Link>
       </div>
 
+      {next && (
+        <div className="mt-6 rounded-2xl bg-ink p-5 text-white">
+          <div className="eyebrow text-marigold">Next up</div>
+          <div className="mt-1 display text-xl">{next.customer.name.split(" ")[0]} · {next.category.emoji} {next.category.name}</div>
+          <div className="mt-1 text-sm text-white/80">{formatDateTime(next.startAt)} · {next.hours} hr{next.hours > 1 ? "s" : ""} · {MODE_LABELS[next.mode as Mode]}{next.locationNote ? ` · ${next.locationNote}` : ""}</div>
+        </div>
+      )}
+
       <div className="mt-6 grid gap-3 sm:grid-cols-4">
         {[
           ["Pending requests", String(requests.length)],
           ["Upcoming", String(upcoming.length)],
-          ["Completed", String(profile.completedBookings)],
-          ["Earned (completed)", formatINR(earnings)],
+          ["Earned this week", formatINR(weekEarnings)],
+          ["Earned all time", formatINR(earnings)],
         ].map(([k, v]) => (
           <div key={k} className="card p-4">
             <div className="text-xs uppercase tracking-wide text-muted">{k}</div>

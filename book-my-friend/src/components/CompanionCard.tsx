@@ -4,10 +4,13 @@ import type { Category, CompanionProfile, User } from "@prisma/client";
 import { Avatar } from "./Avatar";
 import { formatINR } from "@/lib/pricing";
 import { MODE_ICONS, splitCsv, type Mode } from "@/lib/constants";
+import { replyLabel } from "@/lib/availability";
 
 export type CompanionWithRelations = CompanionProfile & {
   user: User;
   categories: { category: Category }[];
+  freeNow?: boolean;
+  sharedLanguage?: string | null;
 };
 
 export function CompanionCard({ companion }: { companion: CompanionWithRelations }) {
@@ -16,7 +19,7 @@ export function CompanionCard({ companion }: { companion: CompanionWithRelations
   return (
     <Link
       href={`/companions/${companion.id}`}
-      className="group relative block overflow-hidden rounded-3xl bg-ink shadow-md transition hover:-translate-y-1 hover:shadow-xl"
+      className="group block overflow-hidden rounded-2xl border border-border bg-card transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ink/10"
     >
       <div className="relative aspect-[4/5]">
         {companion.user.avatarUrl ? (
@@ -24,42 +27,47 @@ export function CompanionCard({ companion }: { companion: CompanionWithRelations
             src={companion.user.avatarUrl}
             alt={companion.user.name}
             fill
-            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-            className="object-cover transition duration-500 group-hover:scale-105"
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover transition duration-500 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="grid h-full w-full place-items-center bg-gradient-to-br from-violet to-brand">
+          <div className="grid h-full w-full place-items-center bg-monsoon-soft">
             <Avatar name={companion.user.name} size={96} />
           </div>
         )}
-        <div className="img-overlay absolute inset-0" />
-
-        {/* top badges */}
-        <div className="absolute left-2 top-2 flex flex-wrap gap-1 sm:left-3 sm:top-3 sm:gap-1.5">
-          {companion.verified && <span className="sticker bg-lime text-ink">✔ Verified</span>}
-          {companion.ratingCount > 0 && (
-            <span className="sticker bg-white/90 text-ink">★ {companion.ratingAvg.toFixed(1)}</span>
+        <div className="absolute left-2 top-2 flex flex-wrap gap-1 sm:left-3 sm:top-3">
+          {companion.freeNow && <span className="sticker bg-marigold text-ink">● Free now</span>}
+          {companion.verified && <span className="sticker bg-white/90 text-ink">✔ Verified</span>}
+        </div>
+        {companion.sharedLanguage && (
+          <span className="absolute bottom-2 left-2 sticker bg-monsoon text-white sm:bottom-3 sm:left-3">Speaks {companion.sharedLanguage}</span>
+        )}
+      </div>
+      <div className="p-3 sm:p-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="display text-lg leading-tight sm:text-xl">{first}</h3>
+          <span className="whitespace-nowrap text-sm font-bold">
+            {formatINR(companion.hourlyRate)}<span className="text-xs font-medium text-muted">/hr</span>
+          </span>
+        </div>
+        <p className="mt-0.5 line-clamp-1 text-xs text-muted sm:text-sm">{companion.headline}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted sm:text-xs">
+          {companion.ratingCount > 0 ? (
+            <span className="font-semibold text-ink">★ {companion.ratingAvg.toFixed(1)} <span className="font-normal text-muted">({companion.ratingCount})</span></span>
+          ) : (
+            <span className="font-semibold text-monsoon">New</span>
           )}
+          <span>·</span>
+          <span>{replyLabel(companion.responseMinutes)}</span>
+          <span className="ml-auto text-sm" title={modes.join(", ")}>{modes.map((m) => MODE_ICONS[m]).join(" ")}</span>
         </div>
-        <div className="absolute right-2 top-2 sticker bg-ink/80 text-white backdrop-blur sm:right-3 sm:top-3">
-          {formatINR(companion.hourlyRate)}<span className="text-xs font-medium opacity-80">/hr</span>
-        </div>
-
-        {/* bottom content */}
-        <div className="absolute inset-x-0 bottom-0 p-3 text-white sm:p-4">
-          <h3 className="display text-base font-extrabold leading-tight sm:text-xl">{first}</h3>
-          <p className="mt-0.5 line-clamp-1 text-xs text-white/80 sm:text-sm">{companion.headline}</p>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
-            {companion.categories.slice(0, 2).map(({ category }) => (
-              <span key={category.id} className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold backdrop-blur">
-                {category.emoji} {category.name}
-              </span>
-            ))}
-            <span className="ml-auto text-base" title={modes.join(", ")}>
-              {modes.map((m) => MODE_ICONS[m]).join(" ")}
+        <div className="mt-2 flex flex-wrap gap-1">
+          {companion.categories.slice(0, 2).map(({ category }) => (
+            <span key={category.id} className="rounded-full bg-background px-2 py-0.5 text-[11px] font-semibold text-ink">
+              {category.emoji} {category.name}
             </span>
-          </div>
-          <div className="mt-2 text-xs text-white/60">📍 {companion.city}</div>
+          ))}
+          <span className="ml-auto text-[11px] text-muted">📍 {companion.city}</span>
         </div>
       </div>
     </Link>

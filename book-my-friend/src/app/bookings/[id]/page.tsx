@@ -9,6 +9,7 @@ import { cancelBooking, payBooking } from "@/lib/actions";
 import { formatDateTime } from "@/lib/format";
 import { MODE_ICONS, MODE_LABELS, type Mode } from "@/lib/constants";
 import { ReviewForm } from "./ReviewForm";
+import { BookingStepper } from "@/components/BookingStepper";
 import { ReportForm } from "./ReportForm";
 import { RazorpayPay } from "./RazorpayPay";
 import { razorpayEnabled } from "@/lib/razorpay";
@@ -60,13 +61,17 @@ export default async function BookingDetailPage({
             <Avatar name={other.name} src={other.avatarUrl} size={64} />
             <div>
               <div className="text-xs uppercase tracking-wide text-muted">{isCustomer ? "Your companion" : "Booked by"}</div>
-              <h1 className="text-2xl font-bold">{other.name}</h1>
+              <h1 className="text-2xl">{other.name}</h1>
               {isCustomer && (
                 <Link href={`/companions/${booking.companionId}`} className="text-sm text-brand hover:underline">View profile</Link>
               )}
             </div>
           </div>
           <StatusBadge status={booking.status} />
+        </div>
+
+        <div className="mt-5 rounded-xl border border-border bg-background p-3">
+          <BookingStepper booking={booking} />
         </div>
 
         <dl className="mt-6 grid gap-4 sm:grid-cols-2">

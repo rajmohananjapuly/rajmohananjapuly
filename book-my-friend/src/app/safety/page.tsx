@@ -14,7 +14,7 @@ export default function SafetyPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
       <span className="chip chip-active">Trust &amp; safety</span>
-      <h1 className="mt-3 text-3xl font-bold">Rules that keep everyone safe</h1>
+      <h1 className="mt-3 text-3xl">Rules that keep everyone safe</h1>
       <p className="mt-2 text-muted">Human connection only works with trust. These rules apply to every customer and every companion, every time.</p>
       <ul className="mt-8 space-y-4">
         {rules.map(([icon, title, body]) => (

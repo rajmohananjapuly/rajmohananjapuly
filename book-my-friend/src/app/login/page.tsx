@@ -23,7 +23,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <div className="mx-auto grid max-w-4xl gap-8 px-4 py-12 md:grid-cols-2">
       <div className="card p-6">
-        <h1 className="text-2xl font-bold">Log in or sign up</h1>
+        <h1 className="text-2xl">Log in or sign up</h1>
         <p className="mt-1 text-sm text-muted">We&apos;ll send a one-time code. No passwords to remember.</p>
         <div className="mt-5">
           <OtpLogin next={next} />

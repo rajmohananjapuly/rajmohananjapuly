@@ -16,7 +16,7 @@ export default async function BecomeAFriendPage() {
       <div className="grid gap-10 md:grid-cols-[1fr_1.4fr]">
         <div>
           <span className="chip chip-active">Earn on your schedule</span>
-          <h1 className="mt-3 text-3xl font-bold">Be the friend someone needs today.</h1>
+          <h1 className="mt-3 text-3xl">Be the friend <span className="display-italic text-brand">someone needs today.</span></h1>
           <p className="mt-3 text-muted">
             Set your own hourly rate, choose how you want to connect, and accept only the bookings you like. Most companions earn ₹300–₹900 per hour.
           </p>

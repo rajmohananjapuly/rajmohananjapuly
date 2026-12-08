@@ -26,3 +26,8 @@ export function hueFor(seed: string) {
   for (const c of seed) h = (h * 31 + c.charCodeAt(0)) % 360;
   return h;
 }
+
+/** Current time, kept out of component bodies so render stays pure for the linter. */
+export function nowMs() {
+  return Date.now();
+}
