@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valley 3D models review</title>
+<meta name="claude:search" content="A review report for a film studio website built as a 3D valley with nine stops. It shows the nine approved reference stills, the first 3D model test, the plan and credit cost for the remaining models, what can be changed later for free, and the decisions waiting on the owner. A long illustrated document with tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column, summary first, pictures in an even grid, tables for anything compared. */
+:root{
+  --bg:#f3f4f2; --surface:#ffffff; --ink:#1d2321; --muted:#5d6763; --line:#d6dad6;
+  --accent:#2f6b5c; --accent-soft:#e2eee9;
+  --ok:#2e7d4f; --ok-soft:#e1f1e6; --warn:#9a6a12; --warn-soft:#f6ecd3; --risk:#a8452f; --risk-soft:#f6e0da;
+  --display:"Fraunces",Georgia,serif; --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#141917; --surface:#1c2320; --ink:#e8ece9; --muted:#9aa5a0; --line:#2f3935;
+  --accent:#7cc4ae; --accent-soft:#1f332d;
+  --ok:#7fce9c; --ok-soft:#1c3226; --warn:#e0b860; --warn-soft:#352c15; --risk:#ec9a85; --risk-soft:#3a211b;
+  color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#141917; --surface:#1c2320; --ink:#e8ece9; --muted:#9aa5a0; --line:#2f3935;
+  --accent:#7cc4ae; --accent-soft:#1f332d;
+  --ok:#7fce9c; --ok-soft:#1c3226; --warn:#e0b860; --warn-soft:#352c15; --risk:#ec9a85; --risk-soft:#3a211b;
+  color-scheme:dark;}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55}
+main{max-width:1040px;margin:0 auto;padding:40px 20px 80px;display:flex;flex-direction:column;gap:44px}
+h1,h2,h3{font-family:var(--display);font-weight:650;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,44px)}
+h2{font-size:26px}
+h3{font-size:18px;font-weight:500}
+p{margin:0;max-width:68ch}
+.meta{color:var(--muted);font-size:14px}
+header{display:flex;flex-direction:column;gap:12px}
+section{display:flex;flex-direction:column;gap:16px}
+.sum{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.sum ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;max-width:72ch}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.tile b{display:block;font-family:var(--display);font-size:28px;font-weight:650;font-variant-numeric:tabular-nums}
+.tile span{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.card div{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.card small{color:var(--muted);font-size:13px}
+.card p{font-size:14px}
+img{max-width:100%}
+figure{margin:0;display:flex;flex-direction:column;gap:8px}
+figure img{border-radius:8px;border:1px solid var(--line);display:block}
+figcaption{color:var(--muted);font-size:14px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:640px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13px}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:600;border-top:2px solid var(--line)}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.ok{background:var(--ok-soft);color:var(--ok)} .warn{background:var(--warn-soft);color:var(--warn)} .risk{background:var(--risk-soft);color:var(--risk)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.box ul,.dec ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.dec{background:var(--accent-soft);border-radius:8px;padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.dec li{max-width:70ch}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="meta">Creativeland Studios website, version 2 · Review report · 9 December 2026</p>
+  <h1>The valley: stills approved, first 3D model made, eight to go</h1>
+  <p>This report is for you to review before any more credits are spent. It shows what is approved, what the first 3D model looks like, how I propose to make the rest, what it costs, and the decisions I need from you.</p>
+</header>
+
+<section class="sum">
+  <h2>Summary</h2>
+  <ul>
+    <li>All nine stop stills and the temple hill are approved in the cinematic look and saved.</li>
+    <li>The first real 3D model, the Konark wheel, is made. Its shape and carving hold from every side.</li>
+    <li>Making the other eight models costs 320 credits. You have 2,215.</li>
+    <li>Colour, tone and finish of any model can be changed later at no cost. Only a wrong shape needs a paid redo.</li>
+    <li>Nothing is placed in the valley yet, and nothing has been tested on a phone.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="tiles">
+    <div class="tile"><b>10 of 10</b><span>stills approved (nine stops and the hill)</span></div>
+    <div class="tile"><b>1 of 9</b><span>3D models made</span></div>
+    <div class="tile"><b>320</b><span>credits for the other eight models</span></div>
+    <div class="tile"><b>2,215</b><span>credits you have now</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>1. The approved stills</h2>
+  <p>Every still was made against the same temple hill picture, so the light, the stone weathering, the road, the lamp posts and the mountains match. These are the pictures each 3D model will be built from.</p>
+  <div class="grid">
+    <div class="card"><img src="img/0.jpg" alt="Temple on a hill with the logo built in stone letters"><div><small>Centre · Temple hill</small><h3>Temple hill and the logo</h3><p>The logo is a built stone structure on the terrace, in grey granite.</p></div></div>
+    <div class="card"><img src="img/1.jpg" alt="Carved stone wheel in a stone cradle"><div><small>Stop 1 · Film Production · Konark</small><h3>The wheel</h3><p>Dark grey-brown stone in a carved cradle with two piers and steps.</p></div></div>
+    <div class="card"><img src="img/2.jpg" alt="Tall stepped temple tower by a river"><div><small>Stop 2 · Film Distribution · Thanjavur</small><h3>The tower</h3><p>Three-quarter view, stone capstone with a small gold finial, by the river.</p></div></div>
+    <div class="card"><img src="img/3.jpg" alt="Twin shore towers beside water"><div><small>Stop 3 · Film Marketing · Mahabalipuram</small><h3>The shore towers</h3><p>Pale weather-worn stone, steps into the river, a blank wall for the posters.</p></div></div>
+    <div class="card"><img src="img/4.jpg" alt="Semicircular stone amphitheatre with a wide screen"><div><small>Stop 4 · Preview Theatre · Rani ki Vav</small><h3>The amphitheatre</h3><p>Semicircular tiers, a wide screen in a pillared pavilion, a small projector plinth.</p></div></div>
+    <div class="card"><img src="img/5.jpg" alt="Long sandstone temple with a clustered spire"><div><small>Stop 5 · Syndication · Khajuraho</small><h3>The long temple</h3><p>The whole temple: steps, porch, two halls and the full clustered spire.</p></div></div>
+    <div class="card"><img src="img/6.jpg" alt="Open pavilion of turned dark pillars on a star platform"><div><small>Stop 6 · Studio Services · Hoysala</small><h3>The pillared pavilion</h3><p>Dark grey-green soapstone, varied turned pillars, open sides for the film gear.</p></div></div>
+    <div class="card"><img src="img/7.jpg" alt="Small stone chariot shrine with a pillared hall and boulders"><div><small>Stop 7 · Rollingstone Recording Studio · Hampi</small><h3>The stone chariot</h3><p>Compact plain chariot, musical pillars in the hall behind, boulders around.</p></div></div>
+    <div class="card"><img src="img/8.jpg" alt="Kerala theatre hall with a steep tiled roof and a tall brass lamp"><div><small>Stop 8 · Founder's Vision · Kerala</small><h3>The koothambalam</h3><p>One steep tiled roof, a tall brass lamp, the writing desk inside.</p></div></div>
+    <div class="card"><img src="img/9.jpg" alt="Stone gateway across a paved road with a small gatehouse"><div><small>Stop 9 · Contact · Warangal</small><h3>The gateway</h3><p>Plain dark granite, leaning struts, the road through it, a gatehouse for the contact details.</p></div></div>
+  </div>
+  <p class="meta">One thing to know: the evening light warms every stone. The wheel reads grey-brown rather than black, and the chariot reads buff rather than pinkish-grey. The models can be set to the truer colour, see section 4.</p>
+</section>
+
+<section>
+  <h2>2. The first 3D model: the Konark wheel</h2>
+  <p>The method has two steps. First I make a clean picture of the object alone, evenly lit on a plain background, from the approved still. Then that picture is converted into a 3D model. The first step costs 2 credits and the second 38.</p>
+  <div class="two">
+    <figure><img src="img/wheel-cutout.jpg" alt="The wheel alone on a plain grey background"><figcaption>Step 1. The cut-out made from the approved still.</figcaption></figure>
+    <figure><img src="img/wheel-close.jpg" alt="Close view of the 3D wheel model"><figcaption>Step 2. The 3D model, close up, in a rough test scene.</figcaption></figure>
+  </div>
+  <figure><img src="img/wheel-views.jpg" alt="The 3D wheel from four sides"><figcaption>The same model from the front, the other front quarter, the back and the side.</figcaption></figure>
+  <div class="cols">
+    <div class="box"><h3>What worked</h3><ul>
+      <li>The spokes, hub, rim carving, piers and steps are all there and hold from every angle.</li>
+      <li>The back was never photographed, so the converter invented it. It matches the front and looks right.</li>
+      <li>The detail level is right for a website: 40,000 triangles.</li>
+    </ul></div>
+    <div class="box"><h3>What is not right yet</h3><ul>
+      <li>The file is 16 MB, too heavy for the site. It must be compressed to about 2 to 3 MB before use. That is my work and costs no credits.</li>
+      <li>The shaded side looks nearly black in these pictures. That comes from my rough test scene, which has no sky light. It is not a fault in the model.</li>
+      <li>The model is not in the valley yet, so you have not seen it in its real light.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. The plan for the other eight</h2>
+  <p>Not every stop should be converted whole. Thin or hollow parts convert badly, and flat or simple parts are better built by hand, as they were in the draft. This table says what I would convert and what I would build, with the risk of a wrong shape for each.</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Stop</th><th>Converted from the still</th><th>Built by hand, no credits</th><th>Risk of a wrong shape</th><th class="n">Credits</th></tr></thead>
+    <tbody>
+      <tr><td>1 Wheel</td><td>Wheel and cradle</td><td>Nothing</td><td><span class="pill ok">Done</span></td><td class="n">40 spent</td></tr>
+      <tr><td>2 Thanjavur tower</td><td>The whole tower</td><td>Nothing</td><td><span class="pill ok">Low</span> One solid, symmetrical shape.</td><td class="n">40</td></tr>
+      <tr><td>3 Shore towers</td><td>The two towers and their base</td><td>The poster wall and the steps into the river</td><td><span class="pill ok">Low</span></td><td class="n">40</td></tr>
+      <tr><td>4 Amphitheatre</td><td>The pillared pavilion only</td><td>The stepped tiers, the screen (the trailer plays on it) and the projector plinth</td><td><span class="pill ok">Low</span> on this plan. Converted whole it would be high, because it is wide and hollow.</td><td class="n">40</td></tr>
+      <tr><td>5 Khajuraho temple</td><td>The whole temple on its platform</td><td>Nothing</td><td><span class="pill warn">Medium</span> Long, with many small spires. I would raise the detail setting, and check its price before using it.</td><td class="n">40</td></tr>
+      <tr><td>6 Hoysala pavilion</td><td>The pavilion: pillars and roof</td><td>The star platform, built as a true star with sharp points</td><td><span class="pill warn">Medium</span> Many separate pillars under one roof.</td><td class="n">40</td></tr>
+      <tr><td>7 Stone chariot</td><td>The chariot</td><td>The hall of musical pillars and the boulders</td><td><span class="pill ok">Low</span></td><td class="n">40</td></tr>
+      <tr><td>8 Koothambalam</td><td>The hall and its roof</td><td>The tall brass lamp with its flames, and the writing desk</td><td><span class="pill ok">Low</span> The lamp is too thin to convert, so it is hand-built.</td><td class="n">40</td></tr>
+      <tr><td>9 Gateway</td><td>The gateway</td><td>The gatehouse and its plaque</td><td><span class="pill ok">Low</span></td><td class="n">40</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="4">Eight models still to make</td><td class="n">320</td></tr></tfoot>
+  </table>
+  </div>
+  <div class="cols">
+    <div class="box"><h3>How I keep redos away</h3><ul>
+      <li>Nearly every shape problem starts in the 2-credit cut-out. I check each cut-out against your approved still before spending the 38 on conversion.</li>
+      <li>If a cut-out is off, I remake the cut-out, not the model.</li>
+      <li>The two medium-risk models (5 and 6) go last, after the six safe ones have shown the method holds.</li>
+    </ul></div>
+    <div class="box"><h3>What I cannot promise</h3><ul>
+      <li>Zero redos. If a converted shape is wrong, a second try is another 38 credits. I expect none to two.</li>
+      <li>That the hidden backs will match your imagination. They are invented by the converter from the front.</li>
+    </ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>4. What can be changed later</h2>
+  <div class="cols">
+    <div class="box"><h3>Free, as often as you like</h3><ul>
+      <li>Stone colour and tone, for example a paler pinkish-grey chariot or a blacker wheel.</li>
+      <li>Brightness, contrast and warmth of the surface.</li>
+      <li>How rough or polished the stone looks, and how deep the carving reads.</li>
+      <li>How much moss and staining shows.</li>
+      <li>Size, position and facing of each model in the valley.</li>
+    </ul></div>
+    <div class="box"><h3>Needs a new conversion, 40 credits</h3><ul>
+      <li>The shape: a missing pillar, a wrong roof, the wrong number of spokes.</li>
+      <li>A completely different carving pattern.</li>
+    </ul><p class="meta">The generator has no separate tool for repainting a finished model. Colour and finish changes are done by me, in the model's own image files.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>5. Credits</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Item</th><th>How it is counted</th><th class="n">Credits</th></tr></thead>
+    <tbody>
+      <tr><td>Eight models (stops 2 to 9)</td><td>8 × (2 for the cut-out + 38 for the conversion)</td><td class="n">320</td></tr>
+      <tr><td>Possible extra cut-outs</td><td>Up to 5 × 2, only if a cut-out is off</td><td class="n">0 to 10</td></tr>
+      <tr><td>Possible shape redos</td><td>Up to 2 × 38, only if a converted shape is wrong</td><td class="n">0 to 76</td></tr>
+      <tr><td>Temple on the hill, optional</td><td>1 × 40. The logo letters are built by hand from your logo file either way.</td><td class="n">0 or 40</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="2">Range, from the plain plan to everything above</td><td class="n">320 to 446</td></tr></tfoot>
+  </table>
+  </div>
+  <p>You have 2,215 credits. The plain plan uses about 14% of them and the highest case about 20%.</p>
+</section>
+
+<section>
+  <h2>6. After the models</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Step</th><th>What happens</th><th>Credits</th></tr></thead>
+    <tbody>
+      <tr><td>Compress</td><td>Each model is brought down from about 16 MB to 2 to 3 MB.</td><td>None</td></tr>
+      <tr><td>Place in the valley</td><td>The rough blocks in the approved draft layout are replaced by the real models, at the approved positions and sizes.</td><td>None</td></tr>
+      <tr><td>Light</td><td>One evening sun and sky for the whole valley, matched to the stills.</td><td>None</td></tr>
+      <tr><td>Close views</td><td>The view you get on arriving at each stop, with that stop's content.</td><td>None for the build. Any new pictures or film clips would be priced first.</td></tr>
+      <tr><td>Phone test</td><td>The valley is checked on a phone for speed and touch control. Not done yet for the draft either.</td><td>None</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <h2>7. Still open, outside the models</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Item</th><th>State</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td>Words and details for each stop (contact details, company basics, the nine service texts, the founder's note, the film slate)</td><td><span class="pill warn">Waiting</span> None received yet.</td><td>You</td></tr>
+      <tr><td>Logo and media files</td><td><span class="pill ok">Logo in hand</span> Trailer and posters still needed.</td><td>You</td></tr>
+      <tr><td>Publishing token for the live site</td><td><span class="pill risk">Not working</span> The one given was refused. A new one goes in through the secure form, never in chat.</td><td>You</td></tr>
+      <tr><td>Three reference photos missing from the reference board (7A, 9A, 9E)</td><td><span class="pill warn">Open</span> Not needed for the models.</td><td>Me</td></tr>
+      <tr><td>Master plan page still shows the old symbols</td><td><span class="pill warn">Open</span> To update once the models are in.</td><td>Me</td></tr>
+      <tr><td>Version 1 of the site</td><td><span class="pill ok">Untouched</span> Frozen as you asked.</td><td>-</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="dec">
+  <h2>Decisions I need from you</h2>
+  <ol>
+    <li><b>Go ahead with the eight models on the plan in section 3, for 320 credits?</b> My recommendation is yes.</li>
+    <li><b>Convert the temple on the hill as well, for 40 more?</b> My recommendation is yes, after the eight, so the centre matches the stops.</li>
+    <li><b>If a converted shape comes out wrong, may I redo it once without asking, up to two redos in total (76 credits)?</b> If you say no, I will stop and show you each time.</li>
+    <li><b>See each model as it is made, or all eight together at the end?</b> One at a time is slower but lets you stop early.</li>
+  </ol>
+</section>
+
+</main>
+</body>
+</html>
