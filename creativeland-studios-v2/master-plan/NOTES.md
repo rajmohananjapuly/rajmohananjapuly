@@ -29,7 +29,7 @@ Every still, and later every model and close view, must look like the same film 
 
 | # | Stop | From | Symbol | Status |
 |---|---|---|---|---|
-| 1 | Film Production | Konark Sun Temple, Odisha | The giant stone wheel (sundial) | Approved |
+| 1 | Film Production | Konark Sun Temple, Odisha | The giant stone wheel (sundial) | Approved, cinematic remake |
 | 2 | Film Distribution | Brihadisvara, Thanjavur | The tower alone, with its rounded capstone | Approved (retake) |
 | 3 | Film Marketing | Shore Temple, Mahabalipuram | Twin towers at the river's edge | Approved |
 | 4 | Preview Theatre | Rani ki Vav, Gujarat | A semicircular amphitheatre of stepped tiers, with a wide screen set in a long carved pavilion | Approved (modified by the owner) |
@@ -44,8 +44,7 @@ Approved reference stills are in `symbols/`. The centre landmark is `symbols/0-c
 ## Fixes to apply when each 3D model is made
 
 1. Konark wheel
-   - Stone must be near-black weathered khondalite; the still came out warm brown.
-   - Replace the two small blocks under the wheel with a proper carved cradle or set the wheel into the plinth.
+   - Cinematic remake approved: dark grey-brown weathered stone (owner accepted this over true near-black), set in a carved cradle with two piers and steps. Follow the still.
 2. Thanjavur tower
    - Keep it the tallest stop (about 50 m in the valley).
    - Capstone slightly larger and stone-coloured, not gold; only the finial is gold.
