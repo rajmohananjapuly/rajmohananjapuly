@@ -5,7 +5,7 @@ Working notes for the valley. The owner approves one item at a time.
 ## Decisions (approved by the owner)
 
 - Layout: the valley master plan in `index.html`. Temple hill with the gold logo in the centre (a landmark, not a stop), nine stops on a winding loop road, river on the east side, snow-capped mountains to the north, lotus ponds, a natural feel and not a perfect circle.
-- Each stop uses the main symbol of its monument, not the whole building.
+- Each stop uses the main symbol of its monument, not the whole building (stop 5, Khajuraho, is the exception: the owner asked for the full long temple).
 - Carving is pattern only: no deities, no human figures, no animals, no statues.
 - Close views: stills first; video clips only where a stop deserves one.
 - Lettering and the logo are never generated; they are built from the real logo file.
@@ -18,7 +18,7 @@ Working notes for the valley. The owner approves one item at a time.
 | 2 | Film Distribution | Brihadisvara, Thanjavur | The tower alone, with its rounded capstone | Approved (retake) |
 | 3 | Film Marketing | Shore Temple, Mahabalipuram | Twin towers at the river's edge | Approved |
 | 4 | Preview Theatre | Rani ki Vav, Gujarat | A semicircular amphitheatre of stepped tiers, with a wide screen set in a long carved pavilion | Approved (modified by the owner) |
-| 5 | Syndication | Khajuraho, Madhya Pradesh | The clustered spire | To do |
+| 5 | Syndication | Khajuraho, Madhya Pradesh | The whole long temple: porch, two halls and the clustered spire | Approved (made longer by the owner) |
 | 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | To do |
 | 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | To do |
 | 8 | Founder's Vision | Koothambalam, Kerala | The sweeping tiled roof over one brass lamp | To do |
@@ -45,6 +45,10 @@ Approved reference stills are in `symbols/`.
    - Semicircular, at ground level (the owner's change from the sunken stepwell); the carved pavilion carries the Rani ki Vav character.
    - Wide panoramic screen; the trailer plays on it.
    - Make the projector's plinth smaller.
+5. Khajuraho temple
+   - The whole long temple, as on the original (the owner's change from the spire alone); one of the larger stops.
+   - The still is cropped at the right edge; the model needs the full spire and the end of the platform.
+   - The film library sits at the entrance.
 
 ## Notes from the map review (apply in the valley build)
 
