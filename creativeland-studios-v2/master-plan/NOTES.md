@@ -1,0 +1,50 @@
+# Version 2 world: decisions and notes
+
+Working notes for the valley. The owner approves one item at a time.
+
+## Decisions (approved by the owner)
+
+- Layout: the valley master plan in `index.html`. Temple hill with the gold logo in the centre (a landmark, not a stop), nine stops on a winding loop road, river on the east side, snow-capped mountains to the north, lotus ponds, a natural feel and not a perfect circle.
+- Each stop uses the main symbol of its monument, not the whole building.
+- Carving is pattern only: no deities, no human figures, no animals, no statues.
+- Close views: stills first; video clips only where a stop deserves one.
+- Lettering and the logo are never generated; they are built from the real logo file.
+
+## Stops and symbols
+
+| # | Stop | From | Symbol | Status |
+|---|---|---|---|---|
+| 1 | Film Production | Konark Sun Temple, Odisha | The giant stone wheel (sundial) | Approved |
+| 2 | Film Distribution | Brihadisvara, Thanjavur | The tower alone, with its rounded capstone | Approved (retake) |
+| 3 | Film Marketing | Shore Temple, Mahabalipuram | Twin towers at the river's edge | Approved |
+| 4 | Preview Theatre | Rani ki Vav, Gujarat | Stepped terraces as seating, one pavilion framing the screen | To do |
+| 5 | Syndication | Khajuraho, Madhya Pradesh | The clustered spire | To do |
+| 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | To do |
+| 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | To do |
+| 8 | Founder's Vision | Koothambalam, Kerala | The sweeping tiled roof over one brass lamp | To do |
+| 9 | Contact | Kakatiya Kala Thoranam, Warangal | The gateway | To do |
+
+Approved reference stills are in `symbols/`.
+
+## Fixes to apply when each 3D model is made
+
+1. Konark wheel
+   - Stone must be near-black weathered khondalite; the still came out warm brown.
+   - Replace the two small blocks under the wheel with a proper carved cradle or set the wheel into the plinth.
+2. Thanjavur tower
+   - Keep it the tallest stop (about 50 m in the valley).
+   - Capstone slightly larger and stone-coloured, not gold; only the finial is gold.
+   - The still shows one face straight-on; the model needs all four.
+3. Mahabalipuram towers
+   - Stone must be pale grey, sea-worn granite; the still came out golden.
+   - Towers slimmer, as on the real temple.
+   - Soften the carving so it looks weathered, not crisp.
+   - The blank hoarding carries the studio's posters in the build.
+
+## Notes from the map review (apply in the valley build)
+
+- The loop road must be clearly visible from above: pale stone, lamps, never under tree cover.
+- The gateway is about 11 m, well below the temples.
+- The Preview Theatre keeps its place in the journey order, is enlarged, and its screen faces the opening camera.
+- Tell the stops apart by stone colour, outline and setting (table in `index.html`).
+- Real building sizes in `index.html` are approximate and must be checked against a source before each model is made.
