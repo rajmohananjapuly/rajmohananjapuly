@@ -8,7 +8,8 @@ Working notes for the valley. The owner approves one item at a time.
 - Each stop uses the main symbol of its monument, not the whole building (stop 5, Khajuraho, is the exception: the owner asked for the full long temple).
 - Carving is pattern only: no deities, no human figures, no animals, no statues.
 - Close views: stills first; video clips only where a stop deserves one.
-- Lettering and the logo are never generated; they are built from the real logo file.
+- The logo is a built structure, not lettering on a wall: giant freestanding letters of weathered grey stone on a terrace of the temple hill (owner's decision). The owner allowed the real logo file to be sent to the image generator for this; every render is checked against the file. Other lettering is still never generated.
+- Look: cinematic film still, not painterly. Stills are made at the generator's high quality setting, 2k (2 credits each); the first nine stop stills were made at the low setting and are to be remade.
 
 ## Stops and symbols
 
@@ -24,7 +25,7 @@ Working notes for the valley. The owner approves one item at a time.
 | 8 | Founder's Vision | Koothambalam, Kerala | The sweeping tiled roof over one brass lamp | Approved |
 | 9 | Contact | Kakatiya Kala Thoranam, Warangal | The gateway | Approved |
 
-Approved reference stills are in `symbols/`.
+Approved reference stills are in `symbols/`. The centre landmark is `symbols/0-centre-temple-hill-logo.jpg` (approved, grey stone letters).
 
 ## Fixes to apply when each 3D model is made
 
@@ -67,6 +68,9 @@ Approved reference stills are in `symbols/`.
    - Outer pillars lean in as angled struts touching the lintel ends.
    - About 11 m tall; the road passes through it; the gatehouse (desk, bell, post box) carries the contact details.
    - The temple on the hill in the still is only a backdrop; the real hill comes from the valley build.
+0. Centre temple hill
+   - Enlarge the temple so the spire stays the tallest thing on the hill.
+   - Letters in grey granite blocks on footings along the carved terrace; keep a little more space between the top line and the STUDIOS line.
 
 ## Notes from the map review (apply in the valley build)
 
