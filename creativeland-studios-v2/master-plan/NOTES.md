@@ -97,3 +97,11 @@ Approved reference stills are in `symbols/`. The centre landmark is `symbols/0-c
 - Real building sizes in `index.html` are approximate and must be checked against a source before each model is made.
 
 All nine stop stills and the temple hill are now approved in the cinematic look (the owner approved stops 6 to 9 together: "Approve all and move ahead"). Next: the first image-to-3D model test.
+
+## First 3D model test (Konark wheel)
+
+- Method that worked: from the approved still, generate an isolated cut-out of the object alone (square, plain grey background, even shadowless light, three-quarter view from slightly above, whole object in frame), then convert that with `meshy_v7_image_to_3d` (textured, PBR, 40,000 triangles). Cost: 2 credits for the cut-out, 38 for the model.
+- Cut-out job `8a50974b-a345-47ee-80b8-23320c51e6eb`; model job `19b7720d-99fc-41ae-b3ae-2a82716033d5`.
+- Result: shape, spokes, hub, rim carving, piers and steps all hold from every side; the back face is invented by the converter and is plausible.
+- To fix before it goes into the site: the file is 16 MB because of its textures and must be compressed to about 2 to 3 MB; the test scene had no sky reflection, so the shaded side reads too black.
+- The model file is not in the repository yet; it stays out until it is compressed.
