@@ -34,7 +34,7 @@ Every still, and later every model and close view, must look like the same film 
 | 3 | Film Marketing | Shore Temple, Mahabalipuram | Twin towers at the river's edge | Approved, cinematic remake |
 | 4 | Preview Theatre | Rani ki Vav, Gujarat | A semicircular amphitheatre of stepped tiers, with a wide screen set in a long carved pavilion | Approved, cinematic remake |
 | 5 | Syndication | Khajuraho, Madhya Pradesh | The whole long temple: porch, two halls and the clustered spire | Approved, cinematic remake |
-| 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | Approved |
+| 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | Approved, cinematic remake |
 | 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | Approved |
 | 8 | Founder's Vision | Koothambalam, Kerala | The sweeping tiled roof over one brass lamp | Approved |
 | 9 | Contact | Kakatiya Kala Thoranam, Warangal | The gateway | Approved |
@@ -67,6 +67,7 @@ Approved reference stills are in `symbols/`. The centre landmark is `symbols/0-c
    - Pillars darker grey-green polished soapstone; the still came out grey-brown.
    - Each pillar turned to a different design, as on the originals.
    - Camera, lights, dolly and editing desk stand between the pillars.
+   - Cinematic remake approved: dark grey-green soapstone, varied turned pillars, open sides, star-outlined roof. The platform reads as a zigzag edge from the still's angle; build the model as a true star.
 7. Vittala stone chariot
    - Chariot smaller and plainer, a compact shrine with a simpler roof as on the real one.
    - Stone a paler pinkish-grey Hampi granite; the still is orange from sunset light.
