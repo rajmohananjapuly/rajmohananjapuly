@@ -11,6 +11,8 @@ Working notes for the valley. The owner approves one item at a time.
 - The logo is a built structure, not lettering on a wall: giant freestanding letters of weathered grey stone on a terrace of the temple hill (owner's decision). The owner allowed the real logo file to be sent to the image generator for this; every render is checked against the file. Other lettering is still never generated.
 - Look: cinematic film still, not painterly. Stills are made at the generator's high quality setting, 2k (2 credits each); the first nine stop stills were made at the low setting and are to be remade.
 
+- Draft block-out (`draft.html`, `js/draft.js`): layout approved by the owner. Positions, sizes and stone colours in it are the base for the real build. The Konark wheel is about 20 m there (enlarged from 12 m so it reads from the overview).
+
 ## Stops and symbols
 
 | # | Stop | From | Symbol | Status |
