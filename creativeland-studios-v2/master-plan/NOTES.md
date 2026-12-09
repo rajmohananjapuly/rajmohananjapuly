@@ -31,7 +31,7 @@ Every still, and later every model and close view, must look like the same film 
 |---|---|---|---|---|
 | 1 | Film Production | Konark Sun Temple, Odisha | The giant stone wheel (sundial) | Approved, cinematic remake |
 | 2 | Film Distribution | Brihadisvara, Thanjavur | The tower alone, with its rounded capstone | Approved, cinematic remake |
-| 3 | Film Marketing | Shore Temple, Mahabalipuram | Twin towers at the river's edge | Approved |
+| 3 | Film Marketing | Shore Temple, Mahabalipuram | Twin towers at the river's edge | Approved, cinematic remake |
 | 4 | Preview Theatre | Rani ki Vav, Gujarat | A semicircular amphitheatre of stepped tiers, with a wide screen set in a long carved pavilion | Approved (modified by the owner) |
 | 5 | Syndication | Khajuraho, Madhya Pradesh | The whole long temple: porch, two halls and the clustered spire | Approved (made longer by the owner) |
 | 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | Approved |
@@ -50,10 +50,8 @@ Approved reference stills are in `symbols/`. The centre landmark is `symbols/0-c
    - Capstone slightly larger and stone-coloured, not gold; only the finial is gold.
    - Cinematic remake approved: three-quarter view, stone capstone with a small gold finial, golden sandstone tone in the evening light, by the river. The model needs all four faces.
 3. Mahabalipuram towers
-   - Stone must be pale grey, sea-worn granite; the still came out golden.
-   - Towers slimmer, as on the real temple.
-   - Soften the carving so it looks weathered, not crisp.
-   - The blank hoarding carries the studio's posters in the build.
+   - Cinematic remake approved: pale weather-worn stone (buff in the evening light), softened carving, steps into the river, lotus by the bank. Follow the still.
+   - The blank stone-framed wall beside the towers carries the studio's posters in the build.
 
 4. Preview Theatre amphitheatre
    - Semicircular, at ground level (the owner's change from the sunken stepwell); the carved pavilion carries the Rani ki Vav character.
