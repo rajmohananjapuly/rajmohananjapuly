@@ -32,7 +32,7 @@ Every still, and later every model and close view, must look like the same film 
 | 1 | Film Production | Konark Sun Temple, Odisha | The giant stone wheel (sundial) | Approved, cinematic remake |
 | 2 | Film Distribution | Brihadisvara, Thanjavur | The tower alone, with its rounded capstone | Approved, cinematic remake |
 | 3 | Film Marketing | Shore Temple, Mahabalipuram | Twin towers at the river's edge | Approved, cinematic remake |
-| 4 | Preview Theatre | Rani ki Vav, Gujarat | A semicircular amphitheatre of stepped tiers, with a wide screen set in a long carved pavilion | Approved (modified by the owner) |
+| 4 | Preview Theatre | Rani ki Vav, Gujarat | A semicircular amphitheatre of stepped tiers, with a wide screen set in a long carved pavilion | Approved, cinematic remake |
 | 5 | Syndication | Khajuraho, Madhya Pradesh | The whole long temple: porch, two halls and the clustered spire | Approved (made longer by the owner) |
 | 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | Approved |
 | 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | Approved |
@@ -57,6 +57,7 @@ Approved reference stills are in `symbols/`. The centre landmark is `symbols/0-c
    - Semicircular, at ground level (the owner's change from the sunken stepwell); the carved pavilion carries the Rani ki Vav character.
    - Wide panoramic screen; the trailer plays on it.
    - Make the projector's plinth smaller.
+   - Cinematic remake approved: semicircular tiers, wide blank screen in the pillared pavilion, small projector plinth. Follow the still.
 5. Khajuraho temple
    - The whole long temple, as on the original (the owner's change from the spire alone); one of the larger stops.
    - The still is cropped at the right edge; the model needs the full spire and the end of the platform.
