@@ -30,7 +30,7 @@ Every still, and later every model and close view, must look like the same film 
 | # | Stop | From | Symbol | Status |
 |---|---|---|---|---|
 | 1 | Film Production | Konark Sun Temple, Odisha | The giant stone wheel (sundial) | Approved, cinematic remake |
-| 2 | Film Distribution | Brihadisvara, Thanjavur | The tower alone, with its rounded capstone | Approved (retake) |
+| 2 | Film Distribution | Brihadisvara, Thanjavur | The tower alone, with its rounded capstone | Approved, cinematic remake |
 | 3 | Film Marketing | Shore Temple, Mahabalipuram | Twin towers at the river's edge | Approved |
 | 4 | Preview Theatre | Rani ki Vav, Gujarat | A semicircular amphitheatre of stepped tiers, with a wide screen set in a long carved pavilion | Approved (modified by the owner) |
 | 5 | Syndication | Khajuraho, Madhya Pradesh | The whole long temple: porch, two halls and the clustered spire | Approved (made longer by the owner) |
@@ -48,7 +48,7 @@ Approved reference stills are in `symbols/`. The centre landmark is `symbols/0-c
 2. Thanjavur tower
    - Keep it the tallest stop (about 50 m in the valley).
    - Capstone slightly larger and stone-coloured, not gold; only the finial is gold.
-   - The still shows one face straight-on; the model needs all four.
+   - Cinematic remake approved: three-quarter view, stone capstone with a small gold finial, golden sandstone tone in the evening light, by the river. The model needs all four faces.
 3. Mahabalipuram towers
    - Stone must be pale grey, sea-worn granite; the still came out golden.
    - Towers slimmer, as on the real temple.
