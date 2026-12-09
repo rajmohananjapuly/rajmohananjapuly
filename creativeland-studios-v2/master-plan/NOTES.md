@@ -20,7 +20,7 @@ Working notes for the valley. The owner approves one item at a time.
 | 4 | Preview Theatre | Rani ki Vav, Gujarat | A semicircular amphitheatre of stepped tiers, with a wide screen set in a long carved pavilion | Approved (modified by the owner) |
 | 5 | Syndication | Khajuraho, Madhya Pradesh | The whole long temple: porch, two halls and the clustered spire | Approved (made longer by the owner) |
 | 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | Approved |
-| 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | To do |
+| 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | Approved |
 | 8 | Founder's Vision | Koothambalam, Kerala | The sweeping tiled roof over one brass lamp | To do |
 | 9 | Contact | Kakatiya Kala Thoranam, Warangal | The gateway | To do |
 
@@ -54,6 +54,10 @@ Approved reference stills are in `symbols/`.
    - Pillars darker grey-green polished soapstone; the still came out grey-brown.
    - Each pillar turned to a different design, as on the originals.
    - Camera, lights, dolly and editing desk stand between the pillars.
+7. Vittala stone chariot
+   - Chariot smaller and plainer, a compact shrine with a simpler roof as on the real one.
+   - Stone a paler pinkish-grey Hampi granite; the still is orange from sunset light.
+   - Microphones, mixing desk, speakers and piano stand among the musical pillars; Hampi boulders behind.
 
 ## Notes from the map review (apply in the valley build)
 
