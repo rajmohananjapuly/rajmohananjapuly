@@ -13,6 +13,18 @@ Working notes for the valley. The owner approves one item at a time.
 
 - Draft block-out (`draft.html`, `js/draft.js`): layout approved by the owner. Positions, sizes and stone colours in it are the base for the real build. The Konark wheel is about 20 m there (enlarged from 12 m so it reads from the overview).
 
+## One look for every still and model (owner's instruction)
+
+Every still, and later every model and close view, must look like the same film shot in the same valley on the same evening.
+
+- Look reference: the approved temple hill plate (generator job `0ed25280-00f1-4ea8-9665-ec75304bd465`, no lettering) is attached to every generation as a reference for light, grade and weathering only.
+- Light: low golden-hour sun from the left, long shadows, light raking across carving, thin mist with light rays, soft haze on the distance.
+- Camera: film still, 35mm anamorphic, three-quarter view from slightly below eye level, subtle grain, natural grade (not orange, not saturated).
+- Texture: real quarried stone with lichen, moss, cracks, rain stains, chipped and worn edges, grass between pale paving stones. Each stop keeps its own stone colour from the stops table; the weathering is the same everywhere.
+- Setting: the same deodar and sal trees, pale stone road with small stone lamps, lotus ponds, snow mountains to the north.
+- Never: figures, deities, animals, statues, lettering, painterly or illustrated rendering.
+- Check each new still side by side with the hill and the stills already approved before showing it.
+
 ## Stops and symbols
 
 | # | Stop | From | Symbol | Status |
