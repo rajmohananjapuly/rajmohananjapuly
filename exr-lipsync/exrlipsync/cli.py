@@ -16,8 +16,14 @@ def main(argv=None):
     ap.add_argument("source", help="EXR sequence: a directory, shot.%%04d.exr, shot.####.exr or one frame")
     ap.add_argument("output", help="output directory (same file names as the source)")
     ap.add_argument("--audio", help="dialogue audio (WAV)")
-    ap.add_argument("--face-box", required=True,
-                    help="face box 'x,y,w,h' in plate pixels, or a JSON file of keyframed boxes")
+    ap.add_argument("--face-box", default="auto",
+                    help="'auto' (default) tracks the face from landmarks; or a face box 'x,y,w,h' "
+                         "in plate pixels, or a JSON file of keyframed boxes")
+    ap.add_argument("--face-pick", help="with auto tracking and several faces: 'x,y' plate pixel "
+                                        "near the face to follow (default: the largest face)")
+    ap.add_argument("--track-smooth", type=int, default=5, help="frames of smoothing on the auto track")
+    ap.add_argument("--no-roll", action="store_true", help="auto tracking: do not level the eyes in the crop")
+    ap.add_argument("--no-review", action="store_true", help="skip the before/after review movie")
     ap.add_argument("--fps", type=float, default=24.0)
     ap.add_argument("--audio-start-frame", type=int,
                     help="frame number that lines up with the start of the audio (default: first frame)")
@@ -43,6 +49,8 @@ def main(argv=None):
                   fps=a.fps, audio_start_frame=a.audio_start_frame, first=a.first, last=a.last,
                   layer=a.layer, colourspace=a.colourspace, ocio_config=a.ocio, exposure=exposure,
                   crop_size=a.crop_size, crop_pad=a.crop_pad, aovs=a.aovs, workdir=a.workdir,
+                  face_pick=tuple(float(v) for v in a.face_pick.split(",")) if a.face_pick else None,
+                  track_smooth=a.track_smooth, align_roll=not a.no_roll, review=not a.no_review,
                   comp=CompSettings(regrain=a.regrain))
     run_shot(job, make_engine(a.engine, a.engine_cmd))
 

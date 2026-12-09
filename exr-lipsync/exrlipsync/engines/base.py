@@ -86,15 +86,17 @@ class CommandEngine(Engine):
     def run(self, in_dir, out_dir, audio, fps, audio_offset=0.0):
         files = sorted(in_dir.glob("*.png"))
         work = out_dir.parent
-        vals = dict(in_dir=in_dir, out_dir=out_dir, audio=audio or "", fps=f"{fps:.6f}",
+        from ..quality import fps_arg
+        rate = fps_arg(fps)  # exact: 23.976 is sent as 24000/1001
+        vals = dict(in_dir=in_dir, out_dir=out_dir, audio=audio or "", fps=rate,
                     offset=f"{audio_offset:.6f}", in_video=work / "model_in.mp4",
                     out_video=work / "model_out.mp4")
         use_video = "{in_video}" in self.template
         if use_video:
             lst = work / "frames.txt"
-            lst.write_text("".join(f"file '{f}'\nduration {1 / fps:.9f}\n" for f in files))
-            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
-                            "-i", str(lst), "-r", f"{fps:.6f}", "-c:v", "libx264", "-crf", "4",
+            lst.write_text("ffconcat version 1.0\n" + "".join(f"file '{f}'\n" for f in files))
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-r", rate, "-f", "concat",
+                            "-safe", "0", "-i", str(lst), "-r", rate, "-c:v", "libx264", "-crf", "4",
                             "-pix_fmt", "yuv444p", str(vals["in_video"])], check=True)
         cmd = self.template.format(**{k: shlex.quote(str(v)) for k, v in vals.items()})
         subprocess.run(cmd, shell=True, check=True)

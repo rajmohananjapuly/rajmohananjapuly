@@ -1,13 +1,14 @@
 [project]
 name = "exrlipsync"
-version = "0.1.0"
+version = "0.2.0"
 description = "AI lip sync for scene-linear EXR plates: model-agnostic, grade-safe round trip"
 requires-python = ">=3.10"
 dependencies = ["numpy", "OpenImageIO>=3.0", "opencv-python-headless"]
 
 [project.optional-dependencies]
 ocio = ["opencolorio>=2.3"]
-dev = ["pytest", "opencolorio>=2.3"]
+track = ["mediapipe>=0.10.21"]
+dev = ["pytest", "opencolorio>=2.3", "mediapipe>=0.10.21", "scikit-image"]
 
 [project.scripts]
 exrlipsync = "exrlipsync.cli:main"
