@@ -19,7 +19,7 @@ Working notes for the valley. The owner approves one item at a time.
 | 3 | Film Marketing | Shore Temple, Mahabalipuram | Twin towers at the river's edge | Approved |
 | 4 | Preview Theatre | Rani ki Vav, Gujarat | A semicircular amphitheatre of stepped tiers, with a wide screen set in a long carved pavilion | Approved (modified by the owner) |
 | 5 | Syndication | Khajuraho, Madhya Pradesh | The whole long temple: porch, two halls and the clustered spire | Approved (made longer by the owner) |
-| 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | To do |
+| 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | Approved |
 | 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | To do |
 | 8 | Founder's Vision | Koothambalam, Kerala | The sweeping tiled roof over one brass lamp | To do |
 | 9 | Contact | Kakatiya Kala Thoranam, Warangal | The gateway | To do |
@@ -49,6 +49,11 @@ Approved reference stills are in `symbols/`.
    - The whole long temple, as on the original (the owner's change from the spire alone); one of the larger stops.
    - The still is cropped at the right edge; the model needs the full spire and the end of the platform.
    - The film library sits at the entrance.
+6. Hoysala pillars
+   - Platform needs many sharper star points; the still reads as a faceted polygon.
+   - Pillars darker grey-green polished soapstone; the still came out grey-brown.
+   - Each pillar turned to a different design, as on the originals.
+   - Camera, lights, dolly and editing desk stand between the pillars.
 
 ## Notes from the map review (apply in the valley build)
 
