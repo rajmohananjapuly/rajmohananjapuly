@@ -17,7 +17,7 @@ Working notes for the valley. The owner approves one item at a time.
 | 1 | Film Production | Konark Sun Temple, Odisha | The giant stone wheel (sundial) | Approved |
 | 2 | Film Distribution | Brihadisvara, Thanjavur | The tower alone, with its rounded capstone | Approved (retake) |
 | 3 | Film Marketing | Shore Temple, Mahabalipuram | Twin towers at the river's edge | Approved |
-| 4 | Preview Theatre | Rani ki Vav, Gujarat | Stepped terraces as seating, one pavilion framing the screen | To do |
+| 4 | Preview Theatre | Rani ki Vav, Gujarat | A semicircular amphitheatre of stepped tiers, with a wide screen set in a long carved pavilion | Approved (modified by the owner) |
 | 5 | Syndication | Khajuraho, Madhya Pradesh | The clustered spire | To do |
 | 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | To do |
 | 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | To do |
@@ -40,6 +40,11 @@ Approved reference stills are in `symbols/`.
    - Towers slimmer, as on the real temple.
    - Soften the carving so it looks weathered, not crisp.
    - The blank hoarding carries the studio's posters in the build.
+
+4. Preview Theatre amphitheatre
+   - Semicircular, at ground level (the owner's change from the sunken stepwell); the carved pavilion carries the Rani ki Vav character.
+   - Wide panoramic screen; the trailer plays on it.
+   - Make the projector's plinth smaller.
 
 ## Notes from the map review (apply in the valley build)
 
