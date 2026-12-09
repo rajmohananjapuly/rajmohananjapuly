@@ -35,9 +35,9 @@ Every still, and later every model and close view, must look like the same film 
 | 4 | Preview Theatre | Rani ki Vav, Gujarat | A semicircular amphitheatre of stepped tiers, with a wide screen set in a long carved pavilion | Approved, cinematic remake |
 | 5 | Syndication | Khajuraho, Madhya Pradesh | The whole long temple: porch, two halls and the clustered spire | Approved, cinematic remake |
 | 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | Approved, cinematic remake |
-| 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | Approved |
-| 8 | Founder's Vision | Koothambalam, Kerala | The sweeping tiled roof over one brass lamp | Approved |
-| 9 | Contact | Kakatiya Kala Thoranam, Warangal | The gateway | Approved |
+| 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | Approved, cinematic remake |
+| 8 | Founder's Vision | Koothambalam, Kerala | The sweeping tiled roof over one brass lamp | Approved, cinematic remake |
+| 9 | Contact | Kakatiya Kala Thoranam, Warangal | The gateway | Approved, cinematic remake |
 
 Approved reference stills are in `symbols/`. The centre landmark is `symbols/0-centre-temple-hill-logo.jpg` (approved, grey stone letters).
 
@@ -72,15 +72,18 @@ Approved reference stills are in `symbols/`. The centre landmark is `symbols/0-c
    - Chariot smaller and plainer, a compact shrine with a simpler roof as on the real one.
    - Stone a paler pinkish-grey Hampi granite; the still is orange from sunset light.
    - Microphones, mixing desk, speakers and piano stand among the musical pillars; Hampi boulders behind.
+   - Cinematic remake approved: compact plain chariot shrine with a simple stepped roof, clustered-colonnette musical pillars in the hall behind, Hampi boulders around. The granite reads warm buff in the evening light; keep the model's base colour pale pinkish-grey.
 8. Koothambalam
    - Roof steeper and taller with a single ridge; remove the extra small gable on the right.
    - Brass lamp taller so it reads from the road.
    - The writing desk with the open book carries the founder's note.
+   - Cinematic remake approved: one steep single-ridge tiled roof with gable vents and brass finials, tall tiered brass lamp in the forecourt, writing desk visible inside. Follow the still.
 9. Kakatiya gateway
    - Carving lighter: plainer pillars, carving concentrated on the lintel, as on the real gateway.
    - Outer pillars lean in as angled struts touching the lintel ends.
    - About 11 m tall; the road passes through it; the gatehouse (desk, bell, post box) carries the contact details.
    - The temple on the hill in the still is only a backdrop; the real hill comes from the valley build.
+   - Cinematic remake approved: plain dark grey granite, carving kept to the lintel and pendants, leaning outer struts, road through the gate, small gatehouse with a blank plaque for the contact details. Follow the still.
 0. Centre temple hill
    - Enlarge the temple so the spire stays the tallest thing on the hill.
    - Letters in grey granite blocks on footings along the carved terrace; keep a little more space between the top line and the STUDIOS line.
@@ -92,3 +95,5 @@ Approved reference stills are in `symbols/`. The centre landmark is `symbols/0-c
 - The Preview Theatre keeps its place in the journey order, is enlarged, and its screen faces the opening camera.
 - Tell the stops apart by stone colour, outline and setting (table in `index.html`).
 - Real building sizes in `index.html` are approximate and must be checked against a source before each model is made.
+
+All nine stop stills and the temple hill are now approved in the cinematic look (the owner approved stops 6 to 9 together: "Approve all and move ahead"). Next: the first image-to-3D model test.
