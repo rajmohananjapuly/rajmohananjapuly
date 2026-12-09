@@ -21,7 +21,7 @@ Working notes for the valley. The owner approves one item at a time.
 | 5 | Syndication | Khajuraho, Madhya Pradesh | The whole long temple: porch, two halls and the clustered spire | Approved (made longer by the owner) |
 | 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | Approved |
 | 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | Approved |
-| 8 | Founder's Vision | Koothambalam, Kerala | The sweeping tiled roof over one brass lamp | To do |
+| 8 | Founder's Vision | Koothambalam, Kerala | The sweeping tiled roof over one brass lamp | Approved |
 | 9 | Contact | Kakatiya Kala Thoranam, Warangal | The gateway | To do |
 
 Approved reference stills are in `symbols/`.
@@ -58,6 +58,10 @@ Approved reference stills are in `symbols/`.
    - Chariot smaller and plainer, a compact shrine with a simpler roof as on the real one.
    - Stone a paler pinkish-grey Hampi granite; the still is orange from sunset light.
    - Microphones, mixing desk, speakers and piano stand among the musical pillars; Hampi boulders behind.
+8. Koothambalam
+   - Roof steeper and taller with a single ridge; remove the extra small gable on the right.
+   - Brass lamp taller so it reads from the road.
+   - The writing desk with the open book carries the founder's note.
 
 ## Notes from the map review (apply in the valley build)
 
