@@ -22,7 +22,7 @@ Working notes for the valley. The owner approves one item at a time.
 | 6 | Studio Services | Hoysala, Belur and Halebidu | Lathe-turned pillars on a star-shaped platform | Approved |
 | 7 | Rollingstone Recording Studio | Vittala Temple, Hampi | The stone chariot with musical pillars | Approved |
 | 8 | Founder's Vision | Koothambalam, Kerala | The sweeping tiled roof over one brass lamp | Approved |
-| 9 | Contact | Kakatiya Kala Thoranam, Warangal | The gateway | To do |
+| 9 | Contact | Kakatiya Kala Thoranam, Warangal | The gateway | Approved |
 
 Approved reference stills are in `symbols/`.
 
@@ -62,6 +62,11 @@ Approved reference stills are in `symbols/`.
    - Roof steeper and taller with a single ridge; remove the extra small gable on the right.
    - Brass lamp taller so it reads from the road.
    - The writing desk with the open book carries the founder's note.
+9. Kakatiya gateway
+   - Carving lighter: plainer pillars, carving concentrated on the lintel, as on the real gateway.
+   - Outer pillars lean in as angled struts touching the lintel ends.
+   - About 11 m tall; the road passes through it; the gatehouse (desk, bell, post box) carries the contact details.
+   - The temple on the hill in the still is only a backdrop; the real hill comes from the valley build.
 
 ## Notes from the map review (apply in the valley build)
 
