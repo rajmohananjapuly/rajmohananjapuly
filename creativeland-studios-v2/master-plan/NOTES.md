@@ -271,3 +271,29 @@ Proposed direction ("a temple town on a river bend"):
   - the koothambalam in a palm grove by the river;
   - the Konark wheel as the first thing seen inside the gate.
 - Trees in groves, with open ground between them.
+
+## Layout rebuilt: a temple town on a river bend (10 December)
+
+Owner chose "Rebuild river bend", then "make all changes". Sheets: `master-plan/review/river-bend-before-after.jpg` (whole valley, high side view, from the gateway) and `river-bend-stops.jpg` (all nine close views, the hill, the gateway). No credits spent; all code. The ring version is kept in the git history.
+
+- Temple hill: moved from the middle to the head of the valley (x -42, z -117). The logo terrace and its flight of steps face down the valley to the gateway, and the path runs across the foot of the steps.
+- River: one slow bend down the east side (the `RIVER` line in `valley.js`), darker and less mirror-like.
+- Path: one winding pilgrim path (`ROUTE`) in place of the oval ring. The way in runs north through the gateway to join it. Travel between stops now follows this path the short way round, instead of swinging round a centre.
+- Stops stand where their real models would. Each faces the path beside it, not the middle:
+  1. Konark wheel: the first thing seen inside the gate.
+  2. Thanjavur tower: on a knoll.
+  3. Shore temple: beside new ghats, broad steps down the bank into the water.
+  4. Theatre: its seats climb a bank toward the hill.
+  5. Khajuraho: beside a new six-tier stepped tank with lotus leaves, which replaces the five ponds. A stone lantern stands at each corner.
+  6. Hoysala pavilion: at the foot of the hill, by a grove.
+  7. Hampi chariot: in a new field of granite boulders on a rise.
+  8. Koothambalam: in a new grove of coconut palms, with more palms along the river bank.
+  9. Gateway: on the way in, with lanterns lining it.
+- Trees: gathered into groves, with open forecourts kept in front of every monument so close views are clear.
+- Card label for the hill: "Landmark" instead of "Centre". Descriptions for stops 3, 5, 7 and 8 mention their new settings.
+- Checked:
+  - desktop stills of every stop, the hill, the gateway, the whole valley, a high view and a top view;
+  - simulated iPhone 13 whole valley (pulled back so all stops fit) and a stop with its card;
+  - travel 1 to 3 and 7 to 2, with sampled camera positions following the path;
+  - no page errors.
+- Not checked: real phones, speed on a real device. The palms are simple (card fronds), and the river still lightens a little at very low angles.

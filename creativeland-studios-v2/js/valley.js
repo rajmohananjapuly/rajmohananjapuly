@@ -19,18 +19,24 @@ function vnoise(x, y) {
 function fbm(x, y, oct = 4) { let t = 0, amp = 0.5, f = 1; for (let i = 0; i < oct; i++) { t += amp * vnoise(x * f, y * f); f *= 2.03; amp *= 0.5; } return t; }
 
 // ---------- ground ----------
-const BANK = [[-260, 262], [-177, 258], [-51, 243], [81, 270], [219, 285], [320, 290]];
-function bankX(z) {
-  if (z <= BANK[0][0]) return BANK[0][1];
-  for (let i = 1; i < BANK.length; i++) if (z <= BANK[i][0]) {
-    const [z0, x0] = BANK[i - 1], [z1, x1] = BANK[i];
-    return lerp(x0, x1, (z - z0) / (z1 - z0));
-  }
-  return BANK[BANK.length - 1][1];
-}
+// The layout is a temple town on a river bend: the temple hill stands at the head of the valley, the
+// river swings round the east side, and each monument sits where its real model would (the shore temple
+// on the ghats, the theatre against a bank, the tower on a rise, the long temple by a stepped tank).
+const HX = -42, HZ = -117;                            // the temple hill
+// the river's middle line, a slow bend from the hills in the north to the gorge in the south-east
+const RIVER = [[-420, 330], [-225, 321], [-165, 279], [-93, 264], [-21, 276], [45, 255], [99, 240], [165, 246], [219, 285], [255, 345], [420, 420]];
+const riverC = (() => {
+  const c = new THREE.CatmullRomCurve3(RIVER.map(([z, x]) => new THREE.Vector3(x, 0, z))), t = c.getSpacedPoints(400).map((v) => [v.z, v.x]);
+  return (z) => { if (z <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (z <= t[i][0]) return lerp(t[i - 1][1], t[i][1], (z - t[i - 1][0]) / (t[i][0] - t[i - 1][0] || 1)); return t[t.length - 1][1]; };
+})();
+function bankX(z) { return riverC(z) - 22; }         // the west bank, where the water begins
+// gentle rises: the tower's knoll, and the bank the theatre seating is cut into
+const RISES = [[128, 22, 58, 5], [30, -77, 40, 7], [-250, 118, 55, 9]];
+// the stepped tank beside the long temple: centre, half-length (x), half-width (z)
+const TANK = { x: -58, z: 104, hx: 17, hz: 13 };
 // Lotus ponds: each sits in a basin cut into the meadow, with level ground round its stone edge.
 // [map x, map y, half-length, half-width, turn]
-const POND_DEF = [[400, 470, 46, 22, 0.25], [632, 458, 34, 18, -0.5], [345, 262, 34, 15, 0.7], [652, 226, 26, 14, -0.15], [250, 560, 40, 19, 1.1]];
+const POND_DEF = [];                                  // the old lotus ponds gave way to the one stepped tank
 const PONDS = POND_DEF.map(([a, b, rx, ry, t]) => { const p = W(a, b); return { p, rx: rx * S, ry: ry * S, t, r: Math.max(rx, ry) * S + 5 }; });
 function pondE(q, x, z) {                             // 1 on the water's edge, less inside, more outside
   const dx = x - q.p.x, dz = z - q.p.z, c = Math.cos(q.t), s = Math.sin(q.t);
@@ -44,12 +50,19 @@ function ground(x, z) {
     y = lerp(y, q.level, sm(2.4, 1.35, e));
     y = lerp(y, q.level - 1.6, sm(1.0, 0.7, e));
   }
+  const ex = Math.max(Math.abs(x - TANK.x) - TANK.hx, Math.abs(z - TANK.z) - TANK.hz);   // distance outside the tank's edge
+  if (ex < 9) {
+    TANK.level ??= ground0(TANK.x, TANK.z) + 0.25;
+    y = lerp(y, TANK.level, sm(9, 3, ex));
+    if (ex < 0.5) y = TANK.level - 6;
+  }
   return y;
 }
 function ground0(x, z) {
-  const d = Math.hypot(x, z);
+  const d = Math.hypot(x - HX, z - HZ);
   let y = 1.6 + 0.9 * Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.017) + 0.6 * Math.sin(x * 0.05 + z * 0.043);
   y += 40 * sm(76, 24, d);                            // temple hill, flat on top
+  for (const [rx, rz, rr, rh] of RISES) y += rh * sm(rr, rr * 0.25, Math.hypot(x - rx, z - rz));
   const r = Math.hypot(x * 0.9, z);
   if (r > 300) {                                      // the valley rim: broken foothills, not a smooth bowl
     y += (r - 300) * (r - 300) * 0.0016 * (0.55 + 0.9 * fbm(x * 0.0045 + 9, z * 0.0045 + 4, 3));
@@ -240,9 +253,9 @@ waterM.all = [];
 }
 // river and far mountains
 {
-  const rm = waterM(0x1f3331, 14, 100, 0.32); rm.roughness = 0.38; rm.metalness = 0.15;            // a slow, dark river, not a mirror
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(170, 1300), rm);
-  w.rotation.x = -Math.PI / 2; w.position.set(310, -1.3, 0); w.receiveShadow = true; scene.add(w);
+  const rm = waterM(0x13221f, 14, 100, 0.12); rm.roughness = 0.24; rm.metalness = 0.05;            // a slow, dark river, not a mirror
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(300, 1300), rm);
+  w.rotation.x = -Math.PI / 2; w.position.set(320, -1.3, 0); w.receiveShadow = true; scene.add(w);
   // far mountains: two long ranges with ridged crests, curving round the head of the valley.
   // The far range carries snow; both are tinted toward the haze so they sit back in the air.
   const mm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.5, map: tex('rock', 60, 10) });
@@ -270,13 +283,12 @@ waterM.all = [];
 }
 
 // ---------- road ----------
-const LOOP = [500, 590, 593, 600, 708, 581, 770, 548, 832, 515, 861, 446, 872, 392, 883, 338, 873, 273, 838, 226, 803, 179, 724, 136, 664, 112,
-  604, 88, 541, 80, 478, 84, 415, 88, 339, 100, 286, 134, 233, 168, 170, 229, 158, 288, 146, 347, 157, 436, 214, 486, 271, 536, 407, 580, 500, 590];
-const loop = new THREE.CurvePath();
-for (let i = 0; i + 7 < LOOP.length; i += 6) {
-  const q = (j) => W(LOOP[i + j], LOOP[i + j + 1]);
-  loop.add(new THREE.CubicBezierCurve3(q(0), q(2), q(4), q(6)));
-}
+// One pilgrim path, in metres: in through the gateway, past the wheel and the palm grove, up the river
+// to the ghats and the tower, round the theatre, across the foot of the temple hill, out past the
+// pavilion and the boulders, and home by the long temple and its tank.
+const ROUTE = [[-18, 205], [45, 212], [112, 198], [150, 168], [170, 118], [165, 60], [165, 10], [130, -30], [98, -40], [60, -12], [10, 2], [-42, -12], [-100, -2],
+  [-128, 20], [-168, 22], [-205, 40], [-180, 96], [-170, 140], [-120, 150], [-60, 150], [-40, 190]];
+const loop = new THREE.CatmullRomCurve3(ROUTE.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal');
 // The road wanders a little off the drawn line, as a worn path does.
 function wander(pts, amp = 3.2) {
   return pts.map((q, i) => {
@@ -318,7 +330,7 @@ const edge = (() => {
 })();
 const roadM = new THREE.MeshStandardMaterial({ color: 0xa8a592, roughness: 0.97, side: THREE.DoubleSide, map: tex('path'), alphaMap: edge, transparent: true, depthWrite: false });
 ribbon(loopPts, 10.5, roadM);
-const spurPts = []; for (let z = 215; z >= 96; z -= 3) spurPts.push(new THREE.Vector3(0, 0, z));
+const spurPts = []; for (let z = 292; z >= 206; z -= 3) spurPts.push(new THREE.Vector3(-18, 0, z));   // the way in, through the gateway
 ribbon(spurPts, 11, roadM, 0.45);
 const roadAll = loopPts.concat(spurPts);
 function nearRoad(x, z, d) { for (let i = 0; i < roadAll.length; i += 2) { const p = roadAll[i]; if ((p.x - x) ** 2 + (p.z - z) ** 2 < d * d) return true; } return false; }
@@ -476,26 +488,29 @@ const builders = {
   },
 };
 
+// Where each stop stands, in metres. Each turns its front to the path beside it, except the gateway,
+// which the way in runs through, and the theatre, whose seats climb the bank toward the hill.
 const STOPS = [
-  { n: 1, at: [770, 548], title: 'Film Production', from: 'Konark Sun Temple, Odisha', what: 'The giant stone wheel' },
-  { n: 2, at: [872, 392], title: 'Film Distribution', from: 'Brihadisvara, Thanjavur', what: 'The tower with its rounded capstone', out: 10 },
-  { n: 3, at: [838, 226], title: 'Film Marketing', from: 'Shore Temple, Mahabalipuram', what: 'Twin towers at the river’s edge', shift: [30, 0] },
-  { n: 4, at: [664, 112], title: 'Preview Theatre', from: 'Rani ki Vav, Gujarat', what: 'Semicircular amphitheatre with a wide screen', out: 34 },
-  { n: 5, at: [478, 84], title: 'Syndication', from: 'Khajuraho, Madhya Pradesh', what: 'The whole long temple', out: 30 },
-  { n: 6, at: [286, 134], title: 'Studio Services', from: 'Hoysala, Belur and Halebidu', what: 'Lathe-turned pillars on a star platform', out: 28 },
-  { n: 7, at: [158, 288], title: 'Rollingstone Recording Studio', from: 'Vittala Temple, Hampi', what: 'The stone chariot and musical pillars', out: 26 },
-  { n: 8, at: [214, 486], title: 'Founder’s Vision', from: 'Koothambalam, Kerala', what: 'The sweeping tiled roof over one brass lamp', out: 28 },
-  { n: 9, at: [500, 632], title: 'Contact', from: 'Kakatiya Kala Thoranam, Warangal', what: 'The gateway', gate: true },
+  { n: 1, at: [62, 168], title: 'Film Production', from: 'Konark Sun Temple, Odisha', what: 'The giant stone wheel' },
+  { n: 2, at: [128, 22], title: 'Film Distribution', from: 'Brihadisvara, Thanjavur', what: 'The tower with its rounded capstone' },
+  { n: 3, at: [200, 62], title: 'Film Marketing', from: 'Shore Temple, Mahabalipuram', what: 'Twin towers on the ghats at the river’s edge' },
+  { n: 4, at: [58, -62], title: 'Preview Theatre', from: 'Rani ki Vav, Gujarat', what: 'Semicircular amphitheatre with a wide screen', seatsTo: [HX, HZ] },
+  { n: 5, at: [-122, 96], title: 'Syndication', from: 'Khajuraho, Madhya Pradesh', what: 'The whole long temple beside its tank' },
+  { n: 6, at: [-160, -38], title: 'Studio Services', from: 'Hoysala, Belur and Halebidu', what: 'Lathe-turned pillars on a star platform' },
+  { n: 7, at: [-212, 96], title: 'Rollingstone Recording Studio', from: 'Vittala Temple, Hampi', what: 'The stone chariot and musical pillars among the boulders' },
+  { n: 8, at: [182, 212], title: 'Founder’s Vision', from: 'Koothambalam, Kerala', what: 'The sweeping tiled roof over one brass lamp, in a palm grove' },
+  { n: 9, at: [-18, 236], title: 'Contact', from: 'Kakatiya Kala Thoranam, Warangal', what: 'The gateway', gate: true },
 ];
+const LOOP_PTS = loop.getSpacedPoints(600);
+function nearestOnRoad(x, z) { let b = LOOP_PTS[0], d = Infinity; for (const q of LOOP_PTS) { const e = (q.x - x) ** 2 + (q.z - z) ** 2; if (e < d) { d = e; b = q; } } return b; }
 const places = [];                                         // everything the camera can visit
 for (const s of STOPS) {
-  const p = W(...s.at), dir = p.clone().setY(0).normalize();
-  if (s.shift) p.add(new THREE.Vector3(s.shift[0], 0, s.shift[1]));
-  else if (!s.gate) p.addScaledVector(dir, s.out ?? 20);
+  const p = new THREE.Vector3(s.at[0], 0, s.at[1]);
   p.y = ground(p.x, p.z);
   const g = new THREE.Group(); g.position.copy(p);
-  const face = s.gate ? 0 : Math.atan2(-p.x, -p.z);        // front of the model looks at the hill
-  g.rotation.y = s.n === 5 ? Math.atan2(-p.x, -p.z) : face;
+  const to = s.seatsTo ? { x: s.seatsTo[0], z: s.seatsTo[1] } : nearestOnRoad(p.x, p.z);
+  const face = s.gate ? 0 : Math.atan2(to.x - p.x, to.z - p.z);   // front of the model looks at the path (the theatre's seats at the hill)
+  g.rotation.y = face;
   const info = builders[s.n](g);
   box(g, info.size * 0.5, 4, info.size * 0.35, stone(0x8a8376), 0, -2.05, 0).castShadow = false;   // footing into the slope
   scene.add(g);
@@ -505,6 +520,7 @@ for (const s of STOPS) {
 // ---------- the temple hill and the logo structure ----------
 {
   const st = stone(0xc9c7c0), st2 = stone(0xaeaca5), g = new THREE.Group(); scene.add(g);
+  g.position.set(HX, ground0(HX, HZ + 96) - 1.6, HZ);                              // the whole hill group, set at the head of the valley
   box(g, 35, 12, 45, stone(0xa8957c), 0, 36, -2); box(g, 32.5, 1, 42.5, stone(0xc2ad90), 0, 42.5, -2);            // plinth on the flat hilltop
   model(g, 0, HILL);                                                                // pillared hall and curved tower, front steps toward the terrace
   // carved terrace that carries the letters
@@ -529,7 +545,7 @@ for (const s of STOPS) {
     box(g, w + 2, 0.5, depth + 1.6, st, 0, 19.05, 56.2);
   };
   img.src = 'media/logo.png';
-  places.push({ n: 0, title: 'Temple hill', from: 'Centre landmark, not a stop', what: 'The logo as a stone letter structure on a terrace', pos: new THREE.Vector3(0, 22, 30), face: 0, h: 60, size: 105, hill: true });
+  places.push({ n: 0, title: 'Temple hill', from: 'The landmark at the head of the valley, not a stop', what: 'The logo as a stone letter structure on a terrace', pos: new THREE.Vector3(HX, 22, HZ + 30), face: 0, h: 60, size: 105, hill: true });
 }
 
 // ---------- lotus ponds ----------
@@ -575,6 +591,48 @@ for (const s of STOPS) {
   pads.receiveShadow = true; scene.add(pads, fl);
 }
 
+// ---------- the stepped tank, the ghats and the boulder field ----------
+{
+  // A stepped tank (kalyani) beside the long temple: six tiers of stone stepping down to dark water.
+  ground(TANK.x, TANK.z); const L = TANK.level, tg = new THREE.Group(); tg.position.set(TANK.x, 0, TANK.z); scene.add(tg);
+  const t1 = stone(0xa8977d), t2 = stone(0x948470), W1 = 1.7;
+  for (let i = 0; i < 6; i++) {
+    const a = TANK.hx - i * W1, b = TANK.hz - i * W1, top = L + 0.3 - i * 0.95, h = top - (L - 7), y = top - h / 2, m = i % 2 ? t2 : t1;
+    box(tg, 2 * a, h, W1, m, 0, y, -(b - W1 / 2)); box(tg, 2 * a, h, W1, m, 0, y, b - W1 / 2);
+    box(tg, W1, h, 2 * b - 2 * W1, m, -(a - W1 / 2), y, 0); box(tg, W1, h, 2 * b - 2 * W1, m, a - W1 / 2, y, 0);
+  }
+  const tw = add(tg, new THREE.PlaneGeometry(2 * TANK.hx, 2 * TANK.hz).rotateX(-Math.PI / 2), waterM(0x16261f, 3, 3, 0.35), 0, L - 3.5, 0); tw.castShadow = false; Object.assign(tw.material, { roughness: 0.2, metalness: 0.05, envMapIntensity: 0.12 }); tw.material.color.set(0x0f1b17);
+  {                                                                                // lotus leaves on the tank
+    const n = 46, pads = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 12, 0.35, 5.6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, side: THREE.DoubleSide }), n), o = new THREE.Object3D(), c = new THREE.Color();
+    for (let i = 0; i < n; i++) { const x = (hash(i, 31) - 0.5) * 2 * (TANK.hx - 4), z = (hash(i, 37) - 0.5) * 2 * (TANK.hz - 4); o.position.set(x, L - 3.45, z); o.rotation.set(0, hash(i, 41) * 6.3, 0); o.scale.setScalar(0.5 + hash(i, 43) * 0.6); o.updateMatrix(); pads.setMatrixAt(i, o.matrix); pads.setColorAt(i, c.setHSL(0.22 + hash(i, 47) * 0.05, 0.38, 0.26 + hash(i, 53) * 0.1)); }
+    tg.add(pads);
+  }
+  // Ghats: broad steps down the west bank to the water beside the shore temple.
+  const gz = 62, dX = riverC(gz + 2) - riverC(gz - 2), gh = new THREE.Group(), bx = bankX(gz);
+  gh.position.set(bx, 0, gz); gh.rotation.y = Math.atan2(dX, 4); scene.add(gh);
+  const top = ground(bx - 10, gz), gm = stone(0xb0a28a), gm2 = stone(0x9a8c76);
+  for (let i = 0; i < 10; i++) {
+    const y1 = lerp(top + 0.2, -1.9, i / 9), h = y1 + 7;
+    box(gh, 1.8, h, 64 - i * 1.2, i % 2 ? gm2 : gm, -9 + i * 1.8, y1 - h / 2, 0).castShadow = false;
+  }
+  // Boulders: the broken granite country of Hampi round the recording studio.
+  const geo = new THREE.IcosahedronGeometry(1, 3), q = geo.attributes.position, v = new THREE.Vector3();
+  for (let j = 0; j < q.count; j++) { v.fromBufferAttribute(q, j); const f = 0.78 + 0.45 * fbm(v.x * 1.4 + 7, v.y * 1.4 + v.z * 1.2, 3); q.setXYZ(j, v.x * f, v.y * f * 0.8, v.z * f); }
+  geo.computeVertexNormals();
+  let sd = 21; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647, at = [];
+  const p7 = STOPS.find((s) => s.n === 7).at;
+  for (let i = 0; i < 900 && at.length < (LITE ? 40 : 70); i++) {
+    const a = rnd() * 6.283, r = 20 + Math.sqrt(rnd()) * 85, x = -248 + Math.cos(a) * r, z = 105 + Math.sin(a) * r * 1.2;
+    if ((x - p7[0]) ** 2 + (z - p7[1]) ** 2 < 32 ** 2 || nearRoad(x, z, 12)) continue;
+    const sz = 2 + rnd() * rnd() * 9;
+    if (at.some(([ax, az, as]) => (ax - x) ** 2 + (az - z) ** 2 < ((as + sz) * 0.8) ** 2)) continue;
+    at.push([x, z, sz, rnd()]);
+  }
+  const bm = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true, map: tex('rock', 2, 2) }), at.length), o = new THREE.Object3D(), c = new THREE.Color();
+  at.forEach(([x, z, sz, r], i) => { o.position.set(x, ground(x, z) + sz * 0.35, z); o.rotation.set(r * 0.5, r * 9, r * 0.3); o.scale.set(sz * (1 + r * 0.4), sz * 0.75, sz); o.updateMatrix(); bm.setMatrixAt(i, o.matrix); bm.setColorAt(i, c.setHSL(0.07 + r * 0.03, 0.08 + r * 0.05, 0.6 + r * 0.15)); });
+  bm.castShadow = bm.receiveShadow = true; scene.add(bm);
+}
+
 const wind = { value: 0 };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---------- trees, bushes, grass and rocks ----------
@@ -602,11 +660,15 @@ function breeze(material, amp = 1) {
   let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const turnA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
   const free = (x, z, m = 0) => {
-    const d = Math.hypot(x, z);
+    const d = Math.hypot(x - HX, z - HZ);
     if (x > bankX(z) - 10 - m && x < bankX(z) + 66) return false;
-    if (d < 34 || (Math.abs(x) < 42 && z > 30 && z < 100)) return false;
+    if (d < 34 || (Math.abs(x - HX) < 42 && z - HZ > 30 && z - HZ < 100)) return false;
+    if (Math.max(Math.abs(x - TANK.x) - TANK.hx, Math.abs(z - TANK.z) - TANK.hz) < 7 + m) return false;
     if (nearRoad(x, z, 11 + m)) return false;
     if (places.some((p) => !p.hill && (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < (p.size * 0.62 + m) ** 2)) return false;
+    // keep each monument's forecourt open, so nothing stands between it and its close view
+    if (m > -3 && places.some((p) => { if (p.hill) return false; const dx = x - p.pos.x, dz = z - p.pos.z, d = Math.hypot(dx, dz);
+      return d < p.size * 1.5 + 25 && Math.cos(Math.atan2(dx, dz) - (p.gate ? 0 : p.face)) > 0.5; })) return false;
     if (PONDS.some((q) => (q.p.x - x) ** 2 + (q.p.z - z) ** 2 < (q.r + m) ** 2)) return false;
     return true;
   };
@@ -671,11 +733,13 @@ function breeze(material, amp = 1) {
     const n = g.toNonIndexed(); n.computeVertexNormals(); return n; })();
 
   const pines = [], leafy = [[], []], bushes = [], rocks = [], tufts = [];
+  const GROVES = [[-200, -80, 70], [-10, -175, 90], [90, 250, 45], [-110, 200, 50], [-260, 20, 60]];
   for (let i = 0; i < 14000 && pines.length + leafy[0].length + leafy[1].length < (LITE ? 1100 : 1900); i++) {
     const x = (rnd() - 0.5) * 1250, z = (rnd() - 0.5) * 1080, d = Math.hypot(x * 0.9, z);
     if (!free(x, z)) continue;
     const y = ground(x, z); if (y > 150) continue;
-    const grove = fbm(x * 0.012 + 20, z * 0.012 + 7, 3);       // trees gather in groves, with open meadow between
+    let grove = fbm(x * 0.012 + 20, z * 0.012 + 7, 3);         // trees gather in groves, with open meadow between
+    for (const [gx, gz, gr] of GROVES) grove += 0.35 * sm(gr, gr * 0.4, Math.hypot(x - gx, z - gz));
     if (d < 300 && (grove < 0.5 || rnd() < 0.35)) continue;
     if (d >= 300 && grove < 0.3) continue;
     const pine = rnd() < sm(200, 330, d) * 0.85 + 0.1;
@@ -683,8 +747,8 @@ function breeze(material, amp = 1) {
   }
   // a few great old shade trees standing alone in the open meadow inside the ring, so it feels lived in
   for (let i = 0, n = 0; i < 3000 && n < 16; i++) {
-    const a = rnd() * 6.283, r = 45 + rnd() * 100, x = Math.cos(a) * r, z = Math.sin(a) * r * 0.9;
-    if (places.some((p) => !p.hill && Math.abs(turnA(Math.atan2(z, x) - Math.atan2(p.pos.z, p.pos.x))) < 0.42)) continue;
+    const x = -170 + rnd() * 330, z = -40 + rnd() * 240;
+    if (places.some((p) => !p.hill && (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < (p.size * 0.9 + 12) ** 2)) continue;
     if (!free(x, z, 9) || leafy.flat().some(([tx, , tz]) => (tx - x) ** 2 + (tz - z) ** 2 < 900)) continue;
     leafy[n % 2].push([x, ground(x, z), z, 20 + rnd() * 8, rnd()]); n++;
   }
@@ -731,6 +795,31 @@ function breeze(material, amp = 1) {
     scatter(new THREE.CylinderGeometry(0.02, 0.042, 0.62, 8).translate(0, 0.31, 0), barkM, list, ([x, y, z, h]) => { o.position.set(x, y, z); o.scale.setScalar(h); });
     scatter(coreG, coreM, list, ([x, y, z, h, v], i, m) => { o.position.set(x, y, z); o.scale.set(h * 1.15, h, h * 1.15); m.setColorAt(i, c.setHSL(0.2 + v * 0.06, 0.3, 0.3 + v * 0.1)); }, false);
   });
+  // coconut palms: a grove round the koothambalam and a line along the river bank
+  {
+    const palms = [];
+    for (let i = 0; i < 4000 && palms.length < (LITE ? 40 : 70); i++) {
+      const byRiver = rnd() < 0.45, z = byRiver ? 110 + rnd() * 160 : 212 + (rnd() - 0.5) * 100, x = byRiver ? bankX(z) - 13 - rnd() * 8 : 182 + (rnd() - 0.5) * 110;
+      if (byRiver ? nearRoad(x, z, 8) : !free(x, z, -6)) continue;
+      if (palms.some(([px, , pz]) => (px - x) ** 2 + (pz - z) ** 2 < 49)) continue;
+      const p8 = places.find((p) => p.n === 8), dx = x - p8.pos.x, dz = z - p8.pos.z;    // keep the view of the koothambalam open
+      if (Math.hypot(dx, dz) < 90 && Math.cos(Math.atan2(dx, dz) - p8.face) > 0.55) continue;
+      palms.push([x, ground(x, z), z, 13 + rnd() * 8, rnd()]);
+    }
+    const lean = 0.12, trunk = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(0, 0, 0), V(0, 0.55, 0), V(lean, 1, 0)), 10, 0.016, 7);
+    const k = cards();
+    for (let i = 0; i < 11; i++) {
+      const a = i / 11 * 6.283 + 0.3 * hash(i, 4), up0 = 0.25 - 0.45 * hash(i, 8), d = V(Math.cos(a), 0, Math.sin(a)), side = V(-d.z, 0, d.x);
+      const p0 = V(lean, 1, 0), p1 = p0.clone().addScaledVector(d, 0.16).add(V(0, 0.05 + up0 * 0.2, 0)), p2 = p1.clone().addScaledVector(d, 0.16).add(V(0, -0.07 + up0 * 0.1, 0));
+      for (const [a0, a1, s0] of [[p0, p1, 0.7], [p1, p2, 0.9]]) {
+        const mid = a0.clone().add(a1).multiplyScalar(0.5), half = a1.clone().sub(a0).multiplyScalar(0.5);
+        k.quad(mid, half, side.clone().multiplyScalar(0.05), V(d.x * 0.3, 1, d.z * 0.3), s0, s0 + 0.1);
+      }
+    }
+    const crownG = k.build();
+    scatter(trunk, new THREE.MeshStandardMaterial({ map: tex('rock', 1, 8), roughness: 1, color: 0xb3a691 }), palms, ([x, y, z, h, v]) => { o.position.set(x, y, z); o.scale.setScalar(h); });
+    scatter(crownG, pineM, palms, ([x, y, z, h, v], i, m) => { o.position.set(x, y, z); o.scale.setScalar(h); m.setColorAt(i, c.setHSL(0.2 + v * 0.05, 0.4, 0.5 + v * 0.15)); });
+  }
   scatter(bushG, leafM, bushes, ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.1, z); o.scale.setScalar(h); m.setColorAt(i, c.setHSL(0.18 + v * 0.12, 0.3, 0.42 + v * 0.2)); });
   scatter(tuftG, tuftM, tufts, ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.05, z); o.scale.set(h * 1.3, h, h * 1.3); m.setColorAt(i, c.setHSL(0.13 + v * 0.05, 0.35, 0.76 + v * 0.12)); }, false);
   scatter(rockG, new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true, map: tex('rock') }), rocks, ([x, y, z, h, v], i, m) => { o.position.set(x, y - h * 0.15, z); o.rotation.set(v, v * 9, v * 0.6); o.scale.setScalar(h); m.setColorAt(i, c.setHSL(0.08 + v * 0.04, 0.1 + v * 0.08, 0.5 + v * 0.25)); });
@@ -746,7 +835,8 @@ function breeze(material, amp = 1) {
     const fx = Math.sin(p.face), fz = Math.cos(p.face), sx = fz, sz = -fx, d = p.size * 0.5 + 3;
     for (const s of [-1, 1]) at.push([p.pos.x + fx * d + sx * s * 7, p.pos.z + fz * d + sz * s * 7]);
   }
-  for (let z = 104; z <= 206; z += 17) for (const s of [-1, 1]) at.push([s * 8.5, z]);
+  for (let z = 252; z <= 290; z += 19) for (const s of [-1, 1]) at.push([-18 + s * 8.5, z]);
+  for (const [x, z] of [[TANK.x - TANK.hx - 3, TANK.z - TANK.hz - 3], [TANK.x + TANK.hx + 3, TANK.z - TANK.hz - 3], [TANK.x - TANK.hx - 3, TANK.z + TANK.hz + 3], [TANK.x + TANK.hx + 3, TANK.z + TANK.hz + 3]]) at.push([x, z]);
   const parts = [[new THREE.BoxGeometry(1.3, 0.6, 1.3), 0.3], [new THREE.CylinderGeometry(0.32, 0.4, 2.4, 8), 1.8], [new THREE.BoxGeometry(1.05, 0.9, 1.05), 3.45], [new THREE.ConeGeometry(0.95, 0.8, 4).rotateY(Math.PI / 4), 4.3]];
   const o = new THREE.Object3D(), sm1 = stone(0x8d8170);
   for (const [geo, y] of parts) {
@@ -790,17 +880,17 @@ for (const p of places) {
   x.fillStyle = '#fbf4e2'; x.font = '700 64px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(p.hill ? '★' : String(p.n), 64, 68);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, fog: false }));
-  sp.position.set(p.pos.x, (p.hill ? 96 : p.pos.y + p.h + 5), p.hill ? -6 : p.pos.z); sp.renderOrder = 10; sp.userData.place = p;
+  sp.position.set(p.pos.x, (p.hill ? 96 : p.pos.y + p.h + 5), p.hill ? p.pos.z - 36 : p.pos.z); sp.renderOrder = 10; sp.userData.place = p;
   scene.add(sp); markers.push(sp);
 }
 
 // ---------- camera: orbit, zoom and travel ----------
-const view = { t: new THREE.Vector3(0, 12, 10), r: 560, th: 0, ph: 0.98 };
+const view = { t: new THREE.Vector3(0, 12, 40), r: 560, th: 0, ph: 0.98 };
 let fly = null;
 const ORDER = [null, ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => places.find((p) => p.n === n)), places.find((p) => p.hill)];
 function viewOf(p) {
-  if (!p) return { t: new THREE.Vector3(0, 12, 10), r: 560 * Math.max(1, Math.min(1.3, 0.76 / camera.aspect)), th: 0, ph: 0.98 };   // pull back on tall screens so every stop stays in frame
-  if (p.hill) return { t: new THREE.Vector3(0, 34, 30), r: 190, th: 0.22, ph: 1.3 };
+  if (!p) return { t: new THREE.Vector3(0, 12, 40), r: 560 * Math.max(1, Math.min(1.75, 0.8 / camera.aspect)), th: 0, ph: 0.98 };   // pull back on tall screens so every stop stays in frame
+  if (p.hill) return { t: new THREE.Vector3(HX, 34, HZ + 30), r: 190, th: 0.22, ph: 1.3 };
   // A stop: move in close until the monument fills the screen, seen from just above eye level and a
   // little to one side. On a tall phone the info card covers the bottom, so the monument sits higher.
   const tall = camera.aspect < 1, half = THREE.MathUtils.degToRad(camera.fov) / 2;
@@ -818,11 +908,16 @@ function go(i, instant, dur) {
   if (instant || still) { view.t.copy(to.t); view.r = to.r; view.th = to.th; view.ph = to.ph; fly = null; }
   else {
     fly = { from, to, t0: performance.now(), dur: dur ?? 2200 };
-    // From one stop to another the camera follows the ring road round the hill instead of cutting across.
+    // From one stop to another the camera follows the path the short way round instead of cutting across.
     if (was && now && !was.hill && !now.hill && was !== now && !dur) {
-      const a0 = Math.atan2(from.t.x, from.t.z), da = turn(Math.atan2(to.t.x, to.t.z) - a0);
-      fly.ring = { a0, da, r0: Math.hypot(from.t.x, from.t.z), r1: Math.hypot(to.t.x, to.t.z) };
-      fly.dur = 2400 + 1500 * Math.abs(da);
+      const N = LOOP_PTS.length, idx = (v) => LOOP_PTS.indexOf(nearestOnRoad(v.x, v.z));
+      const i0 = idx(from.t), i1 = idx(to.t), fwd = (i1 - i0 + N) % N, step = fwd <= N / 2 ? 1 : -1, n = step > 0 ? fwd : N - fwd;
+      const path = [from.t.clone().setY(0)];
+      for (let k = 1; k < n; k++) path.push(LOOP_PTS[(i0 + step * k + N) % N]);
+      path.push(to.t.clone().setY(0));
+      const len = [0]; for (let k = 1; k < path.length; k++) len.push(len[k - 1] + path[k].distanceTo(path[k - 1]));
+      fly.ring = { path, len, total: len[len.length - 1] };
+      fly.dur = 2200 + 6 * fly.ring.total;
     }
   }
   closePanel(); showCard(now);
@@ -831,8 +926,9 @@ function place() {
   if (fly) {
     const k = Math.min(1, (performance.now() - fly.t0) / fly.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
     if (fly.ring) {
-      const g = fly.ring, a = g.a0 + g.da * e, rr = lerp(g.r0, g.r1, e);
-      view.t.set(Math.sin(a) * rr, lerp(fly.from.t.y, fly.to.t.y, e), Math.cos(a) * rr);
+      const g = fly.ring, at = g.total * e; let k = 1; while (k < g.len.length - 1 && g.len[k] < at) k++;
+      const u = (at - g.len[k - 1]) / ((g.len[k] - g.len[k - 1]) || 1);
+      view.t.lerpVectors(g.path[k - 1], g.path[k], u).setY(lerp(fly.from.t.y, fly.to.t.y, e));
     } else view.t.lerpVectors(fly.from.t, fly.to.t, e);
     view.th = lerp(fly.from.th, fly.to.th, e); view.ph = lerp(fly.from.ph, fly.to.ph, e);
     view.r = lerp(fly.from.r, fly.to.r, e) + Math.sin(e * Math.PI) * Math.min(fly.ring ? 45 : 160, fly.from.t.distanceTo(fly.to.t) * (fly.ring ? 0.2 : 0.35));
@@ -884,7 +980,7 @@ function showCard(p) {
   const card = $('#card');
   if (!p) { card.hidden = true; return; }
   card.hidden = false;
-  $('#card-n').textContent = p.hill ? 'Centre' : 'Stop ' + p.n;
+  $('#card-n').textContent = p.hill ? 'Landmark' : 'Stop ' + p.n;
   $('#card-title').textContent = p.title;
   $('#card-from').textContent = p.from;
   $('#card-what').textContent = p.what;
@@ -963,7 +1059,7 @@ renderer.setAnimationLoop((ms) => {
 // ---------- the opening ----------
 // The valley waits behind a title screen while the models load, seen low from outside the gateway.
 // "Enter" lifts the camera through the evening air to the view of the whole valley.
-const OPENING = { t: new THREE.Vector3(0, 26, 60), r: 300, th: 0, ph: 1.47 };
+const OPENING = { t: new THREE.Vector3(-30, 26, 40), r: 300, th: 0, ph: 1.47 };
 const intro = $('#intro'), skipIntro = new URLSearchParams(location.search).get('intro') === '0';
 function enter() {
   intro.classList.add('is-gone'); setTimeout(() => { intro.hidden = true; }, 900);
