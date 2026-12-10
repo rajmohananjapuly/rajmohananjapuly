@@ -283,16 +283,34 @@ function splatMaterial() {
 }
 // river and far mountains
 {
-  // a slow, dark river. Low over the water it mirrors the far bank (shaded hills and trees), and only
-  // higher up the evening sky, so it reads as water and not as a pale road. (The sky is given to it
-  // directly: a surface that only borrows the scene's sky reflects it at full strength.)
+  // a slow, dark river that mirrors its banks. A true mirror would draw the whole valley twice, so the
+  // reflection is worked out instead: each mirrored ray is followed to the bank it heads for, and how
+  // high it lands there says what it sees, upside down and broken by the ripples: the pale shore at
+  // the water's edge, then the dark line of trees, then the sunlit hillside, and above that the sky.
+  // (The sky is given to the water directly: a surface that only borrows the scene's sky reflects it
+  // at full strength.)
   const rm = waterM(0x12201b, 14, 100, 0.6); Object.assign(rm, { envMap: scene.environment, roughness: 0.14, metalness: 0.0 }); rm.normalScale.set(0.12, 0.12);
-  rm.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-    { vec3 vw = inverseTransformDirection(geometryViewDir, viewMatrix);              // how steeply we look down on the water
-      vec3 rv = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
-      vec3 bank = mix(vec3(0.11, 0.08, 0.037), vec3(0.035, 0.04, 0.03), smoothstep(0.04, 0.22, vw.y));   // the sunlit far bank, mirrored dimly
-      bank *= 0.7 + 0.6 * smoothstep(0.02, 0.3, rv.y);                                   // broken up by the ripples
-      radiance = mix(bank, radiance, smoothstep(0.14, 0.55, vw.y) * smoothstep(0.0, 0.3, rv.y)); }`); };
+  const RIVX = Array.from({ length: 64 }, (_, i) => riverC(-420 + i * 840 / 63));   // the river's middle line, for the shader
+  rm.onBeforeCompile = (sh) => {
+    sh.uniforms.uRiv = { value: RIVX };
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRW;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vRW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    varying vec3 vRW; uniform float uRiv[64];
+    float rivC(float z) { float f = clamp((z + 420.0) / 840.0, 0.0, 1.0) * 63.0; int i = int(floor(f)); return mix(uRiv[i], uRiv[min(i + 1, 63)], fract(f)); }
+    float rn(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(fract(sin(i * 91.7) * 43758.5), fract(sin((i + 1.0) * 91.7) * 43758.5), f); }`)
+      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+    { vec3 rv = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);   // the mirrored ray, ripples and all
+      float hz = length(rv.xz) + 1e-4, tanE = max(rv.y, 0.0) / hz, c = rivC(vRW.z);
+      float d = rv.x > 0.0 ? c + 34.0 - vRW.x : vRW.x - c + 23.0;                    // across to the bank it heads for
+      d = max(d, 0.0) / max(abs(rv.x) / hz, 0.25);                                     // further when it crosses at a slant
+      float h = d * tanE, zh = vRW.z + rv.z / hz * d;                                  // how high it lands on that bank, and where
+      float top = 7.0 + 9.0 * rn(zh * 0.09) * rn(zh * 0.031 + 5.0);                    // the uneven tops of the trees along it
+      vec3 bank = mix(vec3(0.34, 0.24, 0.12), vec3(0.03, 0.035, 0.016), smoothstep(0.5, 1.6, h));          // shore, then trees
+      vec3 hill = vec3(0.36, 0.24, 0.09) * (0.45 + 0.75 * rn(zh * 0.05 + h * 0.08));                      // sunlit slope, patched with trees
+      bank = mix(bank, hill, smoothstep(top - 1.5, top + 2.0, h));
+      radiance = mix(bank, radiance, smoothstep(0.32, 0.62, tanE)); }`);
+  };
   const w = new THREE.Mesh(new THREE.PlaneGeometry(300, 1300), rm);
   w.rotation.x = -Math.PI / 2; w.position.set(320, -1.3, 0); w.receiveShadow = true; scene.add(w);
   // far mountains: two long ranges with ridged crests, curving round the head of the valley.
