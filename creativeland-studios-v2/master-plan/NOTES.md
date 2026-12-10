@@ -231,3 +231,14 @@ Owner asked for a review of composition and of how consistent the look is ("Over
 - Composition: up to 16 great old shade trees in the open meadow inside the ring, kept out of the sightlines from the centre to every stop. There are now stone lanterns with small flames: a pair at each stop's approach and a row along the avenue from the gateway.
 - Not changed: where the stops stand (stops 2 and 3 are still close together by the river). Also unchanged: leafy trees still show flat leaf cards when the camera is very close, the theatre seating reads as flat from above, the river is still a little pale from a low angle, and the far snow is soft because of the warm haze.
 - Checked on desktop as stills: whole valley, hill, three eye-level views, a high side view, and all nine stop close views. Not checked yet: phones, speed on a real device.
+
+## Fixes after the look pass (10 December)
+
+Owner said "fix" to the issues left over from the look pass. Result sheet: `master-plan/review/fixes-before-after.jpg`. No credits spent; all code.
+
+- Leafy trees: each crown now has a solid, shaded mass of leaves inside, so close trees read as full crowns instead of fans of flat cards.
+- Theatre seating: each tier is now a separate seat and riser, with darker risers and alternating seat tones, so the rows read even from above. Four aisles of half-height steps run up the seating.
+- River: darker and rougher, with less sky reflected, so the pale streaks seen from low angles are gone.
+- Snow: the snow line on the far range is lower and sharper, and the haze no longer covers it. In the evening light it reads as warm cream on the peaks rather than bright white.
+- Pavilion (stop 6): the model was already square to its platform. The slanted look came from a point of the star platform running straight into the steps. The star is now turned half a point, so the steps sit in a notch.
+- Still not changed: where stops 2 and 3 stand (moving them would change the approved layout). Model textures are soft when zoomed in very close, and only paid regeneration would sharpen them. The page is about 13 MB.

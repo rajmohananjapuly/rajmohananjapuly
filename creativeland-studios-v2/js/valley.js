@@ -240,13 +240,13 @@ waterM.all = [];
 }
 // river and far mountains
 {
-  const rm = waterM(0x2b423f, 14, 100, 0.55); rm.roughness = 0.3; rm.metalness = 0.25;            // a slow, dark river, not a mirror
+  const rm = waterM(0x1f3331, 14, 100, 0.32); rm.roughness = 0.38; rm.metalness = 0.15;            // a slow, dark river, not a mirror
   const w = new THREE.Mesh(new THREE.PlaneGeometry(170, 1300), rm);
   w.rotation.x = -Math.PI / 2; w.position.set(310, -1.3, 0); w.receiveShadow = true; scene.add(w);
   // far mountains: two long ranges with ridged crests, curving round the head of the valley.
   // The far range carries snow; both are tinted toward the haze so they sit back in the air.
   const mm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.5, map: tex('rock', 60, 10) });
-  const rk1 = new THREE.Color(0x56575a), rk2 = new THREE.Color(0x77726a), green = new THREE.Color(0x3c4630), snow = new THREE.Color(0xf1ece4), hz = new THREE.Color(0xc9ad8a), c = new THREE.Color();
+  const rk1 = new THREE.Color(0x56575a), rk2 = new THREE.Color(0x77726a), green = new THREE.Color(0x3c4630), snow = new THREE.Color(0xdcd2c6), hz = new THREE.Color(0xc9ad8a), c = new THREE.Color();
   const range = (zc, depth, H, seed, haze, snowAt) => {
     const g = new THREE.PlaneGeometry(3600, depth, 360, Math.round(depth / 10)); g.rotateX(-Math.PI / 2);
     const p = g.attributes.position, col = new Float32Array(p.count * 3);
@@ -258,15 +258,15 @@ waterM.all = [];
       p.setXYZ(i, x, y, zc + z + 0.00016 * x * x);
       const k = fbm(x * 0.02 + seed, z * 0.02, 3);
       c.copy(green).lerp(rk1, sm(H * 0.18, H * 0.42, y + 40 * k)).lerp(rk2, k * 0.6);
-      if (snowAt) c.lerp(snow, sm(snowAt - 30, snowAt + 25, y + 70 * (k - 0.5)));
       c.lerp(hz, haze);
+      if (snowAt) c.lerp(snow, sm(snowAt - 10, snowAt + 12, y + 70 * (k - 0.5)) * 0.92);
       col.set([c.r * 1.3, c.g * 1.3, c.b * 1.3], i * 3);
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
     scene.add(new THREE.Mesh(g, mm));
   };
   range(-700, 520, 230, 31, 0.2, 0);
-  range(-1040, 640, 640, 77, 0.22, 140);
+  range(-1040, 640, 640, 77, 0.22, 125);
 }
 
 // ---------- road ----------
@@ -407,7 +407,17 @@ const builders = {
     const prof = [new THREE.Vector2(15, 0)];
     for (let i = 0; i < 8; i++) prof.push(new THREE.Vector2(15 + i * 2.6, 0.75 * (i + 1)), new THREE.Vector2(15 + (i + 1) * 2.6, 0.75 * (i + 1)));
     prof.push(new THREE.Vector2(15 + 8 * 2.6, 0));
-    add(g, new THREE.LatheGeometry(prof, 64, -Math.PI / 2, Math.PI), stone(0xb19b7b, { side: THREE.DoubleSide, flatShading: true }), 0, 0, 2).castShadow = false;
+    // each tier is a lighter seat and a darker riser, so the rows still read when seen from above
+    const tread = stone(0xbaa585, { side: THREE.DoubleSide }), tread2 = stone(0xa8916f, { side: THREE.DoubleSide }), riser = stone(0x6f5f4c, { side: THREE.DoubleSide }), aisle = stone(0x8c7a62);
+    for (let i = 0; i < 8; i++) {
+      const r0 = 15 + i * 2.6, r1 = r0 + 2.6, y = 0.75 * (i + 1);
+      add(g, new THREE.LatheGeometry([new THREE.Vector2(r0, y - 0.75), new THREE.Vector2(r0, y)], 64, -Math.PI / 2, Math.PI), riser, 0, 0, 2).castShadow = false;
+      add(g, new THREE.LatheGeometry([new THREE.Vector2(r0, y), new THREE.Vector2(r1 - 0.12, y), new THREE.Vector2(r1, y - 0.06)], 64, -Math.PI / 2, Math.PI), i % 2 ? tread2 : tread, 0, 0, 2).castShadow = false;
+      for (const ang of [-1.0, -0.33, 0.33, 1.0]) for (const [k, hh] of [[0.25, 0.375], [0.75, 0.75]]) {     // aisles of half-height steps
+        const rr = r0 + 2.6 * k, st = box(g, 1.5, hh + 0.4, 1.3, aisle, Math.sin(ang) * rr, y - 0.75 + (hh + 0.4) / 2 - 0.4, 2 + Math.cos(ang) * rr); st.rotation.y = ang; st.castShadow = false;
+      }
+    }
+    add(g, new THREE.LatheGeometry([new THREE.Vector2(15 + 8 * 2.6, 6), new THREE.Vector2(15 + 8 * 2.6, 0)], 64, -Math.PI / 2, Math.PI), riser, 0, 0, 2).castShadow = false;
     cyl(g, 15, 15, 0.3, stone(0xa99a80), 0, 0.15, 2, 64);
     model(g, 4, { w: 54, z: -15 });
     box(g, 27, 10.4, 0.6, mat(0x1f1c19), 0, 9.6, -15);
@@ -425,7 +435,7 @@ const builders = {
     const m = stone(0x9c9182), m2 = stone(0x857b6e);
     const star = (R, r, n, h, mm, y) => {
       const sh = new THREE.Shape();
-      for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2, q = i % 2 ? r : R; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
+      for (let i = 0; i < n * 2; i++) { const a = (i + 0.5) / (n * 2) * Math.PI * 2, q = i % 2 ? r : R; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
       const e = add(g, new THREE.ExtrudeGeometry(sh, { depth: h, bevelEnabled: false }), mm, 0, y + h, 0); e.rotation.x = Math.PI / 2; return e;
     };
     star(21, 16.5, 16, 1.4, m2, 0); star(18.5, 14.6, 16, 1.2, m, 1.4);
@@ -705,6 +715,12 @@ function breeze(material, amp = 1) {
     scene.add(m); return m;
   };
   const foliage = (name, amp = 1) => breeze(new THREE.MeshStandardMaterial({ map: tex(name), alphaTest: 0.38, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, envMapIntensity: 0.5 }), amp);
+  // a dense, shaded mass of leaves inside each leafy crown, so the branch cards never show sky through
+  // them and the tree reads as a solid crown up close rather than a fan of flat cards
+  const coreG = (() => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const f = 0.75 + 0.4 * fbm(v.x * 2.2 + 5, v.y * 2.2 + v.z * 2.2, 2); p.setXYZ(i, v.x * f * 0.27, 0.6 + v.y * f * 0.19, v.z * f * 0.27); }
+    g.computeVertexNormals(); return g; })();
+  const coreM = new THREE.MeshStandardMaterial({ map: tex('grass', 2, 2), roughness: 0.9, envMapIntensity: 0.4 });
   const leafM = foliage('leaf'), pineM = foliage('pine'), tuftM = foliage('tuft', 14);
   for (const m of [leafM, pineM, tuftM]) m.map.wrapS = m.map.wrapT = THREE.ClampToEdgeWrapping;
   const barkM = new THREE.MeshStandardMaterial({ map: tex('bark', 2, 3), roughness: 1, color: 0x9a8a7a });
@@ -713,6 +729,7 @@ function breeze(material, amp = 1) {
   leafy.forEach((list, k) => {
     scatter(leafG[k], leafM, list, ([x, y, z, h, v], i, m) => { o.position.set(x, y, z); o.scale.set(h * 1.15, h, h * 1.15); m.setColorAt(i, c.setHSL(0.18 + v * 0.09, 0.28, 0.5 + v * 0.2)); });
     scatter(new THREE.CylinderGeometry(0.02, 0.042, 0.62, 8).translate(0, 0.31, 0), barkM, list, ([x, y, z, h]) => { o.position.set(x, y, z); o.scale.setScalar(h); });
+    scatter(coreG, coreM, list, ([x, y, z, h, v], i, m) => { o.position.set(x, y, z); o.scale.set(h * 1.15, h, h * 1.15); m.setColorAt(i, c.setHSL(0.2 + v * 0.06, 0.3, 0.3 + v * 0.1)); }, false);
   });
   scatter(bushG, leafM, bushes, ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.1, z); o.scale.setScalar(h); m.setColorAt(i, c.setHSL(0.18 + v * 0.12, 0.3, 0.42 + v * 0.2)); });
   scatter(tuftG, tuftM, tufts, ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.05, z); o.scale.set(h * 1.3, h, h * 1.3); m.setColorAt(i, c.setHSL(0.13 + v * 0.05, 0.35, 0.76 + v * 0.12)); }, false);
