@@ -185,3 +185,12 @@ Hill temple conversion: approved on 10 December ("Start step 1"), see below. Per
 - Phones and tablets get a lighter valley automatically: 1,100 trees instead of 1,900, 6,000 grass tufts instead of 16,000, pines cast no shadows, a smaller shadow map, lower pixel density, and shadows are redrawn only now and then instead of every frame. Work per frame fell from about 2 million triangles to 0.6 to 1.0 million. Desktop is unchanged. `?lite=1` or `?lite=0` in the address forces either mode.
 - Tap on a stop button, one-finger drag to turn and two-finger pinch to zoom all work in the simulated phone.
 - Not checked: real speed on a real phone, older phones, loading time on mobile data (the page is about 13 MB in total).
+
+- Owner approved step 2 on 10 December ("Approve step 2"). Next: step 3, close views per stop.
+
+## Step 3: close views per stop (10 December)
+
+- Tapping a stop (number button or marker) now flies the camera in until the monument fills the screen, seen from just above eye level and a little to one side. The distance is worked out from each monument's height and width and the screen shape, so it also fits an upright phone, where the monument sits above the info card.
+- The number marker of the visited stop is hidden while it is visited.
+- Model textures were left at their current sharpness (1024 px). They hold up at the close-view distance; zooming in much further by hand shows them soft. Sharper ones are possible at no credit cost from the original files, but would roughly double the download, so not done.
+- Checked as stills: all nine stops on desktop and on a simulated upright phone. Not checked: the flight between stops in motion, real phones.

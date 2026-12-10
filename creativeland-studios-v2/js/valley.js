@@ -326,17 +326,17 @@ const HILL = { h: 40, y: 43, z: -2 };
 const builders = {
   1(g) {                                                    // Konark wheel
     model(g, 1, { h: 22 });
-    return { h: 22, size: 36 };
+    return { h: 22, size: 36, fw: 24 };
   },
   2(g) {                                                    // Thanjavur tower, the tallest stop
     model(g, 2, { h: 52 });
-    return { h: 52, size: 60 };
+    return { h: 52, size: 60, fw: 48 };
   },
   3(g) {                                                    // Mahabalipuram shore towers
     model(g, 3, { w: 30 });
     for (const s of [-1, 1]) box(g, 0.8, 7.6, 0.8, stone(0xb9a184), 20 + s * 6.2, 3.8, 6);
     box(g, 13.2, 0.6, 1, stone(0xb9a184), 20, 7.5, 6); box(g, 11.6, 5, 0.3, mat(0xcfc6b0), 20, 4.7, 6);         // blank hoarding for the posters
-    return { h: 30, size: 44 };
+    return { h: 30, size: 44, fw: 40 };
   },
   4(g) {                                                    // semicircular amphitheatre with a wide screen
     const m2 = stone(0xd9b272);
@@ -349,11 +349,11 @@ const builders = {
     box(g, 27, 10.4, 0.6, mat(0x1f1c19), 0, 9.6, -15);
     const scr = box(g, 25.6, 9.2, 0.2, new THREE.MeshStandardMaterial({ color: 0xf5f1e6, emissive: 0xfff6dd, emissiveIntensity: 0.55 }), 0, 9.6, -14.6); scr.castShadow = false;
     box(g, 1.6, 1.4, 1.6, m2, 0, 0.7, 12); box(g, 1, 0.7, 1.4, mat(0x2a2a2a), 0, 1.75, 12);
-    return { h: 21, size: 66 };
+    return { h: 21, size: 66, fw: 72 };
   },
   5(g) {                                                    // Khajuraho, the whole long temple
     model(g, 5, { w: 72, sz: 1.45 });
-    return { h: 32, size: 78 };
+    return { h: 32, size: 78, fw: 96 };
   },
   6(g) {                                                    // Hoysala pillars on a star platform
     const m = stone(0x8f9f95), m2 = stone(0x7a897f);
@@ -365,7 +365,7 @@ const builders = {
     star(21, 16.5, 16, 1.4, m2, 0); star(18.5, 14.6, 16, 1.2, m, 1.4);
     steps(g, 6, 3, 2.6, 5, m2, 0, 0, 17.5);
     model(g, 6, { w: 27, y: 2.45 });
-    return { h: 13, size: 50 };
+    return { h: 13, size: 50, fw: 52 };
   },
   7(g) {                                                    // Vittala stone chariot and the musical pillars
     const m = stone(0xd9c0b2), m2 = stone(0xc4aa9d), b = new THREE.MeshStandardMaterial({ color: 0xc9b3a3, roughness: 0.95, map: tex('rock', 2, 2) });
@@ -375,19 +375,19 @@ const builders = {
     box(g, 31, 0.9, 15, m, 0, 7.05, -6); box(g, 26, 0.7, 11, m2, 0, 7.85, -6);
     let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
     for (let i = 0; i < 9; i++) { const r = 4 + rnd() * 5, k = add(g, new THREE.DodecahedronGeometry(r, 1), b, -24 + i * 6 + rnd() * 3, r * 0.45, -22 - rnd() * 8); k.scale.y = 0.7; k.rotation.set(rnd(), rnd() * 3, rnd()); }
-    return { h: 10, size: 44 };
+    return { h: 10, size: 44, fw: 40 };
   },
   8(g) {                                                    // Koothambalam roof over a brass lamp
     model(g, 8, { w: 30 });
     cyl(g, 1.1, 1.4, 0.5, gold, 0, 0.25, 15, 16); cyl(g, 0.16, 0.22, 5.4, gold, 0, 3.2, 15, 10);
     for (let i = 0; i < 4; i++) cyl(g, 0.95 - i * 0.18, 0.5 - i * 0.08, 0.3, gold, 0, 2.2 + i * 1.1, 15, 16);
     add(g, new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xff9a2e, emissiveIntensity: 2.4 }), 0, 6.3, 15);
-    return { h: 18, size: 46 };
+    return { h: 18, size: 46, fw: 46 };
   },
   9(g) {                                                    // Kakatiya gateway, the road runs through it
     model(g, 9, { h: 13 });
     box(g, 5, 3.2, 4, stone(0xb3aa9c), 15, 1.6, 2); box(g, 6.2, 0.4, 5.2, stone(0x9a9184), 15, 3.4, 2); hipRoof(g, 5.6, 4.6, 1.5, 2, stone(0x8a8176, { side: THREE.DoubleSide }), 15, 3.6, 2);
-    return { h: 13, size: 34 };
+    return { h: 13, size: 34, fw: 24 };
   },
 };
 
@@ -644,8 +644,12 @@ const ORDER = [null, ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => places.find((p) =
 function viewOf(p) {
   if (!p) return { t: new THREE.Vector3(0, 12, 10), r: 560 * Math.max(1, Math.min(1.3, 0.76 / camera.aspect)), th: 0, ph: 0.98 };   // pull back on tall screens so every stop stays in frame
   if (p.hill) return { t: new THREE.Vector3(0, 34, 30), r: 190, th: 0.22, ph: 1.3 };
-  if (p.gate) return { t: p.pos.clone().setY(p.pos.y + 7), r: 62, th: 0.32, ph: 1.4 };
-  return { t: p.pos.clone().setY(p.pos.y + p.h * 0.42), r: p.size * 1.9 + p.h * 0.7, th: p.face + (p.n % 2 ? 0.42 : -0.42), ph: p.n === 4 ? 1.12 : 1.34 };
+  // A stop: move in close until the monument fills the screen, seen from just above eye level and a
+  // little to one side. On a tall phone the info card covers the bottom, so the monument sits higher.
+  const tall = camera.aspect < 1, half = THREE.MathUtils.degToRad(camera.fov) / 2;
+  const r = Math.max(p.h * 1.3, p.fw / camera.aspect) / (2 * Math.tan(half)) * (tall ? 1.3 : 1.22);
+  const th = p.gate ? 0.3 : p.face + (p.n % 2 ? 0.36 : -0.36);
+  return { t: p.pos.clone().setY(p.pos.y + p.h * (tall ? 0.22 : 0.46)), r, th, ph: p.n === 4 ? 1.3 : 1.44 };
 }
 let current = 0;
 function go(i, instant) {
@@ -704,6 +708,7 @@ $('#next').addEventListener('click', () => go(current + 1));
 function showCard(p) {
   [...nav.children].forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
   const cur = nav.children[current]; nav.scrollTo({ left: cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
+  for (const m of markers) m.visible = m.userData.place !== p;        // the visited stop needs no number floating over it
   const card = $('#card');
   if (!p) { card.hidden = true; return; }
   card.hidden = false;
