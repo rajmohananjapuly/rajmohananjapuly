@@ -394,17 +394,19 @@ ribbon(spurPts, 11, roadM, 0.45);
 const roadAll = loopPts.concat(spurPts);
 function nearRoad(x, z, d) { for (let i = 0; i < roadAll.length; i += 2) { const p = roadAll[i]; if ((p.x - x) ** 2 + (p.z - z) ** 2 < d * d) return true; } return false; }
 
-// lamps along the road
+// An oil flame, for every lamp in the valley: bright enough that only flames pass the glow's threshold.
+const flameM = new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xff8a2a, emissiveIntensity: 13 });
+// lamps along the road: a wooden post with a small oil flame on top (they were round electric-looking globes)
 {
   const pts = loopPts.filter((_, i) => i % 6 === 0), n = pts.length - 1;
   const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.22, 3.2, 6), mat(0x4a4037), n);
-  const lamp = new THREE.InstancedMesh(new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffe2a6, emissive: 0xffb84d, emissiveIntensity: 3.2 }), n);
+  const lamp = new THREE.InstancedMesh(new THREE.SphereGeometry(0.15, 10, 8).scale(1, 1.6, 1), flameM, n);
   const o = new THREE.Object3D();
   for (let i = 0; i < n; i++) {
     const a = pts[i], b = pts[i + 1], nx = -(b.z - a.z), nz = b.x - a.x, l = Math.hypot(nx, nz), s = i % 2 ? 1 : -1;
     const x = a.x + nx / l * 6.6 * s, z = a.z + nz / l * 6.6 * s, y = ground(x, z);
     o.position.set(x, y + 1.6, z); o.updateMatrix(); post.setMatrixAt(i, o.matrix);
-    o.position.y = y + 3.4; o.updateMatrix(); lamp.setMatrixAt(i, o.matrix);
+    o.position.y = y + 3.42; o.updateMatrix(); lamp.setMatrixAt(i, o.matrix);
   }
   post.castShadow = true; scene.add(post, lamp);
 }
@@ -557,7 +559,11 @@ const builders = {
     model(g, 8, { w: 30 });
     cyl(g, 1.1, 1.4, 0.5, gold, 0, 0.25, 15, 16); cyl(g, 0.16, 0.22, 5.4, gold, 0, 3.2, 15, 10);
     for (let i = 0; i < 4; i++) cyl(g, 0.95 - i * 0.18, 0.5 - i * 0.08, 0.3, gold, 0, 2.2 + i * 1.1, 15, 16);
-    add(g, new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xff9a2e, emissiveIntensity: 2.4 }), 0, 6.3, 15);
+    cyl(g, 0, 0.12, 0.5, gold, 0, 6.15, 15, 10);                                    // a finial on top
+    for (let i = 0; i < 5; i++) {                                                   // five wick flames round the top dish
+      const a = i / 5 * Math.PI * 2 + 0.3;
+      add(g, new THREE.SphereGeometry(0.09, 8, 6).scale(1, 1.8, 1), flameM, Math.cos(a) * 0.36, 5.82, 15 + Math.sin(a) * 0.36).castShadow = false;
+    }
     return { h: 18, size: 46, fw: 46 };
   },
   9(g) {                                                    // Kakatiya gateway, the road runs through it
@@ -966,7 +972,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     at.forEach(([x, z], i) => { o.position.set(x + dx, ground(x, z) + y, z + dz); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
     m.castShadow = m.receiveShadow = true; scene.add(m);
   }
-  const f = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8).scale(1, 1.5, 1), new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xff8a2a, emissiveIntensity: 13 }), at.length);
+  const f = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8).scale(1, 1.5, 1), flameM, at.length);
   at.forEach(([x, z], i) => { o.position.set(x, ground(x, z) + 3.2, z); o.updateMatrix(); f.setMatrixAt(i, o.matrix); });
   scene.add(f);
 }
