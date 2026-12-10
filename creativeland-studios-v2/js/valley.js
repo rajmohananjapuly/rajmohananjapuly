@@ -95,7 +95,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.22;
+renderer.toneMappingExposure = 1.3;
 
 const scene = new THREE.Scene();
 // One evening for the whole valley: a low warm sun, a real sky, and the sky's own
@@ -142,7 +142,7 @@ const SUN = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToR
   scene.environment = pm.fromScene(env, 0.02).texture; scene.environmentIntensity = 0.9;
   pm.dispose();
 }
-scene.fog = new THREE.Fog(0xd9b689, 520, 2200);              // warm evening haze, the same colour as the sky at the horizon
+scene.fog = new THREE.Fog(0xd9b689, 450, 2000);              // warm evening haze, the same colour as the sky at the horizon
 const camera = new THREE.PerspectiveCamera(42, 1, 1, 3000);
 
 scene.add(new THREE.HemisphereLight(0xcdc6bd, 0x6e5f42, 0.8));
@@ -288,8 +288,11 @@ function splatMaterial() {
   // directly: a surface that only borrows the scene's sky reflects it at full strength.)
   const rm = waterM(0x12201b, 14, 100, 0.6); Object.assign(rm, { envMap: scene.environment, roughness: 0.14, metalness: 0.0 }); rm.normalScale.set(0.12, 0.12);
   rm.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-    { vec3 rv = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
-      radiance = mix(vec3(0.07, 0.064, 0.04), radiance, smoothstep(0.05, 0.32, rv.y)); }`); };
+    { vec3 vw = inverseTransformDirection(geometryViewDir, viewMatrix);              // how steeply we look down on the water
+      vec3 rv = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+      vec3 bank = mix(vec3(0.11, 0.08, 0.037), vec3(0.035, 0.04, 0.03), smoothstep(0.04, 0.22, vw.y));   // the sunlit far bank, mirrored dimly
+      bank *= 0.7 + 0.6 * smoothstep(0.02, 0.3, rv.y);                                   // broken up by the ripples
+      radiance = mix(bank, radiance, smoothstep(0.14, 0.55, vw.y) * smoothstep(0.0, 0.3, rv.y)); }`); };
   const w = new THREE.Mesh(new THREE.PlaneGeometry(300, 1300), rm);
   w.rotation.x = -Math.PI / 2; w.position.set(320, -1.3, 0); w.receiveShadow = true; scene.add(w);
   // far mountains: two long ranges with ridged crests, curving round the head of the valley.
@@ -945,7 +948,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     at.forEach(([x, z], i) => { o.position.set(x + dx, ground(x, z) + y, z + dz); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
     m.castShadow = m.receiveShadow = true; scene.add(m);
   }
-  const f = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8).scale(1, 1.5, 1), new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xff8a2a, emissiveIntensity: 9 }), at.length);
+  const f = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8).scale(1, 1.5, 1), new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xff8a2a, emissiveIntensity: 13 }), at.length);
   at.forEach(([x, z], i) => { o.position.set(x, ground(x, z) + 3.2, z); o.updateMatrix(); f.setMatrixAt(i, o.matrix); });
   scene.add(f);
 }
@@ -1157,7 +1160,9 @@ if (FX) {
     ao.render = (...a) => { const shown = foliage.map((q) => q.visible); foliage.forEach((q) => { q.visible = false; }); const r = base(...a); foliage.forEach((q, i) => { q.visible = shown[i]; }); return r; };
     composer.addPass(ao);
   }
-  composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.24, 0.35, 1.7));
+  // glow only round the lantern flames: anything dimmer (the bright evening sky above all) stays out of it,
+  // or on a tall phone screen the sky's glow spreads down over the whole valley as a veil
+  composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.2, 3.6));
   composer.addPass(new ShaderPass({
     uniforms: { tDiffuse: { value: null } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -1168,7 +1173,7 @@ if (FX) {
         float t = l / (l + 0.5);
         x *= mix(vec3(0.93, 0.99, 1.05), vec3(1.08, 1.0, 0.88), t);               // cool shade, warm light
         x = pow(x, vec3(1.08)) * 1.05;                                               // a little more contrast
-        vec2 q = vUv - 0.5; x *= 1.0 - 0.55 * dot(q, q);                             // soft vignette
+        vec2 q = vUv - 0.5; x *= 1.0 - 0.42 * dot(q, q);                             // soft vignette
         gl_FragColor = vec4(x, c.a); }`,
   }));
   composer.addPass(new OutputPass());
@@ -1181,6 +1186,10 @@ if (FX) {
         c.rgb += g * 0.03 * (1.0 - 0.6 * c.rgb); gl_FragColor = c; }`,
   });
   composer.addPass(grain);
+  // Haze is normally laid over a finished picture, but with the film finish it goes in before the picture
+  // is finished, where the same colour comes out pale beige and veils the whole valley from far away.
+  // This colour comes out as the approved warm amber haze instead.
+  scene.fog.color.setRGB(0.2778, 0.1206, 0.0412);          // worked out for exposure 1.3
 }
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
