@@ -364,3 +364,17 @@ The first of the four pieces. Built, checked in renders and a recorded flight, n
 - **At rest** the camera breathes: a slow 5% push in and a slight drift round over half a minute. Dragging or zooming is eased rather than instant.
 - **Stop numbers** now show only on the whole-valley view and fade out in close shots, so each stop reads as a clean film still. The menu, the bar and the arrows still move between stops.
 - **The opening** waits low on the avenue outside the gateway, looking through it between the lanterns; Enter cranes up and back to the whole valley.
+
+## Temple hill stairs: analysis (10 December, owner said they look odd)
+
+Rendered from eight angles (sheet: `review/hill-stairs-analysis.jpg`) and measured against the ground. Nothing changed yet.
+
+What makes them look odd, most visible first:
+- **The main flight floats.** Each step is a block only about 2 m deep, laid on a straight slope from the meadow to the terrace top, while the hill under it stays low until the terrace. The gap between the steps and the ground grows from nothing at the foot to about 12 m at the top, so from any angle but straight on it reads as a thin ribbon or fire escape hanging in the air.
+- **The two upper flights lead nowhere.** They start about 4 m beyond the ends of the terrace and 5 to 8 m above the slope, and end 1 to 1.5 m under the grass, 4 m below the temple platform and short of its corners. From the air they look like two loose ladders lying on the hill.
+- **Wrong size and rhythm.** The main flight is 32 steps with no landing, each riser 55 cm (knee high, about twice a temple step), at about 30°.
+- **No walls.** Bare sides, no parapet or kerb, nothing cut into the slope, so nothing ties the steps to the hill.
+- **Different stone.** A paler, cleaner stone than the terrace and the temple platform, with no wear, so it reads as new concrete.
+- **Smaller points:** the blocks overlap and share side faces (they can flicker); the hill is a smooth grass dome with no rock or cut, which makes any stair on it look placed rather than built.
+
+Proposed fix (this is Cinema 4, brought forward only if the owner agrees): one connected processional way, meadow to terrace to temple. Each flight built as a solid stone mass cut into the slope with the ground reshaped to meet it, low parapet walls with a carved scroll at the foot (no figures), risers about 30 cm in short flights of 15 to 20 with landings, a pair of lamp pillars at each landing, the upper flights starting from the terrace ends and arriving on the temple platform, and the same grey granite as the terrace with darker worn treads, rounded edges and moss in the joints. Code only, no paid generation.
