@@ -297,3 +297,8 @@ Owner chose "Rebuild river bend", then "make all changes". Sheets: `master-plan/
   - travel 1 to 3 and 7 to 2, with sampled camera positions following the path;
   - no page errors.
 - Not checked: real phones, speed on a real device. The palms are simple (card fronds), and the river still lightens a little at very low angles.
+
+## Approval: river-bend layout (10 December)
+
+- The owner approved the river-bend layout ("Approve river bend").
+- Next: step 6, optional sound (a soft evening ambience, off by default). It waits for the owner's go-ahead.
