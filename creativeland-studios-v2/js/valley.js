@@ -657,7 +657,7 @@ function go(i, instant) {
   const to = viewOf(ORDER[current]), from = { t: view.t.clone(), r: view.r, th: view.th, ph: view.ph };
   let d = (to.th - from.th) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; to.th = from.th + d;
   if (instant) { view.t.copy(to.t); view.r = to.r; view.th = to.th; view.ph = to.ph; fly = null; } else fly = { from, to, t0: performance.now(), dur: 2200 };
-  showCard(ORDER[current]);
+  closePanel(); showCard(ORDER[current]);
 }
 function place() {
   if (fly) {
@@ -694,7 +694,7 @@ function zoom(f) { fly = null; view.r = Math.min(900, Math.max(18, view.r * f));
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(markers)[0]?.object; }
 function hover(e) { canvas.classList.toggle('is-hover', !!pick(e)); }
-addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(current + 1); if (e.key === 'ArrowLeft') go(current - 1); if (e.key === 'Escape') go(0); });
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(current + 1); if (e.key === 'ArrowLeft') go(current - 1); if (e.key === 'Escape') { if (panel.hidden) go(0); else closePanel(); } });
 
 // ---------- interface ----------
 const nav = $('#stops');
@@ -716,8 +716,46 @@ function showCard(p) {
   $('#card-title').textContent = p.title;
   $('#card-from').textContent = p.from;
   $('#card-what').textContent = p.what;
+  $('#open').hidden = !!p.hill;
   const im = $('#card-img'); im.src = 'draft/ref/' + p.n + '.jpg'; im.alt = 'Reference still: ' + p.what;
 }
+
+// ---------- content panels ----------
+// The words for each stop live in content.json, in stop order. The panel opens from the card.
+let content = null;
+fetch('content.json').then((r) => r.json()).then((d) => { content = d; }).catch(() => {});
+const panel = $('#panel');
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+function openPanel() {
+  const p = ORDER[current], c = p && !p.hill && content?.stops[p.n - 1];
+  if (!c) return;
+  $('#panel-n').textContent = 'Stop ' + p.n + ' · ' + p.from;
+  $('#panel-title').textContent = c.title;
+  $('#panel-lead').textContent = c.lead;
+  const body = $('#panel-body'); body.replaceChildren();
+  const list = (rows, a, b) => { const dl = el('dl'); for (const r of rows) { const d = el('div'); d.append(el('dt', r[a]), el('dd', r[b] || 'Details to come', r[b] ? '' : 'tbc')); dl.append(d); } body.append(dl); };
+  if (c.items?.length) list(c.items, 'label', 'text');
+  for (const n of c.notes ?? []) body.append(el('p', n));
+  if (c.signName) { const s = el('p', null, 'sign'); s.append(el('b', c.signName), document.createTextNode(c.signTitle ?? '')); body.append(s); }
+  if (c.showing) body.append(el('div', 'Now showing: ' + c.showing, 'now'));
+  if (c.rows?.length) list(c.rows, 'label', 'value');
+  const last = p.n === 9;
+  $('#panel-go').textContent = last ? 'Back to the whole valley' : c.button;
+  $('#panel-go').onclick = () => go(last ? 0 : 9);                      // every stop's button leads to Contact for now
+  panel.hidden = false; document.body.classList.add('has-panel'); panel.querySelector('.scroll').scrollTop = 0; $('#panel-close').focus();
+}
+function closePanel() { if (panel.hidden) return; panel.hidden = true; document.body.classList.remove('has-panel'); }
+// While a panel is open the picture slides aside (or up, on a tall phone) so the monument stays clear of it.
+const slide = { x: 0, y: 0 };
+function slideView() {
+  const open = !panel.hidden, r = open ? panel.getBoundingClientRect() : null, tall = innerWidth < 760 && innerHeight > innerWidth;
+  const tx = open && !tall ? r.width / 2 : 0, ty = open && tall ? r.height * 0.42 : 0;
+  slide.x += (tx - slide.x) * 0.08; slide.y += (ty - slide.y) * 0.08;
+  if (Math.abs(slide.x) + Math.abs(slide.y) > 0.5) camera.setViewOffset(innerWidth, innerHeight, slide.x, slide.y, innerWidth, innerHeight);
+  else if (camera.view) camera.clearViewOffset();
+}
+$('#open').addEventListener('click', openPanel);
+$('#panel-close').addEventListener('click', () => { closePanel(); $('#open').focus(); });
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
@@ -735,6 +773,7 @@ renderer.setAnimationLoop((ms) => {
   place();
   if (!still || !wind.value) { wind.value = still ? 1 : ms / 1000; drift(wind.value); for (const t of waterM.all) t.offset.set(wind.value * 0.012, wind.value * 0.02); }
   for (const m of markers) m.scale.setScalar(Math.max(2.5, camera.position.distanceTo(m.position) * 0.034));
+  slideView();
   renderer.render(scene, camera);
 });
 document.body.classList.remove('is-loading');

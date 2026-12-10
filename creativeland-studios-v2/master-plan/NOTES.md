@@ -194,3 +194,14 @@ Hill temple conversion: approved on 10 December ("Start step 1"), see below. Per
 - The number marker of the visited stop is hidden while it is visited.
 - Model textures were left at their current sharpness (1024 px). They hold up at the close-view distance; zooming in much further by hand shows them soft. Sharper ones are possible at no credit cost from the original files, but would roughly double the download, so not done.
 - Checked as stills: all nine stops on desktop and on a simulated upright phone. Not checked: the flight between stops in motion, real phones.
+
+- Owner approved step 3 on 10 December ("Approve step 3"). Next: step 4, content panels (needs the owner's text and contact details).
+
+## Step 4: content panels (10 December, built with draft text)
+
+- Each stop's card now has an "Open" button. It opens a panel with the stop's title, a lead line, its list of services (or the founder's note with signature at stop 8, or the contact rows at stop 9) and one button. On desktop the panel is on the right and the picture slides left so the monument stays visible; on an upright phone it is a sheet over the lower part of the screen.
+- The words come from `content.json` (one entry per stop, in stop order), so text can be changed without touching code.
+- All text is still the earlier draft, written by Claude, not by the studio; the panel says so in small print. The five contact rows are empty and show "Details to come". The preview theatre panel names "Krishnavataram Part 1: The Heart (Hridayam), the trailer" as now showing: to be confirmed by the owner. The founder's note names Sajan Raj Kurup, Chairman and Founder, founded 2007: to be confirmed by the owner.
+- Every panel button leads to the Contact stop for now; Contact's button returns to the whole valley.
+- Close with the × button or Escape; moving to another stop closes it.
+- Checked: panels at stops 1, 4, 8, 9 on desktop and 1, 8, 9 on a simulated phone; Escape and the button work. Not checked: the other stops' panels by eye (same template), screen readers, real phones.
