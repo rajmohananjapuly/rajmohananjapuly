@@ -242,3 +242,32 @@ Owner said "fix" to the issues left over from the look pass. Result sheet: `mast
 - Snow: the snow line on the far range is lower and sharper, and the haze no longer covers it. In the evening light it reads as warm cream on the peaks rather than bright white.
 - Pavilion (stop 6): the model was already square to its platform. The slanted look came from a point of the star platform running straight into the steps. The star is now turned half a point, so the steps sit in a notch.
 - Still not changed: where stops 2 and 3 stand (moving them would change the approved layout). Model textures are soft when zoomed in very close, and only paid regeneration would sharpen them. The page is about 13 MB.
+
+## Approvals (10 December)
+
+Owner: "approve and analyse again the layout looks very forced". This approves step 5 (the journey), the look pass and the fixes after it.
+
+## Layout analysis: why it looks forced (10 December)
+
+Sheet: `master-plan/review/layout-now-vs-proposed.jpg`. Nothing changed yet; waiting for the owner's choice.
+
+- Everything is on one geometric figure: an almost perfect oval road with nine stops spaced along it like beads, the hill exactly in the middle and a ruler-straight avenue from the gate. From above it reads as a board game or a theme-park map.
+- Every monument faces the centre at the same distance back from the road, so all nine look placed by rule rather than by the land.
+- Nothing about the ground explains where anything stands. A shore temple is not on the shore, a hillside theatre is on flat lawn, and Hampi's chariot is not among boulders.
+- The ponds are five loose ovals dotted inside the ring, unrelated to anything. Trees and long grass are sprinkled evenly everywhere, so there are no clearings or groves that lead the eye.
+- The river runs straight down one side in a trench, and stops 2 and 3 are squeezed against it.
+- The valley is very large for its monuments. They read small and far apart, with even empty lawn between them.
+
+Proposed direction ("a temple town on a river bend"):
+- The river bends through the valley.
+- The temple hill moves to the back, so the logo on its terrace looks down the whole valley to the gateway.
+- One winding pilgrim path visits the stops in order. Each stop stands where its real model would:
+  - the shore temple on the ghats at the water;
+  - the theatre cut into the flank of the hill;
+  - the Thanjavur tower on a rise as the landmark;
+  - Khajuraho on a terrace by one big stepped tank (in place of the five ponds);
+  - the Hoysala pavilion in a grove clearing;
+  - the Hampi chariot among boulders;
+  - the koothambalam in a palm grove by the river;
+  - the Konark wheel as the first thing seen inside the gate.
+- Trees in groves, with open ground between them.
