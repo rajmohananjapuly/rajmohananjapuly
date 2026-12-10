@@ -155,3 +155,12 @@ Not decided by the owner yet: converting the hill temple (40 credits), and permi
 - Owner asked for more leaves and a breezy feel. Leafy trees and bushes now carry loose leaves standing off each clump (about 750 per tree), so crowns have a broken leafy edge instead of smooth blobs.
 - Breeze: every tree, pine and bush leans with slow gusts that roll across the valley and its leaves flutter (done in the leaf material's shader, time in `wind.value`). About 520 loose leaves drift across the valley floor. Motion stops for visitors who ask for reduced motion.
 - Checked as still pictures at desktop size only. Not checked: the motion itself by eye on a real screen, and speed on a phone (the leaves add a lot of triangles; if a phone struggles, cut leaves per tree first).
+
+## Photo textures for realism (10 December, owner: "more realism", chose "Photo textures")
+
+- Owner asked for more realism and chose photo textures (about 20 credits) over generated 3D trees or code only.
+- Seven textures generated (gpt_image_2_6, 1:1, 2k, high), 14 credits in total. Job ids: grass fa3e2993-b189-4aa6-97d2-b41824c0dbd7, path 21e8fe58-4fa9-4690-8d3b-c0d01a303f9e, rock 890d5051-6dda-472a-86e4-6e2df2e49717, bark 19d4ba2a-cb9f-4e29-8f26-787ce0c89d5c, leafy branch 8c87fecf-69b0-49ac-b0a8-f43831da781c, pine bough 5185e7d6-5f01-41f9-a97f-d1a2ee08f07e, grass tuft 6c8c2f83-626c-4855-8b56-7cc8bad358b0. All seven were usable first time, no redos.
+- Processed into `tex/*.webp` (2.6 MB in total): tiles made seamless; leaf, pine and tuft shot on magenta and cut out to transparency; the path was desaturated and lightened to a sandy stone (the raw one was too red).
+- Trees are now many flat cards each carrying the branch photo (about 160 per leafy tree, 110 per pine), with bark on the trunks. Long grass grows in drifts (16,000 tufts). Road is stone flags, rocks and mountains carry the rock photo, the ground carries real grass blades over the painted colours. Water has moving ripples.
+- The breeze still applies to trees, bushes and grass; loose leaves still drift.
+- Checked as stills at desktop size (whole valley, stops 2, 6, 8, 9, hill, low view). Not checked: motion by eye, phones.
