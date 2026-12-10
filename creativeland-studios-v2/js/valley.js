@@ -142,7 +142,7 @@ const SUN = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToR
   scene.environment = pm.fromScene(env, 0.02).texture; scene.environmentIntensity = 0.9;
   pm.dispose();
 }
-scene.fog = new THREE.Fog(0xd9b689, 450, 2000);              // warm evening haze, the same colour as the sky at the horizon
+scene.fog = new THREE.Fog(0xd9b689, 500, 2100);              // warm evening haze, the same colour as the sky at the horizon
 const camera = new THREE.PerspectiveCamera(42, 1, 1, 3000);
 
 scene.add(new THREE.HemisphereLight(0xcdc6bd, 0x6e5f42, 0.8));
@@ -1188,8 +1188,8 @@ if (FX) {
   composer.addPass(grain);
   // Haze is normally laid over a finished picture, but with the film finish it goes in before the picture
   // is finished, where the same colour comes out pale beige and veils the whole valley from far away.
-  // This colour comes out as the approved warm amber haze instead.
-  scene.fog.color.setRGB(0.2778, 0.1206, 0.0412);          // worked out for exposure 1.3
+  // This colour comes out as a soft gold haze instead, between the approved amber and the sky at the horizon.
+  scene.fog.color.setRGB(0.3282, 0.1848, 0.0967);          // shows as #bc966e, a soft gold, worked out for exposure 1.3
 }
 function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
