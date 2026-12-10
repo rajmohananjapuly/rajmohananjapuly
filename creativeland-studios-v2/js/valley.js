@@ -30,6 +30,53 @@ const riverC = (() => {
   return (z) => { if (z <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (z <= t[i][0]) return lerp(t[i - 1][1], t[i][1], (z - t[i - 1][0]) / (t[i][0] - t[i - 1][0] || 1)); return t[t.length - 1][1]; };
 })();
 function bankX(z) { return riverC(z) - 22; }         // the west bank, where the water begins
+
+// ---------- the pilgrim path ----------
+// Laid out before the ground, because the ground is shaped round it: a worn path runs level.
+// One pilgrim path, in metres: in through the gateway, past the wheel and the palm grove, up the river
+// to the ghats and the tower, round the theatre, across the foot of the temple hill, out past the
+// pavilion and the boulders, and home by the long temple and its tank.
+const ROUTE = [[-18, 205], [45, 212], [112, 198], [150, 168], [170, 118], [165, 60], [165, 10], [130, -30], [98, -40], [60, -12], [10, 2], [-42, -12], [-100, -2],
+  [-128, 20], [-168, 22], [-205, 40], [-180, 96], [-170, 140], [-120, 150], [-60, 150], [-40, 190]];
+const loop = new THREE.CatmullRomCurve3(ROUTE.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal');
+// The road wanders a little off the drawn line, as a worn path does.
+function wander(pts, amp = 3.2) {
+  return pts.map((q, i) => {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], nx = -(b.z - a.z), nz = b.x - a.x, l = Math.hypot(nx, nz) || 1;
+    const k = (fbm(q.x * 0.012 + 5, q.z * 0.012 + 9, 3) - 0.5) * 2 * amp;
+    return new THREE.Vector3(q.x + nx / l * k, q.y, q.z + nz / l * k);
+  });
+}
+const loopPts = wander(loop.getSpacedPoints(420));
+loopPts[loopPts.length - 1].copy(loopPts[0]);
+const spurPts = []; for (let z = 292; z >= 206; z -= 3) spurPts.push(new THREE.Vector3(-18, 0, z));   // the way in, through the gateway
+const roadAll = loopPts.concat(spurPts);
+function nearRoad(x, z, d) { for (let i = 0; i < roadAll.length; i += 2) { const p = roadAll[i]; if ((p.x - x) ** 2 + (p.z - z) ** 2 < d * d) return true; } return false; }
+// the path's points in a coarse grid, so "how far is the path" is quick to ask for every point of ground
+const RG = 16, roadGrid = new Map();
+for (const q of roadAll) { const k = (Math.floor(q.x / RG) + 200) * 1000 + Math.floor(q.z / RG) + 200; if (!roadGrid.has(k)) roadGrid.set(k, []); roadGrid.get(k).push(q); }
+function roadDist(x, z) {                             // metres to the path's middle line, up to 16
+  const i = Math.floor(x / RG) + 200, j = Math.floor(z / RG) + 200; let d = RG * RG;
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = roadGrid.get((i + a) * 1000 + j + b); if (l) for (const q of l) d = Math.min(d, (q.x - x) ** 2 + (q.z - z) ** 2); }
+  return Math.sqrt(d);
+}
+
+// Where each stop stands, in metres. Each turns its front to the path beside it, except the gateway,
+// which the way in runs through, and the theatre, whose seats climb the bank toward the hill. foot is the
+// outline of its base, in its own metres (front toward +z): rectangles ['r', x0, x1, z0, z1] and circles ['c', x, z, r].
+const STOPS = [
+  { n: 1, at: [62, 168], title: 'Film Production' , foot: [['r', -10.8, 10.8, -9, 9]] },   // after Konark Sun Temple, Odisha
+  { n: 2, at: [128, 22], title: 'Film Distribution' , foot: [['r', -16.3, 16.3, -18.3, 18.3]] },   // after Brihadisvara, Thanjavur
+  { n: 3, at: [200, 62], title: 'Film Marketing' , foot: [['r', -15, 15, -11.3, 11.3], ['r', 13.2, 26.8, 5.4, 6.6]] },   // after Shore Temple, Mahabalipuram
+  { n: 4, at: [58, -62], title: 'Preview Theatre', seatsTo: [HX, HZ] , foot: [['c', 0, 2, 35.8], ['r', -27.5, 27.5, -22.6, 2]], reach: 8 },   // after Rani ki Vav, Gujarat
+  { n: 5, at: [-122, 96], title: 'Syndication' , foot: [['r', -36, 36, -13.6, 13.6]] },   // after Khajuraho, Madhya Pradesh
+  { n: 6, at: [-160, -38], title: 'Studio Services' , foot: [['c', 0, 0, 21]] },   // after Hoysala, Belur and Halebidu
+  { n: 7, at: [-212, 96], title: 'Rollingstone Recording Studio' , foot: [['r', -15, 15, -13, 1], ['r', -4, 4, 1, 4], ['r', -4.5, 4.5, 6.7, 13.3], ['r', -27, 32, -36.5, -17.3]] },   // after Vittala Temple, Hampi
+  { n: 8, at: [182, 212], title: 'Founder’s Vision' , foot: [['r', -14.5, 14.5, -7.2, 8], ['c', 0, 15, 1.4]] },   // after Koothambalam, Kerala
+  { n: 9, at: [-18, 236], title: 'Contact', gate: true , foot: [['r', -8.6, 8.6, -1.6, 1.6], ['r', 12.5, 17.5, 0, 4]] },   // after Kakatiya Kala Thoranam, Warangal
+];
+const LOOP_PTS = loop.getSpacedPoints(600);
+function nearestOnRoad(x, z) { let b = LOOP_PTS[0], d = Infinity; for (const q of LOOP_PTS) { const e = (q.x - x) ** 2 + (q.z - z) ** 2; if (e < d) { d = e; b = q; } } return b; }
 // gentle rises: the tower's knoll, and the bank the theatre seating is cut into
 const RISES = [[128, 22, 58, 5], [30, -77, 40, 7], [-250, 118, 55, 9]];
 // the stepped tank beside the long temple: centre, half-length (x), half-width (z)
@@ -42,8 +89,33 @@ function pondE(q, x, z) {                             // 1 on the water's edge, 
   const dx = x - q.p.x, dz = z - q.p.z, c = Math.cos(q.t), s = Math.sin(q.t);
   return ((dx * c + dz * s) / q.rx) ** 2 + ((-dx * s + dz * c) / q.ry) ** 2;
 }
-function ground(x, z) {
+// Every monument stands on its own level pad. Round it the earth is banked up against the stone, a little
+// unevenly, and then eases back into the meadow, so no straight edge shows where the model meets the ground.
+function padOf(s) {
+  const c = Math.cos(s.face), sn = Math.sin(s.face), cx = s.at[0], cz = s.at[1];
+  let R = 0; for (const f of s.foot) R = Math.max(R, f[0] === 'c' ? Math.hypot(f[1], f[2]) + f[3] : Math.max(Math.hypot(f[1], f[3]), Math.hypot(f[2], f[3]), Math.hypot(f[1], f[4]), Math.hypot(f[2], f[4])));
+  const sdf = (x, z) => {                             // metres outside the base's outline (less than 0 inside)
+    const dx = x - cx, dz = z - cz, lx = dx * c - dz * sn, lz = dx * sn + dz * c; let d = Infinity;
+    for (const f of s.foot) {
+      if (f[0] === 'c') { d = Math.min(d, Math.hypot(lx - f[1], lz - f[2]) - f[3]); continue; }
+      const qx = Math.abs(lx - (f[1] + f[2]) / 2) - (f[2] - f[1]) / 2 + 1, qz = Math.abs(lz - (f[3] + f[4]) / 2) - (f[4] - f[3]) / 2 + 1;
+      d = Math.min(d, Math.hypot(Math.max(qx, 0), Math.max(qz, 0)) + Math.min(Math.max(qx, qz), 0) - 1);
+    }
+    return d;
+  };
+  let P = ground0(cx, cz); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P += ground0(cx + Math.cos(a) * R * 0.6, cz + Math.sin(a) * R * 0.6); }
+  return { x: cx, z: cz, R, sdf, P: P / 9, reach: s.reach ?? 20, k: s.n * 7.3, local: (x, z) => [(x - cx) * c - (z - cz) * sn, (x - cx) * sn + (z - cz) * c] };
+}
+const PADS = [];
+function groundA(x, z) {                              // the ground as shaped; once it is a mesh, things stand on the mesh (ground)
   let y = ground0(x, z);
+  for (const q of PADS) {
+    if ((x - q.x) ** 2 + (z - q.z) ** 2 > (q.R + q.reach) ** 2) continue;
+    const d = q.sdf(x, z); if (d > q.reach) continue;
+    const n = vnoise(x * 0.3 + q.k, z * 0.3 - q.k), road = sm(4, 9, roadDist(x, z));
+    const bank = -0.05 + (0.25 + 0.7 * n) * sm(-0.2, 1.1, d) * sm(6 + 3 * n, 1.4, d) * road;
+    y = lerp(y, q.P + bank, d < 4 ? 1 : sm(q.reach, 4, d));
+  }
   for (const q of PONDS) {
     const e = pondE(q, x, z); if (e > 2.4) continue;
     q.level ??= ground0(q.p.x, q.p.z) + 0.3;
@@ -58,10 +130,19 @@ function ground(x, z) {
   }
   return y;
 }
+let ground = groundA;
+// The meadow is not a lawn: long low swells, and on them hummocks and hollows a few metres across.
+// The hummocks smooth out along the path, which feet have worn level, and round the foot of the temple hill.
+function bumps(x, z, d) {
+  let y = 3.2 * (fbm(x * 0.0085 + 41, z * 0.0085 + 13, 3) - 0.5);
+  const small = 0.9 * (vnoise(x * 0.055 + 7, z * 0.055 + 3) - 0.5) + 0.45 * (vnoise(x * 0.11 + 19, z * 0.11 + 5) - 0.5) + 0.5 * Math.max(0, vnoise(x * 0.035 + 2, z * 0.035 + 8) - 0.62);
+  return (y + small * sm(4, 12, roadDist(x, z))) * sm(78, 118, d);
+}
 function ground0(x, z) {
   const d = Math.hypot(x - HX, z - HZ);
   let y = 1.6 + 0.9 * Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.017) + 0.6 * Math.sin(x * 0.05 + z * 0.043);
   y += 40 * sm(76, 24, d);                            // temple hill, flat on top
+  y += bumps(x, z, d);
   for (const [rx, rz, rr, rh] of RISES) y += rh * sm(rr, rr * 0.25, Math.hypot(x - rx, z - rz));
   const r = Math.hypot(x * 0.9, z);
   if (r > 300) {                                      // the valley rim: broken foothills, not a smooth bowl
@@ -77,6 +158,12 @@ function ground0(x, z) {
     y = lerp(y, -5, into);
   }
   return y;
+}
+
+for (const s of STOPS) {
+  const to = s.seatsTo ? { x: s.seatsTo[0], z: s.seatsTo[1] } : nearestOnRoad(s.at[0], s.at[1]);
+  s.face = s.gate ? 0 : Math.atan2(to.x - s.at[0], to.z - s.at[1]);   // front of the model looks at the path (the theatre's seats at the hill)
+  PADS.push(s.pad = padOf(s));
 }
 
 // ---------- renderer and scene ----------
@@ -196,7 +283,7 @@ function tex(name, rx = 1, ry = 1) {
 const stones = new Map();
 function stone(color, o = {}) {
   const k = color + JSON.stringify(o);
-  if (!stones.has(k)) { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0, envMapIntensity: 0.9, map: stone.map ??= tex('blocks'), ...o }); m.userData.blocks = true; stones.set(k, m); }
+  if (!stones.has(k)) { const m = seated(new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0, envMapIntensity: 0.9, map: stone.map ??= tex('blocks'), ...o })); m.userData.blocks = true; stones.set(k, m); }
   return stones.get(k);
 }
 // small ripples for all water, drawn once and slid slowly by the breeze
@@ -248,11 +335,77 @@ function splatMaterial() {
   m.customProgramCacheKey = () => 'splat';
   return m;
 }
+// The ground mesh has its points 2.5 m apart over the valley floor, where the camera comes close, and 4 m
+// apart out on the hills (a little coarser on phones). Once it is built, everything stands on the mesh
+// itself, not on the formula it was made from, so nothing floats where the two differ between points.
+const gridAxis = (lo, a, b, hi, fine, coarse) => {
+  const v = [], run = (s0, e, st) => { const n = Math.ceil((e - s0) / st - 1e-6); for (let i = 0; i < n; i++) v.push(s0 + (e - s0) * i / n); };
+  run(lo, a, coarse); run(a, b, fine); run(b, hi, coarse); v.push(hi); return v;
+};
+const GX = gridAxis(-750, -300, 260, 750, LITE ? 3.5 : 2.5, LITE ? 5 : 4), GZ = gridAxis(-650, -240, 320, 650, LITE ? 3.5 : 2.5, LITE ? 5 : 4), GH = new Float32Array(GX.length * GZ.length);
+function gridCell(a, v) {
+  if (v <= a[0]) return [0, 0];
+  let lo = 0, hi = a.length - 2; if (v >= a[hi + 1]) return [hi, 1];
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (a[mid] <= v) lo = mid; else hi = mid - 1; }
+  return [lo, (v - a[lo]) / (a[lo + 1] - a[lo])];
+}
+function groundMesh(x, z) {                           // the height of the drawn ground, triangle by triangle
+  const [i, u] = gridCell(GX, x), [j, v] = gridCell(GZ, z), w = GX.length, h = (a, b) => GH[(j + b) * w + i + a];
+  return u + v <= 1 ? h(0, 0) + (h(1, 0) - h(0, 0)) * u + (h(0, 1) - h(0, 0)) * v : h(1, 1) + (h(0, 1) - h(1, 1)) * (1 - u) + (h(1, 0) - h(1, 1)) * (1 - v);
+}
+// The ground's height as a small texture over the valley floor, so stone can darken where it meets the earth.
+const HMAP = { tex: { value: null }, at: { value: new THREE.Vector4(-300, -240, 1 / 560, 1 / 560) } };
+function seated(m) {                                  // stone that stands in the earth: damp and moss-stained at the foot
+  if (m.userData.seated) return m;
+  m.userData.seated = true;
+  const inner = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    inner.call(m, sh, r);
+    sh.uniforms.uHM = HMAP.tex; sh.uniforms.uHMat = HMAP.at;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSW;').replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
+      { vec4 sw = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          sw = instanceMatrix * sw;
+        #endif
+        vSW = (modelMatrix * sw).xyz; }`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vSW; uniform sampler2D uHM; uniform vec4 uHMat;
+      float hn(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float sn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hn(i), hn(i + vec2(1.0, 0.0)), f.x), mix(hn(i + vec2(0.0, 1.0)), hn(i + vec2(1.0, 1.0)), f.x), f.y); }`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      { vec2 hu = (vSW.xz - uHMat.xy) * uHMat.zw;
+        if (hu.x > 0.0 && hu.x < 1.0 && hu.y > 0.0 && hu.y < 1.0) {
+          float above = vSW.y - texture2D(uHM, hu).r;                       // metres above the earth under this point
+          vec2 q = vSW.xz + vec2(vSW.y * 0.6);
+          float n = 0.6 * sn(q * 0.8) + 0.4 * sn(q * 3.3 + 17.0);
+          float up = abs(inverseTransformDirection(normal, viewMatrix).y);
+          float damp = (1.0 - smoothstep(0.05, 0.55 + 1.25 * n, above)) * mix(1.0, 0.5, up);   // rising damp, its top edge uneven
+          vec3 stain = mix(vec3(0.66, 0.64, 0.56), vec3(0.5, 0.56, 0.38), smoothstep(0.5, 0.8, n));   // darker, and green where moss has taken
+          diffuseColor.rgb *= mix(vec3(1.0), stain, damp);
+          diffuseColor.rgb *= 1.0 - 0.38 * (1.0 - smoothstep(0.0, 0.4, above));   // where the stone meets the earth, little light gets in
+        } }`);
+  };
+  m.customProgramCacheKey = () => 'seated';
+  return m;
+}
 {
-  const g = new THREE.PlaneGeometry(1500, 1300, 375, 325); g.rotateX(-Math.PI / 2);
+  const nx = GX.length, nz = GZ.length, pos = new Float32Array(nx * nz * 3), idx = new Uint32Array((nx - 1) * (nz - 1) * 6);
+  for (let j = 0, k = 0; j < nz; j++) for (let i = 0; i < nx; i++, k++) { const y = groundA(GX[i], GZ[j]); GH[k] = y; pos.set([GX[i], y, GZ[j]], k * 3); }
+  for (let j = 0, t = 0; j < nz - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const a = j * nx + i, b = a + nx, c = b + 1, d = a + 1;
+    idx.set([a, b, d, b, c, d], t); t += 6;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1));
+  ground = groundMesh;
+  {
+    const N = 256, hd = new Uint16Array(N * N);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) hd[j * N + i] = THREE.DataUtils.toHalfFloat(groundMesh(-300 + 560 * (i + 0.5) / N, -240 + 560 * (j + 0.5) / N));
+    const t = new THREE.DataTexture(hd, N, N, THREE.RedFormat, THREE.HalfFloatType);
+    t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; HMAP.tex.value = t;
+  }
   const p = g.attributes.position, col = new Float32Array(p.count * 3), spl = new Float32Array(p.count * 4), c = new THREE.Color();
-  const grass = new THREE.Color(0x6a7a3a), grass2 = new THREE.Color(0x4a582b), dry = new THREE.Color(0xa89458), rock = new THREE.Color(0x6c675e), mud = new THREE.Color(0x857659), wood = new THREE.Color(0x3b4a2c), sand = new THREE.Color(0x9c8c6a);
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, ground(x, z)); }
+  const grass = new THREE.Color(0x6a7a3a), grass2 = new THREE.Color(0x4a582b), dry = new THREE.Color(0xa89458), rock = new THREE.Color(0x6c675e), mud = new THREE.Color(0x857659), earth = new THREE.Color(0x9a8462), wood = new THREE.Color(0x3b4a2c), sand = new THREE.Color(0x9c8c6a);
   g.computeVertexNormals();
   const nrm = g.attributes.normal;
   for (let i = 0; i < p.count; i++) {
@@ -275,6 +428,12 @@ function splatMaterial() {
       wr += 3 * sm(110 + 60 * k, 190 + 60 * k, y) + 3 * sm(0.25, 0.5, slope) * sm(290, 330, rr);
     }
     wr += 2.5 * sm(0.3, 0.55, slope) * (rr <= 290 ? 1 : 0);
+    let dp = 99; for (const q of PADS) if ((x - q.x) ** 2 + (z - q.z) ** 2 < (q.R + 14) ** 2) dp = Math.min(dp, q.sdf(x, z));
+    if (dp < 14) {                                    // trodden earth and grit round every monument, darkest against the stone
+      const n = fbm(x * 0.09 + 3, z * 0.09 + 7, 3), e = Math.min(1, sm(6 + 9 * n, 0.3, dp) * (0.45 + 0.9 * n));
+      c.lerp(earth, 0.95 * e); wd += 1.8 * e; wp += 2.2 * e * sm(6, 0, dp); wm *= 1 - 0.95 * e;
+      c.multiplyScalar(1 - 0.35 * sm(2.4, -0.3, dp));
+    }
     col.set([c.r * 1.22, c.g * 1.22, c.b * 1.22], i * 3); spl.set([wm, wd * 0.6, wp, wr], i * 4);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('splat', new THREE.BufferAttribute(spl, 4));
@@ -345,19 +504,6 @@ function splatMaterial() {
 // One pilgrim path, in metres: in through the gateway, past the wheel and the palm grove, up the river
 // to the ghats and the tower, round the theatre, across the foot of the temple hill, out past the
 // pavilion and the boulders, and home by the long temple and its tank.
-const ROUTE = [[-18, 205], [45, 212], [112, 198], [150, 168], [170, 118], [165, 60], [165, 10], [130, -30], [98, -40], [60, -12], [10, 2], [-42, -12], [-100, -2],
-  [-128, 20], [-168, 22], [-205, 40], [-180, 96], [-170, 140], [-120, 150], [-60, 150], [-40, 190]];
-const loop = new THREE.CatmullRomCurve3(ROUTE.map(([x, z]) => new THREE.Vector3(x, 0, z)), true, 'centripetal');
-// The road wanders a little off the drawn line, as a worn path does.
-function wander(pts, amp = 3.2) {
-  return pts.map((q, i) => {
-    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], nx = -(b.z - a.z), nz = b.x - a.x, l = Math.hypot(nx, nz) || 1;
-    const k = (fbm(q.x * 0.012 + 5, q.z * 0.012 + 9, 3) - 0.5) * 2 * amp;
-    return new THREE.Vector3(q.x + nx / l * k, q.y, q.z + nz / l * k);
-  });
-}
-const loopPts = wander(loop.getSpacedPoints(420));
-loopPts[loopPts.length - 1].copy(loopPts[0]);
 function ribbon(pts, width, material, lift = 0.4) {
   const pos = [], idx = [], uv = [], uv1 = []; let run = 0;
   for (let i = 0; i < pts.length; i++) {
@@ -389,10 +535,7 @@ const edge = (() => {
 })();
 const roadM = new THREE.MeshStandardMaterial({ color: 0xa8a592, roughness: 0.97, side: THREE.DoubleSide, map: tex('path'), alphaMap: edge, transparent: true, depthWrite: false });
 ribbon(loopPts, 10.5, roadM);
-const spurPts = []; for (let z = 292; z >= 206; z -= 3) spurPts.push(new THREE.Vector3(-18, 0, z));   // the way in, through the gateway
 ribbon(spurPts, 11, roadM, 0.45);
-const roadAll = loopPts.concat(spurPts);
-function nearRoad(x, z, d) { for (let i = 0; i < roadAll.length; i += 2) { const p = roadAll[i]; if ((p.x - x) ** 2 + (p.z - z) ** 2 < d * d) return true; } return false; }
 
 // An oil flame, for every lamp in the valley: bright enough that only flames pass the glow's threshold.
 const flameM = new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xff8a2a, emissiveIntensity: 13 });
@@ -453,7 +596,7 @@ function model(g, n, o) {
     holder.add(m); holder.scale.set(k, k * (o.sy ?? 1), k * (o.sz ?? 1));
     holder.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0); holder.rotation.y = o.ry ?? 0;
     const tint = o.tint ? new THREE.Color(o.tint) : null, seen = new Set();
-    m.traverse((q) => { if (q.isMesh) { q.castShadow = q.receiveShadow = true; q.material.side = THREE.FrontSide; q.material.metalness = 0; q.material.metalnessMap = null; q.material.envMapIntensity = 1;
+    m.traverse((q) => { if (q.isMesh) { q.castShadow = q.receiveShadow = true; q.material.side = THREE.FrontSide; q.material.metalness = 0; q.material.metalnessMap = null; q.material.envMapIntensity = 1; seated(q.material);
       if (tint && !seen.has(q.material)) { seen.add(q.material); q.material.color.multiply(tint); } } });
     g.add(holder); loaded++; window.__valley && (window.__valley.loaded = loaded);
   });
@@ -465,7 +608,7 @@ const boulder = new Promise((done) => {
     const g = mesh.geometry.clone(); g.applyMatrix4(mesh.matrixWorld); g.computeBoundingBox();
     const bb = g.boundingBox, c = bb.getCenter(new THREE.Vector3()), r = Math.max(...bb.getSize(new THREE.Vector3()).toArray()) / 2;
     g.translate(-c.x, -c.y, -c.z); g.scale(1 / r, 1 / r, 1 / r);
-    const m = mesh.material; m.side = THREE.FrontSide; m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0.8;
+    const m = seated(mesh.material); m.side = THREE.FrontSide; m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0.8;
     done({ g, m }); };
   if (asText) fetch('models/boulder.txt').then((r) => r.text()).then((t) => loader.parse(Uint8Array.from(atob(t), (ch) => ch.charCodeAt(0)).buffer, '', fin));
   else loader.load('models/boulder.glb', fin);
@@ -573,28 +716,10 @@ const builders = {
   },
 };
 
-// Where each stop stands, in metres. Each turns its front to the path beside it, except the gateway,
-// which the way in runs through, and the theatre, whose seats climb the bank toward the hill.
-const STOPS = [
-  { n: 1, at: [62, 168], title: 'Film Production' },   // after Konark Sun Temple, Odisha
-  { n: 2, at: [128, 22], title: 'Film Distribution' },   // after Brihadisvara, Thanjavur
-  { n: 3, at: [200, 62], title: 'Film Marketing' },   // after Shore Temple, Mahabalipuram
-  { n: 4, at: [58, -62], title: 'Preview Theatre', seatsTo: [HX, HZ] },   // after Rani ki Vav, Gujarat
-  { n: 5, at: [-122, 96], title: 'Syndication' },   // after Khajuraho, Madhya Pradesh
-  { n: 6, at: [-160, -38], title: 'Studio Services' },   // after Hoysala, Belur and Halebidu
-  { n: 7, at: [-212, 96], title: 'Rollingstone Recording Studio' },   // after Vittala Temple, Hampi
-  { n: 8, at: [182, 212], title: 'Founder’s Vision' },   // after Koothambalam, Kerala
-  { n: 9, at: [-18, 236], title: 'Contact', gate: true },   // after Kakatiya Kala Thoranam, Warangal
-];
-const LOOP_PTS = loop.getSpacedPoints(600);
-function nearestOnRoad(x, z) { let b = LOOP_PTS[0], d = Infinity; for (const q of LOOP_PTS) { const e = (q.x - x) ** 2 + (q.z - z) ** 2; if (e < d) { d = e; b = q; } } return b; }
 const places = [];                                         // everything the camera can visit
 for (const s of STOPS) {
-  const p = new THREE.Vector3(s.at[0], 0, s.at[1]);
-  p.y = ground(p.x, p.z);
+  const p = new THREE.Vector3(s.at[0], s.pad.P, s.at[1]), face = s.face;
   const g = new THREE.Group(); g.position.copy(p);
-  const to = s.seatsTo ? { x: s.seatsTo[0], z: s.seatsTo[1] } : nearestOnRoad(p.x, p.z);
-  const face = s.gate ? 0 : Math.atan2(to.x - p.x, to.z - p.z);   // front of the model looks at the path (the theatre's seats at the hill)
   g.rotation.y = face;
   const info = builders[s.n](g);
   box(g, info.size * 0.5, 4, info.size * 0.35, stone(0x8a8376), 0, -2.05, 0).castShadow = false;   // footing into the slope
@@ -854,7 +979,8 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     if (d < 34 || (Math.abs(x - HX) < 42 && z - HZ > 30 && z - HZ < 100)) return false;
     if (Math.max(Math.abs(x - TANK.x) - TANK.hx, Math.abs(z - TANK.z) - TANK.hz) < 7 + m) return false;
     if (nearRoad(x, z, 11 + m)) return false;
-    if (places.some((p) => !p.hill && (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < (p.size * 0.62 + m) ** 2)) return false;
+    if (m === -5 ? PADS.some((q) => (x - q.x) ** 2 + (z - q.z) ** 2 < (q.R + 6) ** 2 && q.sdf(x, z) < 3 + 3 * vnoise(x * 0.2, z * 0.2))
+      : places.some((p) => !p.hill && (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < (p.size * 0.62 + m) ** 2)) return false;
     // keep each monument's forecourt open, so nothing stands between it and its close view
     if (m > -3 && places.some((p) => { if (p.hill) return false; const dx = x - p.pos.x, dz = z - p.pos.z, d = Math.hypot(dx, dz);
       return d < p.size * 1.5 + 25 && Math.cos(Math.atan2(dx, dz) - (p.gate ? 0 : p.face)) > 0.5; })) return false;
@@ -929,6 +1055,20 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     if (!free(x, z, -5) || f < 0.42 + 0.2 * rnd()) continue;
     tufts.push([x, ground(x, z), z, 0.9 + rnd() * 1.1 + (f - 0.5) * 1.2, rnd()]);
   }
+  // weeds in the angle where stone meets earth, and stones fallen from the monuments, in uneven drifts
+  const footTufts = [], rubble = [];
+  for (const q of PADS) {
+    for (let i = 0, nt = 0, nr = 0; i < 20000 && (nt < q.R * 20 || nr < q.R * 2.6); i++) {
+      const a = rnd() * 6.283, r = Math.sqrt(rnd()) * (q.R + 3), x = q.x + Math.cos(a) * r, z = q.z + Math.sin(a) * r, d = q.sdf(x, z);
+      if (d < 0.1 || d > 2.8 || roadDist(x, z) < 6.5) continue;
+      if (Math.max(Math.abs(x - TANK.x) - TANK.hx, Math.abs(z - TANK.z) - TANK.hz) < 3) continue;
+      const k = vnoise(x * 0.22 + q.k, z * 0.22), [lx, lz] = q.local(x, z);
+      if (nt < q.R * 20 && rnd() < 0.15 + 1.1 * k - 0.25 * d) { footTufts.push([x, ground(x, z), z, 0.6 + rnd() * 0.9 + 0.4 * (1 - d / 2.8), rnd()]); nt++; }
+      else if (nr < q.R * 2.6 && d < 2.2 && k > 0.45 && !(lz > 0 && Math.abs(lx) < q.R * 0.35)) {   // the approach to the front stays clear
+        const sz = 0.22 + rnd() * rnd() * 0.95; rubble.push([x, ground(x, z) - sz * 0.22, z, sz, rnd()]); nr++;
+      }
+    }
+  }
   const o = new THREE.Object3D(), c = new THREE.Color();
   const scatter = (geo, material, list, set, shadow = true) => {
     if (!list.length) return;
@@ -980,11 +1120,15 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   for (const [k, kind] of [[0, 'tree1'], [1, 'tree2']]) impostors(kind, bushes.filter((b, i) => i % 2 === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.15, z); o.scale.setScalar(h * 1.9 * IMP[kind].frame); m.setColorAt(i, c.setHSL(0.21 + v * 0.07, 0.38, 0.74 + v * 0.18)); });
   {
     // grass: three photographed clumps (CC0 Poly Haven "grass medium 01"), each on three crossed cards
-    const gm = fadeOut(new THREE.MeshStandardMaterial({ map: tex('grassc'), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0.7, color: new THREE.Color(1.5, 1.75, 1.15), alphaToCoverage: true }), 2.5, 70, 130);
-    gm.map.wrapS = gm.map.wrapT = THREE.ClampToEdgeWrapping;
-    { const inner = gm.onBeforeCompile;                                          // both faces of a card take the light the same way, so a clump seen
+    const grassM = (near, far) => {
+      const gm = fadeOut(new THREE.MeshStandardMaterial({ map: grassM.map ??= tex('grassc'), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0.7, color: new THREE.Color(1.5, 1.75, 1.15), alphaToCoverage: true }), 2.5, near, far);
+      gm.map.wrapS = gm.map.wrapT = THREE.ClampToEdgeWrapping;
+      const inner = gm.onBeforeCompile;                                          // both faces of a card take the light the same way, so a clump seen
       gm.onBeforeCompile = (sh) => { inner(sh);                                  // against the sun glows instead of turning into a dark speck
-        sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal); nonPerturbedNormal = normal;'); }; }
+        sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal); nonPerturbedNormal = normal;'); };
+      return gm;
+    };
+    const gm = grassM(70, 130), gmFoot = grassM(150, 260);                      // the weeds at the monuments' feet stay in view further off
     const lean = new THREE.Vector3(0, 1, 0).addScaledVector(SUN, 0.5).normalize();
     for (let t = 0; t < 3; t++) {
       const parts = [0, 1, 2].map((j) => { const q = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0).rotateY(j * Math.PI / 3), uv = q.attributes.uv, nr = q.attributes.normal;
@@ -994,9 +1138,11 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
       parts.forEach((q, j) => { const b = j * 4; pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); uvs.push(...q.attributes.uv.array); idx.push(...Array.from(q.index.array, (v) => v + b)); });
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx);
       scatter(g, gm, tufts.filter((f, i) => i % 3 === t), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.05, z); o.scale.set(h, h * (0.85 + v * 0.3), h); m.setColorAt(i, c.setHSL(0.18 + v * 0.06, 0.3, 0.75 + v * 0.2)); }, false);
+      scatter(g, gmFoot, footTufts.filter((f, i) => i % 3 === t), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.05, z); o.scale.set(h, h * (0.8 + v * 0.4), h); m.setColorAt(i, c.setHSL(0.16 + v * 0.07, 0.32, 0.6 + v * 0.25)); }, false);
     }
   }
   boulders(rocks.map(([x, y, z, h, v]) => [x, y - h * 0.45, z, h, v]), 0xa2acb8);
+  boulders(rubble, 0xb9b0a0);
 }
 
 // ---------- stone lanterns ----------

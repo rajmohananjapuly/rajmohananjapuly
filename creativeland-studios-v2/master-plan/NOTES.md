@@ -411,3 +411,18 @@ Plan, one piece at a time, each shown before the next:
 - E Hill stairs (from the earlier analysis).
 - F People: waits for the owner's choice of source (free CC0 characters once their download is allowed, figures built in code, or paid 3D generation).
 - G Volumetric light and mist.
+
+## The owner's go-ahead: "Do all the changes recommended" (10 December, night)
+
+The plan above (B to G) is approved, with people from free CC0 characters and a free animation library (option 1), dressed in dhotis and sarees, about 12 to 15 people at 8 to 10 places. Each piece is shown with a sheet as it is finished, without stopping to wait in between.
+
+Note on the people: the free character packs chosen (Quaternius "Universal Base Characters" and "Universal Animation Library", CC0) are downloaded through itch.io, which this machine cannot reach yet. The owner will be asked to allow it when the people piece starts.
+
+## B Ground (done, under review; sheet `review/b-ground.jpg`)
+
+- **Uneven ground everywhere**: long low swells across the valley floor (up to about 1.5 m either way over 100 m or so), and on them hummocks and hollows a few metres across (up to about half a metre). The hummocks flatten along the pilgrim path, which feet have worn level, and round the foot of the temple hill, which the stairs piece will reshape.
+- **A finer ground mesh**: points 2.5 m apart over the valley floor instead of 4 m (4 m out on the hills; a little coarser on phones), so the bumps show as shapes, not facets. About 190,000 points instead of 123,000; the start-up costs about a fifth of a second more on a desktop.
+- **Every monument on its own level pad, measured from its real base** (each model's outline was measured at ground level, rectangles and circles in its own metres). The earth is banked up against the stone by 20 to 90 cm, unevenly, and eases back into the meadow over 20 m (8 m behind the theatre, so the bank still rises behind its seats). No bank across the path (the gateway's passage stays level).
+- **Seated at the foot**: trodden earth and grit in an uneven ring round each monument, darkest where it meets the stone; weeds in the angle between stone and earth (about 3,800 clumps, which stay in view further off than the meadow grass); fallen stones (about 600, from 20 cm to a metre) in drifts along the foot, kept off the front approach; the meadow grass now comes up to the trodden earth instead of stopping at a mown circle round each monument.
+- **Damp stone**: every built and modelled stone surface, and every rock, darkens where it meets the earth, with rising damp to an uneven height (about 0.5 to 1.8 m) and moss-green patches, less on flat tops than on walls.
+- **Fixed on the way**: the grey footing slabs that showed under the koothambalam and the gateway are buried; the bank no longer pokes up through the theatre's seats; everything that stands on the ground (lamps, lanterns, trees, grass, rocks) now stands on the drawn mesh itself, so nothing floats where the mesh and its formula differ between points.
