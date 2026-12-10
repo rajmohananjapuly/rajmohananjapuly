@@ -164,3 +164,4 @@ Not decided by the owner yet: converting the hill temple (40 credits), and permi
 - Trees are now many flat cards each carrying the branch photo (about 160 per leafy tree, 110 per pine), with bark on the trunks. Long grass grows in drifts (16,000 tufts). Road is stone flags, rocks and mountains carry the rock photo, the ground carries real grass blades over the painted colours. Water has moving ripples.
 - The breeze still applies to trees, bushes and grass; loose leaves still drift.
 - Checked as stills at desktop size (whole valley, stops 2, 6, 8, 9, hill, low view). Not checked: motion by eye, phones.
+- Owner on the photo-texture look (10 December): "Lets keep this for now lets move on". Kept as is; may be revisited later.
