@@ -139,3 +139,13 @@ Not decided by the owner yet: converting the hill temple (40 credits), and permi
 - Ground: greener grass with dry patches and a fine mottled detail map; water darker and glossy so it picks up the sky; road warmer; trees darker.
 - Checked at desktop size from the whole-valley view, stops 2, 3, 5, 7, 8, 9, the hill and one low view: stone keeps its colour, nothing washed out, nothing black. Not checked on a phone.
 - Still rough: trees are cones, mountains are plain, hand-built parts are block-out, Hoysala pavilion slightly diagonal on its platform.
+- Owner approved the evening light (10 December: "Approved").
+
+## Trees, mountains and ground detail (10 December, owner approved the evening light: "Approved")
+
+- All made by hand in code, no credits spent. Cone trees are gone.
+- Pines (six drooping tiers) mostly on the foothills; leafy trees (soft clumps, two shapes) on the valley floor; they gather in groves with open meadow between. About 1,900 trees, 700 bushes, 420 rocks (more along the river bank and on the slopes).
+- Foliage colours are kept dark and saturated; pale greens looked like cartoon clouds in the evening light.
+- The valley rim is now broken foothills (dark forest floor, bare rock higher up) instead of a smooth bowl. Two rows of rough peaks with uneven snow lines stand behind.
+- Checked at desktop size: whole valley, stops 4, 6, 9, the hill, one low view. Not checked on a phone, and speed on a phone is not measured.
+- Still rough: hand-built parts (theatre tiers, pillar hall, lamp, gatehouse), Hoysala pavilion slightly diagonal, leafy trees are stylised rather than photographic.
