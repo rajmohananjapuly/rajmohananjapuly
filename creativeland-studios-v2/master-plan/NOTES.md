@@ -302,3 +302,36 @@ Owner chose "Rebuild river bend", then "make all changes". Sheets: `master-plan/
 
 - The owner approved the river-bend layout ("Approve river bend").
 - Next: step 6, optional sound (a soft evening ambience, off by default). It waits for the owner's go-ahead.
+
+## Realism pass: real assets and a film finish (10 December)
+
+The owner said the texture felt blocky and asked how to get closer to cinematic realism, then chose "Code pass and CC0". Poly Haven and ambientCG were added to this project's allowed download hosts for it. Every new asset is CC0 from Poly Haven: free to use, no credit required. They are credited here anyway.
+
+- Sky: a photographed evening sky ("evening road 01", clouds only, stored as `tex/sky.webp`, 130 KB). It is turned so its sun sits where the valley's sun is, and it fades into the warm haze at the horizon. The sun is now 12 degrees up instead of 14, to match the photograph.
+- Ground: photographed meadow ("leafy grass"), dry grass ("withered grass"), river pebbles ("ganges river pebbles") and hillside rock ("aerial rocks 02"), each with real surface relief (`tex/g_*`).
+  - They are blended by where they belong: pebbles on the river bank, rock on high and steep ground.
+  - Each is laid at two sizes so no repeat shows.
+  - The approved painted colours still set the hue; the photographs add the detail.
+- Far mountains: the same rock photograph with surface relief, on a finer mesh, so the slopes no longer show triangles. Snow is a little lighter.
+- Trees: the leaf-card crowns, pine cards and bush cards are gone. Two photo-scanned trees ("island tree 01" and "02") were each photographed from twelve sides under the valley's own sun (`tex/tree1.webp`, `tex/tree2.webp`). Each tree shows the side that faces the camera and blends into the next as you move.
+  - A second set of twelve pictures of each tree was taken from 40 degrees above (`tex/tree1hi.webp`, `tex/tree2hi.webp`). Seen from high up (the whole-valley view, the overview), the trees blend to these and the picture leans back to match, so crowns show their sunlit tops instead of thin dark cut-outs.
+  - The same trees, taller, now make the forest on the hills.
+  - Smaller ones replace the bushes.
+  - They sway in the breeze and cast real shadows.
+  - The coconut palms are unchanged: there is no free scanned palm.
+- Grass: three photographed grass clumps ("grass medium 01") on crossed cards replace the square tufts. There are more of them, and they fade out with distance so far grass is the ground photograph, not specks. Both faces of each card take the light the same way, so clumps seen against the sun glow instead of turning into dark specks.
+- Rocks: a photo-scanned granite boulder ("namaqualand boulder 02", simplified to 2,000 triangles, `models/boulder.glb`, 200 KB) is used for the boulder field round the chariot and every scattered rock. The light floating stones on the hills are gone.
+- Lanterns: rebuilt as turned stone lamp posts (stepped plinth, ringed shaft, open lamp house of four posts, curved cap) with a glowing flame.
+- Film finish (switched off with `?fx=0`):
+  - soft contact shadow where things meet (desktop only);
+  - a glow round the lanterns and the sun;
+  - an evening grade (warm light, cool shade, slightly lifted blacks, a little less saturation);
+  - a soft vignette and fine grain;
+  - smoother edges on leaves and grass.
+
+  Exposure is 1.22 instead of 1.14.
+- River: it read as a pale road from the shore temple, before this pass too. The cause: in this version of three.js a surface that only borrows the scene's sky reflects it at full strength, whatever its own setting says, so the river mirrored the bright evening haze. The river is now given the sky directly. Low over the water it mirrors the shaded far bank, and only higher up the sky, with finer ripples and a slightly greener dark body. (The same rule applies to the grass, ground and mountains; their look was tuned as it is, so they are left alone.)
+- Clean-up: the old branch, leaf, tuft and grass pictures (`tex/bark.webp`, `tex/leaf.webp`, `tex/tuft.webp`, `tex/grass.webp`, 1.4 MB) are no longer used and were removed. The pass adds about 3.8 MB of new pictures and the boulder, so with the removals the site is about 2.4 MB heavier, plus 49 KB for the effect passes in the engine file.
+- `window.__valley` also carries `scene`, for review scripts.
+- `vendor/three.models.js` now also carries the effect passes (EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, GTAOPass, OutputPass).
+- Not done: depth of field on close views (costly, and it smears the leaf edges); a scanned palm (none free); sharper monument textures (needs a paid redo).
