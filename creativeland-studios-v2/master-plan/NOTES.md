@@ -207,3 +207,12 @@ Hill temple conversion: approved on 10 December ("Start step 1"), see below. Per
 - Checked: panels at stops 1, 4, 8, 9 on desktop and 1, 8, 9 on a simulated phone; Escape and the button work. Not checked: the other stops' panels by eye (same template), screen readers, real phones.
 
 - Owner approved the panel design on 10 December ("Approve panel design"). The text, contact details and the two facts to confirm are still awaited from the owner. Next: step 5, the journey.
+
+## Step 5: the journey (10 December)
+
+- Opening: the page starts on a title screen (logo, one line, a loading bar) over a low view of the valley from outside the gateway, with no stop numbers showing. When the ten models have loaded (or after 25 seconds at the latest) the button reads "Enter the valley"; pressing it lifts the camera to the whole-valley view in about five seconds. `?intro=0` in the address skips it.
+- Travel: going from one stop to another now moves the camera round the ring road instead of cutting straight across the valley.
+- Menu: a Menu button beside the logo lists the whole valley, the nine stops by name and the temple hill.
+- Plain version: a simple page without 3D, built from the same `content.json` and the reference stills. It appears by itself when a device cannot show 3D, and is linked from the title screen and the menu (`?plain=1`).
+- Visitors who have asked their device for reduced motion get instant changes of view instead of flights.
+- Checked on desktop and a simulated phone: title screen, Enter flight (camera values sampled moving from the opening to the whole valley), menu opens and leads to a stop, ring travel from stop 1 to 3 (values sampled in motion), plain version shows nine sections, a browser with 3D switched off falls to the plain version. Not checked: smoothness on real hardware (the build machine draws slowly), real phones, screen readers.

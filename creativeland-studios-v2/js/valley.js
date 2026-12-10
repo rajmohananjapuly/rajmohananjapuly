@@ -798,7 +798,8 @@ renderer.setAnimationLoop((ms) => {
   frame++;
   place();
   if (!still || !wind.value) { wind.value = still ? 1 : ms / 1000; drift(wind.value); for (const t of waterM.all) t.offset.set(wind.value * 0.012, wind.value * 0.02); }
-  for (const m of markers) m.scale.setScalar(Math.max(2.5, camera.position.distanceTo(m.position) * 0.034));
+  const hideMarks = document.body.classList.contains('is-intro');   // no numbers behind the title screen
+  for (const m of markers) m.scale.setScalar(hideMarks ? 1e-4 : Math.max(2.5, camera.position.distanceTo(m.position) * 0.034));
   slideView();
   renderer.render(scene, camera);
 });
