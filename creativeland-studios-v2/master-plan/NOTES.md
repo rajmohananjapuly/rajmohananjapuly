@@ -338,3 +338,16 @@ The owner said the texture felt blocky and asked how to get closer to cinematic 
 - `window.__valley` also carries `scene` and `composer` (the effect chain), for review scripts.
 - `vendor/three.models.js` now also carries the effect passes (EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, GTAOPass, OutputPass).
 - Not done: depth of field on close views (costly, and it smears the leaf edges); a scanned palm (none free); sharper monument textures (needs a paid redo).
+
+## Owner's direction after the realism pass (10 December)
+
+The owner looked at the realism pass and asked for the next level, in their words: "The stairs, the water, the camera flyover movement can be fluid. And camera angles can be cinematic like composition every things should be thoughtful and cinema. Volumetric feels". The realism pass itself is not yet approved.
+
+Taken as four pieces, each shown for approval before the next:
+
+1. Camera: fluid flights between stops (a smooth crane and drone path, no jerks or swings), and every stop framed like a film shot (a chosen lens, a low level camera so towers stand straight, the monument on a third of the frame away from the card, foreground framing).
+2. Volumetric light: sun shafts through the trees and low mist in the valley and over the river.
+3. Water: a river that visibly flows, with sun glints and wet banks; better water in the temple tank.
+4. Stairs: real stone steps (risers, treads, side walls) instead of the flat ramp look.
+
+Review sheets for the realism pass: `review/realism-pass-stops.jpg`, `review/realism-pass-views.jpg`, `review/realism-pass-phone.jpg` (before on the left, after on the right).
