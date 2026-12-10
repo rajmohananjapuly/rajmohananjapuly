@@ -216,3 +216,18 @@ Hill temple conversion: approved on 10 December ("Start step 1"), see below. Per
 - Plain version: a simple page without 3D, built from the same `content.json` and the reference stills. It appears by itself when a device cannot show 3D, and is linked from the title screen and the menu (`?plain=1`).
 - Visitors who have asked their device for reduced motion get instant changes of view instead of flights.
 - Checked on desktop and a simulated phone: title screen, Enter flight (camera values sampled moving from the opening to the whole valley), menu opens and leads to a stop, ring travel from stop 1 to 3 (values sampled in motion), plain version shows nine sections, a browser with 3D switched off falls to the plain version. Not checked: smoothness on real hardware (the build machine draws slowly), real phones, screen readers.
+
+## Look pass: one evening for the whole valley (10 December, before step 6)
+
+Owner asked for a review of composition and of how consistent the look is ("Overall composition and environment look and feel consistency"), then said "Fix all". Review sheets: `master-plan/review/look-valley-views.jpg`, `look-stops-vs-stills.jpg`; result: `look-pass-before-after.jpg`. No credits spent; all code.
+
+- Sky: warm evening gradient with long clouds, gold on the sun side and grey-violet away from it; sun lowered to 14 degrees. Haze, sky light and sunlight all warmer, so the valley reads as the same evening as the stills.
+- Mountains: the paper-like white cones are gone. Two long ranges with ridged crests now curve round the head of the valley, the near one forested and the far one with snow, both fading into the haze. The valley's own rim slopes got ridges and gullies and more forest, with bare rock only high up.
+- Meadow: uneven patches of damp green and sun-dried gold instead of one bright green; gravel along the river bank; the long grass is lighter, so it no longer shows as dark squares.
+- River: dark and slow instead of bright blue.
+- Ponds: five instead of seven, no longer symmetrical. Each is an uneven oval sunk into a basin, with a worn stone edge, bathing steps on the side facing the hill, and lotus leaves and flowers in drifts.
+- Road: wanders slightly off the drawn line, a little wider, with edges that fray into the grass; colour less pink. Lamps follow it.
+- Stops: the stop 3 poster board is now a stone slab, as in its still. Stop 4's seating and floor are in the same stone as the theatre. Its screen shows the stop 2 still (a picture with no lettering) until there is a trailer frame. Stop 5 is darkened to match the others. Stop 6's platform is warm stone instead of blue-grey. Stop 7's hall has heavier pillars with bases and capitals, and grey granite boulders instead of brown balls. Stop 8's lamp is old brass instead of bright yellow.
+- Composition: up to 16 great old shade trees in the open meadow inside the ring, kept out of the sightlines from the centre to every stop. There are now stone lanterns with small flames: a pair at each stop's approach and a row along the avenue from the gateway.
+- Not changed: where the stops stand (stops 2 and 3 are still close together by the river). Also unchanged: leafy trees still show flat leaf cards when the camera is very close, the theatre seating reads as flat from above, the river is still a little pale from a low angle, and the far snow is soft because of the warm haze.
+- Checked on desktop as stills: whole valley, hill, three eye-level views, a high side view, and all nine stop close views. Not checked yet: phones, speed on a real device.
