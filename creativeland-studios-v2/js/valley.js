@@ -1,5 +1,5 @@
 // The version 2 valley with the converted 3D models in place of the draft
-// block-out shapes. Hand-built parts (tiers, screen, platform, lamp, gatehouse) stay. Layout follows master-plan/index.html.
+// block-out shapes. Hand-built parts (tiers, screen, platforms, lamp, gatehouse, terrace) are dressed in a stone block photo. Layout follows master-plan/index.html.
 import * as THREE from '../vendor/three.models.js';
 import { GLTFLoader, MeshoptDecoder } from '../vendor/three.models.js';
 
@@ -117,7 +117,26 @@ function mat(color, o = {}) {
   if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial({ color, roughness: 0.92, metalness: 0, ...o }));
   return mats.get(k);
 }
+// Lay a texture at one real size on every face of a hand-built shape (TILE metres per repeat),
+// choosing the flat projection that faces each surface.
+const TILE = 5;
+function blockUV(geo) {
+  const g = geo.index ? geo.toNonIndexed() : geo; g.computeVertexNormals();
+  const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i += 3) {
+    const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i));   // one projection per triangle
+    for (let j = i; j < i + 3; j++) {
+      const x = p.getX(j), y = p.getY(j), z = p.getZ(j);
+      if (ay >= ax && ay >= az) { uv[j * 2] = x / TILE; uv[j * 2 + 1] = z / TILE; }
+      else if (ax >= az) { uv[j * 2] = z / TILE; uv[j * 2 + 1] = y / TILE; }
+      else { uv[j * 2] = x / TILE; uv[j * 2 + 1] = y / TILE; }
+    }
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
 function add(parent, geo, material, x = 0, y = 0, z = 0) {
+  if (material.userData.blocks) { const smooth = geo.type === 'LatheGeometry' && !material.flatShading; const nrm = smooth ? geo.toNonIndexed().attributes.normal : null; geo = blockUV(geo); if (nrm) geo.setAttribute('normal', nrm); }
   const m = new THREE.Mesh(geo, material);
   m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
   parent.add(m); return m;
@@ -129,6 +148,13 @@ const cyl = (p, rt, rb, h, m, x, y, z, seg = 24) => add(p, new THREE.CylinderGeo
 const TL = new THREE.TextureLoader();
 function tex(name, rx = 1, ry = 1) {
   const t = TL.load('tex/' + name + '.webp'); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t;
+}
+// dressed stone for everything built by hand: the block-wall photo, tinted per monument
+const stones = new Map();
+function stone(color, o = {}) {
+  const k = color + JSON.stringify(o);
+  if (!stones.has(k)) { const m = new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0, envMapIntensity: 0.9, map: stone.map ??= tex('blocks'), ...o }); m.userData.blocks = true; stones.set(k, m); }
+  return stones.get(k);
 }
 // small ripples for all water, drawn once and slid slowly by the breeze
 const ripple = (() => {
@@ -247,7 +273,6 @@ function nearRoad(x, z, d) { for (let i = 0; i < roadAll.length; i += 2) { const
 }
 
 // ---------- shapes shared by the monuments ----------
-function pyramid(p, side, h, m, x, y, z) { const c = add(p, new THREE.ConeGeometry(side * 0.7071, h, 4), m, x, y + h / 2, z); c.rotation.y = Math.PI / 4; return c; }
 function hipRoof(p, w, d, h, ridge, m, x, y, z) {
   const a = w / 2, b = d / 2, r = ridge / 2;
   const v = [[-a, 0, b], [a, 0, b], [r, h, 0], [-r, h, 0], [a, 0, -b], [-a, 0, -b]];
@@ -256,20 +281,20 @@ function hipRoof(p, w, d, h, ridge, m, x, y, z) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(f.flat().flatMap((i) => v[i]), 3)); g.computeVertexNormals();
   return add(p, g, m, x, y, z);
 }
-function spire(p, r, h, m, x, y, z, seg = 16) {            // curved north-Indian tower
-  const pts = [];
-  for (let i = 0; i <= 14; i++) { const t = i / 14; pts.push(new THREE.Vector2(r * (1 - 0.8 * Math.pow(t, 1.7)), h * t)); }
-  pts.push(new THREE.Vector2(0, h));
-  const s = add(p, new THREE.LatheGeometry(pts, seg), m, x, y, z);
-  cyl(p, r * 0.34, r * 0.34, h * 0.045, m, x, y + h * 1.02, z, 20);          // ribbed disc
-  add(p, new THREE.ConeGeometry(r * 0.12, h * 0.1, 10), mat(0xd6a83a, { metalness: 0.7, roughness: 0.35 }), x, y + h * 1.09, z);
-  return s;
-}
 function turned(p, h, r, m, x, y, z, variant = 0) {         // lathe-turned pillar
   const k = [[1.25, 0], [1.25, 0.06], [0.9, 0.1], [0.9, 0.26], [1.15, 0.3], [0.7, 0.38], [1.2, 0.5 + variant * 0.03], [0.75, 0.6], [0.95, 0.74], [0.8, 0.86], [1.3, 0.92], [1.3, 1]];
   return add(p, new THREE.LatheGeometry(k.map(([a, b]) => new THREE.Vector2(a * r, b * h)), 18), m, x, y, z);
 }
 function steps(p, w, d, h, n, m, x, y, z) { for (let i = 0; i < n; i++) box(p, w, h / n * (n - i), d / n, m, x, y + h / n * (n - i) / 2, z + d / n * (i + 0.5)); }
+
+// a straight flight of real steps from a (bottom) to b (top)
+function flight(p, a, b, w, m) {
+  const d = b.clone().sub(a), run = Math.hypot(d.x, d.z), n = Math.max(2, Math.round(d.y / 0.55)), ry = Math.atan2(d.x, d.z);
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, h = d.y / n * 4;
+    const s = box(p, w, h, run / n * 1.08, m, a.x + d.x * t, a.y + d.y * (i + 1) / n - h / 2, a.z + d.z * t); s.rotation.y = ry;
+  }
+}
 
 // ---------- the nine stops ----------
 const gold = mat(0xd6a83a, { metalness: 0.7, roughness: 0.35 });
@@ -293,6 +318,7 @@ function model(g, n, o) {
   });
 }
 let loaded = 0;
+const HILL = { h: 40, y: 43, z: -2 };
 const builders = {
   1(g) {                                                    // Konark wheel
     model(g, 1, { h: 22 });
@@ -304,17 +330,17 @@ const builders = {
   },
   3(g) {                                                    // Mahabalipuram shore towers
     model(g, 3, { w: 30 });
-    for (const s of [-1, 1]) cyl(g, 0.25, 0.25, 7, mat(0x4a4037), 20 + s * 5.5, 3.5, 6, 8);
-    box(g, 12, 5, 0.3, mat(0xe9e2d0), 20, 4.7, 6);         // blank hoarding for the posters
+    for (const s of [-1, 1]) box(g, 0.8, 7.6, 0.8, stone(0xb9a184), 20 + s * 6.2, 3.8, 6);
+    box(g, 13.2, 0.6, 1, stone(0xb9a184), 20, 7.5, 6); box(g, 11.6, 5, 0.3, mat(0xcfc6b0), 20, 4.7, 6);         // blank hoarding for the posters
     return { h: 30, size: 44 };
   },
   4(g) {                                                    // semicircular amphitheatre with a wide screen
-    const m2 = mat(0xb1863f);
+    const m2 = stone(0xd9b272);
     const prof = [new THREE.Vector2(15, 0)];
     for (let i = 0; i < 8; i++) prof.push(new THREE.Vector2(15 + i * 2.6, 0.75 * (i + 1)), new THREE.Vector2(15 + (i + 1) * 2.6, 0.75 * (i + 1)));
     prof.push(new THREE.Vector2(15 + 8 * 2.6, 0));
-    add(g, new THREE.LatheGeometry(prof, 64, -Math.PI / 2, Math.PI), mat(0xc79a4e, { side: THREE.DoubleSide, flatShading: true }), 0, 0, 2).castShadow = false;
-    cyl(g, 15, 15, 0.3, mat(0xd8c9a4), 0, 0.15, 2, 64);
+    add(g, new THREE.LatheGeometry(prof, 64, -Math.PI / 2, Math.PI), stone(0xe6c088, { side: THREE.DoubleSide, flatShading: true }), 0, 0, 2).castShadow = false;
+    cyl(g, 15, 15, 0.3, stone(0xe9dcbb), 0, 0.15, 2, 64);
     model(g, 4, { w: 54, z: -15 });
     box(g, 27, 10.4, 0.6, mat(0x1f1c19), 0, 9.6, -15);
     const scr = box(g, 25.6, 9.2, 0.2, new THREE.MeshStandardMaterial({ color: 0xf5f1e6, emissive: 0xfff6dd, emissiveIntensity: 0.55 }), 0, 9.6, -14.6); scr.castShadow = false;
@@ -326,7 +352,7 @@ const builders = {
     return { h: 32, size: 78 };
   },
   6(g) {                                                    // Hoysala pillars on a star platform
-    const m = mat(0x6c7a71), m2 = mat(0x5a675f);
+    const m = stone(0x8f9f95), m2 = stone(0x7a897f);
     const star = (R, r, n, h, mm, y) => {
       const sh = new THREE.Shape();
       for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2, q = i % 2 ? r : R; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * q, Math.sin(a) * q); }
@@ -338,7 +364,7 @@ const builders = {
     return { h: 13, size: 50 };
   },
   7(g) {                                                    // Vittala stone chariot and the musical pillars
-    const m = mat(0xb9a093), m2 = mat(0xa58c80), b = mat(0x9a8676);
+    const m = stone(0xd9c0b2), m2 = stone(0xc4aa9d), b = new THREE.MeshStandardMaterial({ color: 0xc9b3a3, roughness: 0.95, map: tex('rock', 2, 2) });
     model(g, 7, { h: 8.4, sy: 0.9, z: 10 });
     box(g, 30, 1.6, 14, m2, 0, 0.8, -6); steps(g, 8, 3, 1.6, 4, m2, 0, 0, 1);
     for (let i = 0; i < 8; i++) for (const z of [-10.5, -6, -1.5]) for (const k of [-0.35, 0.35]) cyl(g, 0.2, 0.24, 5, m, -12.6 + i * 3.6 + k, 4.1, z, 8);
@@ -356,7 +382,7 @@ const builders = {
   },
   9(g) {                                                    // Kakatiya gateway, the road runs through it
     model(g, 9, { h: 13 });
-    box(g, 5, 3.2, 4, mat(0x8d8478), 15, 1.6, 2); hipRoof(g, 6.4, 5.4, 2, 2.4, mat(0x9c4a2c, { side: THREE.DoubleSide }), 15, 3.2, 2);
+    box(g, 5, 3.2, 4, stone(0xb3aa9c), 15, 1.6, 2); box(g, 6.2, 0.4, 5.2, stone(0x9a9184), 15, 3.4, 2); hipRoof(g, 5.6, 4.6, 1.5, 2, stone(0x8a8176, { side: THREE.DoubleSide }), 15, 3.6, 2);
     return { h: 13, size: 34 };
   },
 };
@@ -382,25 +408,22 @@ for (const s of STOPS) {
   const face = s.gate ? 0 : Math.atan2(-p.x, -p.z);        // front of the model looks at the hill
   g.rotation.y = s.n === 5 ? Math.atan2(-p.x, -p.z) : face;
   const info = builders[s.n](g);
-  box(g, info.size * 0.5, 4, info.size * 0.35, mat(0x6b6558), 0, -2.05, 0).castShadow = false;   // footing into the slope
+  box(g, info.size * 0.5, 4, info.size * 0.35, stone(0x8a8376), 0, -2.05, 0).castShadow = false;   // footing into the slope
   scene.add(g);
   places.push({ ...s, pos: p, face, ...info });
 }
 
 // ---------- the temple hill and the logo structure ----------
 {
-  const st = mat(0x9c9a94), st2 = mat(0x85837d), g = new THREE.Group(); scene.add(g);
-  box(g, 34, 3, 34, st2, 0, 40.5, -2); box(g, 28, 1, 28, st, 0, 42.5, -2);
-  box(g, 14, 10, 14, st, 0, 48, -6); spire(g, 8, 30, st, 0, 53, -6, 20);
-  for (const [dx, dz] of [[-6.4, 0], [6.4, 0], [0, 6.4], [0, -6.4]]) spire(g, 3, 13, st2, dx, 53, -6 + dz, 10);
-  box(g, 11, 6.5, 9, st, 0, 46.2, 6); pyramid(g, 12, 7, st2, 0, 49.4, 6);
-  for (const s of [-1, 1]) { box(g, 4, 4, 4, st, s * 12, 45, 8); spire(g, 2.1, 6.5, st2, s * 12, 47, 8, 8); }
+  const st = stone(0xc9c7c0), st2 = stone(0xaeaca5), g = new THREE.Group(); scene.add(g);
+  box(g, 35, 12, 45, stone(0xa8957c), 0, 36, -2); box(g, 32.5, 1, 42.5, stone(0xc2ad90), 0, 42.5, -2);            // plinth on the flat hilltop
+  model(g, 0, HILL);                                                                // pillared hall and curved tower, front steps toward the terrace
   // carved terrace that carries the letters
   box(g, 66, 20, 15, st2, 0, 8, 56); box(g, 68, 0.8, 16.4, st, 0, 18.4, 56);
   for (let i = -5; i <= 5; i++) box(g, 1.2, 14, 0.8, st, i * 6, 10, 63.7);
-  const stairM = mat(0xb9b2a0);
-  const s1 = box(g, 9, 1.2, 37, stairM, 0, 9.6, 80.5); s1.rotation.x = Math.atan2(17, 33);
-  for (const s of [-1, 1]) { const s2 = box(g, 6, 1, 34, stairM, s * 29, 29.5, 34); s2.rotation.x = Math.atan2(22, 26); s2.rotation.y = s * 0.55; }
+  const stairM = stone(0xd6cfbd), V = (x, y, z) => new THREE.Vector3(x, y, z);
+  flight(g, V(0, 1.1, 96), V(0, 18.8, 65), 9, stairM);
+  for (const s of [-1, 1]) flight(g, V(s * 37.9, 20.2, 45.1), V(s * 20.1, 38.8, 22.9), 6, stairM);
   // the logo, built as a row of standing stone letters cut from the real wordmark
   const img = new Image();
   img.onload = () => {

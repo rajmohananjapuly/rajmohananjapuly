@@ -121,7 +121,7 @@ Same method as the wheel. 8 cut-outs (16 credits) + 8 conversions (304 credits) 
 | 8 Koothambalam | hall and roof, interior empty | 426d267d-f065-4be8-94b7-ce4c1d863cf0 | 8a323d67-60e9-4f18-ab46-dfed50862a52 (20261210_044555) | Good from all sides; lamp and desk by hand |
 | 9 Gateway | gateway only | 3d1c8881-2f51-4f0a-bf56-7e3df029e715 | 937ac481-e4bb-433a-a021-d3bb1fb3c65d (20261210_044557) | Good from all sides; gatehouse and plaque by hand |
 
-Not decided by the owner yet: converting the hill temple (40 credits), and permission for paid redos. Do neither without asking.
+Hill temple conversion: approved on 10 December ("Start step 1"), see below. Permission for paid redos: still not given; ask first.
 
 ## Models compressed and placed (10 December, owner: "Go")
 
@@ -165,3 +165,13 @@ Not decided by the owner yet: converting the hill temple (40 credits), and permi
 - The breeze still applies to trees, bushes and grass; loose leaves still drift.
 - Checked as stills at desktop size (whole valley, stops 2, 6, 8, 9, hill, low view). Not checked: motion by eye, phones.
 - Owner on the photo-texture look (10 December): "Lets keep this for now lets move on". Kept as is; may be revisited later.
+
+## Step 1: hill temple model and stone on the hand-built parts (10 December, owner: "Start step 1")
+
+- Hill temple converted to a 3D model, 40 credits: cut-out job 0a50cd03-46c6-44f1-8b8d-dd85b1d3c571 (2 credits, from the lettering-free hill plate 0ed25280-00f1-4ea8-9665-ec75304bd465), model job 13a5512a-86e4-4b5a-8449-7615de042c0f (38 credits). Usable first time, no redo. Stored as `models/0.glb` (about 1 MB).
+- It stands 40 m tall on a stone plinth on the hilltop, pillared hall and steps to the front (toward the logo terrace), curved tower behind. It replaces the hand-built block-out temple.
+- One more texture, 2 credits: dressed stone block wall, job 4ad3ab89-6e9e-4cc8-9c31-ab5e3a6a95d2, stored as `tex/blocks.webp`. It tiles without a visible seam and is laid at one real size (5 m per repeat) on every hand-built face.
+- Dressed in that stone, tinted per monument: logo terrace and its pilasters, hilltop plinth, theatre tiers and floor (stop 4), star platform and steps (stop 6), pillar hall, platform and steps (stop 7, boulders use the rock photo), gatehouse (stop 9, now with a stone roof instead of the red one), footings under every stop.
+- The three ramps on the hill are now flights of real steps.
+- The logo letters are unchanged (grey stone, as approved).
+- Credits spent in this step: 42.
