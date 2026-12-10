@@ -50,7 +50,7 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 } catch (err) {
-  document.body.classList.add('no-webgl');
+  window.showPlain?.('no3d');                        // no 3D on this device: show the plain page instead
   throw err;
 }
 // Phones and tablets get a lighter valley: fewer plants, a smaller shadow map and a lower pixel
@@ -652,18 +652,33 @@ function viewOf(p) {
   return { t: p.pos.clone().setY(p.pos.y + p.h * (tall ? 0.22 : 0.46)), r, th, ph: p.n === 4 ? 1.3 : 1.44 };
 }
 let current = 0;
-function go(i, instant) {
+const turn = (a) => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
+function go(i, instant, dur) {
+  const was = ORDER[current];
   current = (i + ORDER.length) % ORDER.length;
-  const to = viewOf(ORDER[current]), from = { t: view.t.clone(), r: view.r, th: view.th, ph: view.ph };
-  let d = (to.th - from.th) % (Math.PI * 2); if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; to.th = from.th + d;
-  if (instant) { view.t.copy(to.t); view.r = to.r; view.th = to.th; view.ph = to.ph; fly = null; } else fly = { from, to, t0: performance.now(), dur: 2200 };
-  closePanel(); showCard(ORDER[current]);
+  const now = ORDER[current], to = viewOf(now), from = { t: view.t.clone(), r: view.r, th: view.th, ph: view.ph };
+  to.th = from.th + turn(to.th - from.th);
+  if (instant || still) { view.t.copy(to.t); view.r = to.r; view.th = to.th; view.ph = to.ph; fly = null; }
+  else {
+    fly = { from, to, t0: performance.now(), dur: dur ?? 2200 };
+    // From one stop to another the camera follows the ring road round the hill instead of cutting across.
+    if (was && now && !was.hill && !now.hill && was !== now && !dur) {
+      const a0 = Math.atan2(from.t.x, from.t.z), da = turn(Math.atan2(to.t.x, to.t.z) - a0);
+      fly.ring = { a0, da, r0: Math.hypot(from.t.x, from.t.z), r1: Math.hypot(to.t.x, to.t.z) };
+      fly.dur = 2400 + 1500 * Math.abs(da);
+    }
+  }
+  closePanel(); showCard(now);
 }
 function place() {
   if (fly) {
     const k = Math.min(1, (performance.now() - fly.t0) / fly.dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-    view.t.lerpVectors(fly.from.t, fly.to.t, e); view.th = lerp(fly.from.th, fly.to.th, e); view.ph = lerp(fly.from.ph, fly.to.ph, e);
-    view.r = lerp(fly.from.r, fly.to.r, e) + Math.sin(e * Math.PI) * Math.min(160, fly.from.t.distanceTo(fly.to.t) * 0.35);
+    if (fly.ring) {
+      const g = fly.ring, a = g.a0 + g.da * e, rr = lerp(g.r0, g.r1, e);
+      view.t.set(Math.sin(a) * rr, lerp(fly.from.t.y, fly.to.t.y, e), Math.cos(a) * rr);
+    } else view.t.lerpVectors(fly.from.t, fly.to.t, e);
+    view.th = lerp(fly.from.th, fly.to.th, e); view.ph = lerp(fly.from.ph, fly.to.ph, e);
+    view.r = lerp(fly.from.r, fly.to.r, e) + Math.sin(e * Math.PI) * Math.min(fly.ring ? 45 : 160, fly.from.t.distanceTo(fly.to.t) * (fly.ring ? 0.2 : 0.35));
     if (k >= 1) fly = null;
   }
   const sp = Math.sin(view.ph);
@@ -694,7 +709,7 @@ function zoom(f) { fly = null; view.r = Math.min(900, Math.max(18, view.r * f));
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(markers)[0]?.object; }
 function hover(e) { canvas.classList.toggle('is-hover', !!pick(e)); }
-addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(current + 1); if (e.key === 'ArrowLeft') go(current - 1); if (e.key === 'Escape') { if (panel.hidden) go(0); else closePanel(); } });
+addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(current + 1); if (e.key === 'ArrowLeft') go(current - 1); if (e.key === 'Escape') { if (!menu.hidden) toggleMenu(false); else if (panel.hidden) go(0); else closePanel(); } });
 
 // ---------- interface ----------
 const nav = $('#stops');
@@ -720,10 +735,21 @@ function showCard(p) {
   const im = $('#card-img'); im.src = 'draft/ref/' + p.n + '.jpg'; im.alt = 'Reference still: ' + p.what;
 }
 
+// ---------- menu ----------
+const menu = $('#menu'), menuBtn = $('#menu-btn');
+ORDER.forEach((p, i) => {
+  const b = document.createElement('button'); b.type = 'button';
+  const n = document.createElement('span'); n.textContent = !p ? '' : p.hill ? '★' : p.n; b.append(n, !p ? 'Whole valley' : p.title);
+  b.addEventListener('click', () => { toggleMenu(false); go(i); }); menu.querySelector('.list').append(b);
+});
+function toggleMenu(on = menu.hidden) { menu.hidden = !on; menuBtn.setAttribute('aria-expanded', String(on)); if (on) closePanel(); }
+menuBtn.addEventListener('click', () => toggleMenu());
+canvas.addEventListener('pointerdown', () => toggleMenu(false));
+
 // ---------- content panels ----------
 // The words for each stop live in content.json, in stop order. The panel opens from the card.
 let content = null;
-fetch('content.json').then((r) => r.json()).then((d) => { content = d; }).catch(() => {});
+fetch('content.json').then((r) => r.json()).then((d) => { content = d; $('#intro-line').textContent = d.site.intro; }).catch(() => {});
 const panel = $('#panel');
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 function openPanel() {
@@ -776,5 +802,25 @@ renderer.setAnimationLoop((ms) => {
   slideView();
   renderer.render(scene, camera);
 });
+// ---------- the opening ----------
+// The valley waits behind a title screen while the models load, seen low from outside the gateway.
+// "Enter" lifts the camera through the evening air to the view of the whole valley.
+const OPENING = { t: new THREE.Vector3(0, 26, 60), r: 300, th: 0, ph: 1.47 };
+const intro = $('#intro'), skipIntro = new URLSearchParams(location.search).get('intro') === '0';
+function enter() {
+  intro.classList.add('is-gone'); setTimeout(() => { intro.hidden = true; }, 900);
+  document.body.classList.remove('is-intro'); go(0, false, 5200);
+}
+if (skipIntro) { intro.hidden = true; document.body.classList.remove('is-intro'); }
+else {
+  view.t.copy(OPENING.t); view.r = OPENING.r; view.th = OPENING.th; view.ph = OPENING.ph;
+  const t0 = performance.now(), TOTAL = 10;
+  const tick = setInterval(() => {
+    const late = performance.now() - t0 > 25000;                     // never trap a visitor behind a slow download
+    $('#intro-bar').style.width = Math.round(Math.min(1, loaded / TOTAL) * 100) + '%';
+    if (loaded >= TOTAL || late) { clearInterval(tick); $('#enter').disabled = false; $('#enter').textContent = 'Enter the valley'; $('#enter').focus(); }
+  }, 200);
+  $('#enter').addEventListener('click', enter);
+}
 document.body.classList.remove('is-loading');
-window.__draft = window.__valley = { go, view, places, loaded, renderer, lite: LITE };
+window.__draft = window.__valley = { go, view, places, loaded, renderer, lite: LITE, enter };

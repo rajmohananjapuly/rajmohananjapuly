@@ -17,9 +17,43 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #world.is-drag{cursor:grabbing}#world.is-hover{cursor:pointer}
 .head{position:fixed;left:16px;top:14px;max-width:min(420px,calc(100vw - 32px));padding:12px 16px;background:var(--glass);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px)}
-.head h1{margin:0;font-family:var(--display);font-weight:400;font-size:22px;letter-spacing:.02em;line-height:1.1}
-.head p{margin:6px 0 0;color:var(--muted);font-size:13px}
-.tag{display:inline-block;margin-bottom:6px;padding:1px 8px;border:1px solid var(--gold);border-radius:99px;color:var(--gold);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.head{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px}
+.head h1{margin:0;line-height:0}
+.head h1 img,#intro > img{filter:invert(.96) sepia(.12)}
+.head h1 img{height:24px;width:auto;display:block}
+#menu-btn{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9px;font-weight:600}
+#menu-btn:hover,#menu-btn[aria-expanded="true"]{background:rgba(251,244,226,.12)}
+#menu{position:fixed;left:16px;top:72px;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 160px);overflow-y:auto;padding:8px;background:rgba(16,24,13,.94);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(10px);animation:rise .25s ease both}
+#menu[hidden]{display:none}
+#menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;text-align:left;font-weight:600}
+#menu button:hover{background:rgba(251,244,226,.12)}
+#menu button span{flex:none;width:24px;height:24px;border-radius:99px;border:1px solid var(--gold);color:var(--gold);font-size:12px;display:grid;place-items:center}
+#menu button span:empty{border-color:transparent}
+#menu a,#intro a{display:block;margin-top:6px;padding:9px 10px;color:var(--muted);font-size:12.5px}
+#intro{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(16,24,13,.5),rgba(16,24,13,.88));transition:opacity .9s ease}
+#intro[hidden]{display:none}#intro.is-gone{opacity:0;pointer-events:none}
+#intro > img{width:min(560px,82vw);height:auto}
+#intro p{max-width:520px;margin:0;font-size:16px;line-height:1.55}
+#intro .load{width:min(260px,60vw);height:3px;border-radius:9px;background:var(--line);overflow:hidden}
+#intro .load i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+#intro .cta{margin:0;padding:12px 26px;font-size:15px}#intro .cta:disabled{background:transparent;color:var(--muted);border:1px solid var(--line);cursor:default}
+.is-intro .head,.is-intro .bar,.is-intro #card{display:none}
+body.is-plain{overflow:auto;background:var(--ink)}
+.is-plain #world,.is-plain .head,.is-plain .bar,.is-plain #card,.is-plain #intro,.is-plain #menu,.is-plain #panel{display:none}
+#plain{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+#plain[hidden]{display:none}
+#plain .logo{width:min(420px,80%);filter:invert(.96) sepia(.12)}
+#plain .note{margin:14px 0 0;color:var(--muted);font-size:13px}
+#plain .intro{margin:18px 0 8px;font-size:17px;line-height:1.55}
+#plain article{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+#plain article img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#222}
+#plain h2{margin:14px 0 6px;font-family:var(--display);font-weight:400;font-size:30px;line-height:1.1}
+#plain .lead{margin:0 0 12px;font-size:16px}
+#plain dl{margin:0}#plain dl > div{padding:9px 0;border-bottom:1px solid var(--line)}
+#plain dt{font-weight:700}#plain dd{margin:2px 0 0;color:var(--muted)}
+#plain article p{color:var(--muted);line-height:1.6}
+#plain .tbc{font-style:italic}
+#plain a{color:var(--gold)}
 .bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100vw - 20px);padding:8px;background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px)}
 #stops{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;position:relative}
 #stops button{flex:none}
@@ -58,10 +92,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #panel .cta{margin-top:18px}
 #panel .draft{margin:18px 0 0;color:var(--muted);font-size:11px}
 .has-panel #card{display:none}
-.no-webgl-msg{display:none;position:fixed;inset:0;place-items:center;padding:24px;text-align:center}
-.no-webgl .no-webgl-msg{display:grid}
 @media (max-width:760px){
-  .head p{display:none}
+  .head{padding:6px 6px 6px 12px}.head h1 img{height:20px}
+  #menu{left:10px;top:62px}
   #card{top:auto;right:10px;left:10px;bottom:76px;width:auto;display:grid;grid-template-columns:120px 1fr}
   #card img{height:100%;aspect-ratio:auto}
   #card h2{font-size:19px}#open{margin-top:6px;padding:6px 14px}
@@ -69,7 +102,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   #panel h2{font-size:28px}
 }
 @media (max-height:500px) and (orientation:landscape){
-  .head{padding:8px 12px}.head h1{font-size:17px}.head p{display:none}
+  #menu{top:58px;max-height:calc(100vh - 120px)}
   #card{top:10px;right:10px;left:auto;bottom:auto;width:230px;display:block}
   #card img{height:auto;aspect-ratio:16/7}
   #card .txt{padding:8px 12px 10px}#card h2{font-size:17px}#open{margin-top:6px;padding:5px 12px}
@@ -78,13 +111,23 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 }
 </style>
 </head>
-<body class="is-loading">
+<body class="is-loading is-intro">
 <canvas id="world" aria-label="3D valley with models"></canvas>
 <header class="head">
-  <span class="tag">Stone and hill temple</span>
-  <h1>The valley, with the 3D models</h1>
-  <p>The nine converted models stand at their approved places and the hill temple is now a model too. Terraces, steps and platforms are dressed in stone. Trees, grass, road, rock and water use photo textures and move in a breeze. Drag to look around, scroll or pinch to zoom, tap a number to visit a stop.</p>
+  <h1><img src="media/logo.png" alt="Creativeland Studios Entertainment"></h1>
+  <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
+<nav id="menu" aria-label="All stops" hidden>
+  <div class="list"></div>
+  <a href="?plain=1">Plain version, without 3D</a>
+</nav>
+<div id="intro">
+  <img src="media/logo.png" alt="Creativeland Studios Entertainment">
+  <p id="intro-line"></p>
+  <div class="load"><i id="intro-bar"></i></div>
+  <button id="enter" type="button" class="cta" disabled>Building the valley…</button>
+  <a href="?plain=1">Plain version, without 3D</a>
+</div>
 <aside id="card" hidden>
   <img id="card-img" alt="">
   <div class="txt">
@@ -111,7 +154,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   <div id="stops"></div>
   <button class="step" id="next" type="button" aria-label="Next stop">→</button>
 </nav>
-<p class="no-webgl-msg">This draft needs 3D graphics (WebGL), which this browser has switched off.</p>
-<script type="module" src="js/valley.js"></script>
+<main id="plain" hidden></main>
+<script src="js/plain.js"></script>
 </body>
 </html>

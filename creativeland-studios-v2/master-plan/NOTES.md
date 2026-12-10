@@ -205,3 +205,5 @@ Hill temple conversion: approved on 10 December ("Start step 1"), see below. Per
 - Every panel button leads to the Contact stop for now; Contact's button returns to the whole valley.
 - Close with the × button or Escape; moving to another stop closes it.
 - Checked: panels at stops 1, 4, 8, 9 on desktop and 1, 8, 9 on a simulated phone; Escape and the button work. Not checked: the other stops' panels by eye (same template), screen readers, real phones.
+
+- Owner approved the panel design on 10 December ("Approve panel design"). The text, contact details and the two facts to confirm are still awaited from the owner. Next: step 5, the journey.
