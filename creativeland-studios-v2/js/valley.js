@@ -1224,4 +1224,4 @@ else {
   $('#enter').addEventListener('click', enter);
 }
 document.body.classList.remove('is-loading');
-window.__draft = window.__valley = { go, view, places, loaded, renderer, scene, lite: LITE, enter };
+window.__draft = window.__valley = { go, view, places, loaded, renderer, scene, composer, lite: LITE, enter };
