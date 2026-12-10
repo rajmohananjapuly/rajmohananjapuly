@@ -445,3 +445,12 @@ Note on the people: the free character packs chosen (Quaternius "Universal Base 
 - **Evening light on the snow**: the faces the low sun reaches glow peach and gold; the faces turned from it take the blue of the open sky. The snow smooths over the rock's grain; past a kilometre the rock's fine texture fades out, since it only smeared down the steep faces.
 - **Clear air high up**: the haze thins with height, so the summits stand clear above the evening haze while their feet sink into it.
 - The near forested range is unchanged.
+
+## E Hill stairs (done, under review; sheet `review/e-stairs.jpg`)
+
+- **A processional way, laid into the hill**: the old pale ramps, which stood off the slope like planks, are replaced by stairs cut into the hill and built up where it falls away. The ground now follows the stairs: it is dug in where a flight climbs into the slope and banked up beside it where the flight is raised, so every flight sits in the hill with no gap under it and no grass coming through it.
+- **The layout**: one grand flight, 9 m wide, from the meadow up the middle of the terrace front, in three runs of 19 steps with two landings, to the terrace under the letters; from the two ends of the terrace, two narrower arms (5.6 m) climb the hill side on a slant in three runs each and meet on a high six-sided landing below the temple; from there a last short, wide flight (13 steps) and a bridge reach the temple platform.
+- **Real steps**: every step has a riser, a rounded nose and a tread, comfortable in height (about 30 cm) and depth (40 cm on the grand flight). The stone is the same grey block as the terrace. The treads are worn paler in the middle where feet go, mossy at the back and along the walls, and each step differs a little in tone.
+- **Side walls with a capping stone** run along every flight, their tops following the slope and their feet buried in the earth; carved stone scrolls finish the walls at the foot of the grand flight. The high landing has a low parapet round its front and sides.
+- **Lanterns**: stone lanterns at the foot, on each landing of the grand flight, at its top on the terrace, and on the high landing (14 in all, the same lanterns as at the stops). The road lamp post that crowded the foot of the stairs was taken away.
+- **Cost**: the whole way is drawn as a few shapes (each run with its walls is one), so it adds only a handful of draw calls.

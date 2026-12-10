@@ -110,6 +110,52 @@ function padOf(s) {
   let P = ground0(cx, cz); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P += ground0(cx + Math.cos(a) * R * 0.6, cz + Math.sin(a) * R * 0.6); }
   return { x: cx, z: cz, R, sdf, P: P / 9, reach: s.reach ?? 20, k: s.n * 7.3, local: (x, z) => [(x - cx) * c - (z - cz) * sn, (x - cx) * sn + (z - cz) * c] };
 }
+// ---------- the processional way up the temple hill ----------
+// Meadow to terrace to temple, in the hill's own metres (x across, z toward the meadow, y up from the
+// hill's base). Each run is a straight line of flights and landings between parapet walls, with risers of
+// about 30 cm and treads of 35 to 40 cm: the main flight from the meadow to the terrace in three flights
+// of 19; from the terrace's back corners two arms of three flights each to a high landing; and from there
+// thirteen steps onto the temple platform. The arms climb a little less steeply than the hill, so they are
+// cut into it near the top and built up near the foot; the ground is reshaped to meet every run.
+function makeWay() {
+  const run = (o, d, w, y0, segs, fill) => {
+    const pieces = []; let s = 0, y = y0;
+    for (const g of segs) {
+      if (typeof g === 'number') { pieces.push({ s0: s, s1: s + g, y0: y, flat: true }); s += g; }
+      else { const [n, h, t] = g; pieces.push({ s0: s, s1: s + n * t, y0: y, n, h, t }); s += n * t; y += n * h; }
+    }
+    const S = s, at = (u) => pieces.find((q) => u <= q.s1 + 1e-6) ?? pieces[pieces.length - 1];
+    const inner = (u) => { u = Math.min(Math.max(u, 0), S); const q = at(u); return q.flat ? q.y0 : q.y0 + (u - q.s0) / q.t * q.h; };   // the line along the foot of every riser
+    return { o, d, n: [-d[1], d[0]], w, pieces, S, top: y, inner, fill };
+  };
+  const h1 = (18.8 - 1.6) / 57, h2 = (39 - 18.8) / 67, t2 = (26.9 - 3.2) / 67, r2 = Math.SQRT1_2;
+  return {
+    gy: ground0(HX, HZ + 96) - 1.6,                                                                            // the hill group's base
+    runs: [
+      run([0, 96], [0, -1], 9, 1.6, [[19, h1, 0.4], 4.5, [19, h1, 0.4], 4.5, [19, h1, 0.4]], false),          // the meadow to the terrace
+      ...[-1, 1].map((k) => run([31.5 * k, 50.5], [-r2 * k, -r2], 5.6, 18.8, [[23, h2, t2], 1.6, [22, h2, t2], 1.6, [22, h2, t2]], true)),   // the terrace's back corners to the high landing
+      run([0, 26], [0, -1], 10, 39, [[13, 4 / 13, 5.4 / 13]], false),                                     // the high landing to the temple platform
+    ],
+    landing: { y: 39, pts: [[-15, 26], [15, 26], [15, 29], [10, 34], [-10, 34], [-15, 29]] },              // its front corners cut square to the arms
+  };
+}
+let WAY = null;
+function wayGround(x, z, y) {
+  const lx = x - HX, lz = z - HZ;
+  if (Math.abs(lx) > 52 || lz < 13 || lz > 104) return y;
+  WAY ??= makeWay();
+  for (const r of WAY.runs) {
+    const u = (lx - r.o[0]) * r.d[0] + (lz - r.o[1]) * r.d[1], v = (lx - r.o[0]) * r.n[0] + (lz - r.o[1]) * r.n[1];
+    if (u < -0.5) continue;
+    const d = Math.hypot(Math.max(u - r.S - 0.3, 0), Math.max(Math.abs(v) - r.w / 2 - 0.7, 0));
+    if (d > 6) continue;
+    const t = WAY.gy + r.inner(u) - 0.45, k = sm(6, 0, d);              // just under the steps, easing back into the hill over 6 m
+    if (r.fill || t < y) y = lerp(y, t, k);
+  }
+  const d = Math.hypot(Math.max(Math.abs(lx) - 15.7, 0), Math.max(25.3 - lz, lz - 34.7, 0));
+  if (d < 6) y = lerp(y, WAY.gy + WAY.landing.y - 0.45, sm(6, 0, d));
+  return y;
+}
 const PADS = [];
 function groundA(x, z) {                              // the ground as shaped; once it is a mesh, things stand on the mesh (ground)
   let y = ground0(x, z);
@@ -132,7 +178,7 @@ function groundA(x, z) {                              // the ground as shaped; o
     y = lerp(y, TANK.level, sm(9, 3, ex));
     if (ex < 0.5) y = TANK.level - 6;
   }
-  return y;
+  return wayGround(x, z, y);
 }
 let ground = groundA;
 // The meadow is not a lawn: long low swells, and on them hummocks and hollows a few metres across.
@@ -660,6 +706,7 @@ const flameM = new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xff8
   for (let i = 0; i < n; i++) {
     const a = pts[i], b = pts[i + 1], nx = -(b.z - a.z), nz = b.x - a.x, l = Math.hypot(nx, nz), s = i % 2 ? 1 : -1;
     const x = a.x + nx / l * 6.6 * s, z = a.z + nz / l * 6.6 * s, y = ground(x, z);
+    o.scale.setScalar(Math.hypot(x - HX, z - HZ - 97) < 11 ? 0 : 1);             // none crowding the stone lanterns at the foot of the hill stairs
     o.position.set(x, y + 1.6, z); o.updateMatrix(); post.setMatrixAt(i, o.matrix);
     o.position.y = y + 3.42; o.updateMatrix(); lamp.setMatrixAt(i, o.matrix);
   }
@@ -681,13 +728,98 @@ function turned(p, h, r, m, x, y, z, variant = 0) {         // lathe-turned pill
 }
 function steps(p, w, d, h, n, m, x, y, z) { for (let i = 0; i < n; i++) box(p, w, h / n * (n - i), d / n, m, x, y + h / n * (n - i) / 2, z + d / n * (i + 0.5)); }
 
-// a straight flight of real steps from a (bottom) to b (top)
-function flight(p, a, b, w, m) {
-  const d = b.clone().sub(a), run = Math.hypot(d.x, d.z), n = Math.max(2, Math.round(d.y / 0.55)), ry = Math.atan2(d.x, d.z);
-  for (let i = 0; i < n; i++) {
-    const t = (i + 0.5) / n, h = d.y / n * 4;
-    const s = box(p, w, h, run / n * 1.08, m, a.x + d.x * t, a.y + d.y * (i + 1) / n - h / 2, a.z + d.z * t); s.rotation.y = ry;
+// The processional way, built from its plan (makeWay) in the hill group's metres. Every tread is its own
+// slab of the terrace's grey granite with a rounded nose, worn pale down the middle where feet go, dark
+// and mossy at the back against the next riser and along the walls. Parapet walls with a coping run up
+// both sides, down into the ground; the main flight's walls end at the foot in a carved scroll.
+const HILL_LAMPS = [];
+function buildWay(g, capM, wallM) {
+  const W = WAY, treadM = stone(0xb6b2aa, { vertexColors: true });
+  const groundL = (x, z) => ground(HX + x, HZ + z) - W.gy;
+  const at = (r, s, v) => [r.o[0] + r.d[0] * s + r.n[0] * v, r.o[1] + r.d[1] * s + r.n[1] * v];
+  const lamp = (x, z, y) => HILL_LAMPS.push([HX + x, HZ + z, y === undefined ? undefined : W.gy + y]);
+  // a wall standing on a line (o, d) from sA to sB, centred vc across it: its top follows tops, its foot goes into the ground
+  const wall = (o, d, sA, sB, vc, tops, thick = 0.7) => {
+    const n = [-d[1], d[0]], P = (s, v) => [o[0] + d[0] * s + n[0] * v, o[1] + d[1] * s + n[1] * v];
+    const top = (s) => { for (let i = 1; i < tops.length; i++) if (s <= tops[i][0] + 1e-6) return lerp(tops[i - 1][1], tops[i][1], (s - tops[i - 1][0]) / (tops[i][0] - tops[i - 1][0] || 1)); return tops[tops.length - 1][1]; };
+    const sh = new THREE.Shape(), cap = new THREE.Shape(), m = Math.max(2, Math.ceil(sB - sA));
+    for (let i = 0; i <= m; i++) {
+      const s = sA + (sB - sA) * i / m, y = Math.min(groundL(...P(s, vc - thick / 2)), groundL(...P(s, vc + thick / 2)), top(s) - 1.2) - 1;
+      i ? sh.lineTo(s, y) : sh.moveTo(s, y);
+    }
+    const pts = [[sA, top(sA)], ...tops.filter(([s]) => s > sA + 1e-3 && s < sB - 1e-3), [sB, top(sB)]];
+    for (let i = pts.length - 1; i >= 0; i--) sh.lineTo(pts[i][0], pts[i][1]);
+    pts.forEach(([s, y], i) => (i ? cap.lineTo(s, y) : cap.moveTo(s, y)));
+    for (let i = pts.length - 1; i >= 0; i--) cap.lineTo(pts[i][0], pts[i][1] - 0.22);
+    const place = (shape, depth, v0, mtl) => {
+      const geo = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 1 });
+      geo.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(d[0], 0, d[1]), new THREE.Vector3(0, 1, 0), new THREE.Vector3(n[0], 0, n[1])).setPosition(o[0] + n[0] * v0, 0, o[1] + n[1] * v0));
+      add(g, geo, mtl);
+    };
+    place(sh, thick, vc - thick / 2, wallM); place(cap, thick + 0.16, vc - thick / 2 - 0.08, capM);
+  };
+  W.runs.forEach((r, ri) => {
+    const pos = [], nor = [], uv = [], col = [], idx = [], c = new THREE.Color(), NV = 10;
+    // one patch across the run's width, from edge A to edge B (each [s, y]), in rows; colour(a, f, i) with a from A to B, f across
+    const patch = (A, B, nrm, rows, colour, uvOf) => {
+      const base = pos.length / 3, nx = r.d[0] * nrm[0], ny = nrm[1], nz = r.d[1] * nrm[0];
+      for (let j = 0; j <= rows; j++) for (let i = 0; i <= NV; i++) {
+        const a = j / rows, f = i / NV, v = (f - 0.5) * r.w, s = lerp(A[0], B[0], a), y = lerp(A[1], B[1], a), [x, z] = at(r, s, v);
+        pos.push(x, y, z); nor.push(nx, ny, nz); colour(a, f, c); col.push(c.r, c.g, c.b); uv.push(...uvOf(v, s, y));
+      }
+      for (let j = 0; j < rows; j++) for (let i = 0; i < NV; i++) { const q = base + j * (NV + 1) + i; idx.push(q, q + 1, q + NV + 1, q + 1, q + NV + 2, q + NV + 1); }
+    };
+    const edgeDirt = (f) => sm(0.5 / r.w * 2, 0, Math.min(f, 1 - f) * 2);            // 1 against a wall, 0 half a metre out
+    let k = ri * 1000;
+    for (const p of r.pieces) {
+      if (p.flat) {
+        const rows = Math.max(2, Math.round((p.s1 - p.s0) / 0.8));
+        patch([p.s0, p.y0], [p.s1, p.y0], [0, 1], rows, (a, f, cc) => {
+          const [x, z] = at(r, lerp(p.s0, p.s1, a), (f - 0.5) * r.w), m = sm(0.55, 0.8, vnoise(x * 0.6, z * 0.6)) * 0.6 + edgeDirt(f) * 0.7;
+          cc.setRGB(0.97, 0.97, 0.95).lerp(new THREE.Color(0.55, 0.63, 0.46), Math.min(1, m));
+        }, (v, s) => [v / 2.5 + 3.1 * ri, s / 2.5]);
+        continue;
+      }
+      for (let i = 0; i < p.n; i++, k++) {
+        const sb = p.s0 + i * p.t, yb = p.y0 + i * p.h, yt = yb + p.h, ch = 0.035, tone = 0.88 + 0.2 * hash(k, 3), ou = hash(k, 5) * 5, ov = hash(k, 7) * 5;
+        const first = i === 0 && p === r.pieces[0];
+        patch([sb, first ? yb - 0.6 : yb - 0.02], [sb, yt - ch], [-1, 0], 1, (a, f, cc) => cc.setRGB(0.8, 0.8, 0.77).lerp(new THREE.Color(0.5, 0.56, 0.42), (1 - a) * 0.6 + edgeDirt(f) * 0.4).multiplyScalar(tone), (v, s, y) => [v / 2.5 + ou, (y - yb) / 2.5 + ov]);
+        patch([sb, yt - ch], [sb + ch, yt], [-Math.SQRT1_2, Math.SQRT1_2], 1, (a, f, cc) => cc.setRGB(1.04, 1.03, 1.0).multiplyScalar(tone), (v) => [v / 2.5 + ou, ov]);
+        patch([sb + ch, yt], [sb + p.t, yt], [0, 1], 2, (a, f, cc) => {
+          const worn = (1 - Math.abs(f - 0.5) * 2) * (1 - a) * 0.12;                // feet polish the middle of the front edge
+          cc.setRGB(1 + worn, 1 + worn, 0.98 + worn).lerp(new THREE.Color(0.52, 0.6, 0.43), sm(0.35, 1, a) * 0.75 + edgeDirt(f) * 0.5).multiplyScalar(tone);
+        }, (v, s) => [v / 2.5 + ou, (s - sb) / 2.5 + ov]);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, treadM); m.castShadow = m.receiveShadow = true; g.add(m);
+    // the parapets: about a metre above the steps, the coping a little proud of the wall
+    const tops = [[-0.25, r.inner(0) + 1.2], ...r.pieces.map((p) => [p.s1, r.inner(p.s1) + 1.2])];
+    for (const sg of [-1, 1]) wall(r.o, r.d, -0.25, r.S, sg * (r.w / 2 + 0.35), tops);
+    if (ri === 0) {                                                                         // the main flight: carved scrolls at the foot, lamps at the foot, on each landing and at the top
+      for (const sg of [-1, 1]) {
+        const v = sg * (r.w / 2 + 0.35), [x, z] = at(r, -0.3, v), y = r.inner(0);
+        for (const [rad, ds, dy] of [[0.62, 0, 0.55], [0.36, -0.5, 0.36]]) add(g, new THREE.CylinderGeometry(rad, rad, 0.82, 20).rotateZ(Math.PI / 2), capM, x, y + dy, z - ds * r.d[1] * -1);
+        lamp(...at(r, -1.8, sg * 6.4));
+        lamp(...at(r, r.S + 1.6, sg * 6.4), r.top);
+        for (const p of r.pieces) if (p.flat) lamp(...at(r, p.s1 - 0.95, sg * 3.45), p.y0);
+      }
+    }
+  });
+  // the high landing: a slab of the same granite, walled on its front, sides and back
+  const L = W.landing, shp = new THREE.Shape(L.pts.map(([x, z]) => new THREE.Vector2(x, z)));
+  const lg = new THREE.ExtrudeGeometry(shp, { depth: 3, bevelEnabled: false }); lg.rotateX(Math.PI / 2);
+  add(g, lg, stone(0xa9a59d), 0, L.y, 0);
+  const flat = (o, d, len, vc) => wall(o, d, -0.35, len + 0.35, vc, [[-0.35, L.y + 1.2], [len + 0.35, L.y + 1.2]]);
+  flat([-10, 34], [1, 0], 20, -0.35);                                              // front, looking down on the terrace
+  for (const sg of [-1, 1]) {
+    flat([15 * sg, 29], [0, -1], 3, -sg * 0.35);                                   // sides
+    flat([5.7 * sg, 26], [sg, 0], 9.3, sg * 0.35);                                // back, either side of the last flight
+    lamp(6.6 * sg, 27.6, L.y); lamp(4.5 * sg, 32.4, L.y);
   }
+  box(g, 10, 1.2, 1.5, capM, 0, 42.4, 19.9);                                       // the last flight's top step reaches the platform
 }
 
 // ---------- the nine stops ----------
@@ -854,15 +986,13 @@ for (const s of STOPS) {
 // ---------- the temple hill and the logo structure ----------
 {
   const st = stone(0xc9c7c0), st2 = stone(0xaeaca5), g = new THREE.Group(); scene.add(g);
-  g.position.set(HX, ground0(HX, HZ + 96) - 1.6, HZ);                              // the whole hill group, set at the head of the valley
+  WAY ??= makeWay(); g.position.set(HX, WAY.gy, HZ);                                // the whole hill group, set at the head of the valley
   box(g, 35, 12, 45, stone(0xa8957c), 0, 36, -2); box(g, 32.5, 1, 42.5, stone(0xc2ad90), 0, 42.5, -2);            // plinth on the flat hilltop
   model(g, 0, HILL);                                                                // pillared hall and curved tower, front steps toward the terrace
   // carved terrace that carries the letters
   box(g, 66, 20, 15, st2, 0, 8, 56); box(g, 68, 0.8, 16.4, st, 0, 18.4, 56);
   for (let i = -5; i <= 5; i++) box(g, 1.2, 14, 0.8, st, i * 6, 10, 63.7);
-  const stairM = stone(0xd6cfbd), V = (x, y, z) => new THREE.Vector3(x, y, z);
-  flight(g, V(0, 1.1, 96), V(0, 18.8, 65), 9, stairM);
-  for (const s of [-1, 1]) flight(g, V(s * 37.9, 20.2, 45.1), V(s * 20.1, 38.8, 22.9), 6, stairM);
+  buildWay(g, st, st2);
   // the logo, built as a row of standing stone letters cut from the real wordmark
   const img = new Image();
   img.onload = () => {
@@ -1340,6 +1470,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   }
   for (let z = 252; z <= 290; z += 19) for (const s of [-1, 1]) at.push([-18 + s * 8.5, z]);
   for (const [x, z] of [[TANK.x - TANK.hx - 3, TANK.z - TANK.hz - 3], [TANK.x + TANK.hx + 3, TANK.z - TANK.hz - 3], [TANK.x - TANK.hx - 3, TANK.z + TANK.hz + 3], [TANK.x + TANK.hx + 3, TANK.z + TANK.hz + 3]]) at.push([x, z]);
+  at.push(...HILL_LAMPS);                                                            // up the processional way, standing on its landings
   // a turned stone deepastambha: stepped plinth, a shaft with rings, an open lamp house of four posts and a curved cap
   const V2 = (x, y) => new THREE.Vector2(x, y);
   const shaft = new THREE.LatheGeometry([V2(0, 0), V2(0.42, 0), V2(0.42, 0.12), V2(0.3, 0.22), V2(0.26, 0.9), V2(0.34, 1.0), V2(0.34, 1.1), V2(0.24, 1.2), V2(0.22, 1.95), V2(0.36, 2.1), V2(0.5, 2.3), V2(0.5, 2.4), V2(0, 2.4)], 14);
@@ -1349,11 +1480,11 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   const o = new THREE.Object3D(), sm1 = stone(0x8d8170, { roughness: 0.9 });
   for (const [geo, dx, y, dz] of parts) {
     const m = new THREE.InstancedMesh(blockUV(geo), sm1, at.length);
-    at.forEach(([x, z], i) => { o.position.set(x + dx, ground(x, z) + y, z + dz); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+    at.forEach(([x, z, y0], i) => { o.position.set(x + dx, (y0 ?? ground(x, z)) + y, z + dz); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
     m.castShadow = m.receiveShadow = true; scene.add(m);
   }
   const f = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8).scale(1, 1.5, 1), flameM, at.length);
-  at.forEach(([x, z], i) => { o.position.set(x, ground(x, z) + 3.2, z); o.updateMatrix(); f.setMatrixAt(i, o.matrix); });
+  at.forEach(([x, z, y0], i) => { o.position.set(x, (y0 ?? ground(x, z)) + 3.2, z); o.updateMatrix(); f.setMatrixAt(i, o.matrix); });
   scene.add(f);
 }
 
