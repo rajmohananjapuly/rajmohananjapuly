@@ -53,7 +53,11 @@ try {
   document.body.classList.add('no-webgl');
   throw err;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// Phones and tablets get a lighter valley: fewer plants, a smaller shadow map and a lower pixel
+// density, so it stays smooth. ?lite=1 or ?lite=0 in the address forces it either way.
+const liteQ = new URLSearchParams(location.search).get('lite');
+const LITE = liteQ ? liteQ === '1' : matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
+renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -106,7 +110,7 @@ scene.add(new THREE.HemisphereLight(0xc4d0e8, 0x7a6a48, 0.95));
 const sun = new THREE.DirectionalLight(0xffb070, 2.6);
 sun.position.copy(SUN).multiplyScalar(520);
 sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.mapSize.set(LITE ? 2048 : 4096, LITE ? 2048 : 4096);
 Object.assign(sun.shadow.camera, { left: -380, right: 380, top: 380, bottom: -380, near: 50, far: 1200 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6;
 scene.add(sun, sun.target);
@@ -547,7 +551,7 @@ function breeze(material, amp = 1) {
     const n = g.toNonIndexed(); n.computeVertexNormals(); return n; })();
 
   const pines = [], leafy = [[], []], bushes = [], rocks = [], tufts = [];
-  for (let i = 0; i < 14000 && pines.length + leafy[0].length + leafy[1].length < 1900; i++) {
+  for (let i = 0; i < 14000 && pines.length + leafy[0].length + leafy[1].length < (LITE ? 1100 : 1900); i++) {
     const x = (rnd() - 0.5) * 1250, z = (rnd() - 0.5) * 1080, d = Math.hypot(x * 0.9, z);
     if (!free(x, z)) continue;
     const y = ground(x, z); if (y > 150) continue;
@@ -557,7 +561,7 @@ function breeze(material, amp = 1) {
     const pine = rnd() < sm(200, 330, d) * 0.85 + 0.1;
     if (pine) pines.push([x, y, z, 12 + rnd() * 11, rnd()]); else leafy[rnd() < 0.5 ? 0 : 1].push([x, y, z, 10 + rnd() * 7, rnd()]);
   }
-  for (let i = 0; i < 6000 && bushes.length < 700; i++) {
+  for (let i = 0; i < 6000 && bushes.length < (LITE ? 400 : 700); i++) {
     const x = (rnd() - 0.5) * 760, z = (rnd() - 0.5) * 700;
     if (!free(x, z, -3) || fbm(x * 0.02 + 5, z * 0.02, 3) < 0.48) continue;
     bushes.push([x, ground(x, z), z, 1.6 + rnd() * 2.2, rnd()]);
@@ -569,7 +573,7 @@ function breeze(material, amp = 1) {
     if (places.some((p) => (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < (p.size * 0.6) ** 2)) continue;
     rocks.push([x, ground(x, z), z, (shore ? 0.6 : 0.9) + rnd() * rnd() * (d > 290 ? 7 : 2.6), rnd()]);
   }
-  for (let i = 0; i < 90000 && tufts.length < 16000; i++) {    // long grass in drifts across the meadow, short lawn between
+  for (let i = 0; i < 90000 && tufts.length < (LITE ? 6000 : 16000); i++) {    // long grass in drifts across the meadow, short lawn between
     const x = (rnd() - 0.5) * 640, z = (rnd() - 0.5) * 600;
     if (!free(x, z, -5) || fbm(x * 0.03 + 11, z * 0.03 + 2, 3) < 0.5) continue;
     tufts.push([x, ground(x, z), z, 1.1 + rnd() * 1.3, rnd()]);
@@ -587,7 +591,7 @@ function breeze(material, amp = 1) {
   const leafM = foliage('leaf'), pineM = foliage('pine'), tuftM = foliage('tuft', 14);
   for (const m of [leafM, pineM, tuftM]) m.map.wrapS = m.map.wrapT = THREE.ClampToEdgeWrapping;
   const barkM = new THREE.MeshStandardMaterial({ map: tex('bark', 2, 3), roughness: 1, color: 0x9a8a7a });
-  scatter(pineG, pineM, pines, ([x, y, z, h, v], i, m) => { o.position.set(x, y, z); o.scale.set(h * (0.85 + v * 0.3), h, h * (0.85 + v * 0.3)); m.setColorAt(i, c.setHSL(0.27 + v * 0.06, 0.25, 0.5 + v * 0.2)); });
+  scatter(pineG, pineM, pines, ([x, y, z, h, v], i, m) => { o.position.set(x, y, z); o.scale.set(h * (0.85 + v * 0.3), h, h * (0.85 + v * 0.3)); m.setColorAt(i, c.setHSL(0.27 + v * 0.06, 0.25, 0.5 + v * 0.2)); }, !LITE);
   scatter(new THREE.CylinderGeometry(0.006, 0.026, 0.95, 7).translate(0, 0.475, 0), barkM, pines, ([x, y, z, h]) => { o.position.set(x, y, z); o.scale.setScalar(h); });
   leafy.forEach((list, k) => {
     scatter(leafG[k], leafM, list, ([x, y, z, h, v], i, m) => { o.position.set(x, y, z); o.scale.set(h * 1.15, h, h * 1.15); m.setColorAt(i, c.setHSL(0.2 + v * 0.1, 0.3, 0.5 + v * 0.22)); });
@@ -638,7 +642,7 @@ const view = { t: new THREE.Vector3(0, 12, 10), r: 560, th: 0, ph: 0.98 };
 let fly = null;
 const ORDER = [null, ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => places.find((p) => p.n === n)), places.find((p) => p.hill)];
 function viewOf(p) {
-  if (!p) return { t: new THREE.Vector3(0, 12, 10), r: 560, th: 0, ph: 0.98 };
+  if (!p) return { t: new THREE.Vector3(0, 12, 10), r: 560 * Math.max(1, Math.min(1.3, 0.76 / camera.aspect)), th: 0, ph: 0.98 };   // pull back on tall screens so every stop stays in frame
   if (p.hill) return { t: new THREE.Vector3(0, 34, 30), r: 190, th: 0.22, ph: 1.3 };
   if (p.gate) return { t: p.pos.clone().setY(p.pos.y + 7), r: 62, th: 0.32, ph: 1.4 };
   return { t: p.pos.clone().setY(p.pos.y + p.h * 0.42), r: p.size * 1.9 + p.h * 0.7, th: p.face + (p.n % 2 ? 0.42 : -0.42), ph: p.n === 4 ? 1.12 : 1.34 };
@@ -699,6 +703,7 @@ $('#prev').addEventListener('click', () => go(current - 1));
 $('#next').addEventListener('click', () => go(current + 1));
 function showCard(p) {
   [...nav.children].forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
+  const cur = nav.children[current]; nav.scrollTo({ left: cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
   const card = $('#card');
   if (!p) { card.hidden = true; return; }
   card.hidden = false;
@@ -715,11 +720,17 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 go(0, true);
+// On phones the sun's shadows are drawn once the scene has settled, then only refreshed now and then,
+// which halves the work per frame. The sun never moves, so only the sway of leaf shadows is lost.
+let frame = 0;
+if (LITE) renderer.shadowMap.autoUpdate = false;
 renderer.setAnimationLoop((ms) => {
+  if (LITE && (frame < 900 ? frame % 45 === 0 : frame % 600 === 0)) renderer.shadowMap.needsUpdate = true;
+  frame++;
   place();
   if (!still || !wind.value) { wind.value = still ? 1 : ms / 1000; drift(wind.value); for (const t of waterM.all) t.offset.set(wind.value * 0.012, wind.value * 0.02); }
   for (const m of markers) m.scale.setScalar(Math.max(2.5, camera.position.distanceTo(m.position) * 0.034));
   renderer.render(scene, camera);
 });
 document.body.classList.remove('is-loading');
-window.__draft = window.__valley = { go, view, places, loaded };
+window.__draft = window.__valley = { go, view, places, loaded, renderer, lite: LITE };

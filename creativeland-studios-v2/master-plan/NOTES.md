@@ -175,3 +175,13 @@ Hill temple conversion: approved on 10 December ("Start step 1"), see below. Per
 - The three ramps on the hill are now flights of real steps.
 - The logo letters are unchanged (grey stone, as approved).
 - Credits spent in this step: 42.
+
+- Owner approved step 1 on 10 December ("Approve step 1"). Next: step 2, the phone check.
+
+## Step 2: phone check (10 December)
+
+- Checked in a simulated phone (iPhone 13 size, upright and sideways) on this build machine, not on a real phone.
+- Found and fixed: the stop buttons overlapped on a narrow screen (now they keep their size and the bar scrolls to the current stop); upright, the whole-valley view cut off the side stops (camera now pulls back on tall screens); sideways, the info card covered the monument (now a small card at the top right).
+- Phones and tablets get a lighter valley automatically: 1,100 trees instead of 1,900, 6,000 grass tufts instead of 16,000, pines cast no shadows, a smaller shadow map, lower pixel density, and shadows are redrawn only now and then instead of every frame. Work per frame fell from about 2 million triangles to 0.6 to 1.0 million. Desktop is unchanged. `?lite=1` or `?lite=0` in the address forces either mode.
+- Tap on a stop button, one-finger drag to turn and two-finger pinch to zoom all work in the simulated phone.
+- Not checked: real speed on a real phone, older phones, loading time on mobile data (the page is about 13 MB in total).
