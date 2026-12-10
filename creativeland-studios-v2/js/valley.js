@@ -542,32 +542,74 @@ function seated(m) {                                  // stone that stands in th
   waterFx(rm, { glint: 1.2, key: 'river' });
   const w = new THREE.Mesh(new THREE.PlaneGeometry(300, 1300), rm);
   w.rotation.x = -Math.PI / 2; w.position.set(320, -1.3, 0); w.receiveShadow = true; scene.add(w);
-  // far mountains: two long ranges with ridged crests, curving round the head of the valley.
-  // The far range carries snow; both are tinted toward the haze so they sit back in the air.
+  // far mountains: two long ranges curving round the head of the valley. The near one is forested
+  // rock; behind it the high range lifts a few great summits, each a pyramid of ridges and gullies, with
+  // snow lying on their upper slopes but sliding off the steep faces, so bare rock streaks through it.
+  // The low sun warms the snow on the faces it reaches; the faces turned from it take the blue of the
+  // open sky. High up the air is thinner, so the summits stand clear of the evening haze.
   const mr = pbr('g_rock', 90, 14), mm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.5, map: mr.c, normalMap: mr.n, normalScale: new THREE.Vector2(1.4, 1.4) });
-  mm.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', `vec4 sampledDiffuseColor = texture2D(map, vMapUv);
-    diffuseColor.rgb *= mix(vec3(1.0), sampledDiffuseColor.rgb / vec3(0.1724, 0.1231, 0.0518), 0.8) * vec3(0.39, 0.38, 0.37);`); };
-  const rk1 = new THREE.Color(0x56575a), rk2 = new THREE.Color(0x77726a), green = new THREE.Color(0x3c4630), snow = new THREE.Color(0xdcd2c6), hz = new THREE.Color(0xc9ad8a), c = new THREE.Color();
-  const range = (zc, depth, H, seed, haze, snowAt) => {
+  mm.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float snow; varying float vSnow; varying float vMY;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vSnow = snow; vMY = (modelMatrix * vec4(transformed, 1.0)).y;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSnow; varying float vMY;')
+      .replace('#include <map_fragment>', `vec4 sampledDiffuseColor = texture2D(map, vMapUv);
+    float farK = 0.0;
+    #ifdef USE_FOG
+    farK = smoothstep(700.0, 1300.0, vFogDepth);   // past a kilometre the rock's grain cannot be seen, only smeared down the steep faces
+    #endif
+    diffuseColor.rgb *= mix(vec3(1.0), sampledDiffuseColor.rgb / vec3(0.1724, 0.1231, 0.0518), (0.8 - 0.75 * vSnow) * (1.0 - 0.55 * farK)) * mix(vec3(0.39, 0.38, 0.37), vec3(0.7), vSnow);`)
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize(mix(normal, nonPerturbedNormal, max(vSnow * 0.85, farK * 0.6)));')   // snow smooths over the rock's grain
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+    reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(0.3, 0.42, 0.85), vSnow);   // snow in shadow is lit only by the blue open sky
+    reflectedLight.directDiffuse *= mix(1.0, 1.4, vSnow);                              // and glows where the low sun reaches it`)
+      .replace('#include <fog_fragment>', `#ifdef USE_FOG
+    float fogFactor = smoothstep(fogNear, fogFar, vFogDepth) * mix(1.0, 0.42, smoothstep(140.0, 560.0, vMY));
+    gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);
+    #endif`);
+  };
+  const rk1 = new THREE.Color(0x56575a), rk2 = new THREE.Color(0x77726a), green = new THREE.Color(0x3c4630), hz = new THREE.Color(0xc9ad8a), c = new THREE.Color();
+  const dark = new THREE.Color(0x3a3633), scree = new THREE.Color(0x58524b), snowC = new THREE.Color(0xf3efe8);
+  const ridged = (x, z, seed, f0 = 0.0036, oct = 6) => {
+    let r = 0, a = 1, f = f0;
+    for (let k = 0; k < oct; k++) { const n = vnoise((x + seed) * f, (z - seed) * f * 1.6); r += a * (1 - Math.abs(n * 2 - 1)) ** 2; a *= 0.5; f *= 2.07; }
+    return r / 1.6;
+  };
+  // the great summits, placed for the views up the valley: [x, z from the range's middle line, height share, base radius, turn]
+  const SUMMITS = [[-1250, 40, 0.74, 420, 0.2], [-760, -30, 0.86, 460, -0.15], [-330, 25, 0.94, 440, 0.1], [130, -10, 1.0, 480, -0.05], [500, 30, 0.8, 420, 0.22], [850, -20, 0.9, 460, -0.2], [1260, 10, 0.76, 420, 0.12]];
+  const range = (zc, depth, H, seed, haze, peaks) => {
     const g = new THREE.PlaneGeometry(3600, depth, 600, Math.round(depth / 6)); g.rotateX(-Math.PI / 2);
-    const p = g.attributes.position, col = new Float32Array(p.count * 3);
+    const p = g.attributes.position, col = new Float32Array(p.count * 3), sn = new Float32Array(p.count);
     for (let i = 0; i < p.count; i++) {
-      const x = p.getX(i), z = p.getZ(i), zl = z / (depth / 2);
-      let r = 0, a = 1, f = 0.0036;
-      for (let k = 0; k < 6; k++) { const n = vnoise((x + seed) * f, (z - seed) * f * 1.6); r += a * (1 - Math.abs(n * 2 - 1)) ** 2; a *= 0.5; f *= 2.07; }
-      const prof = Math.max(0, 1 - Math.abs(zl)) ** 0.7, y = H * prof * (0.3 + 0.7 * r / 1.6) - 45;
-      p.setXYZ(i, x, y, zc + z + 0.00016 * x * x);
-      const k = fbm(x * 0.02 + seed, z * 0.02, 3);
-      c.copy(green).lerp(rk1, sm(H * 0.18, H * 0.42, y + 40 * k)).lerp(rk2, k * 0.6);
-      c.lerp(hz, haze);
-      if (snowAt) c.lerp(snow, sm(snowAt - 10, snowAt + 12, y + 70 * (k - 0.5)) * 0.75);
-      col.set([c.r * 1.3, c.g * 1.3, c.b * 1.3], i * 3);
+      const x = p.getX(i), z = p.getZ(i), zl = z / (depth / 2), r = ridged(x, z, seed);
+      const prof = Math.max(0, 1 - Math.abs(zl)) ** 0.7;
+      let y = peaks ? H * 0.4 * prof * (0.35 + 0.65 * r) : H * prof * (0.3 + 0.7 * r);
+      if (peaks) for (const [px, pz, ph, pw, pa] of peaks) {        // a summit: a steepening four-sided pyramid, cut into ridges and gullies,
+        const dx = x - px, dz = (z - pz) * 1.25, u = dx * Math.cos(pa) - dz * Math.sin(pa), v = dx * Math.sin(pa) + dz * Math.cos(pa);
+        const d = 0.35 * Math.hypot(u, v) / pw + 0.65 * (Math.abs(u) + Math.abs(v)) / (pw * 1.2);   // its faces turned south-west (to the sun) and south-east (away)
+        if (d < 1) y = Math.max(y, H * ph * (1 - d) ** 1.35 * (0.8 + 0.28 * ridged(x, z, seed + 9, 0.009, 4)) + y * 0.35 * (1 - d));
+      }
+      p.setXYZ(i, x, y - 45, zc + z + 0.00016 * x * x);
     }
-    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+    g.computeVertexNormals();
+    const nr = g.attributes.normal;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = fbm(x * 0.02 + seed, z * 0.02, 3);
+      let s = 0;
+      if (peaks) {
+        c.copy(dark).lerp(scree, k * 0.7).lerp(green, sm(160, 40, y) * 0.6).lerp(hz, haze);
+        const lie = sm(0.1, 0.42, nr.getY(i) + 0.3 * (fbm(x * 0.05, z * 0.05 + seed, 3) - 0.5));   // snow keeps off only the sheerest faces
+        s = Math.max(sm(205, 300, y + 120 * (k - 0.5)) * lie, sm(370, 460, y + 60 * (k - 0.5)) * 0.95);   // and caps every summit
+        c.lerp(snowC, s);
+      } else {
+        c.copy(green).lerp(rk1, sm(H * 0.18, H * 0.42, y + 40 * k)).lerp(rk2, k * 0.6).lerp(hz, haze);
+      }
+      sn[i] = s; col.set([c.r * 1.3, c.g * 1.3, c.b * 1.3], i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('snow', new THREE.BufferAttribute(sn, 1));
     scene.add(new THREE.Mesh(g, mm));
   };
-  range(-700, 520, 230, 31, 0.2, 0);
-  range(-1040, 640, 640, 77, 0.22, 125);
+  range(-700, 520, 230, 31, 0.2, null);
+  range(-1040, 640, 640, 77, 0.12, SUMMITS);
 }
 
 // ---------- road ----------

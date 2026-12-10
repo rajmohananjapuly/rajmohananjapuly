@@ -437,3 +437,11 @@ Note on the people: the free character packs chosen (Quaternius "Universal Base 
 - **Stop 5 re-composed**: from up on a crane over the stepped tank, whose lotus and dark water lead the eye to the great tower (the whole tower stays in frame through the slow push-in).
 - Both re-composed stops were checked on a phone (upright): stop 5 stacks the tank under the tower; stop 8 shows the pond under the hall. Phones get no live reflection (the water takes the sky's light instead), so the pond is kept dark there too.
 - **Cost**: a reflection is drawn only within 170 m of the stop 8 pond or 200 m of the tank, at half size, and leaves out the grass and small stones. On the way, the small fallen stones from the ground piece were given a light shape of their own (320 faces instead of 2,000 each). A frame at stops 5 and 8 now draws about 6 million triangles without the reflection (10 to 10.5 million before) and 8 to 9 million with it, so even with the reflection on it is cheaper than before this piece.
+
+## D Snow-capped mountains (done, under review; sheet `review/d-mountains.jpg`)
+
+- **The high range rebuilt**: instead of a wall of pale needles, seven great summits stand out of a lower snowy wall, placed so that from the valley they rise above the near forested hills (the tallest just right of the temple hill, one to its left, others framing the gateway at stop 9). Each is a steepening four-sided pyramid cut into ridges and gullies, with one face turned south-west toward the low sun and one south-east away from it.
+- **Snow caps**: snow covers every summit's upper part and lies on the gentler slopes lower down, sliding off the sheerest faces so dark rock streaks through it; below the snow the rock is dark grey-brown, turning to scrub at the foot.
+- **Evening light on the snow**: the faces the low sun reaches glow peach and gold; the faces turned from it take the blue of the open sky. The snow smooths over the rock's grain; past a kilometre the rock's fine texture fades out, since it only smeared down the steep faces.
+- **Clear air high up**: the haze thins with height, so the summits stand clear above the evening haze while their feet sink into it.
+- The near forested range is unchanged.
