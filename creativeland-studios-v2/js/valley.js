@@ -412,6 +412,8 @@ for (const [sx, sy, rx, ry] of [[400, 470, 46, 22], [610, 480, 40, 20], [360, 25
 }
 const PONDS = [[400, 470, 46], [610, 480, 40], [360, 250, 30], [640, 240, 34], [250, 560, 44], [700, 330, 22], [300, 350, 20]].map(([a, b, r]) => ({ p: W(a, b), r: r * S + 4 }));
 
+const wind = { value: 0 };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---------- trees, bushes and rocks ----------
 {
   let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -434,15 +436,37 @@ const PONDS = [[400, 470, 46], [610, 480, 40], [360, 250, 30], [640, 240, 34], [
     return g;
   };
   // a soft irregular clump of leaves: lit on top, dark underneath
-  const clump = (cx, cy, cz, r, sq = 0.8) => {
-    const g = new THREE.IcosahedronGeometry(1, 2).toNonIndexed(), p = g.attributes.position, nrm = new Float32Array(p.count * 3), col = new Float32Array(p.count * 3), v = new THREE.Vector3();
+  const clump = (cx, cy, cz, r, sq = 0.8, det = 2, dark = 1) => {
+    const g = new THREE.IcosahedronGeometry(1, det).toNonIndexed(), p = g.attributes.position, nrm = new Float32Array(p.count * 3), col = new Float32Array(p.count * 3), v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i);
-      const f = 0.78 + 0.5 * fbm(v.x * 2.2 + cx * 31, v.y * 2.2 + v.z * 2.2 + cz * 17, 2), sh = 0.42 + 0.58 * sm(-0.7, 0.8, v.y);
+      const f = 0.78 + 0.5 * fbm(v.x * 2.2 + cx * 31, v.y * 2.2 + v.z * 2.2 + cz * 17, 2), sh = dark * (0.42 + 0.58 * sm(-0.7, 0.8, v.y));
       nrm.set([v.x, v.y + 0.35, v.z], i * 3); col.set([sh, sh, sh], i * 3);
       p.setXYZ(i, cx + v.x * r * f, cy + v.y * r * f * sq, cz + v.z * r * f);
     }
     g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.normalizeNormals(); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return g;
+  };
+  // loose leaves standing off a clump, so the crown has a broken, leafy edge
+  const leaves = (cx, cy, cz, r, n, seed, sq = 0.8) => {
+    const P = new Float32Array(n * 18), N = new Float32Array(n * 18), C = new Float32Array(n * 18);
+    const d = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < n; i++) {
+      const u = hash(i, seed) * 2 - 1, th = hash(i + 7, seed + 3) * 6.283, rr = Math.sqrt(1 - u * u);
+      d.set(rr * Math.cos(th), u, rr * Math.sin(th));
+      const f = (0.86 + 0.42 * hash(i + 1, seed + 5)) * r, len = 0.05 + 0.035 * hash(i + 2, seed), wid = len * 0.42;
+      a.crossVectors(d, up).normalize().applyAxisAngle(d, hash(i + 4, seed) * 6.283); b.crossVectors(d, a);
+      a.addScaledVector(d, 0.5 * (hash(i + 9, seed) - 0.3)).normalize();        // tilt out of the surface
+      const o = [cx + d.x * f, cy + d.y * f * sq, cz + d.z * f];
+      const pts = [[-len, 0], [0, wid], [len, 0], [-len, 0], [len, 0], [0, -wid]];
+      const sh = (0.5 + 0.6 * sm(-0.7, 0.8, d.y)) * (0.8 + 0.5 * hash(i + 6, seed)), warm = hash(i + 8, seed) < 0.12 ? 1.35 : 1;
+      pts.forEach(([la, lb], k) => {
+        q.set(o[0], o[1], o[2]).addScaledVector(a, la).addScaledVector(b, lb);
+        P.set([q.x, q.y, q.z], i * 18 + k * 3); N.set([d.x, d.y + 0.5, d.z], i * 18 + k * 3); C.set([sh * warm, sh, sh * 0.85], i * 18 + k * 3);
+      });
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.normalizeNormals(); g.setAttribute('color', new THREE.BufferAttribute(C, 3));
     return g;
   };
   // one drooping tier of a pine
@@ -458,11 +482,15 @@ const PONDS = [[400, 470, 46], [610, 480, 40], [360, 250, 30], [640, 240, 34], [
   };
   const pineG = join([0, 1, 2, 3, 4, 5].map((i) => tier(0.16 + i * 0.135, 0.25 * (1 - i * 0.145), 0.3 - i * 0.012, i)));
   const leafG = [0, 1].map((k) => {
-    const parts = [clump(0, 0.66, 0, 0.3)];
-    for (let i = 0; i < 6; i++) { const a = i * 1.047 + k * 0.5, d = 0.17 + 0.09 * hash(i, k); parts.push(clump(Math.cos(a) * d, 0.5 + 0.22 * hash(i + 5, k), Math.sin(a) * d, 0.2 + 0.07 * hash(i, k + 9))); }
+    const parts = [clump(0, 0.66, 0, 0.27, 0.8, 1, 0.7), leaves(0, 0.66, 0, 0.3, 150, k * 50 + 1)];
+    for (let i = 0; i < 6; i++) {
+      const a = i * 1.047 + k * 0.5, d = 0.17 + 0.09 * hash(i, k), x = Math.cos(a) * d, y = 0.5 + 0.22 * hash(i + 5, k), z = Math.sin(a) * d, rad = 0.2 + 0.07 * hash(i, k + 9);
+      parts.push(clump(x, y, z, rad * 0.88, 0.8, 1, 0.7), leaves(x, y, z, rad, 100, k * 50 + i + 2));
+    }
     return join(parts);
   });
-  const bushG = join([clump(0, 0.3, 0, 0.5, 0.6), clump(0.4, 0.22, 0.1, 0.34, 0.6), clump(-0.3, 0.2, 0.25, 0.3, 0.6)]);
+  const bushG = join([clump(0, 0.3, 0, 0.45, 0.6, 1, 0.7), clump(0.4, 0.22, 0.1, 0.3, 0.6, 1, 0.7), clump(-0.3, 0.2, 0.25, 0.27, 0.6, 1, 0.7),
+    leaves(0, 0.3, 0, 0.5, 50, 91, 0.6), leaves(0.4, 0.22, 0.1, 0.34, 30, 92, 0.6), leaves(-0.3, 0.2, 0.25, 0.3, 30, 93, 0.6)]);
   const rockG = (() => { const g = new THREE.IcosahedronGeometry(1, 1), p = g.attributes.position, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); const f = 0.7 + 0.6 * fbm(v.x * 1.7 + 3, v.y * 1.7 + v.z * 1.7, 2); p.setXYZ(i, v.x * f, v.y * f * 0.6, v.z * f); }
     const n = g.toNonIndexed(); n.computeVertexNormals(); return n; })();
@@ -497,7 +525,23 @@ const PONDS = [[400, 470, 46], [610, 480, 40], [360, 250, 30], [640, 240, 34], [
     list.forEach((t, i) => { o.rotation.set(0, t[4] * 6.283, 0); set(t, i, m); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
     m.castShadow = m.receiveShadow = true; scene.add(m); return m;
   };
-  const leafM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, envMapIntensity: 0.4 });
+  const leafM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, envMapIntensity: 0.4, side: THREE.DoubleSide });
+  // the breeze: every tree leans with slow gusts that roll across the valley, and its leaves flutter
+  leafM.onBeforeCompile = (sh) => {
+    sh.uniforms.uT = wind;
+    sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+        vec3 wp = instanceMatrix[3].xyz;
+      #else
+        vec3 wp = vec3(0.0);
+      #endif
+      float ph = wp.x * 0.045 + wp.z * 0.06;
+      float gust = sin(uT * 0.9 - ph) + 0.5 * sin(uT * 2.1 - ph * 1.7);
+      float hh = transformed.y * transformed.y;
+      transformed.x += gust * 0.035 * hh; transformed.z += gust * 0.016 * hh;
+      float fl = sin(uT * 5.5 + position.x * 61.0 + position.z * 47.0 + position.y * 39.0 + ph);
+      transformed += normal * fl * 0.007 * (0.4 + 0.6 * abs(gust)) * step(0.05, transformed.y);`);
+  };
   const barkM = mat(0x4a3a2b);
   scatter(pineG, leafM, pines, ([x, y, z, h, v], i, m) => { o.position.set(x, y, z); o.scale.set(h * (0.85 + v * 0.3), h, h * (0.85 + v * 0.3)); m.setColorAt(i, c.setHSL(0.3 + v * 0.05, 0.38, 0.12 + v * 0.05)); });
   scatter(new THREE.CylinderGeometry(0.018, 0.03, 0.3, 6).translate(0, 0.15, 0), barkM, pines, ([x, y, z, h]) => { o.position.set(x, y, z); o.scale.setScalar(h); });
@@ -508,6 +552,28 @@ const PONDS = [[400, 470, 46], [610, 480, 40], [360, 250, 30], [640, 240, 34], [
   scatter(bushG, leafM, bushes, ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.1, z); o.scale.setScalar(h); m.setColorAt(i, c.setHSL(0.22 + v * 0.09, 0.45, 0.1 + v * 0.06)); });
   scatter(rockG, new THREE.MeshStandardMaterial({ roughness: 0.95, flatShading: true }), rocks, ([x, y, z, h, v], i, m) => { o.position.set(x, y - h * 0.15, z); o.rotation.set(v, v * 9, v * 0.6); o.scale.setScalar(h); m.setColorAt(i, c.setHSL(0.08 + v * 0.04, 0.1 + v * 0.08, 0.2 + v * 0.12)); });
 }
+
+// ---------- leaves drifting on the breeze ----------
+const drift = (() => {
+  const n = 520, g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-0.3, 0, 0, 0, 0, 0.13, 0.3, 0, 0, -0.3, 0, 0, 0.3, 0, 0, 0, 0, -0.13]), 3)); g.computeVertexNormals();
+  const m = new THREE.InstancedMesh(g, new THREE.MeshStandardMaterial({ roughness: 0.9, side: THREE.DoubleSide }), n);
+  const base = [], c = new THREE.Color(), o = new THREE.Object3D();
+  for (let i = 0; i < n; i++) {
+    base.push([hash(i, 1) * 600, hash(i, 2) * 600, hash(i, 3) * 26, hash(i, 4) * 6.283, 0.7 + hash(i, 5) * 0.8]);
+    m.setColorAt(i, hash(i, 6) < 0.45 ? c.setHSL(0.1 + hash(i, 7) * 0.04, 0.7, 0.42) : c.setHSL(0.22 + hash(i, 7) * 0.08, 0.5, 0.3));
+  }
+  m.frustumCulled = false; scene.add(m);
+  return (t) => {
+    for (let i = 0; i < n; i++) {
+      const [bx, bz, by, ph, sp] = base[i];
+      const x = ((bx + t * 5.5 * sp) % 600) - 300, z = ((bz + t * 2.2 * sp + 12 * Math.sin(t * 0.3 + ph)) % 600 + 600) % 600 - 300;
+      const y = ground(x, z) + 1 + (((by - t * 0.9 * sp) % 26) + 26) % 26 + 1.2 * Math.sin(t * 1.3 + ph);
+      o.position.set(x, y, z); o.rotation.set(t * 1.7 * sp + ph, t * 1.1 + ph * 2, Math.sin(t * 2 + ph)); o.scale.setScalar(sp); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+    }
+    m.instanceMatrix.needsUpdate = true;
+  };
+})();
 
 // ---------- numbered markers ----------
 const markers = [];
@@ -604,8 +670,9 @@ function resize() {
 }
 addEventListener('resize', resize); resize();
 go(0, true);
-renderer.setAnimationLoop(() => {
+renderer.setAnimationLoop((ms) => {
   place();
+  if (!still || !wind.value) { wind.value = still ? 1 : ms / 1000; drift(wind.value); }
   for (const m of markers) m.scale.setScalar(Math.max(2.5, camera.position.distanceTo(m.position) * 0.034));
   renderer.render(scene, camera);
 });

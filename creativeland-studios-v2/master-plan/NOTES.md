@@ -149,3 +149,9 @@ Not decided by the owner yet: converting the hill temple (40 credits), and permi
 - The valley rim is now broken foothills (dark forest floor, bare rock higher up) instead of a smooth bowl. Two rows of rough peaks with uneven snow lines stand behind.
 - Checked at desktop size: whole valley, stops 4, 6, 9, the hill, one low view. Not checked on a phone, and speed on a phone is not measured.
 - Still rough: hand-built parts (theatre tiers, pillar hall, lamp, gatehouse), Hoysala pavilion slightly diagonal, leafy trees are stylised rather than photographic.
+
+## More leaves and a breeze (10 December, owner: "More leaves breezy")
+
+- Owner asked for more leaves and a breezy feel. Leafy trees and bushes now carry loose leaves standing off each clump (about 750 per tree), so crowns have a broken leafy edge instead of smooth blobs.
+- Breeze: every tree, pine and bush leans with slow gusts that roll across the valley and its leaves flutter (done in the leaf material's shader, time in `wind.value`). About 520 loose leaves drift across the valley floor. Motion stops for visitors who ask for reduced motion.
+- Checked as still pictures at desktop size only. Not checked: the motion itself by eye on a real screen, and speed on a phone (the leaves add a lot of triangles; if a phone struggles, cut leaves per tree first).
