@@ -130,3 +130,12 @@ Not decided by the owner yet: converting the hill temple (40 credits), and permi
 - Each model stands at its approved draft position. Sizes: wheel 22 m tall, tower 52 m, shore towers 30 m wide, theatre pavilion 54 m wide, Khajuraho 72 m long with depth stretched 1.45 times, Hoysala pavilion 27 m wide on the hand-built star platform, chariot 7.6 m, koothambalam 30 m long, gateway 13 m.
 - Still rough and still to do: one evening light with sky for the whole valley (only the fill light was raised so far), real ground, trees and water, the hand-built parts (theatre tiers, musical-pillar hall, lamp, gatehouse) are still block-out, the Hoysala pavilion sits a little diagonally on its platform, close views per stop, phone test, sharper textures (2048 px) for close views if needed.
 - Published as a private page "Creativeland valley: models in place" (slug 62fdba85-9049-4b0b-afb2-5223fb660345). That host cannot serve .glb, so the page there loads each model as base64 text (`data-models="txt"` on `<html>`); the site itself uses the .glb files.
+
+## Evening light, sky and ground (10 December, owner: "Ok")
+
+- One light for the whole valley in `js/valley.js`: low warm sun (15 degrees up, colour 0xffb070, strength 2.6) with long shadows, soft sky fill (hemisphere 0.95), exposure 1.08.
+- Sky is a smooth painted gradient (blue above, pale mid, warm haze 0xdcc09a at the horizon, glow and small disc at the sun). Fog uses the same haze colour so hills fade into the sky.
+- Reflected light on the models comes from a matching painted dome, not from a physical sky shader: the physical one washed all stone to white. Keep it this way.
+- Ground: greener grass with dry patches and a fine mottled detail map; water darker and glossy so it picks up the sky; road warmer; trees darker.
+- Checked at desktop size from the whole-valley view, stops 2, 3, 5, 7, 8, 9, the hill and one low view: stone keeps its colour, nothing washed out, nothing black. Not checked on a phone.
+- Still rough: trees are cones, mountains are plain, hand-built parts are block-out, Hoysala pavilion slightly diagonal on its platform.

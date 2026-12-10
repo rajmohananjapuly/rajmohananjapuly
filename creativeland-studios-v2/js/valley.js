@@ -46,26 +46,57 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.08;
 
 const scene = new THREE.Scene();
+// One evening for the whole valley: a low warm sun, a real sky, and the sky's own
+// light reflected onto every model so shaded stone never goes black.
+const SUN = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 15), THREE.MathUtils.degToRad(-64));
 {
-  const c = document.createElement('canvas'); c.width = 4; c.height = 256;
-  const g = c.getContext('2d'), grad = g.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, '#6f8fb5'); grad.addColorStop(0.45, '#b9c6d2'); grad.addColorStop(0.62, '#ecd9b8'); grad.addColorStop(1, '#d9c7a4');
-  g.fillStyle = grad; g.fillRect(0, 0, 4, 256);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  scene.background = t;
+  // Visible sky: a smooth evening gradient that meets the haze colour at the horizon,
+  // with a soft glow and a small disc where the sun sits.
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 48, 24), new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { sun: { value: SUN }, zen: { value: new THREE.Color(0x4f76b4) }, mid: { value: new THREE.Color(0xa9bfd6) }, hor: { value: new THREE.Color(0xdcc09a) }, glow: { value: new THREE.Color(0xffb866) } },
+    vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 d; uniform vec3 sun, zen, mid, hor, glow;
+      void main(){ vec3 n = normalize(d); float h = max(n.y, 0.0);
+        vec3 c = mix(hor, mid, smoothstep(0.0, 0.16, h)); c = mix(c, zen, smoothstep(0.1, 0.7, h));
+        float s = max(dot(n, sun), 0.0);
+        c = mix(c, glow, 0.75 * pow(s, 6.0) * (1.0 - smoothstep(0.0, 0.55, h) * 0.6));
+        c += glow * 1.6 * pow(s, 90.0) + vec3(1.0, 0.9, 0.75) * 6.0 * smoothstep(0.9993, 0.9997, s);
+        gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+  }));
+  scene.add(sky);
+  // Reflected sky light comes from a plain painted dome (blue above, warm at the horizon,
+  // a glow toward the sun, earth below) so its brightness is under control.
+  const dome = new THREE.SphereGeometry(100, 32, 16), dp = dome.attributes.position, dcol = new Float32Array(dp.count * 3);
+  const zen = new THREE.Color(0x5f7fb0), hor = new THREE.Color(0xf2c796), glow = new THREE.Color(0xffb46a), earth = new THREE.Color(0x4a4a30), c = new THREE.Color(), v = new THREE.Vector3();
+  for (let i = 0; i < dp.count; i++) {
+    v.fromBufferAttribute(dp, i).normalize();
+    if (v.y < 0) c.copy(hor).lerp(earth, sm(0, -0.25, v.y));
+    else c.copy(hor).lerp(zen, sm(0, 0.6, v.y));
+    c.lerp(glow, 0.8 * sm(0.75, 1, v.dot(SUN)));
+    dcol.set([c.r, c.g, c.b], i * 3);
+  }
+  dome.setAttribute('color', new THREE.BufferAttribute(dcol, 3));
+  const pm = new THREE.PMREMGenerator(renderer), env = new THREE.Scene();
+  env.add(new THREE.Mesh(dome, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
+  scene.environment = pm.fromScene(env, 0.02).texture; scene.environmentIntensity = 0.9;
+  pm.dispose();
 }
-scene.fog = new THREE.Fog(0xd8cbb0, 380, 1500);
+scene.fog = new THREE.Fog(0xdcc09a, 320, 1500);
 const camera = new THREE.PerspectiveCamera(42, 1, 1, 3000);
 
-scene.add(new THREE.HemisphereLight(0xdde6f2, 0x8a7d5c, 2.1));
-const sun = new THREE.DirectionalLight(0xffd6a0, 2.3);
-sun.position.set(-360, 190, 170);
+scene.add(new THREE.HemisphereLight(0xc4d0e8, 0x7a6a48, 0.95));
+const sun = new THREE.DirectionalLight(0xffb070, 2.6);
+sun.position.copy(SUN).multiplyScalar(520);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
-Object.assign(sun.shadow.camera, { left: -360, right: 360, top: 360, bottom: -360, near: 50, far: 1000 });
+Object.assign(sun.shadow.camera, { left: -380, right: 380, top: 380, bottom: -380, near: 50, far: 1200 });
 sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6;
 scene.add(sun, sun.target);
 
@@ -87,24 +118,31 @@ const cyl = (p, rt, rb, h, m, x, y, z, seg = 24) => add(p, new THREE.CylinderGeo
 {
   const g = new THREE.PlaneGeometry(1500, 1300, 300, 260); g.rotateX(-Math.PI / 2);
   const p = g.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
-  const grass = new THREE.Color(0x6f8a45), grass2 = new THREE.Color(0x55733a), dry = new THREE.Color(0x9a9460), rock = new THREE.Color(0x7d786c), mud = new THREE.Color(0x8a7c5e);
+  const grass = new THREE.Color(0x66803f), grass2 = new THREE.Color(0x475f30), dry = new THREE.Color(0xa39558), rock = new THREE.Color(0x7d786c), mud = new THREE.Color(0x8a7c5e);
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i), y = ground(x, z);
     p.setY(i, y);
     const n = 0.5 + 0.5 * Math.sin(x * 0.09) * Math.cos(z * 0.07);
-    c.copy(grass).lerp(grass2, n).lerp(dry, 0.25 * (0.5 + 0.5 * Math.sin(x * 0.013 + z * 0.02)));
+    c.copy(grass).lerp(grass2, n).lerp(dry, 0.45 * sm(0.35, 0.9, 0.5 + 0.5 * Math.sin(x * 0.013 + z * 0.02) * Math.cos(x * 0.007 - z * 0.011)));
     if (y < 0.4) c.lerp(mud, sm(0.4, -1.5, y));
     if (y > 60) c.lerp(rock, sm(60, 130, y));
     col.set([c.r, c.g, c.b], i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   g.computeVertexNormals();
-  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }));
+  // fine grass mottling so the ground is not one flat colour up close
+  const dc = document.createElement('canvas'); dc.width = dc.height = 256;
+  const dx = dc.getContext('2d'), id = dx.createImageData(256, 256);
+  let ds = 5; const dr = () => (ds = (ds * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 256 * 256; i++) { const v = 170 + dr() * 85 - (dr() < 0.06 ? 60 : 0); id.data.set([v * 0.97, v, v * 0.9, 255], i * 4); }
+  dx.putImageData(id, 0, 0); dx.filter = 'blur(1.2px)'; dx.drawImage(dc, 0, 0);
+  const dt = new THREE.CanvasTexture(dc); dt.wrapS = dt.wrapT = THREE.RepeatWrapping; dt.repeat.set(90, 78); dt.colorSpace = THREE.SRGBColorSpace; dt.anisotropy = 8;
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, map: dt, envMapIntensity: 0.9 }));
   m.receiveShadow = true; scene.add(m);
 }
 // river and far mountains
 {
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(170, 1300), new THREE.MeshStandardMaterial({ color: 0x5f93a3, roughness: 0.25, metalness: 0.2 }));
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(170, 1300), new THREE.MeshStandardMaterial({ color: 0x4f7f8c, roughness: 0.08, metalness: 0.55, envMapIntensity: 1.6 }));
   w.rotation.x = -Math.PI / 2; w.position.set(310, -1.3, 0); w.receiveShadow = true; scene.add(w);
   const rockM = mat(0x8b8f96), snowM = mat(0xf4f6f8, { roughness: 0.7 });
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -139,7 +177,7 @@ function ribbon(pts, width, material, lift = 0.4) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   const m = new THREE.Mesh(g, material); m.receiveShadow = true; scene.add(m); return m;
 }
-const roadM = new THREE.MeshStandardMaterial({ color: 0xd9cfb6, roughness: 0.95, side: THREE.DoubleSide });
+const roadM = new THREE.MeshStandardMaterial({ color: 0xc9b998, roughness: 0.95, side: THREE.DoubleSide });
 ribbon(loopPts, 8, roadM);
 const spurPts = []; for (let z = 215; z >= 96; z -= 3) spurPts.push(new THREE.Vector3(0, 0, z));
 ribbon(spurPts, 9, roadM, 0.45);
@@ -150,7 +188,7 @@ function nearRoad(x, z, d) { for (let i = 0; i < roadAll.length; i += 2) { const
 {
   const pts = loop.getSpacedPoints(74), n = pts.length - 1;
   const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.22, 3.2, 6), mat(0x4a4037), n);
-  const lamp = new THREE.InstancedMesh(new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffe2a6, emissive: 0xffb84d, emissiveIntensity: 1.6 }), n);
+  const lamp = new THREE.InstancedMesh(new THREE.SphereGeometry(0.42, 10, 8), new THREE.MeshStandardMaterial({ color: 0xffe2a6, emissive: 0xffb84d, emissiveIntensity: 3.2 }), n);
   const o = new THREE.Object3D();
   for (let i = 0; i < n; i++) {
     const a = pts[i], b = pts[i + 1], nx = -(b.z - a.z), nz = b.x - a.x, l = Math.hypot(nx, nz), s = i % 2 ? 1 : -1;
@@ -339,7 +377,7 @@ for (const s of STOPS) {
 for (const [sx, sy, rx, ry] of [[400, 470, 46, 22], [610, 480, 40, 20], [360, 250, 30, 16], [640, 240, 34, 17], [250, 560, 44, 20], [700, 330, 22, 12], [300, 350, 20, 11]]) {
   const p = W(sx, sy), y = ground(p.x, p.z) + 0.5;
   const rim = add(scene, new THREE.CylinderGeometry(1, 1, 0.5, 40), mat(0xb9b2a0), p.x, y - 0.1, p.z); rim.scale.set(rx * S + 1.2, 1, ry * S + 1.2); rim.castShadow = false;
-  const w = add(scene, new THREE.CylinderGeometry(1, 1, 0.5, 40), new THREE.MeshStandardMaterial({ color: 0x4f8a8f, roughness: 0.2, metalness: 0.2 }), p.x, y, p.z); w.scale.set(rx * S, 1, ry * S); w.castShadow = false;
+  const w = add(scene, new THREE.CylinderGeometry(1, 1, 0.5, 40), new THREE.MeshStandardMaterial({ color: 0x41777c, roughness: 0.08, metalness: 0.55, envMapIntensity: 1.6 }), p.x, y, p.z); w.scale.set(rx * S, 1, ry * S); w.castShadow = false;
   for (let i = 0; i < 9; i++) { const a = i * 2.4, q = 0.25 + (i % 4) * 0.17; add(scene, new THREE.SphereGeometry(0.5, 8, 6), mat(0xe58aa6), p.x + Math.cos(a) * rx * S * q, y + 0.35, p.z + Math.sin(a) * ry * S * q).castShadow = false; }
 }
 const PONDS = [[400, 470, 46], [610, 480, 40], [360, 250, 30], [640, 240, 34], [250, 560, 44], [700, 330, 22], [300, 350, 20]].map(([a, b, r]) => ({ p: W(a, b), r: r * S + 4 }));
@@ -365,7 +403,7 @@ const PONDS = [[400, 470, 46], [610, 480, 40], [360, 250, 30], [640, 240, 34], [
     const y = ground(x, z);
     o.position.set(x, y + h * 0.15, z); o.scale.set(h * 0.12, h * 0.3, h * 0.12); o.updateMatrix(); trunk.setMatrixAt(i, o.matrix);
     o.position.y = y + h * 0.6; o.scale.set(h, h * 0.9, h); o.updateMatrix(); leaf.setMatrixAt(i, o.matrix);
-    leaf.setColorAt(i, c.setHSL(0.27 + v * 0.07, 0.38, 0.2 + v * 0.1));
+    leaf.setColorAt(i, c.setHSL(0.26 + v * 0.08, 0.36, 0.13 + v * 0.09));
   });
   trunk.castShadow = leaf.castShadow = true; leaf.receiveShadow = true; scene.add(trunk, leaf);
 }
