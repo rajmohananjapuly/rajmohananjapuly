@@ -122,3 +122,10 @@ Same method as the wheel. 8 cut-outs (16 credits) + 8 conversions (304 credits) 
 | 9 Gateway | gateway only | 3d1c8881-2f51-4f0a-bf56-7e3df029e715 | 937ac481-e4bb-433a-a021-d3bb1fb3c65d (20261210_044557) | Good from all sides; gatehouse and plaque by hand |
 
 Not decided by the owner yet: converting the hill temple (40 credits), and permission for paid redos. Do neither without asking.
+
+## Models compressed and placed (10 December, owner: "Go")
+
+- All nine models compressed from 13 to 17 MB down to about 0.8 to 1.1 MB each (textures at 1024 px in WebP, geometry meshopt-compressed, still 40,000 triangles). Files: `models/1.glb` to `models/9.glb`, 8.6 MB in total.
+- New page `valley.html` with `js/valley.js` and `vendor/three.models.js` (three.js with the GLTF loader and meshopt decoder). The approved block-out (`draft.html`, `js/draft.js`) is unchanged.
+- Each model stands at its approved draft position. Sizes: wheel 22 m tall, tower 52 m, shore towers 30 m wide, theatre pavilion 54 m wide, Khajuraho 72 m long with depth stretched 1.45 times, Hoysala pavilion 27 m wide on the hand-built star platform, chariot 7.6 m, koothambalam 30 m long, gateway 13 m.
+- Still rough and still to do: one evening light with sky for the whole valley (only the fill light was raised so far), real ground, trees and water, the hand-built parts (theatre tiers, musical-pillar hall, lamp, gatehouse) are still block-out, the Hoysala pavilion sits a little diagonally on its platform, close views per stop, phone test, sharper textures (2048 px) for close views if needed.
