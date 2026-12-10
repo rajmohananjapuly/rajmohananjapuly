@@ -105,3 +105,20 @@ All nine stop stills and the temple hill are now approved in the cinematic look 
 - Result: shape, spokes, hub, rim carving, piers and steps all hold from every side; the back face is invented by the converter and is plausible.
 - To fix before it goes into the site: the file is 16 MB because of its textures and must be compressed to about 2 to 3 MB; the test scene had no sky reflection, so the shaded side reads too black.
 - The model file is not in the repository yet; it stays out until it is compressed.
+
+## The other eight 3D models (made 10 December, owner: "Okay go")
+
+Same method as the wheel. 8 cut-outs (16 credits) + 8 conversions (304 credits) = 320 credits. No redos. Each cut-out was checked against its approved still before conversion. Model files are about 13 to 17 MB each and are not in the repository until compressed. Result file address: `https://d8j0ntlcm91z4.cloudfront.net/user_2vbTWOotuBlx1YlOScG4nLa3Oy3/hf_<stamp>_<model job>.glb`.
+
+| Stop | What was converted | Cut-out job | Model job (stamp) | Result |
+|---|---|---|---|---|
+| 2 Tower | whole tower | 6d25b0f7-d889-41e7-a3a3-e6afae9d32e3 | 2efa5bbf-730d-4aca-92bf-5c724b0a0240 (20261210_044542) | Good from all sides |
+| 3 Shore towers | two towers on base | 01f7f660-1ce7-4fe6-87a0-58f0373d8af1 | bf33bce8-c37f-4dd0-bf5b-123ebeb7e575 (20261210_044544) | Good from all sides |
+| 4 Amphitheatre | screen pavilion, opening empty | 18e53118-c69a-4977-83e8-299dd6c01ca4 | 494ed290-e92a-4935-bedb-7d1bf914ded2 (20261210_044546) | Good; tiers, screen, plinth by hand |
+| 5 Khajuraho | whole temple | 7eca8586-4ba3-41f8-a4df-37f55e971aa1 | 0c458bed-558a-4d26-9937-69d0fb7a4f1c (20261210_044548) | Shape and spires good, but too thin front to back (depth about a sixth of length). Widen by scaling depth in the build (free); if that distorts the spire, this is the one redo candidate |
+| 6 Hoysala | pavilion on thin slab | 477ff55c-cabc-4f8f-8db0-f7006d84c91b | ec43a5d8-9fa8-479c-81fc-b7ef6291c450 (20261210_044549) | Good: varied pillars, star-outlined roof. Slab edge is ragged; the hand-built star platform covers it |
+| 7 Chariot | chariot only | 8d36c5f4-46a9-4c33-8fec-4b32a67d8e6b | 084f572a-6960-49f6-96d1-6b54387084bc (20261210_044553) | Good, pale pinkish-grey granite as noted; a little taller than in the still, adjust by scaling |
+| 8 Koothambalam | hall and roof, interior empty | 426d267d-f065-4be8-94b7-ce4c1d863cf0 | 8a323d67-60e9-4f18-ab46-dfed50862a52 (20261210_044555) | Good from all sides; lamp and desk by hand |
+| 9 Gateway | gateway only | 3d1c8881-2f51-4f0a-bf56-7e3df029e715 | 937ac481-e4bb-433a-a021-d3bb1fb3c65d (20261210_044557) | Good from all sides; gatehouse and plaque by hand |
+
+Not decided by the owner yet: converting the hill temple (40 credits), and permission for paid redos. Do neither without asking.
