@@ -576,15 +576,15 @@ const builders = {
 // Where each stop stands, in metres. Each turns its front to the path beside it, except the gateway,
 // which the way in runs through, and the theatre, whose seats climb the bank toward the hill.
 const STOPS = [
-  { n: 1, at: [62, 168], title: 'Film Production', from: 'Konark Sun Temple, Odisha', what: 'The giant stone wheel' },
-  { n: 2, at: [128, 22], title: 'Film Distribution', from: 'Brihadisvara, Thanjavur', what: 'The tower with its rounded capstone' },
-  { n: 3, at: [200, 62], title: 'Film Marketing', from: 'Shore Temple, Mahabalipuram', what: 'Twin towers on the ghats at the river’s edge' },
-  { n: 4, at: [58, -62], title: 'Preview Theatre', from: 'Rani ki Vav, Gujarat', what: 'Semicircular amphitheatre with a wide screen', seatsTo: [HX, HZ] },
-  { n: 5, at: [-122, 96], title: 'Syndication', from: 'Khajuraho, Madhya Pradesh', what: 'The whole long temple beside its tank' },
-  { n: 6, at: [-160, -38], title: 'Studio Services', from: 'Hoysala, Belur and Halebidu', what: 'Lathe-turned pillars on a star platform' },
-  { n: 7, at: [-212, 96], title: 'Rollingstone Recording Studio', from: 'Vittala Temple, Hampi', what: 'The stone chariot and musical pillars among the boulders' },
-  { n: 8, at: [182, 212], title: 'Founder’s Vision', from: 'Koothambalam, Kerala', what: 'The sweeping tiled roof over one brass lamp, in a palm grove' },
-  { n: 9, at: [-18, 236], title: 'Contact', from: 'Kakatiya Kala Thoranam, Warangal', what: 'The gateway', gate: true },
+  { n: 1, at: [62, 168], title: 'Film Production' },   // after Konark Sun Temple, Odisha
+  { n: 2, at: [128, 22], title: 'Film Distribution' },   // after Brihadisvara, Thanjavur
+  { n: 3, at: [200, 62], title: 'Film Marketing' },   // after Shore Temple, Mahabalipuram
+  { n: 4, at: [58, -62], title: 'Preview Theatre', seatsTo: [HX, HZ] },   // after Rani ki Vav, Gujarat
+  { n: 5, at: [-122, 96], title: 'Syndication' },   // after Khajuraho, Madhya Pradesh
+  { n: 6, at: [-160, -38], title: 'Studio Services' },   // after Hoysala, Belur and Halebidu
+  { n: 7, at: [-212, 96], title: 'Rollingstone Recording Studio' },   // after Vittala Temple, Hampi
+  { n: 8, at: [182, 212], title: 'Founder’s Vision' },   // after Koothambalam, Kerala
+  { n: 9, at: [-18, 236], title: 'Contact', gate: true },   // after Kakatiya Kala Thoranam, Warangal
 ];
 const LOOP_PTS = loop.getSpacedPoints(600);
 function nearestOnRoad(x, z) { let b = LOOP_PTS[0], d = Infinity; for (const q of LOOP_PTS) { const e = (q.x - x) ** 2 + (q.z - z) ** 2; if (e < d) { d = e; b = q; } } return b; }
@@ -630,7 +630,7 @@ for (const s of STOPS) {
     box(g, w + 2, 0.5, depth + 1.6, st, 0, 19.05, 56.2);
   };
   img.src = 'media/logo.png';
-  places.push({ n: 0, title: 'Temple hill', from: 'The landmark at the head of the valley, not a stop', what: 'The logo as a stone letter structure on a terrace', pos: new THREE.Vector3(HX, 22, HZ + 30), face: 0, h: 60, size: 105, hill: true });
+  places.push({ n: 0, title: 'Creativeland Studios', pos: new THREE.Vector3(HX, 22, HZ + 30), face: 0, h: 60, size: 105, hill: true });
 }
 
 // ---------- the set-ups: how the camera frames each stop ----------
@@ -1163,7 +1163,7 @@ function go(i, instant, dur) {
     const yawA = Math.atan2(look.x, look.z), pitchA = Math.asin(THREE.MathUtils.clamp(look.y, -1, 1));
     const dYaw = turn(to.th + Math.PI - yawA);
     fly = { from, to, ...p, yawA, dYaw, pitchA, pitchB: to.ph - Math.PI / 2, cy: yawA, cp: pitchA, vy: 0, vp: 0, dip: p.road ? 0.12 : 0.05, aim: from.t.clone(), t0: performance.now(),
-      dur: dur ?? THREE.MathUtils.clamp(3400 + 8.5 * p.len + 700 * Math.abs(dYaw), 3800, 11000) };
+      dur: dur ?? THREE.MathUtils.clamp(1800 + 4.6 * p.len + 600 * Math.abs(dYaw), 2400, 6200) };
   }
   closePanel(); showCard(now);
 }
@@ -1233,7 +1233,7 @@ canvas.addEventListener('pointermove', (e) => {
   }
   const dx = e.clientX - px, dy = e.clientY - py; moved += Math.abs(dx) + Math.abs(dy);
   if (moved <= 4) return;
-  grab(); hand.th -= dx * 0.005; hand.ph = Math.min(1.8, Math.max(0.2, hand.ph - dy * 0.004));
+  grab(); hand.th -= dx * 0.005; hand.ph = Math.min(phMax(hand.r), Math.max(0.2, hand.ph - dy * 0.004));
 });
 const up = (e) => {
   ptr.delete(e.pointerId); pinch = 0; canvas.classList.remove('is-drag');
@@ -1241,7 +1241,10 @@ const up = (e) => {
 };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
-function zoom(f) { grab(); hand.r = Math.min(900, Math.max(18, hand.r * f)); }
+// The hand can pull back only a little past the whole-valley view, and the further out it is the more it
+// looks down, so the edge of the land never comes into the frame.
+const phMax = (r) => lerp(1.75, 1.12, sm(150, 560, r));
+function zoom(f) { grab(); hand.r = Math.min(viewOf(null).r * 1.08, Math.max(18, hand.r * f)); hand.ph = Math.min(hand.ph, phMax(hand.r)); }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(markers.filter((m) => m.visible))[0]?.object; }
 function hover(e) { canvas.classList.toggle('is-hover', !!pick(e)); }
@@ -1251,7 +1254,7 @@ addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(current + 1)
 const nav = $('#stops');
 ORDER.forEach((p, i) => {
   const b = document.createElement('button');
-  b.type = 'button'; b.textContent = !p ? 'Whole valley' : p.hill ? 'Temple hill' : String(p.n); b.title = p ? p.title : 'Whole valley';
+  b.type = 'button'; b.textContent = !p ? 'Whole valley' : p.hill ? 'Creativeland' : String(p.n); b.title = p ? p.title : 'Whole valley';
   b.addEventListener('click', () => go(i)); nav.append(b);
 });
 $('#prev').addEventListener('click', () => go(current - 1));
@@ -1262,12 +1265,18 @@ function showCard(p) {
   const card = $('#card');
   if (!p) { card.hidden = true; return; }
   card.hidden = false;
-  $('#card-n').textContent = p.hill ? 'Landmark' : 'Stop ' + p.n;
+  $('#card-n').textContent = p.hill ? '' : 'Stop ' + p.n;
   $('#card-title').textContent = p.title;
-  $('#card-from').textContent = p.from;
-  $('#card-what').textContent = p.what;
+  cardLine(p);
   $('#open').hidden = !!p.hill;
-  const im = $('#card-img'); im.src = 'draft/ref/' + p.n + '.jpg'; im.alt = 'Reference still: ' + p.what;
+  const im = $('#card-img'); im.src = 'draft/ref/' + p.n + '.jpg'; im.alt = p.title;
+}
+// The card says what the studio does there, as the first version did: the service and the first sentence
+// of its description. The places the buildings are modelled on are for the look only and are never named.
+const first = (t) => (t || '').match(/^.*?[.!?](?=\s|$)/)?.[0] ?? t ?? '';
+function cardLine(p) {
+  if (!p) return;
+  $('#card-from').textContent = first(p.hill ? content?.site.intro : content?.stops[p.n - 1]?.lead);
 }
 
 // ---------- menu ----------
@@ -1284,13 +1293,13 @@ canvas.addEventListener('pointerdown', () => toggleMenu(false));
 // ---------- content panels ----------
 // The words for each stop live in content.json, in stop order. The panel opens from the card.
 let content = null;
-fetch('content.json').then((r) => r.json()).then((d) => { content = d; $('#intro-line').textContent = d.site.intro; }).catch(() => {});
+fetch('content.json').then((r) => r.json()).then((d) => { content = d; $('#intro-line').textContent = d.site.intro; cardLine(ORDER[current]); }).catch(() => {});
 const panel = $('#panel');
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 function openPanel() {
   const p = ORDER[current], c = p && !p.hill && content?.stops[p.n - 1];
   if (!c) return;
-  $('#panel-n').textContent = 'Stop ' + p.n + ' · ' + p.from;
+  $('#panel-n').textContent = 'Stop ' + p.n;
   $('#panel-title').textContent = c.title;
   $('#panel-lead').textContent = c.lead;
   const body = $('#panel-body'); body.replaceChildren();
@@ -1401,7 +1410,7 @@ const OPENING = () => ({ t: new THREE.Vector3(-18, 13, 120), r: 190, th: 0, ph: 
 const intro = $('#intro'), skipIntro = new URLSearchParams(location.search).get('intro') === '0';
 function enter() {
   intro.classList.add('is-gone'); setTimeout(() => { intro.hidden = true; }, 900);
-  document.body.classList.remove('is-intro'); go(0, false, 7400);
+  document.body.classList.remove('is-intro'); go(0, false, 4800);
 }
 if (skipIntro) { intro.hidden = true; document.body.classList.remove('is-intro'); }
 else {

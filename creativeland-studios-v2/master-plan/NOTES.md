@@ -378,3 +378,36 @@ What makes them look odd, most visible first:
 - **Smaller points:** the blocks overlap and share side faces (they can flicker); the hill is a smooth grass dome with no rock or cut, which makes any stair on it look placed rather than built.
 
 Proposed fix (this is Cinema 4, brought forward only if the owner agrees): one connected processional way, meadow to terrace to temple. Each flight built as a solid stone mass cut into the slope with the ground reshaped to meet it, low parapet walls with a carved scroll at the foot (no figures), risers about 30 cm in short flights of 15 to 20 with landings, a pair of lamp pillars at each landing, the upper flights starting from the terrace ends and arriving on the temple platform, and the same grey granite as the terrace with darker worn treads, rounded edges and moss in the joints. Code only, no paid generation.
+
+## Owner feedback and analysis (10 December, evening)
+
+The owner's notes, in short: "we are getting there, but we are still far".
+1. The ground is too flat; the models do not sit in it, their edges and borders show. Wants uneven bumps and something at the edges so they look seated.
+2. The camera is too slow.
+3. No temple names in the panels. Like the first version, the panels speak only of the services; the architecture is for the look only and is never named.
+4. The mountains look nice, but should be snow-capped.
+5. Zooming far out shows the end of the world: limit the camera or hide it.
+6. Add people (non-playing characters) at various places doing activities. This replaces the earlier "no human figures" rule for the valley itself; still no deities or statues.
+7. The water should shimmer; lotus in the ponds; block one or two stops with a pond and its shimmer in the foreground, composed.
+
+Analysis (sheet: `review/analysis-ground-world-water.jpg`):
+- Ground: a smooth even lawn; every monument meets it along a hard straight line, with no earth, rubble, weeds or darkening at the foot.
+- Camera: the tour's flights took 5.0 to 8.2 seconds each, the opening 7.4 seconds.
+- Panels: the card showed the temple and a line about it; the panel heading repeated the temple.
+- World's edge: the hand could pull back to 900 m at any angle; turned low, the far side of the world dropped out as a black hole in the sky.
+- Mountains: the far range does carry snow, but it reads as a pale paper cut-out behind the near range, not as snow caps.
+- Water: the river is near black with no shimmer except a lamp's reflection; the tank is flat dark blue; there are no lotus ponds (they were replaced by the one tank).
+- People: none. The free character libraries cannot be downloaded from this machine (their hosts are blocked), so the source is the owner's choice.
+
+Done now (Fixes A, under review; sheet `review/fixes-a-panels-zoom.jpg`):
+- Panels: service name and the first sentence of its description only, as in the first version; no temple names anywhere on screen (they stay only as code comments for us). The hill is "Creativeland Studios" with the studio's one-line intro, and its card no longer shows a dead Open button.
+- Camera: flights now 2.4 to 6 seconds (most 3 to 5), the opening 4.8 seconds. Turns checked numerically: all under 100° a second except the swing between stops 6 and 7, which sit side by side facing opposite ways (120°, a quick swish pan).
+- Zoom: the hand can pull back only a little past the whole-valley view, and the further out it is the more it looks down; checked looking north, east, south and west, nothing past the land shows.
+
+Plan, one piece at a time, each shown before the next:
+- B Ground: bumps and undulation everywhere; every monument seated with packed earth, fallen stones and weeds along its foot, darker damp stone at the base, the ground rising slightly against it so no straight edge shows.
+- C Water: shimmer on the river and the tank (sun glitter, moving ripples); lotus ponds; one or two stops re-blocked with a pond in the foreground (stop 8 with a lotus pond before the hall, stop 5 with the tank before the long temple).
+- D Snow-capped mountains: taller far peaks with clear snow caps catching the evening light.
+- E Hill stairs (from the earlier analysis).
+- F People: waits for the owner's choice of source (free CC0 characters once their download is allowed, figures built in code, or paid 3D generation).
+- G Volumetric light and mist.
