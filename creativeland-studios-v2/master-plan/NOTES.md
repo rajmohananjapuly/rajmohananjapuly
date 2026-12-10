@@ -351,3 +351,16 @@ Taken as four pieces, each shown for approval before the next:
 4. Stairs: real stone steps (risers, treads, side walls) instead of the flat ramp look.
 
 Review sheets for the realism pass: `review/realism-pass-stops.jpg`, `review/realism-pass-views.jpg`, `review/realism-pass-phone.jpg` (before on the left, after on the right).
+
+## Cinema 1: the camera (10 December, under review)
+
+The first of the four pieces. Built, checked in renders and a recorded flight, not yet approved.
+
+- **A set-up for every stop**, like a camera position on a film: a bearing round the monument, the camera's height above the ground (2.5 to 4 m, eye level, except a 16 m crane for the long temple), the point it aims at and the lens. The lens is longer than before (34° on a wide screen, 50° on a phone, was 42° and 58°), so backgrounds come forward and the monuments read larger and calmer.
+- **Composition by lens shift**: on a wide screen the monument sits on the left third, clear of the card on the right; on a phone it sits in the upper part, above the card. The lens is shifted rather than the camera turned, so towers and pillars stay upright. The gateway stays square and centred (a one-point view through it).
+- **The chosen shots**: 1 the wheel low and three-quarter, a lantern in front; 2 the tower from low down, backlit against the evening sun; 3 the twin towers from the river bank against the sky; 4 the theatre from the top row of seats down to the screen; 5 the long temple from a 16 m crane over the trees (the stepped tank shows only as an edge at the lower left; it comes forward in the water piece); 6 the pavilion low and close on its steps; 7 past the boulders to the chariot and the hall; 8 the brass lamp in front of the great roof; 9 square through the gateway, the logo terrace framed inside it; temple hill from the meadow at the foot of its stairs.
+- **Clear lines of sight**: no tree stands between any set-up and its monument (on both screen shapes), and no bush right in front of the camera.
+- **Flights**: a smooth curve instead of a slide. The camera rises away, follows the pilgrim path at a cruising height where the path is direct (or rises over the middle of the valley where the path wanders round), and comes down into the next set-up from the side it arrives on, never overshooting and turning back. Speed builds, holds and fades smoothly. The view pans steadily from the old set-up's direction to the new one's, leans a little toward the way ahead, and tilts down toward where it is going on a descent; a soft spring on top (like a steadicam) takes out any sudden turn. Checked numerically on fifteen legs: the fastest pan went from over 7,000° a second (a whip) to about 80° (most legs under 55°), with no jolts and no dips toward the ground.
+- **At rest** the camera breathes: a slow 5% push in and a slight drift round over half a minute. Dragging or zooming is eased rather than instant.
+- **Stop numbers** now show only on the whole-valley view and fade out in close shots, so each stop reads as a clean film still. The menu, the bar and the arrows still move between stops.
+- **The opening** waits low on the avenue outside the gateway, looking through it between the lanterns; Enter cranes up and back to the whole valley.

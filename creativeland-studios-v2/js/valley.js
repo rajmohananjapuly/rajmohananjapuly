@@ -1161,8 +1161,8 @@ function go(i, instant, dur) {
     const p = flightPath(from, to, was, now);
     camera.getWorldDirection(look);
     const yawA = Math.atan2(look.x, look.z), pitchA = Math.asin(THREE.MathUtils.clamp(look.y, -1, 1));
-    const dYaw = turn(to.th + Math.PI - yawA), pitchB = to.ph - Math.PI / 2;
-    fly = { from, to, ...p, yawA, dYaw, pitchA, pitchB, dip: p.road ? 0.14 : 0.05, aim: from.t.clone(), t0: performance.now(),
+    const dYaw = turn(to.th + Math.PI - yawA);
+    fly = { from, to, ...p, yawA, dYaw, pitchA, pitchB: to.ph - Math.PI / 2, cy: yawA, cp: pitchA, vy: 0, vp: 0, dip: p.road ? 0.12 : 0.05, aim: from.t.clone(), t0: performance.now(),
       dur: dur ?? THREE.MathUtils.clamp(3400 + 8.5 * p.len + 700 * Math.abs(dYaw), 3800, 11000) };
   }
   closePanel(); showCard(now);
@@ -1180,18 +1180,29 @@ function place() {
   if (fly) {
     const k = Math.min(1, (now - fly.t0) / fly.dur), s = cruise(k), cv = fly.curve;
     const P = cv.getPointAt(s, camera.position); P.y = Math.max(P.y, ground(P.x, P.z) + 2.5);
-    const w = smoother(0, 0.94, s), mid = Math.sin(Math.PI * Math.min(1, s / 0.94));
-    let yaw = fly.yawA + fly.dYaw * w, roll = 0;
-    const pitch = lerp(fly.pitchA, fly.pitchB, w) - fly.dip * mid;
-    if (fly.road) {
-      const T = cv.getTangentAt(s, tC);
-      const fl = Math.hypot(T.x, T.z), d = turn(Math.atan2(T.x, T.z) - yaw);               // lean toward the way ahead
-      yaw += d * 0.4 * mid * mid * sm(2.6, 1.6, Math.abs(d)) * sm(0.2, 0.7, fl);
-      const h = 0.003, ds = h * fly.len, v = fly.len / (fly.dur / 1000) * 1.5;                // bank into bends
+    // Where to look: the view pans steadily from the old set-up's direction to the new one's, leaning a
+    // little toward the way ahead in mid-flight and dipping to take in the valley floor; it tilts toward a
+    // point gliding from the old monument to the new one, so a descent looks down at where it is going.
+    // Only the tilt follows that point, and only while it is well off to the side, so nothing ever whips round.
+    const w = smoother(0, 0.94, s), mid = Math.sin(Math.PI * Math.min(1, s / 0.94)), T = cv.getTangentAt(s, tC), fl = Math.hypot(T.x, T.z);
+    let yaw = fly.yawA + fly.dYaw * w, pitch = lerp(fly.pitchA, fly.pitchB, w) - fly.dip * mid, roll = 0;
+    if (fly.road) { const d = turn(Math.atan2(T.x, T.z) - yaw); yaw += d * 0.3 * mid * mid * sm(2.6, 1.6, Math.abs(d)) * sm(0.2, 0.7, fl); }
+    look.lerpVectors(fly.from.t, fly.to.t, w).sub(P);
+    const fd = Math.hypot(look.x, look.z);
+    pitch = lerp(pitch, Math.atan2(look.y, fd), sm(40, 110, fd) * 0.85 * (1 - w * w));
+    if (fly.road) {                                          // bank a degree or two into bends
+      const h = 0.003, ds = h * fly.len, v = fly.len / (fly.dur / 1000) * 1.5;
       cv.getPointAt(Math.max(0, s - h), tA); cv.getPointAt(Math.min(1, s + h), tB);
       const ax = (tA.x + tB.x - 2 * P.x) / (ds * ds) * v * v, az = (tA.z + tB.z - 2 * P.z) / (ds * ds) * v * v;
       roll = -0.035 * Math.tanh((ax * -Math.cos(yaw) + az * Math.sin(yaw)) / 25) * mid;
     }
+    // a steadicam on top: the view follows all that through a soft spring, so no turn is ever sudden,
+    // and meets it exactly as the camera lands
+    const om = 4.5, ey = turn(yaw - fly.cy), ep = pitch - fly.cp;
+    fly.vy += (ey * om * om - 2 * om * fly.vy) * dt; fly.cy += fly.vy * dt;
+    fly.vp += (ep * om * om - 2 * om * fly.vp) * dt; fly.cp += fly.vp * dt;
+    const exact = sm(0.88, 1, k);
+    yaw = fly.cy + turn(yaw - fly.cy) * exact; pitch = lerp(fly.cp, pitch, exact);
     camera.rotation.set(pitch, yaw + Math.PI, roll);
     const dist = lerp(fly.from.r, fly.to.r, w);                // the point it is looking at, for a hand that takes over
     fly.aim.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist).add(P);
@@ -1222,7 +1233,7 @@ canvas.addEventListener('pointermove', (e) => {
   }
   const dx = e.clientX - px, dy = e.clientY - py; moved += Math.abs(dx) + Math.abs(dy);
   if (moved <= 4) return;
-  grab(); hand.th -= dx * 0.005; hand.ph = Math.min(1.62, Math.max(0.2, hand.ph - dy * 0.004));
+  grab(); hand.th -= dx * 0.005; hand.ph = Math.min(1.8, Math.max(0.2, hand.ph - dy * 0.004));
 });
 const up = (e) => {
   ptr.delete(e.pointerId); pinch = 0; canvas.classList.remove('is-drag');
