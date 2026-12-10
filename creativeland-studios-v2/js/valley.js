@@ -192,7 +192,12 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 // Put a converted model into a stop: fit it to a width (w) or height (h) in metres,
 // stand it on y, centred on x and z. sy and sz stretch height and depth.
 function model(g, n, o) {
-  loader.load(`models/${n}.glb`, (gl) => {
+  // Preview hosts that cannot serve .glb get the same file as base64 text (data-models="txt" on <html>).
+  const asText = document.documentElement.dataset.models === 'txt';
+  const get = asText
+    ? (done) => fetch(`models/${n}.txt`).then((r) => r.text()).then((t) => loader.parse(Uint8Array.from(atob(t), (ch) => ch.charCodeAt(0)).buffer, '', done))
+    : (done) => loader.load(`models/${n}.glb`, done);
+  get((gl) => {
     const m = gl.scene, bb = new THREE.Box3().setFromObject(m), sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
     const k = o.w ? o.w / sz.x : o.h / sz.y, holder = new THREE.Group();
     m.position.set(-c.x, -bb.min.y, -c.z);
