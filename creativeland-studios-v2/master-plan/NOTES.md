@@ -576,3 +576,13 @@ Proposed order (each shown on a review sheet before the next): palms → shore t
 - **Garlands**: marigold garlands, flower heads strung in bands of orange and yellow with short strands hanging from them, between the lanterns along the gateway avenue.
 - **Honest limits**: no cattle. The free models we could find were low-detail and would clash with the realistic look; a good bullock would need to be made, or bought with the owner's approval. The flooded plots read pale from far off, more like slabs than water, though close to they hold the sky. The hut walls are smooth; a closer look would want more texture. The view of the whole valley from the gateway still does not show the hamlet: that is piece 6.
 - **Cost**: all made in code; no downloads, no credits.
+
+## Piece 6: the whole valley, and the light (11 December; sheet `review/whole-valley.jpg`)
+
+- **The whole-valley view**: was high and steep and read as a map. Now a lower three-quarter view from the south-east (about 21 degrees down instead of 34): the monuments stand up in the side light, the logo on the hill faces the camera, and the river comes in from the right as a leading line. Four cameras were tried (`making-of/material/7-55`); the view from the east had the best river but put stops 5 and 7 on top of each other and showed the logo edge-on.
+- **On a phone**: the old phone view already looked past the edge of the land and out of the sky. The phone now takes the same south-east angle, looking down more steeply, with all nine stops in frame and no edge. Pulling the camera back by hand also looks down more the further out it goes, so the edge stays hidden.
+- **Woods and clearings**: on the slopes the trees now stand in masses with open grass between, thinning out high up, and their colour goes in patches (darker woods, lighter yellower stands). The trees are taken away only after all are placed, so every tree near the stops stays exactly where it was.
+- **The river from afar**: seen from far and high it now holds the pale evening sky, a cool ribbon through the warm land, instead of a black one. Close shots of the river (the shore temple) are unchanged.
+- **Light**: when a shot looks toward the low sun, the edges of all stone (monuments, stairs, platforms, the logo) catch a warm rim of light. Shade is a little cooler against the gold. The lamps and vignette were already warm and soft and are unchanged.
+- **Checked**: stops 2, 3, 5, 6 and 7 after the change; nothing near them moved.
+- **Still open**: stop 7's foreground (a rock and a log in front of the pavilion) is cluttered and wants its own composition pass. A cliff at the river's gorge shows at the top right of the whole view; it reads as rock, but could be dressed.

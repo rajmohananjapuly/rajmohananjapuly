@@ -572,7 +572,7 @@ function seated(m) {                                  // stone that stands in th
   const inner = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     inner.call(m, sh, r);
-    sh.uniforms.uHM = HMAP.tex; sh.uniforms.uHMat = HMAP.at;
+    sh.uniforms.uHM = HMAP.tex; sh.uniforms.uHMat = HMAP.at; sh.uniforms.uRimSun = { value: SUN };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSW;').replace('#include <worldpos_vertex>', `#include <worldpos_vertex>
       { vec4 sw = vec4(transformed, 1.0);
         #ifdef USE_INSTANCING
@@ -580,7 +580,7 @@ function seated(m) {                                  // stone that stands in th
         #endif
         vSW = (modelMatrix * sw).xyz; }`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vSW; uniform sampler2D uHM; uniform vec4 uHMat;
+      varying vec3 vSW; uniform sampler2D uHM; uniform vec4 uHMat; uniform vec3 uRimSun;
       float hn(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float sn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         return mix(mix(hn(i), hn(i + vec2(1.0, 0.0)), f.x), mix(hn(i + vec2(0.0, 1.0)), hn(i + vec2(1.0, 1.0)), f.x), f.y); }`)
@@ -595,7 +595,11 @@ function seated(m) {                                  // stone that stands in th
           vec3 stain = mix(vec3(0.66, 0.64, 0.56), vec3(0.5, 0.56, 0.38), smoothstep(0.5, 0.8, n));   // darker, and green where moss has taken
           diffuseColor.rgb *= mix(vec3(1.0), stain, damp);
           diffuseColor.rgb *= 1.0 - 0.38 * (1.0 - smoothstep(0.0, 0.4, above));   // where the stone meets the earth, little light gets in
-        } }`);
+        } }`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+      { vec3 vW = normalize(cameraPosition - vSW), nW = inverseTransformDirection(normal, viewMatrix);   // looking toward the low sun, the stone's edges catch it: a warm rim
+        float rim = pow(1.0 - clamp(dot(nW, vW), 0.0, 1.0), 3.0) * smoothstep(-0.15, 0.6, dot(-vW, uRimSun)) * smoothstep(-0.25, 0.3, dot(nW, uRimSun));
+        reflectedLight.directDiffuse += diffuseColor.rgb * vec3(1.0, 0.7, 0.42) * rim * 1.1; }`);
   };
   m.customProgramCacheKey = () => 'seated';
   return m;
@@ -721,6 +725,10 @@ function seated(m) {                                  // stone that stands in th
       bank = mix(bank, hill, smoothstep(top - 1.5, top + 2.0, h));
       radiance = mix(radiance, mix(bank, radiance, smoothstep(0.32, 0.62, tanE)), ${w ? `1.0 - uMirror * (${w})` : '1.0'}); }${w ? '\n#include <lights_fragment_end>' : ''}`);
   };
+  const prev = rm.onBeforeCompile;
+  rm.onBeforeCompile = (sh, r) => { prev(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `{ vec3 vd = cameraPosition - vRW; float dd = length(vd);   // from far and high the river holds the pale evening sky, a cool ribbon through the warm land
+      outgoingLight += vec3(0.038, 0.05, 0.068) * smoothstep(0.12, 0.45, vd.y / dd) * smoothstep(150.0, 350.0, dd); }
+    #include <opaque_fragment>`); };
   return rm; };
   const RIVX = Array.from({ length: 64 }, (_, i) => riverC(-420 + i * 840 / 63));   // the river's middle line, for the shader
   const rm = riverM();
@@ -1910,6 +1918,16 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     }
     n++;
   }
+  // On the slopes the woods stand in masses with open grass between them, and thin out high up, so from the
+  // whole valley the mountainsides read as forest and clearing, not an even scatter. The trees are taken away
+  // only after every tree has been placed, so all the ones near the stops stay exactly where they were.
+  {
+    const woods = (x, z) => { let g = fbm(x * 0.012 + 20, z * 0.012 + 7, 3); for (const [gx, gz, gr] of GROVES) g += 0.35 * sm(gr, gr * 0.4, Math.hypot(x - gx, z - gz)); return g; };
+    const keep = ([x, y, z], i) => Math.hypot(x * 0.9, z) < 320 || (woods(x, z) > 0.42 + 0.06 * hash(i, 71) && hash(i, 77) > 0.55 * sm(70, 140, y));
+    pines.forEach((t, i) => { t.k = i % 2; });                                        // each keeps the kind of tree it was given
+    const p2 = pines.filter(keep); pines.length = 0; pines.push(...p2);
+    for (const list of leafy) { const l2 = list.filter(keep); list.length = 0; list.push(...l2); }
+  }
   // the ground under each tree and bush is darker and strewn with fallen leaves, so it stands in its own shade
   {
     const col = GROUND_MESH.geometry.attributes.color, a = col.array, nx = GX.length, L = new THREE.Color(0x4e4128).multiplyScalar(1.22).toArray();
@@ -1988,10 +2006,16 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     if (m) { m.customDepthMaterial = impostorMaterial(kind, true); m.receiveShadow = false; }
   };
   // the wooded hills: the same photographed trees, taller, as a broadleaf forest
-  for (const [k, kind] of [[0, 'tree1'], [1, 'tree2']]) impostors(kind, pines.filter((t, i) => i % 2 === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.4, z); o.scale.setScalar(h * 1.15 * IMP[kind].frame); m.setColorAt(i, c.setHSL(0.21 + v * 0.08, 0.38, 0.7 + v * 0.18)); });
+  for (const [k, kind] of [[0, 'tree1'], [1, 'tree2']]) impostors(kind, pines.filter((t) => t.k === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.4, z); o.scale.setScalar(h * 1.15 * IMP[kind].frame); m.setColorAt(i, woodTint(c, x, z, v, 0.21, 0.08, 0.7)); });
+  // near the stops each tree's colour varies a little on its own; out on the slopes it goes in patches a few hundred
+  // metres across, darker woods beside lighter, yellower stands, as a real hillside does
+  function woodTint(c, x, z, v, h0, hs, l0) {
+    const w = sm(260, 360, Math.hypot(x * 0.9, z)), pv = Math.min(1, Math.max(0, 0.5 + 2.2 * (fbm(x * 0.007 + 3, z * 0.007 + 11, 2) - 0.5) + (v - 0.5) * 0.4));
+    return c.setHSL(lerp(h0 + v * hs, 0.16 + pv * 0.13, w), lerp(0.38, 0.36, w), lerp(l0 + v * 0.18, 0.56 + pv * 0.38, w));
+  }
   leafy.forEach((list, k) => {
     const kind = k ? 'tree2' : 'tree1';
-    impostors(kind, list, ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.3, z); o.scale.setScalar(h * 1.08 * IMP[kind].frame); m.setColorAt(i, c.setHSL(0.21 + v * 0.07, 0.38, 0.74 + v * 0.18)); });
+    impostors(kind, list, ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.3, z); o.scale.setScalar(h * 1.08 * IMP[kind].frame); m.setColorAt(i, woodTint(c, x, z, v, 0.21, 0.07, 0.74)); });
   });
   // Coconut palms, made here: a ringed trunk with a swollen foot, leaning to the light; a crown of about twenty
   // arching fronds, the young ones standing up, the old ones bowed, each a blade of slender leaflets; two or
@@ -2287,9 +2311,12 @@ for (const p of places) {
 }
 
 // ---------- camera: composed shots, flights and the hand on the camera ----------
-const view = { t: new THREE.Vector3(0, 12, 40), r: 560, th: 0, ph: 0.98, fov: 42, sx: 0, sy: 0 };
+const view = { t: new THREE.Vector3(-5, 10, 45), r: 560, th: 0.5, ph: 1.2, fov: 40, sx: 0, sy: 0 };
 function viewOf(p, aspect = camera.aspect) {
-  if (!p) return { t: new THREE.Vector3(0, 12, 40), r: 560 * Math.max(1, Math.min(1.75, 0.8 / aspect)), th: 0, ph: 0.98, fov: aspect < 1 ? 58 : 42, sx: 0, sy: 0 };   // pull back on tall screens so every stop stays in frame
+  // the whole valley: a lower three-quarter view from the south-east, so the monuments stand up in the side light, the
+  // logo on the hill faces the camera and the river sweeps in from the right
+  // pulled back on tall screens so every stop stays in frame, and looking down more steeply there, so the edge of the land stays out of it
+  if (!p) return { t: new THREE.Vector3(-5, 10, 45), r: 560 * Math.max(1, Math.min(1.75, 0.8 / aspect)), th: 0.5, ph: aspect < 1 ? 0.9 : 1.2, fov: aspect < 1 ? 58 : 40, sx: 0, sy: 0 };
   return shotOf(p, SHOT[p.hill ? 0 : p.n], aspect);
 }
 let current = 0, fly = null, dwell = null, hand = null, last = performance.now();
@@ -2466,7 +2493,7 @@ canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 // The hand can pull back only a little past the whole-valley view, and the further out it is the more it
 // looks down, so the edge of the land never comes into the frame.
-const phMax = (r) => lerp(1.75, 1.12, sm(150, 560, r));
+const phMax = (r) => lerp(1.75, 1.2, sm(150, 560, r)) - 0.3 * sm(560, 1000, r);
 function zoom(f) { grab(); hand.r = Math.min(viewOf(null).r * 1.08, Math.max(18, hand.r * f)); hand.ph = Math.min(hand.ph, phMax(hand.r)); }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(markers.filter((m) => m.visible))[0]?.object; }
@@ -2902,7 +2929,7 @@ if (FX) {
         float l = dot(x, vec3(0.2126, 0.7152, 0.0722));
         x = mix(vec3(l), x, 1.02);                                                   // a touch less saturated, like print film
         float t = l / (l + 0.5);
-        x *= mix(vec3(0.93, 0.99, 1.05), vec3(1.08, 1.0, 0.88), t);               // cool shade, warm light
+        x *= mix(vec3(0.91, 0.98, 1.07), vec3(1.08, 1.0, 0.88), t);               // cool shade, warm light
         x = pow(x, vec3(1.08)) * 1.05;                                               // a little more contrast
         vec2 q = vUv - 0.5; x *= 1.0 - 0.42 * dot(q, q);                             // soft vignette
         gl_FragColor = vec4(x, c.a); }`,

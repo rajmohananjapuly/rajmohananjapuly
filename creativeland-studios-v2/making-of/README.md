@@ -139,6 +139,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **11 December, 07:40 to 08:30 UTC.** Piece 5, the empty places. The meadow east of the shore-temple road was bare grass under a few trees (`7-35`). It now has eight rice plots on levelled ground, green rice and freshly flooded water, and a hamlet: three mud-and-thatch huts round a trodden yard, a well, drying saris, haystacks and a banana grove (`7-36`, `7-37`, `7-38`). West of stop 5, a great old tree on a stone platform ringed with oil lamps, with a threshing floor and a bullock cart (`7-39`). Painted boats on the river, upstream of the shore temple (`7-40`), and marigold garlands with hanging tassels along the gateway avenue (`7-41`). Bloopers: the first huts were orange and cartoonish (`7-42`); the first garlands were strings of beads as thick as a wrist, then smooth orange cables (`7-43`); the bananas took four tries, coming out first as little palm trees on sticks (`7-44`); and the great tree's platform stood beside the tree, not round it (`7-45`). That last one taught us something: the tree pictures were photographed with the foot of the trunk off-centre, by about 8 m at that size, so we measured the offset in all twelve pictures and moved the tree to match. Before and after were rendered from the same camera, the before from the last commit. Ten rounds of renders. No credits used. No cattle: the free models were too crude for this look (see the notes).
 
+- **11 December, 08:30 to 08:50 UTC.** Piece 6, the whole valley and the light. The view of the whole valley was high and steep and read as a map (`7-47`). Four cameras were tried (`7-55`); the winner is lower and from the south-east, so the monuments stand up, the logo faces the camera and the river leads in (`7-48`). The slopes now show woods and clearings instead of an even scatter, and the river holds the evening sky from afar. On phones the old view had been looking off the edge of the land all along; the new one looks down more steeply and shows all nine stops (`7-49`, `7-50`). Light: stone catches a warm rim when the camera looks toward the sun (`7-51`, `7-52`), and shade is a touch cooler. Bloopers: a river so bright it looked like ice (`7-53`), and a phone view off the edge of the world (`7-54`). No credits used.
+
 ## Material index
 
 | File | What it shows |
@@ -248,3 +250,13 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-44-blooper-palm-bananas.jpg` | 11 Dec. Blooper: bananas that came out as little palm trees on sticks. |
 | `7-45-blooper-platform-beside-tree.jpg` | 11 Dec. Blooper: the great tree's platform standing beside the tree, not round it (the tree pictures have the trunk off-centre). |
 | `7-46-review-hamlet.jpg` | 11 Dec. The review sheet for piece 5, before and after. |
+| `7-47-whole-before.jpg` | 11 Dec. Piece 6 before: the whole valley, high and steep, like a map. |
+| `7-48-whole-after.jpg` | 11 Dec. Piece 6 after: the whole valley from lower in the south-east, woods and clearings, the river as a pale ribbon. |
+| `7-49-whole-phone-before.jpg` | 11 Dec. Piece 6 before, phone: the old view looked past the edge of the land. |
+| `7-50-whole-phone-after.jpg` | 11 Dec. Piece 6 after, phone: all nine stops, no edge. |
+| `7-51-rim-light-stop-2.jpg` | 11 Dec. Piece 6: stop 2 into the sun, with sun shafts and a warm rim on the tower's edge. |
+| `7-52-rim-light-stop-7.jpg` | 11 Dec. Piece 6: stop 7, the pavilion's columns warm at their edges. |
+| `7-53-blooper-milky-river.jpg` | 11 Dec. Blooper: the first river sheen, so strong the river looked like ice. |
+| `7-54-blooper-edge-of-the-world.jpg` | 11 Dec. Blooper: the first lower phone view, looking off the land into black. |
+| `7-55-whole-view-candidates.jpg` | 11 Dec. Piece 6: four cameras tried for the whole valley (the old one top left). |
+| `7-56-review-whole-valley.jpg` | 11 Dec. The review sheet for piece 6, before and after. |
