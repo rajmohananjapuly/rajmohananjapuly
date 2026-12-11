@@ -132,6 +132,7 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **11 December, 03:00 UTC.** You asked for the making-of. This folder was set up: 59 pieces of material collected from the build so far (the scratch renders would otherwise be lost when this session's machine is recycled), your prompts gathered, and the two "sarees as capes" bloopers recreated from the faulty version of the code. Next piece: sound (waiting for your go-ahead).
 - **11 December, 05:25 to 06:00 UTC.** You asked for a second analysis ("Let's get some Pixar quality") and said to start on sound. Eight views were rendered from the live code and put on one sheet with what is wrong and what would fix it (`7-01` to `7-09`); the plan waits for your approval. A good blooper turned up: a falling leaf near the lens drawn as a big flat yellow diamond (`7-07`). Sound was built: an evening soundscape made entirely in code (river, breeze, crickets, birds, a koel, the hill temple's bell, a hand bell at the lamp, water at the steps) that follows the camera, with the version 1 score under it. A 60-second preview was rendered offline along a scripted flight and measured; the first mix had the meadow 30 dB under the bells, so it was rebalanced three times (`7-10`, `7-11`). No credits used.
+- **11 December, 06:00 to 07:10 UTC.** You said "Yes" to the plan, in its order. Piece 1, the coconut palms, were made in code: trunk, ringed bark, 22 arching fronds of leaflets, dry fronds and coconut bunches, planted in clumps and leaning to the water. The first render was a good blooper: black trunks, hairline fronds and coconuts glowing like bulbs (`7-13`). Fixed in two rounds (`7-12` to `7-16`). Piece 2, the shore temple, is now shot from a crane over the river, with a true mirror on that stretch of water only; the first try, low on the water, lost the river behind the bank (`7-17` to `7-19`). No credits used.
 
 ## Material index
 
@@ -207,4 +208,12 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-09-before-from-gateway.jpg` | Before: the view from the gateway, the strongest frame. |
 | `7-10-sound-preview-60s.m4a` | Sound: 60 s along a flight: meadow and koel, up over the valley, the river bank, the lamp's hand bell, the hill bell. |
 | `7-11-sound-spectrogram.jpg` | Sound: the same 60 s as a spectrogram (crickets as dotted lines, the koel's hooks, the bells' bands). |
+| `7-12-palms-sheet.jpg` | Piece 1 review sheet: palms before, the first try, and now. |
+| `7-13-palms-blooper-black-trunks.jpg` | Blooper: palms with black trunks and hairline fronds. |
+| `7-14-now-palm-grove.jpg` | Now: the palm grove by the river. |
+| `7-15-now-koothambalam-palms.jpg` | Now: palms behind the koothambalam and in its pond. |
+| `7-16-now-palms-against-sky.jpg` | Now: palm crowns against the evening sky. |
+| `7-17-shore-temple-sheet.jpg` | Piece 2 review sheet: the shore temple before, first try, now. |
+| `7-18-shore-temple-first-try-low.jpg` | First try: camera low on the water, the bank hides the river. |
+| `7-19-now-shore-temple-over-water.jpg` | Now: the shore temple from a crane over the river. |
 

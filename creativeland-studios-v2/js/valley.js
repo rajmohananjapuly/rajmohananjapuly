@@ -426,7 +426,7 @@ function waterFx(m, o = {}) {
       { vec3 nm = inverseTransformDirection(normal, viewMatrix);
         vec4 mc = vMir; mc.xy += nm.xz * ${(o.mirror.bend ?? 0.05).toFixed(3)} * mc.w;
         vec3 mr = texture2DProj(tMirror, mc).rgb * 1.8; mr /= 1.0 + max(mr.r, max(mr.g, mr.b)) * 0.35;   // the bright sky eased, so it never burns out
-        radiance = mix(radiance, mr, uMirror); }` : `
+        radiance = mix(radiance, mr, uMirror${o.mirror.fade ? ' * (' + o.mirror.fade + ')' : ''}); }` : `
       { vec3 rr = reflect(normalize(vWW - cameraPosition), normalize(inverseTransformDirection(normal, viewMatrix)));
         radiance *= mix(0.2, 1.0, smoothstep(0.1, 0.55, rr.y)); }   // without a mirror: low in the water lie the dark trees and hills, not the bright sky`))
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
@@ -452,13 +452,13 @@ function waterFx(m, o = {}) {
 // The grass is too fine to show in a reflection: it is kept on a layer of its own that the mirrors skip.
 const NO_MIRROR = 3;
 camera.layers.enable(NO_MIRROR);
-function mirrorWater(geo, material, at, key, near = 260, bend) {
-  if (LITE) { waterFx(material, { key }); return new THREE.Mesh(geo, material); }
+function mirrorWater(geo, material, at, key, near = 260, bend, more = {}) {
+  if (LITE) { waterFx(material, { key, ...more }); return new THREE.Mesh(geo, material); }
   const w = 960, h = Math.round(w * innerHeight / innerWidth);
   const rf = new Reflector(geo, { textureWidth: w, textureHeight: h, clipBias: 0.003, multisample: 0 });
   rf.getReflectionCamera(camera).layers.disable(NO_MIRROR);
   const tm = rf.material.uniforms.textureMatrix.value, on = { value: 0 }, draw = rf.onBeforeRender;
-  rf.material.dispose(); rf.material = waterFx(material, { key, mirror: { tex: rf.getRenderTarget().texture, tm, on, bend } });
+  rf.material.dispose(); rf.material = waterFx(material, { key, ...more, mirror: { tex: rf.getRenderTarget().texture, tm, on, bend, fade: more.fade } });
   let last = -1;
   rf.onBeforeRender = (r, sc, cam, ...a) => {                  // once a frame, for the main camera only
     if (cam !== camera || r.info.render.frame === last) return;
@@ -613,8 +613,8 @@ function seated(m) {                                  // stone that stands in th
   // the water's edge, then the dark line of trees, then the sunlit hillside, and above that the sky.
   // (The sky is given to the water directly: a surface that only borrows the scene's sky reflects it
   // at full strength.)
-  const rm = waterM(0x1a2a24, 14, 100, 0.7); Object.assign(rm, { envMap: scene.environment, roughness: 0.14, metalness: 0.0 }); rm.normalScale.set(0.16, 0.16);
-  const RIVX = Array.from({ length: 64 }, (_, i) => riverC(-420 + i * 840 / 63));   // the river's middle line, for the shader
+  // w: for a stretch that also holds a true mirror, how much of the mirror shows (the worked-out reflection fills the rest)
+  const riverM = (w) => { const rm = waterM(0x1a2a24, 14, 100, 0.7); Object.assign(rm, { envMap: scene.environment, roughness: 0.14, metalness: 0.0 }); rm.normalScale.set(0.16, 0.16);
   rm.onBeforeCompile = (sh) => {
     sh.uniforms.uRiv = { value: RIVX };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRW;')
@@ -623,7 +623,7 @@ function seated(m) {                                  // stone that stands in th
     varying vec3 vRW; uniform float uRiv[64];
     float rivC(float z) { float f = clamp((z + 420.0) / 840.0, 0.0, 1.0) * 63.0; int i = int(floor(f)); return mix(uRiv[i], uRiv[min(i + 1, 63)], fract(f)); }
     float rn(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(fract(sin(i * 91.7) * 43758.5), fract(sin((i + 1.0) * 91.7) * 43758.5), f); }`)
-      .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
+      .replace(w ? '#include <lights_fragment_end>' : '#include <lights_fragment_maps>', `${w ? '' : '#include <lights_fragment_maps>'}
     { vec3 rv = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);   // the mirrored ray, ripples and all
       float hz = length(rv.xz) + 1e-4, tanE = max(rv.y, 0.0) / hz, c = rivC(vRW.z);
       float d = rv.x > 0.0 ? c + 34.0 - vRW.x : vRW.x - c + 23.0;                    // across to the bank it heads for
@@ -633,11 +633,21 @@ function seated(m) {                                  // stone that stands in th
       vec3 bank = mix(vec3(0.34, 0.24, 0.12), vec3(0.03, 0.035, 0.016), smoothstep(0.5, 1.6, h));          // shore, then trees
       vec3 hill = vec3(0.36, 0.24, 0.09) * (0.45 + 0.75 * rn(zh * 0.05 + h * 0.08));                      // sunlit slope, patched with trees
       bank = mix(bank, hill, smoothstep(top - 1.5, top + 2.0, h));
-      radiance = mix(bank, radiance, smoothstep(0.32, 0.62, tanE)); }`);
+      radiance = mix(radiance, mix(bank, radiance, smoothstep(0.32, 0.62, tanE)), ${w ? `1.0 - uMirror * (${w})` : '1.0'}); }${w ? '\n#include <lights_fragment_end>' : ''}`);
   };
+  return rm; };
+  const RIVX = Array.from({ length: 64 }, (_, i) => riverC(-420 + i * 840 / 63));   // the river's middle line, for the shader
+  const rm = riverM();
   waterFx(rm, { glint: 1.2, key: 'river' });
   const w = new THREE.Mesh(new THREE.PlaneGeometry(300, 1300), rm);
   w.rotation.x = -Math.PI / 2; w.position.set(320, -1.3, 0); w.receiveShadow = true; scene.add(w);
+  // Beside the shore temple the river is a true mirror, so the temple, the ghats and the sky stand in the
+  // water in front of the camera. It fades out up and down the river into the worked-out reflection.
+  if (!LITE) {
+    const fade = 'smoothstep(0.0, 45.0, min(vWW.z + 40.0, 200.0 - vWW.z))';
+    const mw = mirrorWater(new THREE.PlaneGeometry(110, 240), riverM(fade), new THREE.Vector3(255, -1.3, 80), 'river-mirror', 190, 0.04, { glint: 1.2, fade });
+    mw.rotation.x = -Math.PI / 2; mw.position.set(265, -1.27, 80); mw.receiveShadow = true; scene.add(mw);
+  }
   // far mountains: two long ranges curving round the head of the valley. The near one is forested
   // rock; behind it the high range lifts a few great summits, each a pyramid of ridges and gullies, with
   // snow lying on their upper slopes but sliding off the steep faces, so bare rock streaks through it.
@@ -1073,7 +1083,7 @@ for (const s of STOPS) {
 const SHOT = {
   1: { az: 0.55, eye: 3.5, ty: 0.42, fill: 0.7 },                // the wheel, low, three-quarter, the sun glancing off its far rim
   2: { az: 0.4, eye: 2.5, ty: 0.45, fill: 0.7 },                 // the tower from low down, against the evening sun
-  3: { th: 2.6, eye: 3, rTall: 95, ty: 0.42, fill: 0.7 },        // from the river bank, the twin towers against the sky (on a phone, not so far back that the camera drops into the river bed)
+  3: { th: 0.55, camY: 6, r: 92, ty: 0.42, fill: 0.7 },        // from a crane out over the river, downstream: the water, the ghats running in along the bank, the towers side-lit by the low sun and again in the water
   4: { az: 0, eye: 3, dz: -10, r: 85, ty: 0.5, fill: 0.5 },     // from the top row of seats, down to the screen
   5: { th: 1.42, eye: 18, r: 112, ty: 0.06, fill: 0.5, fovW: 42 },   // from up on a crane over the stepped tank: its lotus and dark water lead the eye to the great tower
   6: { az: -0.6, eye: 2.5, r: 58, rTall: 84, ty: 0.45, fill: 0.62 },       // low, close, the steps of the star platform
@@ -1093,7 +1103,7 @@ function shotOf(p, s, aspect = camera.aspect) {
   const base = p.hill ? ground0(HX, HZ + 96) : p.pos.y, t = s.at ? new THREE.Vector3(s.at[0], base + h * s.ty, s.at[2]) : p.pos.clone().setY(base + h * s.ty);
   if (s.dz) t.add(new THREE.Vector3(Math.sin(p.face) * s.dz, 0, Math.cos(p.face) * s.dz));
   const v = { t, r, th, ph: Math.PI / 2, fov, sx: tall || s.centre ? 0 : 1 / 6, sy: tall ? 0.17 : 0.05 };
-  for (let i = 0; i < 3; i++) { const c = camPos(v); v.ph = Math.acos(THREE.MathUtils.clamp((ground(c.x, c.z) + s.eye - t.y) / r, -1, 1)); }
+  for (let i = 0; i < 3; i++) { const c = camPos(v); v.ph = Math.acos(THREE.MathUtils.clamp(((s.camY ?? ground(c.x, c.z) + s.eye) - t.y) / r, -1, 1)); }
   return v;
 }
 // The line of sight of every set-up (on a wide screen and on a phone), kept clear of trees, from the
@@ -1265,7 +1275,7 @@ function fadeOut(material, amp, n, f) {
   material.customProgramCacheKey = () => 'fade' + amp + n;
   return material;
 }
-function breeze(material, amp = 1) {
+function breeze(material, amp = 1, flutter = true) {
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uT = wind;
     sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -1279,9 +1289,9 @@ function breeze(material, amp = 1) {
       float hh = transformed.y * transformed.y * ${amp.toFixed(1)};
       transformed.x += gust * 0.035 * hh; transformed.z += gust * 0.016 * hh;
       float fl = sin(uT * 5.5 + position.x * 61.0 + position.z * 47.0 + position.y * 39.0 + ph);
-      transformed += normal * fl * 0.006 * (0.4 + 0.6 * abs(gust)) * step(0.05, transformed.y);`);
+      transformed += normal * fl * ${flutter ? '0.006' : '0.0'} * (0.4 + 0.6 * abs(gust)) * step(0.05, transformed.y);`);
   };
-  material.customProgramCacheKey = () => 'breeze' + amp;
+  material.customProgramCacheKey = () => 'breeze' + amp + flutter;
   return material;
 }
 // Photographed trees (CC0 Poly Haven "island tree" 01 and 02), each drawn as a picture of the real model
@@ -1454,31 +1464,150 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     const kind = k ? 'tree2' : 'tree1';
     impostors(kind, list, ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.3, z); o.scale.setScalar(h * 1.08 * IMP[kind].frame); m.setColorAt(i, c.setHSL(0.21 + v * 0.07, 0.38, 0.74 + v * 0.18)); });
   });
-  // coconut palms: a grove round the koothambalam and a line along the river bank
+  // Coconut palms, made here: a ringed trunk with a swollen foot, leaning to the light; a crown of about twenty
+  // arching fronds, the young ones standing up, the old ones bowed, each a blade of slender leaflets; two or
+  // three dry fronds hanging down the trunk; and bunches of coconuts under the crown. They stand in clumps
+  // of two to five at mixed heights, round the koothambalam and along the river bank, leaning to the water.
   {
-    const palms = [];
-    for (let i = 0; i < 4000 && palms.length < (LITE ? 40 : 70); i++) {
-      const byRiver = rnd() < 0.45, z = byRiver ? 110 + rnd() * 160 : 212 + (rnd() - 0.5) * 100, x = byRiver ? bankX(z) - 13 - rnd() * 8 : 182 + (rnd() - 0.5) * 110;
-      if (byRiver ? nearRoad(x, z, 8) : !free(x, z, -6)) continue;
-      if (inSight(x, z, 2)) continue;
-      if (palms.some(([px, , pz]) => (px - x) ** 2 + (pz - z) ** 2 < 49)) continue;
-      const p8 = places.find((p) => p.n === 8), dx = x - p8.pos.x, dz = z - p8.pos.z;    // keep the view of the koothambalam open
-      if (Math.hypot(dx, dz) < 90 && Math.cos(Math.atan2(dx, dz) - p8.face) > 0.55) continue;
-      palms.push([x, ground(x, z), z, 13 + rnd() * 8, rnd()]);
-    }
-    const lean = 0.12, trunk = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(V(0, 0, 0), V(0, 0.55, 0), V(lean, 1, 0)), 10, 0.016, 7);
-    const k = cards();
-    for (let i = 0; i < 11; i++) {
-      const a = i / 11 * 6.283 + 0.3 * hash(i, 4), up0 = 0.25 - 0.45 * hash(i, 8), d = V(Math.cos(a), 0, Math.sin(a)), side = V(-d.z, 0, d.x);
-      const p0 = V(lean, 1, 0), p1 = p0.clone().addScaledVector(d, 0.16).add(V(0, 0.05 + up0 * 0.2, 0)), p2 = p1.clone().addScaledVector(d, 0.16).add(V(0, -0.07 + up0 * 0.1, 0));
-      for (const [a0, a1, s0] of [[p0, p1, 0.7], [p1, p2, 0.9]]) {
-        const mid = a0.clone().add(a1).multiplyScalar(0.5), half = a1.clone().sub(a0).multiplyScalar(0.5);
-        k.quad(mid, half, side.clone().multiplyScalar(0.05), V(d.x * 0.3, 1, d.z * 0.3), s0, s0 + 0.1);
+    const frondTex = (() => {                       // the frond: green above, a dry torn one below
+      const W = 1024, H = 512, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const g = cv.getContext('2d'); let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      for (const [y0, dry] of [[0, false], [H / 2, true]]) {
+        for (let u = 0.04; u < 0.985; u += 0.0072) {
+          if (r() < (dry ? 0.22 : 0.035)) continue;                                  // a torn leaflet
+          const len = Math.pow(Math.sin(Math.PI * Math.min(1, (u - 0.02) / 0.99)), 0.5) * (0.84 + 0.16 * r());
+          const x0 = u * W, x1 = x0 + (0.11 + 0.05 * r()) * W * len * (dry ? 0.6 : 1), y1 = y0 + 6 + (H / 2 - 12) * len * (dry ? 0.85 : 1), wd = 9 + 4 * r();
+          g.fillStyle = dry ? `hsl(${28 + 12 * r()},${38 + 12 * r()}%,${34 + 14 * r()}%)` : `hsl(${62 + 14 * r()},${40 + 14 * r()}%,${32 + 12 * r() + 8 * (1 - len)}%)`;
+          g.beginPath(); g.moveTo(x0 - wd * 0.6, y0 + 3);
+          g.quadraticCurveTo(x0 + (x1 - x0) * 0.35 + wd, y0 + (y1 - y0) * 0.45, x1, y1);
+          g.quadraticCurveTo(x0 + (x1 - x0) * 0.45 - wd * 0.4, y0 + (y1 - y0) * 0.55, x0 + wd * 0.6, y0 + 3); g.fill();
+        }
+        g.fillStyle = dry ? 'hsl(32,36%,42%)' : 'hsl(58,40%,50%)'; g.fillRect(0, y0, W, 8);        // the midrib
+      }
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+    })();
+    const barkTex = (() => {                        // the trunk: grey-brown, ringed with old leaf scars
+      const W = 128, H = 256, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const g = cv.getContext('2d'); let sd = 9; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+      g.fillStyle = '#a69c8e'; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '60,52,44' : '170,160,146'},${0.08 + 0.1 * r()})`; g.fillRect(r() * W, r() * H, 1 + r() * 2, 6 + r() * 30); }
+      for (let k = 0; k < 4; k++) {
+        const y = k * 64 + 10 * r();
+        g.fillStyle = 'rgba(52,44,36,0.75)'; g.fillRect(0, y, W, 4 + 2 * r());
+        g.fillStyle = 'rgba(190,178,160,0.35)'; g.fillRect(0, y - 3, W, 3);
+      }
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t;
+    })();
+    const frondM = breeze(new THREE.MeshStandardMaterial({ map: frondTex, alphaTest: 0.4, side: THREE.DoubleSide, vertexColors: true, roughness: 0.75, envMapIntensity: 0.5, alphaToCoverage: true }), 1);
+    { const inner = frondM.onBeforeCompile;
+      frondM.onBeforeCompile = (sh, r) => { inner(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', `
+        { vec2 tx = dFdx(vMapUv * vec2(1024.0, 512.0)), ty = dFdy(vMapUv * vec2(1024.0, 512.0));
+          float lod = max(0.0, 0.5 * log2(min(dot(tx, tx), dot(ty, ty))));
+          diffuseColor.a *= 1.0 + lod * 0.32; }
+        #include <alphatest_fragment>`); };
+      const key = frondM.customProgramCacheKey; frondM.customProgramCacheKey = () => key() + 'frond'; }
+    const trunkM = breeze(new THREE.MeshStandardMaterial({ map: barkTex, vertexColors: true, roughness: 0.95, envMapIntensity: 0.6 }), 1, false);
+    const nutM = breeze(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, envMapIntensity: 0.3 }), 1, false);
+    const mesh = () => {                            // positions, normals, colours and uvs, as triangles
+      const P = [], N = [], C = [], U = [];
+      return {
+        tri(a, b, c) { for (const q of [a, b, c]) { P.push(q.p.x, q.p.y, q.p.z); N.push(q.n.x, q.n.y, q.n.z); C.push(q.c[0], q.c[1], q.c[2]); U.push(q.u, q.v); } },
+        quad(a, b, c, d) { this.tri(a, b, c); this.tri(a, c, d); },
+        build() {
+          const g = new THREE.BufferGeometry();
+          g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.normalizeNormals();
+          g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+          return g;
+        },
+      };
+    };
+    // one palm, a metre tall (scaled to its height when placed), leaning toward +x
+    const palmKind = (lean, seed) => {
+      const spine = new THREE.QuadraticBezierCurve3(V(0, 0, 0), V(lean * 0.15, 0.55, 0), V(lean, 1, 0));
+      const tk = mesh(), K = 30, RS = 10;
+      const ring = [];
+      for (let k = 0; k <= K; k++) {
+        const t = k / K, c0 = spine.getPoint(t), tg = spine.getTangent(t), sd = V(0, 0, 1), fw = V().crossVectors(sd, tg).normalize();
+        const r = 0.0108 * (1 - 0.25 * t) + 0.018 * (1 - sm(0, 0.06, t)) + 0.001 * Math.sin(t * 90);   // the swollen foot, and a slight waviness
+        const shade = 0.62 + 0.38 * sm(0, 0.25, t);
+        ring.push(Array.from({ length: RS + 1 }, (_, j) => {
+          const a = j / RS * 6.283, n = V().addScaledVector(fw, Math.cos(a)).addScaledVector(sd, Math.sin(a));
+          return { p: c0.clone().addScaledVector(n, r), n, c: [shade, shade, shade], u: j / RS * 2, v: t * 15 };
+        }));
+      }
+      for (let k = 0; k < K; k++) for (let j = 0; j < RS; j++) tk.quad(ring[k][j], ring[k][j + 1], ring[k + 1][j + 1], ring[k + 1][j]);
+      const top = spine.getPoint(1), fk = mesh(), nk = mesh(), S = 9;
+      // a frond: a midrib arching out and down, with a blade of leaflets on each side folded down in a V
+      const frond = (az, el, droop, L, w, fold, dry, shade) => {
+        const d = V(Math.cos(az), 0, Math.sin(az)), base = top.clone().addScaledVector(d, 0.008).add(V(0, -0.006, 0));
+        const pts = [], tans = [];
+        for (let i = 0; i <= S; i++) {
+          const q = i / S; pts.push(base.clone().addScaledVector(d, L * q * Math.cos(el)).add(V(0, L * (q * Math.sin(el) - droop * q * q), 0)));
+          tans.push(d.clone().multiplyScalar(Math.cos(el)).add(V(0, Math.sin(el) - 2 * droop * q, 0)).normalize());
+        }
+        for (const side of [-1, 1]) {
+          const row = pts.map((pt, i) => {
+            const q = i / S, sv = V().crossVectors(tans[i], up).normalize().multiplyScalar(side), nv = V().crossVectors(sv, tans[i]).multiplyScalar(side).normalize();
+            const f = fold + 0.35 * q, wq = w * (0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, q * 1.15)));
+            const edge = pt.clone().addScaledVector(sv, wq * Math.cos(f)).addScaledVector(nv, -wq * Math.sin(f));
+            const ln = nv.clone().add(V(0, 0.7, 0)).normalize(), c = shade * (0.78 + 0.22 * q);
+            const v0 = dry ? 0.5 : 1, v1 = dry ? 0.02 : 0.52;
+            return [{ p: pt, n: ln, c: [c, c, c], u: q, v: v0 }, { p: edge, n: ln, c: [c * 1.05, c * 1.05, c * 1.05], u: q, v: v1 }];
+          });
+          for (let i = 0; i < S; i++) fk.quad(row[i][0], row[i][1], row[i + 1][1], row[i + 1][0]);
+        }
+      };
+      const NF = 22;
+      for (let j = 0; j < NF; j++) {
+        const rk = j / (NF - 1), az = j * 2.39996 + 0.3 * (hash(j, seed) - 0.5);
+        const el = THREE.MathUtils.lerp(1.2, -0.5, Math.pow(rk, 0.85)) + 0.18 * (hash(j + 3, seed) - 0.5);
+        const L = (0.24 + 0.06 * hash(j + 5, seed)) * (rk < 0.12 ? 0.7 : 1);
+        frond(az, el, THREE.MathUtils.lerp(0.08, 0.5, rk), L, 0.055 * L / 0.27, rk < 0.1 ? 1.15 : 0.5, false, 0.8 + 0.2 * (1 - rk));
+      }
+      for (let j = 0; j < 3; j++) frond(j * 2.1 + hash(j, seed + 9), -1.25 - 0.15 * hash(j + 1, seed), 0.05, 0.19, 0.03, 1.3, true, 0.75);
+      // the coconuts: two bunches tucked under the crown
+      const nut = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(), np = nut.attributes.position;
+      for (let b = 0; b < 2; b++) {
+        const ba = b * 3.1 + hash(b, seed) * 1.2;
+        for (let i = 0; i < 6; i++) {
+          const a = ba + (hash(i, seed + b) - 0.5) * 1.4, rr = 0.016 + 0.006 * hash(i + 2, seed), cen = top.clone().add(V(Math.cos(a) * rr, -0.016 - 0.012 * hash(i + 4, seed + b), Math.sin(a) * rr));
+          const ripe = hash(i + 6, seed + b), col = ripe < 0.6 ? [0.2, 0.25, 0.08] : [0.3, 0.19, 0.08], R0 = 0.0072;
+          for (let k = 0; k < np.count; k += 3) nk.tri(...[0, 1, 2].map((m) => { const n = V(np.getX(k + m), np.getY(k + m), np.getZ(k + m)); return { p: cen.clone().addScaledVector(n, R0 * (1 + 0.12 * n.y)), n, c: col, u: 0, v: 0 }; }));
+        }
+      }
+      return { trunk: tk.build(), crown: fk.build(), nuts: nk.build() };
+    };
+    const KINDS = [palmKind(0.05, 3), palmKind(0.13, 11), palmKind(0.24, 19)];
+    // where they stand: clumps round the koothambalam, and a line of clumps along the river bank
+    const palms = [], clumps = [], p8 = places.find((p) => p.n === 8);
+    const ok = (x, z) => {
+      if (!free(x, z, -6) || inSight(x, z, 2)) return false;
+      if (palms.some((q) => (q.x - x) ** 2 + (q.z - z) ** 2 < 6)) return false;
+      return !places.some((p) => { if (p.hill) return false; const dx = x - p.pos.x, dz = z - p.pos.z, d = Math.hypot(dx, dz);   // keep every view of a monument open
+        return d < p.size * 0.7 + 5 || (d < (p === p8 ? 90 : p.size * 1.5 + 25) && Math.cos(Math.atan2(dx, dz) - (p.gate ? 0 : p.face)) > (p === p8 ? 0.55 : 0.5)); });
+    };
+    for (let i = 0; i < 3000 && palms.length < (LITE ? 40 : 76); i++) {
+      const byRiver = rnd() < 0.5, z = byRiver ? 30 + rnd() * 250 : 212 + (rnd() - 0.5) * 110, x = byRiver ? bankX(z) - 12 - rnd() * 10 : 182 + (rnd() - 0.5) * 120;
+      if (!ok(x, z) || clumps.some(([cx, cz]) => (cx - x) ** 2 + (cz - z) ** 2 < 14 ** 2)) continue;   // clumps with open ground between
+      clumps.push([x, z]);
+      const n = 2 + Math.floor(rnd() * 4), tall = 16 + rnd() * 8;
+      for (let k = 0; k < n; k++) {
+        const a = rnd() * 6.283, r = k ? 2 + rnd() * 4.5 : 0, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r;
+        if (k && !ok(px, pz)) continue;
+        const h = k ? (rnd() < 0.25 ? 6 + rnd() * 4 : tall * (0.6 + 0.3 * rnd())) : tall;
+        // lean out of the clump toward the open light, and toward the water on the bank
+        const lx = (k ? Math.cos(a) : 0) + (byRiver ? 1.2 : 0.3 * (rnd() - 0.5)), lz = (k ? Math.sin(a) : 0) + 0.4 * (rnd() - 0.5);
+        palms.push({ x: px, y: ground(px, pz) - 0.2, z: pz, h, yaw: Math.atan2(-lz, lx), v: rnd(), kind: k ? 1 + Math.floor(rnd() * 2) : Math.floor(rnd() * 2) });
       }
     }
-    const crownG = k.build();
-    scatter(trunk, new THREE.MeshStandardMaterial({ map: tex('rock', 1, 8), roughness: 1, color: 0xb3a691 }), palms, ([x, y, z, h, v]) => { o.position.set(x, y, z); o.scale.setScalar(h); });
-    scatter(crownG, pineM, palms, ([x, y, z, h, v], i, m) => { o.position.set(x, y, z); o.scale.setScalar(h); m.setColorAt(i, c.setHSL(0.2 + v * 0.05, 0.4, 0.5 + v * 0.15)); });
+    KINDS.forEach((K, ki) => {
+      const list = palms.filter((q) => q.kind === ki).map((q) => [q.x, q.y, q.z, q.h, 0, q.yaw, q.v]);
+      const put = ([x, y, z, h, , yaw]) => { o.position.set(x, y, z); o.rotation.set(0, yaw, 0); o.scale.setScalar(h); };
+      scatter(K.trunk, trunkM, list, put);
+      scatter(K.crown, frondM, list, (t, i, m) => { put(t); m.setColorAt(i, c.setHSL(0.13 + t[6] * 0.04, 0.35, 0.84 + t[6] * 0.12)); });
+      scatter(K.nuts, nutM, list, put, false);
+    });
+    window.__palms = palms.length;
   }
   for (const [k, kind] of [[0, 'tree1'], [1, 'tree2']]) impostors(kind, bushes.filter((b, i) => i % 2 === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.15, z); o.scale.setScalar(h * 1.9 * IMP[kind].frame); m.setColorAt(i, c.setHSL(0.21 + v * 0.07, 0.38, 0.74 + v * 0.18)); });
   {

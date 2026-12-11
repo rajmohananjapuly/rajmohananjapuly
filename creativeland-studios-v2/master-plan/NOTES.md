@@ -523,3 +523,21 @@ What is wrong now, and the proposed fix (all made in code or from free CC0 asset
 9. **Found on the way**: a falling leaf near the lens draws as a large flat yellow diamond (still 7-07); fix with the ground pass.
 
 Proposed order (each shown on a review sheet before the next): palms → shore temple shot → hill, rock and stairs → ground → empty places → whole valley view and light pass.
+
+## Piece 1: coconut palms (11 December; sheet `review/palms.jpg`)
+
+- Made entirely in code, no model download and no paid generation. One palm is built three times with different leans (5, 13 and 24 per cent) and drawn as instances.
+- **Trunk**: a curved spine, 30 rings of 10 sides, slimmer toward the crown, a swollen foot, faint growth rings, a grey-brown bark texture drawn on a canvas.
+- **Crown**: 22 fronds at golden-angle turns, the young ones upright, the old ones drooping; each frond a midrib with two rows of leaflets folded down in a V (a leaf texture drawn on a canvas: green above, dry brown below). Three dry fronds hang under the crown; two bunches of six coconuts.
+- **Distance**: leaflets are thin, so they used to vanish when the picture shrank. The fronds now keep their leaflets at every distance (the cut-out is made a little bolder as the texture gets smaller).
+- **Planting**: 76 palms (40 on phones) in clumps of two to five, clumps at least 14 m apart, mixed heights (16 to 24 m, with younger 6 to 10 m palms), leaning out of the clump and toward the water. Along the river's west bank and round the koothambalam (stop 8). They keep out of every set-up's line of sight and every monument's forecourt.
+- **Motion**: fronds sway with the same breeze as the trees, with a flutter at the tips; trunks and coconuts sway without the flutter.
+- **Bloopers kept for the film**: first render had black trunks (faces wound inside out), hairline fronds at a distance and coconuts glowing like bulbs.
+
+## Piece 2: the shore temple over the water (11 December; sheet `review/shore-temple.jpg`)
+
+- Stop 3's set-up is now a crane out over the river, downstream of the temple: camera 6 m above the water and 92 m from the temple, looking back north-west. The river fills the foreground, the ghat steps run in along the bank, and the towers are side-lit by the low sun.
+- **Reflection**: a true mirror (a reflector) is drawn only on a 110 × 240 m stretch of the river by the temple, and fades into the worked-out reflection at its ends, so the rest of the river costs nothing extra. On phones the worked-out reflection alone is used.
+- **First try** (camera 1.4 m above the water, closer) was dropped: the grassy bank hid the river.
+- **Limit, said plainly**: from this height the bank takes most of the towers' reflection; the trees, the bathers and the foot of the towers show in the water. A higher crane would show more reflection and less of the evening sky; left as it is unless you want it changed.
+- Camera set-ups can now give a fixed height above the water (`camY`) instead of a height above the ground.
