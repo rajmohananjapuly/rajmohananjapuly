@@ -190,10 +190,32 @@ function bumps(x, z, d) {
   const small = 0.9 * (vnoise(x * 0.055 + 7, z * 0.055 + 3) - 0.5) + 0.45 * (vnoise(x * 0.11 + 19, z * 0.11 + 5) - 0.5) + 0.5 * Math.max(0, vnoise(x * 0.035 + 2, z * 0.035 + 8) - 0.62);
   return (y + small * sm(4, 12, roadDist(x, z))) * sm(78, 118, d);
 }
+// The temple hill: a granite dome, as the hills round Hampi are. Round its sides and back the outline
+// is lobed and the slope breaks into uneven ledges where sheets of rock have peeled away; in front,
+// where the terrace and the stairs are, it keeps its old smooth shape so they still fit it. Two lower
+// crags behind it make it the top of a rocky ridge rather than a mound standing alone in the meadow.
+function hillH(x, z) {
+  const lx = x - HX, lz = z - HZ, d = Math.hypot(lx, lz);
+  if (d > 150) return 0;
+  const a = Math.atan2(lx, lz), side = sm(0.72, 1.05, Math.abs(a));             // 0 in front, 1 round the sides and back
+  const lobe = 1 + side * (0.1 * Math.sin(3 * a + 0.7) + 0.06 * Math.sin(5 * a + 2.1) + 0.14 * (vnoise(lx * 0.03 + 4, lz * 0.03 + 9) - 0.5));
+  const de = d / lobe;
+  let h = 40 * sm(76, 24, de);
+  const ledge = side * sm(27, 34, de) * sm(80, 62, de) * sm(0.3, 0.6, vnoise(lx * 0.05 + 2, lz * 0.05 + 6));
+  const k = h / 7, f = k - Math.floor(k);
+  h += ledge * 7 * 0.8 * (sm(0.2, 0.8, f) - f);                                  // flat shelves with short steep steps between
+  h += 24 * sm(46, 9, Math.hypot(lx + 54, lz + 40) * (1 + 0.3 * (vnoise(lx * 0.04 + 1, lz * 0.04 + 3) - 0.5)));   // the crag behind, to the west
+  h += 15 * sm(36, 8, Math.hypot(lx - 48, lz + 54) * (1 + 0.3 * (vnoise(lx * 0.04 + 7, lz * 0.04 + 5) - 0.5)));   // and a lower one to the east
+  return h;
+}
+// How bare the granite is at a point on the hill (0 to 1): in broad sheets, mostly where the ground is steep.
+function graniteAt(x, z, slope = 0.25) {
+  return sm(0.5, 0.68, fbm(x * 0.035 + 13, z * 0.035 + 2, 3) * 0.7 + slope * 1.1);
+}
 function ground0(x, z) {
   const d = Math.hypot(x - HX, z - HZ);
   let y = 1.6 + 0.9 * Math.sin(x * 0.021 + 1.3) * Math.cos(z * 0.017) + 0.6 * Math.sin(x * 0.05 + z * 0.043);
-  y += 40 * sm(76, 24, d);                            // temple hill, flat on top
+  y += hillH(x, z);                                   // temple hill, flat on top
   y += bumps(x, z, d);
   for (const [rx, rz, rr, rh] of RISES) y += rh * sm(rr, rr * 0.25, Math.hypot(x - rx, z - rz));
   const r = Math.hypot(x * 0.9, z);
@@ -571,6 +593,8 @@ function seated(m) {                                  // stone that stands in th
   }
   const p = g.attributes.position, col = new Float32Array(p.count * 3), spl = new Float32Array(p.count * 4), c = new THREE.Color();
   const grass = new THREE.Color(0x6a7a3a), grass2 = new THREE.Color(0x4a582b), dry = new THREE.Color(0xa89458), rock = new THREE.Color(0x6c675e), mud = new THREE.Color(0x857659), earth = new THREE.Color(0x9a8462), wood = new THREE.Color(0x3b4a2c), sand = new THREE.Color(0x9c8c6a);
+  // granite: a warm pale grey once the ground's tint is on it, and darker where lichen has taken
+  const granite = new THREE.Color().setRGB(0.42, 0.33, 0.3), granite2 = new THREE.Color().setRGB(0.3, 0.25, 0.22);
   g.computeVertexNormals();
   const nrm = g.attributes.normal;
   for (let i = 0; i < p.count; i++) {
@@ -593,6 +617,15 @@ function seated(m) {                                  // stone that stands in th
       wr += 3 * sm(110 + 60 * k, 190 + 60 * k, y) + 3 * sm(0.25, 0.5, slope) * sm(290, 330, rr);
     }
     wr += 2.5 * sm(0.3, 0.55, slope) * (rr <= 290 ? 1 : 0);
+    const onHill = sm(2.5, 10, hillH(x, z));
+    if (onHill > 0) {                                 // the temple hill: bare granite on its shoulders and ledges, dry grass and dark scrub in the hollows
+      const hx = x - HX, hz = z - HZ, n = fbm(x * 0.04 + 3, z * 0.04 + 8, 3), lichen = vnoise(x * 0.12 + 5, z * 0.12 + 1);
+      const behind = sm(24, 16, Math.abs(hx)) * sm(29, 35, hz) * sm(53, 47, hz);   // the face behind the letters stays dark green, so they stand out against it
+      const rk = onHill * graniteAt(x, z, slope) * (1 - behind);
+      c.lerp(dry, 0.5 * onHill * sm(0.4, 0.6, n)).lerp(wood, onHill * 0.5 * sm(0.52, 0.32, n)).lerp(wood, 0.8 * behind);
+      c.lerp(lichen < 0.45 ? granite2 : granite, rk);
+      wr += 5 * rk; wm *= 1 - rk; wd *= 1 - 0.7 * rk;
+    }
     let dp = 99; for (const q of PADS) if ((x - q.x) ** 2 + (z - q.z) ** 2 < (q.R + 14) ** 2) dp = Math.min(dp, q.sdf(x, z));
     if (dp < 14) {                                    // trodden earth and grit round every monument, darkest against the stone
       const n = fbm(x * 0.09 + 3, z * 0.09 + 7, 3), e = Math.min(1, sm(6 + 9 * n, 0.3, dp) * (0.45 + 0.9 * n));
@@ -917,6 +950,26 @@ const boulder = new Promise((done) => {
   if (asText) fetch('models/boulder.txt').then((r) => r.text()).then((t) => loader.parse(Uint8Array.from(atob(t), (ch) => ch.charCodeAt(0)).buffer, '', fin));
   else loader.load('models/boulder.glb', fin);
 });
+// The hill's granite boulders are made in code, as stop 7's are: a ball pushed in and out by smooth noise,
+// closed all round, so no open edge can show however a stone sits. Four shapes, with smooth normals
+// worked out by hand (the shared corners of the faces are matched by position), so they look weathered round.
+function graniteShapes() {
+  const out = [];
+  for (let k = 0; k < 4; k++) {
+    const g = new THREE.IcosahedronGeometry(1, 5), p = g.attributes.position, v = new THREE.Vector3(), o = 11 + k * 17;
+    for (let j = 0; j < p.count; j++) { v.fromBufferAttribute(p, j); const f = 0.8 + 0.42 * fbm(v.x * 1.3 + o, v.y * 1.3 + v.z * 1.1 + o * 0.5, 3); p.setXYZ(j, v.x * f, v.y * f, v.z * f); }
+    const acc = new Map(), key = (i) => `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`, a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let i = 0; i < p.count; i += 3) {
+      a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1).sub(a); c.fromBufferAttribute(p, i + 2).sub(a); b.cross(c);
+      for (let q = 0; q < 3; q++) { const kk = key(i + q), t = acc.get(kk) ?? [0, 0, 0]; t[0] += b.x; t[1] += b.y; t[2] += b.z; acc.set(kk, t); }
+    }
+    const n = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) { const t = acc.get(key(i)), l = Math.hypot(...t) || 1; n.set([t[0] / l, t[1] / l, t[2] / l], i * 3); }
+    g.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+    out.push(g);
+  }
+  return out;
+}
 // Small fallen stones need far fewer faces than the boulder model (2,000 each): a knobbly ball of 320,
 // dented the same way wherever two of its corners meet, so it closes without cracks.
 const pebble = (() => {
@@ -1051,6 +1104,7 @@ for (const s of STOPS) {
   model(g, 0, HILL);                                                                // pillared hall and curved tower, front steps toward the terrace
   // carved terrace that carries the letters
   box(g, 66, 20, 15, st2, 0, 8, 56); box(g, 68, 0.8, 16.4, st, 0, 18.4, 56);
+  box(g, 67, 0.7, 15.9, st, 0, 17.65, 56); box(g, 66.5, 0.35, 15.5, st, 0, 16.9, 56);          // a moulded cornice under the slab, two lines of shadow
   for (let i = -5; i <= 5; i++) box(g, 1.2, 14, 0.8, st, i * 6, 10, 63.7);
   buildWay(g, st, st2);
   // the logo, built as a row of standing stone letters cut from the real wordmark
@@ -1346,10 +1400,53 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
 {
   let s = 11; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
   const turnA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  // Granite boulders on the hill's sides, back and crown, in piles: a big stone with smaller ones round
+  // it, some resting on it. They break the hill's outline against the sky. The terrace, the stairs, the
+  // landing and the temple's plinth keep clear.
+  const HILL_ROCKS = [], PILES = [];
+  WAY ??= makeWay();
+  const nearWay = (lx, lz, m) => {                                               // within m metres of the stairs, the terrace, the landing or the plinth
+    for (const r of WAY.runs) {
+      const u = (lx - r.o[0]) * r.d[0] + (lz - r.o[1]) * r.d[1], v = (lx - r.o[0]) * r.n[0] + (lz - r.o[1]) * r.n[1];
+      if (Math.hypot(Math.max(-u, u - r.S, 0), Math.max(Math.abs(v) - r.w / 2 - 0.8, 0)) < m) return true;
+    }
+    const box = (x0, x1, z0, z1) => Math.hypot(Math.max(x0 - lx, lx - x1, 0), Math.max(z0 - lz, lz - z1, 0)) < m;
+    return box(-34, 34, 48, 64) || box(-15.5, 15.5, 25.5, 34.5) || box(-17.5, 17.5, -24.5, 20.5);
+  };
+  // stones keep off the way and out of the front, and none stand right behind the letters
+  const keepClear = (lx, lz, s) => lz > 56 || nearWay(lx, lz, s * 0.9 + 2) || (Math.abs(lx) < 30 + s && lz > 28 && lz < 50);
+  const inRock = (x, z, m = 0) => HILL_ROCKS.some(([rx, , rz, rs]) => (x - rx) ** 2 + (z - rz) ** 2 < (rs * 1.15 + 1 + m) ** 2);
+  {
+    // Each stone is a rounded granite boulder, as at Hampi, sitting up on the slope: buried a little on its
+    // uphill side, its downhill face clear. Some rest on the big stone of their pile.
+    const put = (x, z, s, on) => {
+      let y;
+      if (on) y = on.c + on.s * 0.62 + s * 0.45;
+      else {
+        const yc = ground(x, z); let lo = yc;
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) lo = Math.min(lo, ground(x + dx * s * 0.7, z + dz * s * 0.7));
+        y = (yc + lo) / 2 + 0.15 * s;
+      }
+      HILL_ROCKS.push([x, y, z, s, rnd()]);                                      // y: the stone's centre
+      return { x, z, s, c: y };
+    };
+    for (let i = 0; i < 6000 && PILES.length < (LITE ? 12 : 20); i++) {
+      const a = rnd() * 6.283, d = 26 + rnd() * 54, lx = Math.sin(a) * d, lz = Math.cos(a) * d, big = 4 + rnd() * 3.5;
+      if (keepClear(lx, lz, big) || PILES.some((p) => Math.hypot(p.x - HX - lx, p.z - HZ - lz) < p.s + big + 9)) continue;
+      const x = HX + lx, z = HZ + lz, main = put(x, z, big); PILES.push(main);
+      for (let k = 0, n = 1 + Math.floor(rnd() * 4); k < n; k++) {
+        const b = rnd() * 6.283, s = big * (0.35 + 0.35 * rnd());
+        if (rnd() < 0.3) { put(x + Math.sin(b) * big * 0.3, z + Math.cos(b) * big * 0.3, s, main); continue; }
+        const rr = big * (0.9 + 0.5 * rnd()), px = x + Math.sin(b) * rr, pz = z + Math.cos(b) * rr;
+        if (!keepClear(px - HX, pz - HZ, s)) put(px, pz, s);
+      }
+    }
+  }
   const free = (x, z, m = 0) => {
     const d = Math.hypot(x - HX, z - HZ);
     if (x > bankX(z) - 10 - m && x < bankX(z) + 66) return false;
     if (d < 34 || (Math.abs(x - HX) < 42 && z - HZ > 30 && z - HZ < 100)) return false;
+    if (d < 140 && inRock(x, z)) return false;
     if (Math.max(Math.abs(x - TANK.x) - TANK.hx, Math.abs(z - TANK.z) - TANK.hz) < 7 + m) return false;
     if (nearRoad(x, z, 11 + m)) return false;
     if (m === -5 ? PADS.some((q) => (x - q.x) ** 2 + (z - q.z) ** 2 < (q.R + 6) ** 2 && q.sdf(x, z) < 3 + 3 * vnoise(x * 0.2, z * 0.2))
@@ -1416,6 +1513,25 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     if (!free(x, z, -3) || fbm(x * 0.02 + 5, z * 0.02, 3) < 0.48) continue;
     bushes.push([x, ground(x, z), z, 1.6 + rnd() * 2.2, rnd()]);
   }
+  // on the hill: scrub at the foot of each pile of stones, and a few trees in its hollows and behind the temple
+  const hillOk = (x, z, m) => !keepClear(x - HX, z - HZ, m) && !inRock(x, z, m) && !inSight(x, z, m);
+  for (const p of PILES) for (let k = 0, n = 3 + Math.floor(rnd() * 4); k < n; k++) {
+    const b = rnd() * 6.283, rr = p.s * (1.1 + 0.9 * rnd()), x = p.x + Math.sin(b) * rr, z = p.z + Math.cos(b) * rr;
+    if (hillOk(x, z, 0.5)) bushes.push([x, ground(x, z), z, 2.2 + rnd() * 3, rnd()]);
+  }
+  // scrub across the hill's front, round the stairs and on the dark face behind the letters, in patches
+  for (let i = 0, n = 0; i < 4000 && n < (LITE ? 40 : 90); i++) {
+    const lx = (rnd() - 0.5) * 100, lz = 4 + rnd() * 50, x = HX + lx, z = HZ + lz;
+    if (hillH(x, z) < 5 || nearWay(lx, lz, 2.5) || inRock(x, z, 0.5) || inSight(x, z, 0, true) || vnoise(x * 0.09 + 3, z * 0.09 + 7) < 0.45) continue;
+    const low = Math.abs(lx) < 34 && lz > 26;                                    // between the arms and behind the letters only low scrub, below the letters' tops
+    bushes.push([x, ground(x, z), z, low ? 0.8 + rnd() * 0.9 : 1.6 + rnd() * 1.8, rnd()]); n++;
+  }
+  for (let i = 0, n = 0; i < 2000 && n < (LITE ? 6 : 11); i++) {
+    const behind = n < 4, a = behind ? Math.PI + (rnd() - 0.5) * 1.3 : rnd() * 6.283, d = behind ? 32 + rnd() * 14 : 36 + rnd() * 40;
+    const x = HX + Math.sin(a) * d, z = HZ + Math.cos(a) * d;
+    if (z - HZ > 16 || !hillOk(x, z, 4) || leafy.flat().some(([tx, , tz]) => (tx - x) ** 2 + (tz - z) ** 2 < 144)) continue;
+    leafy[n % 2].push([x, ground(x, z), z, 8 + rnd() * 5, rnd()]); n++;
+  }
   for (let i = 0; i < 6000 && rocks.length < 280; i++) {
     const x = (rnd() - 0.5) * 1100, z = (rnd() - 0.5) * 1000, d = Math.hypot(x * 0.9, z), b = bankX(z);
     const shore = x > b - 16 && x < b + 2;
@@ -1426,6 +1542,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   for (let i = 0; i < 200000 && tufts.length < (LITE ? 14000 : 42000); i++) {    // long grass in drifts across the meadow, short lawn between
     const x = (rnd() - 0.5) * 640, z = (rnd() - 0.5) * 600, f = fbm(x * 0.03 + 11, z * 0.03 + 2, 3);
     if (!free(x, z, -5) || f < 0.42 + 0.2 * rnd()) continue;
+    if (graniteAt(x, z) * sm(2.5, 10, hillH(x, z)) > 0.4) continue;            // no long grass on bare rock
     tufts.push([x, ground(x, z), z, 0.9 + rnd() * 1.1 + (f - 0.5) * 1.2, rnd()]);
   }
   // weeds in the angle where stone meets earth, and stones fallen from the monuments, in uneven drifts
@@ -1634,6 +1751,19 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     }
   }
   boulders(rocks.map(([x, y, z, h, v]) => [x, y - h * 0.45, z, h, v]), 0xa2acb8);
+  {
+    const shapes = graniteShapes(), m = seated(new THREE.MeshStandardMaterial({ color: 0xd2c0aa, roughness: 0.92, map: tex('rock', 1.5, 1.5), envMapIntensity: 0.7 }));
+    const o = new THREE.Object3D(), c = new THREE.Color();
+    shapes.forEach((geo, k) => {
+      const list = HILL_ROCKS.filter((r, i) => i % shapes.length === k), im = new THREE.InstancedMesh(geo, m, list.length);
+      list.forEach(([x, y, z, s, v], i) => {
+        o.position.set(x, y, z); o.rotation.set((v - 0.5) * 0.3, v * 41, (v - 0.5) * 0.2); o.scale.set(s * (1 + 0.25 * v), s * 0.72, s * (0.85 + 0.25 * hash(i, k)));
+        o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setRGB(1, 1, 1).multiplyScalar(0.85 + 0.3 * hash(i + 3, k)));
+      });
+      im.castShadow = im.receiveShadow = true; scene.add(im);
+    });
+  }
+  window.__hillRocks = HILL_ROCKS.length;
   boulders(rubble, 0xb9b0a0, true);
 }
 
@@ -1657,14 +1787,21 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   const parts = [[new THREE.CylinderGeometry(0.72, 0.8, 0.28, 8), 0, 0.14, 0], [new THREE.CylinderGeometry(0.56, 0.6, 0.22, 8), 0, 0.39, 0], [shaft, 0, 0.5, 0],
     ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => [new THREE.BoxGeometry(0.14, 0.7, 0.14), a * 0.36, 3.25, b * 0.36]), [cap, 0, 3.6, 0]];
   const o = new THREE.Object3D(), sm1 = stone(0x8d8170, { roughness: 0.9 });
-  for (const [geo, dx, y, dz] of parts) {
-    const m = new THREE.InstancedMesh(blockUV(geo), sm1, at.length);
-    at.forEach(([x, z, y0], i) => { o.position.set(x + dx, (y0 ?? ground(x, z)) + y, z + dz); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
-    m.castShadow = m.receiveShadow = true; scene.add(m);
-  }
-  const f = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8).scale(1, 1.5, 1), flameM, at.length);
-  at.forEach(([x, z, y0], i) => { o.position.set(x, (y0 ?? ground(x, z)) + 3.2, z); o.updateMatrix(); f.setMatrixAt(i, o.matrix); });
-  scene.add(f);
+  const posts = (list, k) => {                                                       // k: how many times the size of a lantern
+    o.scale.setScalar(k);
+    for (const [geo, dx, y, dz] of parts) {
+      const m = new THREE.InstancedMesh(blockUV(geo), sm1, list.length);
+      list.forEach(([x, z, y0], i) => { o.position.set(x + dx * k, (y0 ?? ground(x, z)) + y * k, z + dz * k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+      m.castShadow = m.receiveShadow = true; scene.add(m);
+    }
+    const f = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8).scale(1, 1.5, 1), flameM, list.length);
+    list.forEach(([x, z, y0], i) => { o.position.set(x, (y0 ?? ground(x, z)) + 3.2 * k, z); o.updateMatrix(); f.setMatrixAt(i, o.matrix); });
+    scene.add(f);
+  };
+  posts(at, 1);
+  // two tall lamp pillars on the high landing, flanking the last flight up to the temple
+  WAY ??= makeWay();
+  posts([-1, 1].map((sg) => [HX + 13 * sg, HZ + 27.6, WAY.gy + WAY.landing.y]), 2.6);
 }
 
 // ---------- leaves drifting on the breeze ----------

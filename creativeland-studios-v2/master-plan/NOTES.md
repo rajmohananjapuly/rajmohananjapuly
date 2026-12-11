@@ -541,3 +541,14 @@ Proposed order (each shown on a review sheet before the next): palms → shore t
 - **First try** (camera 1.4 m above the water, closer) was dropped: the grassy bank hid the river.
 - **Limit, said plainly**: from this height the bank takes most of the towers' reflection; the trees, the bathers and the foot of the towers show in the water. A higher crane would show more reflection and less of the evening sky; left as it is unless you want it changed.
 - Camera set-ups can now give a fixed height above the water (`camY`) instead of a height above the ground.
+
+## Piece 3: the granite hill, its terrace and stairs (11 December; sheet `review/granite-hill.jpg`)
+
+- **Shape**: round its sides and back the hill's outline is lobed, and the slope breaks into uneven shelves where sheets of granite have peeled away. In front, where the terrace and stairs are, the old shape is kept exactly, so they still fit. Two lower crags behind it (24 m to the west, 15 m to the east) make it the top of a rocky ridge rather than a mound alone in the meadow.
+- **Surface**: bare granite where the slope steepens, in broad sheets (the rock texture already in the site, tinted a warm pale grey); dry grass and dark scrub on the shelves; the face behind the letters is kept dark green, so the pale letters stand out against it.
+- **Boulders**: 65 (fewer on phones) in about 20 piles on the sides, the back and the crown: a big stone with smaller ones round it, some resting on top, like the balanced boulders at Hampi. Made in code as stop 7's are (a ball pushed in and out by smooth noise, closed all round), but rounder and smooth-shaded; warm granite. They keep off the stairs, the terrace, the landing and the temple's plinth, and none stand right behind the letters.
+- **Plants**: scrub at the foot of each pile and across the front (only low scrub between the arms and behind the letters, below the letters' tops); 11 trees (6 on phones) in the hollows and behind the temple, none in front of it. No long grass on bare rock.
+- **Stairs**: the analysis proposed one straight stair up the middle, with the side arms removed. Not possible without moving the logo: the letters stand in the middle of the terrace, and from the terrace to the high landing the hill rises at 53 degrees. So the two arms stay, but they now climb through granite and scrub instead of lawn. The halfway pavilion was left out because it would hide the temple. If you want a single central stair, the letters would have to move to one side or forward; say if so.
+- **Lamp pillars**: two tall stone deepastambhas (9.4 m, the lantern design at 2.6 times the size) on the high landing, either side of the last flight to the temple.
+- **Terrace**: a moulded cornice under its top slab, two lines of shadow.
+- **Bloopers kept for the film**: the first rock came out lilac; the scanned boulder, set up on the slope, turned out to be an open shell (stones like broken crates with black holes).
