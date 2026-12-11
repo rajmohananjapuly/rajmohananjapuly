@@ -626,3 +626,13 @@ Order: people, then panels and valley numbers together (2, 8, 9), water, lamps, 
 - **Ground**: the long grass and flowers thin out where the crew works and where the musicians sit, so nothing stands in front of them.
 - The valley now has 24 people. All in code with the free figure set already used; no credits.
 
+## Panels and numbers (11 December; sheet `making-of/material/7-65-review-panels.jpg`)
+
+- **At a stop**: the words open by themselves as the camera lands (the service, its line, its parts and its button). No picture, no "Stop" label, no number, no Open button. The view slides aside (up on a phone) so the monument stays clear. Opened this way it does not take the keyboard focus.
+- **Closed** with the cross: a small card with the service's name, its first line and "Read more", which opens the words again. It also shows the destination's name during a flight.
+- **The hill**: a card with words only (the studio's name and its one-line intro).
+- **Whole valley**: no numbered badges. Each monument has an unseen target round it; pointing shows the name of its service by the pointer, a click or tap flies there.
+- **Bar and menu**: the bar has dots for the nine stops (their names on hover and for screen readers), with "Whole valley" and "Creativeland" in words; the menu lists the names with no numbers.
+- **Phone**: the panel is a little shorter (54% of the screen, was 62%), so more of the monument shows above it; its words scroll.
+- **Left as it was**: the plain version without 3D (`?plain=1`) still shows the draft pictures, as a fallback; say if they should go there too.
+

@@ -149,6 +149,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **11 December, 10:35 to 11:10 UTC.** Your list of nine, first piece: people at work. At Rollingstone Recording Studio four musicians sit on cane stools on a red durrie before the hall: a tanpura, a singer at his microphone, a veena across a lap and a mridangam, with their hands moving on the strings and drum heads (`7-64`). At Studio Services a film unit shoots a scene with the temple as its set: two actors in costume, a director in a canvas chair at a monitor, a camera on a tripod with its operator, a boom over the actors, a soft light and a gold reflector (`7-63`). The valley now has 24 people. Everything is made in code; the instruments, the chair, the camera and the lights are built from simple shapes, and the people are the free figures already in the valley. Blooper: in the first close-up the crew's white dhotis looked speckled, because long grass stood in front of them; the ground is now trodden flat where they work. Review sheet `7-62`. No credits used.
 
+- **11 December, 11:10 to 11:50 UTC.** Second piece: the panels and the numbers (items 2, 8 and 9 of your list). The card with a picture, "Stop 1" and an Open button is gone. Now, when the camera lands at a stop, its words open by themselves: the service, what it does and its parts, with no picture and no number. Closing them leaves a small card with the name, its first line and "Read more". The numbered badges over the whole valley are gone; pointing at a monument shows the name of its service and a click flies there, and the bar has dots in place of numbers (`7-65`). Blooper: in the first test the words opened and closed again in the same instant, because the code that leaves a stop ran after the code that arrives at the next. No credits used.
+
 ## Material index
 
 | File | What it shows |
@@ -276,3 +278,4 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-62-review-people.jpg` | 11 Dec. The review sheet for people at work: the recording at stop 7 and the film shoot at stop 6, before and after. |
 | `7-63-film-shoot-close.jpg` | 11 Dec. Close-up: the film unit at Studio Services, director, camera, boom, light and reflector. |
 | `7-64-recording-close.jpg` | 11 Dec. Close-up: the four musicians at Rollingstone, tanpura, singer, veena and mridangam. |
+| `7-65-review-panels.jpg` | 11 Dec. The review sheet for the panels: words only, opened on arrival, and no numbers in the valley, before and after, wide and on a phone. |

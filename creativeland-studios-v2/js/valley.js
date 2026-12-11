@@ -2319,16 +2319,14 @@ const drift = (() => {
   };
 })();
 
-// ---------- numbered markers ----------
-const markers = [];
+// ---------- the monuments, to click on ----------
+// The view of the whole valley carries no numbers or badges: a monument is itself the thing to click, and
+// the name of its service appears by the pointer as it passes over. Each has an unseen target round it.
+const markers = [], hitM = new THREE.SpriteMaterial({ visible: false });
 for (const p of places) {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const x = c.getContext('2d');
-  x.beginPath(); x.arc(64, 64, 54, 0, 7); x.fillStyle = '#10180d'; x.fill(); x.lineWidth = 8; x.strokeStyle = '#f0b445'; x.stroke();
-  x.fillStyle = '#fbf4e2'; x.font = '700 64px system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(p.hill ? '★' : String(p.n), 64, 68);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, fog: false }));
-  sp.position.set(p.pos.x, (p.hill ? 96 : p.pos.y + p.h + 5), p.hill ? p.pos.z - 36 : p.pos.z); sp.renderOrder = 10; sp.userData.place = p;
+  const sp = new THREE.Sprite(hitM); sp.userData.place = p;
+  sp.position.set(p.pos.x, p.hill ? 80 : p.pos.y + p.h * 0.45, p.hill ? p.pos.z - 30 : p.pos.z);
+  sp.scale.setScalar(p.hill ? 62 : Math.max(20, p.size * 0.75));
   scene.add(sp); markers.push(sp);
 }
 
@@ -2419,7 +2417,7 @@ function cruise(k, a = 0.26, d = 0.42) {
 const smoother = (a, b, v) => { const t = THREE.MathUtils.clamp((v - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 function setView(v) { view.t.copy(v.t); view.r = v.r; view.th = v.th; view.ph = v.ph; view.fov = v.fov; view.sx = v.sx; view.sy = v.sy; }
 // At rest the camera keeps breathing: a slow push in and a slight drift round, over half a minute.
-function settle() { dwell = still ? null : { t0: performance.now(), r: view.r, th: view.th, k: ORDER[current] ? 0.05 : 0.0, a: (current % 2 ? 1 : -1) * (ORDER[current] ? 0.05 : 0.06) }; }
+function settle() { arrive(); dwell = still ? null : { t0: performance.now(), r: view.r, th: view.th, k: ORDER[current] ? 0.05 : 0.0, a: (current % 2 ? 1 : -1) * (ORDER[current] ? 0.05 : 0.06) }; }
 const look = new THREE.Vector3();
 function go(i, instant, dur) {
   const was = ORDER[current];
@@ -2428,6 +2426,7 @@ function go(i, instant, dur) {
   if (fly) { from.t.copy(fly.aim); const c = camera.position, d = c.distanceTo(fly.aim) || 1; Object.assign(from, { r: d, th: Math.atan2(c.x - fly.aim.x, c.z - fly.aim.z), ph: Math.acos(THREE.MathUtils.clamp((c.y - fly.aim.y) / d, -1, 1)) }); }
   to.th = from.th + turn(to.th - from.th);
   hand = null; dwell = null;
+  closePanel(); showCard(now);                                        // before an instant arrival opens the new words
   if (instant || still || camPos(from).distanceTo(camPos(to)) < 0.5) { setView(to); fly = null; settle(); }
   else {
     const p = flightPath(from, to, was, now);
@@ -2437,7 +2436,6 @@ function go(i, instant, dur) {
     fly = { from, to, ...p, yawA, dYaw, pitchA, pitchB: to.ph - Math.PI / 2, cy: yawA, cp: pitchA, vy: 0, vp: 0, dip: p.road ? 0.12 : 0.05, aim: from.t.clone(), t0: performance.now(),
       dur: dur ?? THREE.MathUtils.clamp(1800 + 4.6 * p.len + 600 * Math.abs(dYaw), 2400, 6200) };
   }
-  closePanel(); showCard(now);
 }
 // The visitor takes the camera: from wherever it is, even mid-flight, it turns round its aim point.
 function grab() {
@@ -2480,6 +2478,7 @@ function place() {
     fly.aim.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(dist).add(P);
     const e = smoother(0.05, 0.95, s);
     view.fov = lerp(fly.from.fov, fly.to.fov, e); view.sx = lerp(fly.from.sx, fly.to.sx, e); view.sy = lerp(fly.from.sy, fly.to.sy, e);
+    if (k > 0.82 && !fly.shown) { fly.shown = true; arrive(); }   // the words come in as the camera lands
     if (k >= 1) { setView(fly.to); fly = null; settle(); }
   }
   if (!fly) {
@@ -2519,14 +2518,20 @@ const phMax = (r) => lerp(1.75, 1.2, sm(150, 560, r)) - 0.3 * sm(560, 1000, r);
 function zoom(f) { grab(); hand.r = Math.min(viewOf(null).r * 1.08, Math.max(18, hand.r * f)); hand.ph = Math.min(hand.ph, phMax(hand.r)); }
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(markers.filter((m) => m.visible))[0]?.object; }
-function hover(e) { canvas.classList.toggle('is-hover', !!pick(e)); }
+const tip = $('#tip');
+function hover(e) {
+  const m = e.pointerType === 'mouse' ? pick(e) : null; canvas.classList.toggle('is-hover', !!m); tip.hidden = !m;
+  if (m) { tip.textContent = m.userData.place.title; tip.style.left = e.clientX + 'px'; tip.style.top = e.clientY + 'px'; }
+}
+canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
 addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(current + 1); if (e.key === 'ArrowLeft') go(current - 1); if (e.key === 'Escape') { if (!menu.hidden) toggleMenu(false); else if (panel.hidden) go(0); else closePanel(); } });
 
 // ---------- interface ----------
 const nav = $('#stops');
 ORDER.forEach((p, i) => {
   const b = document.createElement('button');
-  b.type = 'button'; b.textContent = !p ? 'Whole valley' : p.hill ? 'Creativeland' : String(p.n); b.title = p ? p.title : 'Whole valley';
+  b.type = 'button'; b.title = p ? p.title : 'Whole valley';                     // the stops are dots: no numbers
+  if (!p || p.hill) b.textContent = p ? 'Creativeland' : 'Whole valley'; else { b.className = 'dot'; b.setAttribute('aria-label', p.title); }
   b.addEventListener('click', () => go(i)); nav.append(b);
 });
 $('#prev').addEventListener('click', () => go(current - 1));
@@ -2535,14 +2540,15 @@ function showCard(p) {
   [...nav.children].forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
   const cur = nav.children[current]; nav.scrollTo({ left: cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
   const card = $('#card');
+  tip.hidden = true;
   if (!p) { card.hidden = true; return; }
-  card.hidden = false;
-  $('#card-n').textContent = p.hill ? '' : 'Stop ' + p.n;
+  // words only, no picture and no number: the name of the service and its first line. It shows while the
+  // camera flies there; on arrival the full words open by themselves, and the card brings them back if closed.
+  card.hidden = false; card.classList.toggle('is-hill', !!p.hill);
   $('#card-title').textContent = p.title;
   cardLine(p);
-  $('#open').hidden = !!p.hill;
-  const im = $('#card-img'); im.src = 'draft/ref/' + p.n + '.jpg'; im.alt = p.title;
 }
+function arrive() { const p = ORDER[current]; if (p && !p.hill && $('#panel').hidden) openPanel(true); }
 // The card says what the studio does there, as the first version did: the service and the first sentence
 // of its description. The places the buildings are modelled on are for the look only and are never named.
 const first = (t) => (t || '').match(/^.*?[.!?](?=\s|$)/)?.[0] ?? t ?? '';
@@ -2555,7 +2561,7 @@ function cardLine(p) {
 const menu = $('#menu'), menuBtn = $('#menu-btn');
 ORDER.forEach((p, i) => {
   const b = document.createElement('button'); b.type = 'button';
-  const n = document.createElement('span'); n.textContent = !p ? '' : p.hill ? '★' : p.n; b.append(n, !p ? 'Whole valley' : p.title);
+  b.textContent = !p ? 'Whole valley' : p.title;
   b.addEventListener('click', () => { toggleMenu(false); go(i); }); menu.querySelector('.list').append(b);
 });
 function toggleMenu(on = menu.hidden) { menu.hidden = !on; menuBtn.setAttribute('aria-expanded', String(on)); if (on) closePanel(); }
@@ -2601,15 +2607,15 @@ function hear(ms) {
 }
 
 // ---------- content panels ----------
-// The words for each stop live in content.json, in stop order. The panel opens from the card.
+// The words for each stop live in content.json, in stop order. The panel opens by itself when the camera
+// arrives at a stop; closed, the card brings it back.
 let content = null;
-fetch('content.json').then((r) => r.json()).then((d) => { content = d; $('#intro-line').textContent = d.site.intro; cardLine(ORDER[current]); }).catch(() => {});
+fetch('content.json').then((r) => r.json()).then((d) => { content = d; $('#intro-line').textContent = d.site.intro; cardLine(ORDER[current]); if (!fly) arrive(); }).catch(() => {});
 const panel = $('#panel');
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
-function openPanel() {
+function openPanel(auto) {
   const p = ORDER[current], c = p && !p.hill && content?.stops[p.n - 1];
   if (!c) return;
-  $('#panel-n').textContent = 'Stop ' + p.n;
   $('#panel-title').textContent = c.title;
   $('#panel-lead').textContent = c.lead;
   const body = $('#panel-body'); body.replaceChildren();
@@ -2622,7 +2628,8 @@ function openPanel() {
   const last = p.n === 9;
   $('#panel-go').textContent = last ? 'Back to the whole valley' : c.button;
   $('#panel-go').onclick = () => go(last ? 0 : 9);                      // every stop's button leads to Contact for now
-  panel.hidden = false; document.body.classList.add('has-panel'); panel.querySelector('.scroll').scrollTop = 0; $('#panel-close').focus();
+  panel.hidden = false; document.body.classList.add('has-panel'); panel.querySelector('.scroll').scrollTop = 0;
+  if (auto !== true) $('#panel-close').focus();                         // opened by arriving, it leaves the keyboard where it was
 }
 function closePanel() { if (panel.hidden) return; panel.hidden = true; document.body.classList.remove('has-panel'); }
 // While a panel is open the picture slides aside (or up, on a tall phone) so the monument stays clear of it,
@@ -2633,8 +2640,8 @@ function slideView() {
   const tx = open && !tall ? Math.max(0, r.width / 2 - view.sx * innerWidth) : 0, ty = open && tall ? Math.max(0, r.height * 0.42 - view.sy * innerHeight) : 0;
   slide.x += (tx - slide.x) * 0.08; slide.y += (ty - slide.y) * 0.08;
 }
-$('#open').addEventListener('click', openPanel);
-$('#panel-close').addEventListener('click', () => { closePanel(); $('#open').focus(); });
+$('#card-open').addEventListener('click', () => openPanel());
+$('#panel-close').addEventListener('click', () => { closePanel(); $('#card-open').focus(); });
 
 // ---------- people ----------
 // The valley is lived in. Twenty-four people go about their evening: a couple and a priest walking the
@@ -3122,7 +3129,7 @@ addEventListener('resize', resize); resize();
 go(0, true);
 // On phones the sun's shadows are drawn once the scene has settled, then only refreshed now and then,
 // which halves the work per frame. The sun never moves, so only the sway of leaf shadows is lost.
-let frame = 0, markFade = 0, lastMs = 0, prevMs = 0;
+let frame = 0, prevMs = 0;
 if (LITE) renderer.shadowMap.autoUpdate = false;
 renderer.setAnimationLoop((ms) => {
   const dt = still ? 0 : Math.min(0.1, (ms - (prevMs || ms)) / 1000); prevMs = ms;
@@ -3133,10 +3140,8 @@ renderer.setAnimationLoop((ms) => {
   peopleTick(dt);                                       // after the camera has moved, so a cut shows who is near at once
   hear(ms);
   if (!still || !wind.value) { wind.value = still ? 1 : ms / 1000; drift(wind.value); for (const t of waterM.all) t.offset.set(wind.value * 0.012, wind.value * 0.02); }
-  const hideMarks = document.body.classList.contains('is-intro');   // no numbers behind the title screen
-  // the numbers belong to the view of the whole valley: in a close shot they fade, so the frame reads as a film still
-  markFade += ((!hideMarks && !ORDER[current] && !fly ? 1 : 0) - markFade) * (1 - Math.exp(-(ms - lastMs) / 220)); lastMs = ms;
-  for (const m of markers) { m.material.opacity = markFade; m.visible = markFade > 0.02; m.scale.setScalar(Math.max(2.5, camera.position.distanceTo(m.position) * 0.034)); }
+  const canPick = !ORDER[current] && !fly && !document.body.classList.contains('is-intro');   // monuments are clicked in the whole valley
+  for (const m of markers) m.visible = canPick;
   scene.fog.near = 500 + (wind.value / 1000) % 1;      // the mist's slow clock (a fraction of a metre on the haze, unseen)
   if (composer) { grain.uniforms.t.value = ms / 1000; composer.render(); } else renderer.render(scene, camera);
 });
@@ -3165,4 +3170,4 @@ else {
 document.body.classList.remove('is-loading');
 // for checks: hold(v) holds the camera on a set-up given as { t, r, th, ph, fov, sx, sy }
 const hold = (v) => { fly = null; hand = null; dwell = null; setView({ ...view, ...v, t: v.t ? new THREE.Vector3(...v.t) : view.t }); };
-window.__draft = window.__valley = { go, view, places, loaded, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; } };
+window.__draft = window.__valley = { go, view, places, loaded, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, panel: { open: openPanel, close: closePanel } };
