@@ -1,7 +1,7 @@
 // The version 2 valley with the converted 3D models in place of the draft
 // block-out shapes. Hand-built parts (tiers, screen, platforms, lamp, gatehouse, terrace) are dressed in a stone block photo. Layout follows master-plan/index.html.
 import * as THREE from '../vendor/three.models.js';
-import { GLTFLoader, MeshoptDecoder, EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, GTAOPass, OutputPass, Reflector } from '../vendor/three.models.js';
+import { GLTFLoader, MeshoptDecoder, SkeletonUtils, EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, GTAOPass, OutputPass, Reflector } from '../vendor/three.models.js';
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#world');
@@ -1834,6 +1834,245 @@ function slideView() {
 $('#open').addEventListener('click', openPanel);
 $('#panel-close').addEventListener('click', () => { closePanel(); $('#open').focus(); });
 
+// ---------- people ----------
+// The valley is lived in. Fifteen people go about their evening: a couple and a priest walking the
+// pilgrim path, a woman walking round the great tower with it on her right hand, women at the stepped
+// tank and on the river ghats, a man standing in the river offering water to the setting sun, a woman
+// lighting the brass lamp before the koothambalam, two people waiting on the theatre's tiers, a carver
+// kneeling at the stone chariot, two friends talking by the wheel, and a torch-bearer on the terrace
+// under the letters. The figures and their movements are CC0 (Quaternius "Universal Base Characters"
+// and "Universal Animation Library", models/people.glb); their dhotis and sarees, blouses, shirts and
+// upper cloths, and the women's buns with jasmine, are made here.
+const crowd = { list: [], ready: false };
+{
+  const asText = document.documentElement.dataset.models === 'txt';
+  const got = (gl) => {
+    gl.scene.updateMatrixWorld(true);
+    const T = {}; for (const c of gl.scene.children) T[c.name] = c;
+    // two skeletons in one file share their bone names, so the loader numbered the second: undo that
+    const names = new Set(); T.Male.traverse((o) => { if (o.isBone) names.add(o.name); });
+    T.Female.traverse((o) => { if (o.isBone && !names.has(o.name)) { const b = o.name.replace(/_\d+$/, ''); if (names.has(b)) o.name = b; } });
+    const kit = {};
+    for (const [k, tpl] of [['M', T.Male], ['F', T.Female]]) {
+      tpl.updateMatrixWorld(true);
+      let body = null; tpl.traverse((o) => { if (o.isSkinnedMesh && (!body || o.geometry.attributes.position.count > body.geometry.attributes.position.count)) body = o; });
+      const bone = (n) => { let b = null; tpl.traverse((o) => { if (o.isBone && o.name === n) b = o; }); return b; };
+      const P = (n) => bone(n).getWorldPosition(new THREE.Vector3());
+      // the library's hips stand 0.917 m up; this figure's stand a little higher or lower
+      const k0 = bone('pelvis').position.z / 0.917;
+      const clips = {}; for (const c of gl.animations) { const cc = c.clone(); for (const t of cc.tracks) if (t.name === 'pelvis.position') for (let i = 0; i < t.values.length; i++) t.values[i] *= k0; clips[c.name] = cc; }
+      // the file stores the body's points compressed; its skeleton turns them back into metres (Q)
+      const pi = body.skeleton.bones.findIndex((b) => b.name === 'pelvis'), Q = body.skeleton.bones[pi].matrixWorld.clone().multiply(body.skeleton.boneInverses[pi]);
+      kit[k] = { tpl, body, bone, P, clips, Q, Qi: Q.clone().invert(), sL: Math.sign(P('upperarm_l').x) || 1 };
+    }
+    // ---- the lower garment: a skirt of cloth from the waist, wrapped round the hips and falling past
+    // the legs (to the ankle, or folded up to the knee), skinned to the hips above and the legs below
+    const skirtGeo = (K, top, hem, o = {}) => {
+      const pos = K.body.geometry.attributes.position, si = K.body.geometry.attributes.skinIndex, sw = K.body.geometry.attributes.skinWeight, bones = K.body.skeleton.bones;
+      const army = new Set(bones.map((b, i) => (/arm|hand|thumb|index|middle|ring|pinky|clavicle/.test(b.name) ? i : -1)).filter((i) => i >= 0));
+      const NA = 36, NR = 16, c = K.P('pelvis'), R = [...Array(NR)].map(() => new Float32Array(NA)), v = new THREE.Vector3();
+      const ys = [...Array(NR)].map((_, j) => top + (hem - top) * j / (NR - 1));
+      for (let i = 0; i < pos.count; i++) {
+        let best = 0, bi = 0; for (let q = 0; q < 4; q++) { const w = sw.getComponent(i, q); if (w > best) { best = w; bi = si.getComponent(i, q); } }
+        if (army.has(bi)) continue;
+        v.fromBufferAttribute(pos, i).applyMatrix4(K.Q);
+        if (v.y > top + 0.06 || v.y < hem - 0.06) continue;
+        const r = Math.hypot(v.x - c.x, v.z - c.z), a = Math.floor(((Math.atan2(v.x - c.x, v.z - c.z) / (2 * Math.PI) + 0.5) * NA)) % NA;
+        for (let j = 0; j < NR; j++) if (Math.abs(v.y - ys[j]) < 0.05) R[j][a] = Math.max(R[j][a], r);
+      }
+      for (const row of R) {
+        for (let a = 0; a < NA; a++) if (!row[a]) { let l = 1; while (!row[(a + NA - l) % NA] && l < NA) l++; row[a] = row[(a + NA - l) % NA] || 0.12; }
+        for (let pass = 0; pass < 3; pass++) { const t = Float32Array.from(row); for (let a = 0; a < NA; a++) row[a] = (t[(a + NA - 1) % NA] + 2 * t[a] + t[(a + 1) % NA]) / 4; }
+      }
+      // the cloth hangs from the widest point of the hips and narrows only a little toward the hem
+      for (let j = 1; j < NR; j++) for (let a = 0; a < NA; a++) R[j][a] = Math.max(R[j][a], R[j - 1][a] * (o.drape ?? 0.985));
+      const yH = K.P('thigh_l').y, yK = K.P('calf_l').y, idx = (n) => bones.findIndex((b) => b.name === n);
+      const B = { p: idx('pelvis'), tl: idx('thigh_l'), tr: idx('thigh_r'), cl: idx('calf_l'), cr: idx('calf_r') };
+      const P = [], N = [], UV = [], SI = [], SW = [], I = [];
+      for (let j = 0; j < NR; j++) for (let k = 0; k <= NA; k++) {
+        const a = (k / NA - 0.5) * 2 * Math.PI, f = j / (NR - 1);
+        let r = R[j][k % NA] + 0.014 + 0.012 * f;
+        if (o.pleats) r += 0.03 * f * Math.max(0, Math.cos(a)) ** 6;                         // the pleats gathered at the front
+        const x = c.x + r * Math.sin(a), z = c.z + r * Math.cos(a), y = ys[j];
+        P.push(x, y, z); UV.push(k / NA, 1 - f);
+        const wl = sm(-0.07, 0.07, (x - c.x) * K.sL), wP = sm(yH - 0.12, yH + 0.06, y), wC = sm(yK + 0.12, yK - 0.12, y), lg = 1 - wP;
+        const ws = [[B.p, wP], [B.tl, lg * (1 - wC) * wl], [B.tr, lg * (1 - wC) * (1 - wl)], [B.cl, lg * wC * wl], [B.cr, lg * wC * (1 - wl)]].sort((p, q) => q[1] - p[1]).slice(0, 4);
+        const tot = ws.reduce((s, q) => s + q[1], 0) || 1; for (const [b, w] of ws) { SI.push(b); SW.push(w / tot); }
+      }
+      for (let j = 0; j < NR - 1; j++) for (let k = 0; k < NA; k++) { const a = j * (NA + 1) + k, b = a + NA + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+      g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(SW, 4));
+      g.setIndex(I); g.computeVertexNormals(); return g;
+    };
+    const waist = (K, d) => K.P('pelvis').y + d;
+    const GEO = {
+      saree: skirtGeo(kit.F, waist(kit.F, 0.07), 0.03, { pleats: true, drape: 0.99 }),
+      dhoti: skirtGeo(kit.M, waist(kit.M, 0.06), 0.07, { drape: 0.985 }),
+      mundu: skirtGeo(kit.M, waist(kit.M, 0.06), kit.M.P('calf_l').y - 0.04, { drape: 0.98 }),   // folded up to the knee for work
+    };
+    // ---- cloth: the ground colour with a woven border at the hem (and up the front edge of a dhoti),
+    // faint pleats down a saree's front, gold flecks in silk
+    const TEX = new Map();
+    const clothTex = (base, border, kind) => {
+      const key = base + border + kind; if (TEX.has(key)) return TEX.get(key);
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 128; const x = cv.getContext('2d');
+      x.fillStyle = base; x.fillRect(0, 0, 512, 128);
+      let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+      for (let i = 0; i < 3000; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)'; x.fillRect(rnd() * 512, rnd() * 128, 1 + rnd() * 3, 1); }
+      x.fillStyle = border; x.fillRect(0, 128 - (kind === 'saree' ? 16 : 10), 512, kind === 'saree' ? 16 : 10); x.fillRect(0, 128 - (kind === 'saree' ? 22 : 14), 512, 2);
+      if (kind === 'saree') {
+        for (let u = 222; u < 290; u += 5) { x.fillStyle = 'rgba(0,0,0,0.16)'; x.fillRect(u, 0, 2, 128); x.fillStyle = 'rgba(255,255,255,0.07)'; x.fillRect(u + 2, 0, 1, 128); }
+        x.fillStyle = border; for (let i = 0; i < 160; i++) x.fillRect(rnd() * 512, rnd() * 100, 2, 2);
+      } else { x.fillStyle = border; x.fillRect(282, 0, 7, 128); x.fillStyle = 'rgba(0,0,0,0.13)'; x.fillRect(0, 0, 512, 7); x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(0, 7, 512, 2); }
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4;
+      TEX.set(key, t); return t;
+    };
+    // ---- the upper garments, painted onto the figure where they lie in its resting pose: a short
+    // blouse or a half-sleeved shirt, and across the body from the left shoulder to the right hip a
+    // saree's pallu or a man's upper cloth, each with a woven border
+    const bodyMat = (K, base, o) => {
+      const m = base.clone(), u = {
+        uTop: { value: new THREE.Color(o.top ?? 0x000000) }, uTopOn: { value: o.top === undefined ? 0 : 1 }, uSleeve: { value: o.sleeve ?? 0.3 },
+        uSash: { value: new THREE.Color(o.sash ?? 0x000000) }, uSashB: { value: new THREE.Color(o.sashB ?? o.sash ?? 0x000000) }, uSashW: { value: o.sash === undefined ? 0 : o.sashW ?? 0.1 },
+        uSkin: { value: new THREE.Color(o.skin ?? 0xffffff) }, uBack: { value: o.back ? 1 : 0 }, uQ: { value: K.Q },
+        uShL: { value: K.P('upperarm_l') }, uElL: { value: K.P('lowerarm_l') }, uShR: { value: K.P('upperarm_r') }, uElR: { value: K.P('lowerarm_r') },
+        uY: { value: new THREE.Vector4(waist(K, K === kit.F ? 0.07 : 0.06), o.topLow ?? K.P('spine_02').y + (K === kit.F ? 0.06 : -0.1), K.P('neck_01').y, K.P('pelvis').x) },
+      };
+      m.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, u);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; uniform mat4 uQ;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = (uQ * vec4(position, 1.0)).xyz;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vRest; uniform vec3 uTop, uSash, uSashB, uSkin, uShL, uElL, uShR, uElR; uniform float uTopOn, uSleeve, uSashW, uBack; uniform vec4 uY;
+vec2 armSeg(vec3 p, vec3 a, vec3 b) { vec3 ab = b - a; float t = dot(p - a, ab) / dot(ab, ab); return vec2(t, length(p - a - ab * clamp(t, 0.0, 1.0))); }
+float clothK = 0.0;`)
+          .replace('#include <map_fragment>', `#include <map_fragment>
+{ vec3 p = vRest; float cx = uY.w;
+  vec2 al = armSeg(p, uShL, uElL), ar = armSeg(p, uShR, uElR); vec2 an = al.y < ar.y ? al : ar;
+  float onArm = step(-0.02, an.x) * step(an.y, 0.085) * step(abs(cx - p.x), abs(cx - uShL.x) + 0.6) * step(0.1, abs(p.x - cx) - 0.04 * step(an.x, 0.15));
+  float dip = p.z > 0.0 ? mix(0.03, 0.08, uBack) * (1.0 - smoothstep(0.02, 0.1, abs(p.x - cx))) : 0.025;
+  float torso = (1.0 - onArm) * step(abs(p.x - cx), abs(uShL.x - cx) + 0.015) * step(uY.y, p.y) * step(p.y, uY.z - dip);
+  float top = uTopOn * max(torso, onArm * step(an.x, uSleeve));
+  vec2 A = vec2(cx + 0.8 * (uShL.x - cx), uShL.y + 0.04), B = vec2(cx - 0.9 * (uShL.x - cx), uY.x - 0.02);
+  vec2 d2 = B - A; float tt = clamp(dot(p.xy - A, d2) / dot(d2, d2), 0.0, 1.0); float dd = length(p.xy - A - d2 * tt);
+  float sash = step(0.001, uSashW) * step(dd, uSashW) * step(B.y - 0.02, p.y) * step(p.y, A.y + 0.08) * (1.0 - onArm * step(0.14, an.x));
+  float edge = step(uSashW - 0.016, dd);
+  float wv = 0.94 + 0.06 * fract(sin(dot(floor(p.xy * 400.0), vec2(12.9898, 78.233))) * 43758.5453);
+  vec3 cloth = sash > 0.5 ? mix(uSash, uSashB, edge) : uTop;
+  clothK = max(top, sash);
+  diffuseColor.rgb = mix(diffuseColor.rgb * uSkin, cloth * wv, clothK); }`)
+          .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.88, clothK);')
+          .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, clothK * 0.85));');
+      };
+      m.customProgramCacheKey = () => 'people-body';
+      return m;
+    };
+    // ---- hair: the plain dark hair from the kit, and for the women a bun at the nape wound with jasmine
+    const hairOf = {}; for (const n of ['Hair_SimpleParted', 'Hair_Buzzed', 'Hair_Beard', 'Hair_BuzzedFemale']) { let h = null; T[n]?.traverse((o) => { if (o.isMesh) h = o; }); hairOf[n] = h; }
+    const jasmine = new THREE.MeshStandardMaterial({ color: 0xf6f2e6, roughness: 0.6 });
+    const bunGeo = new THREE.SphereGeometry(0.064, 14, 10).scale(1, 0.85, 0.8), flowerGeo = new THREE.TorusGeometry(0.062, 0.015, 6, 14, Math.PI * 1.1);
+    // ---- making a person
+    const make = (o) => {
+      const K = kit[o.g], root = SkeletonUtils.clone(K.tpl); root.name = 'person';
+      let body = null; const head = [], small = []; root.traverse((q) => { if (q.isSkinnedMesh) { q.receiveShadow = true; small.push(q); if (!body || q.geometry.attributes.position.count > body.geometry.attributes.position.count) body = q; } if (q.isBone && q.name === 'Head') head.push(q); });
+      small.splice(small.indexOf(body), 1); body.castShadow = !LITE;                   // eyes and brows: close up only, no shadow
+      body.material = bodyMat(K, body.material, o);
+      const skirt = new THREE.SkinnedMesh(GEO[o.lower], new THREE.MeshStandardMaterial({ map: clothTex(o.cloth, o.border, o.lower === 'saree' ? 'saree' : 'dhoti'), roughness: 0.9, side: THREE.DoubleSide }));
+      skirt.castShadow = !LITE; skirt.receiveShadow = true; skirt.frustumCulled = false;
+      body.parent.add(skirt); skirt.bind(body.skeleton, K.Qi);
+      const hd = head[0], inv = K.bone('Head').matrixWorld.clone().invert();
+      const pin = (mesh) => { mesh.applyMatrix4(inv); mesh.castShadow = !LITE; hd.add(mesh); };
+      for (const n of o.hair ?? []) if (hairOf[n]) { const h = hairOf[n].clone(); h.applyMatrix4(hairOf[n].parent.matrixWorld); pin(h); }
+      if (o.bun) {
+        const hm = hairOf.Hair_BuzzedFemale?.material ?? new THREE.MeshStandardMaterial({ color: 0x0a0806, roughness: 0.5 });
+        const c = K.P('Head'), b = new THREE.Mesh(bunGeo, hm); b.position.set(c.x, c.y + 0.02, c.z - 0.105); pin(b); b.castShadow = false;
+        const f = new THREE.Mesh(flowerGeo, jasmine); f.position.set(c.x, c.y + 0.025, c.z - 0.125); f.rotation.set(0.25, 0, Math.PI * 0.95); pin(f); f.castShadow = false; small.push(f);
+      }
+      root.scale.setScalar(o.s ?? 0.94);
+      const mixer = new THREE.AnimationMixer(root), act = mixer.clipAction(K.clips[o.act]); act.play(); act.time = (o.t0 ?? hash(crowd.list.length, 5)) * act.getClip().duration; mixer.update(0);
+      scene.add(root);
+      const P = { root, mixer, o, small, s: o.s0 ?? 0 };
+      if (o.at) { root.position.set(o.at[0], o.at[1] ?? ground(o.at[0], o.at[2]), o.at[2]); root.rotation.y = o.ry ?? 0; }
+      if (o.torch) {                                   // a cloth-wound torch through the raised left fist, set upright in that pose
+        const B = {}; root.traverse((q) => { if (q.isBone) B[q.name] ??= q; }); root.updateMatrixWorld(true);
+        const t = new THREE.Group(); t.add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.028, 0.8, 6).translate(0, 0.1, 0), mat(0x3b2a1c)));
+        t.add(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.034, 0.14, 8).translate(0, 0.52, 0), mat(0x2a2018)));
+        t.add(new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8).scale(1, 2.1, 1).translate(0, 0.72, 0), flameM));
+        const hand = B.hand_l, grip = B.hand_l.getWorldPosition(new THREE.Vector3()).lerp(B.middle_02_l.getWorldPosition(new THREE.Vector3()), 0.55);
+        hand.add(t); t.position.copy(hand.worldToLocal(grip));
+        t.quaternion.copy(hand.getWorldQuaternion(new THREE.Quaternion()).invert()); t.scale.setScalar(1 / root.scale.x);
+      }
+      crowd.list.push(P); return P;
+    };
+    // ---- where they are
+    const atP = (n, lx, lz, ly) => { const p = places.find((q) => q.n === n), c = Math.cos(p.face), s = Math.sin(p.face); const x = p.pos.x + lx * c + lz * s, z = p.pos.z - lx * s + lz * c; return [x, ly === undefined ? undefined : p.pos.y + ly, z, p.face]; };
+    const W = { saree: 'saree', dhoti: 'dhoti', mundu: 'mundu' };
+    const ROAD = (() => { const pts = loopPts, L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + pts[i].distanceTo(pts[i - 1])); return { pts, L, len: L[L.length - 1] }; })();
+    const onRoad = (s, side) => {
+      s = ((s % ROAD.len) + ROAD.len) % ROAD.len; let lo = 0, hi = ROAD.L.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (ROAD.L[m] <= s) lo = m; else hi = m; }
+      const a = ROAD.pts[lo], b = ROAD.pts[hi], f = (s - ROAD.L[lo]) / (ROAD.L[hi] - ROAD.L[lo] || 1);
+      const a2 = ROAD.pts[Math.max(0, lo - 3)], b2 = ROAD.pts[Math.min(ROAD.pts.length - 1, hi + 3)], dx = b2.x - a2.x, dz = b2.z - a2.z, l = Math.hypot(dx, dz) || 1;
+      const cx = lerp(a.x, b.x, f), cz = lerp(a.z, b.z, f), x = cx - dz / l * side, z = cz + dx / l * side, gc = ground(cx, cz);
+      const yE = (k) => Math.max(ground(cx - dz / l * 5.25 * k, cz + dx / l * 5.25 * k), gc) + 0.4;
+      return [x, z, Math.atan2(dx, dz), lerp(yE(-1), yE(1), (side / 5.25 + 1) / 2)];
+    };
+    const walker = (o, path) => { const p = make(o); p.path = path; return p; };
+    // a couple and a priest on the pilgrim path, keeping to the left of it
+    const roadPath = (side) => (P, dt) => { P.s += dt * 0.98 * P.root.scale.x; const [x, z, h, y] = onRoad(P.s, side); P.root.position.set(x, y, z); P.root.rotation.y = h; };
+    walker({ g: 'M', act: 'Walk_Loop', lower: W.dhoti, cloth: '#efe8d8', border: '#b88a2e', top: 0x8fa3b5, sleeve: 0.55, topLow: kit.M.P('pelvis').y - 0.02, skin: 0xd9c2a8, hair: ['Hair_SimpleParted', 'Hair_Beard'], s: 0.95, s0: 180, t0: 0 }, roadPath(-2.0));
+    walker({ g: 'F', act: 'Walk_Loop', lower: W.saree, cloth: '#8c1c1f', border: '#c99a3a', top: 0x2c5a2e, sash: 0x8c1c1f, sashB: 0xc99a3a, skin: 0xe0c3a4, bun: true, hair: ['Hair_BuzzedFemale'], s: 0.93, s0: 180, t0: 0.5 }, roadPath(-1.25));
+    walker({ g: 'M', act: 'Walk_Formal_Loop', lower: W.dhoti, cloth: '#f2ecdf', border: '#a97c25', sash: 0xf0e8d6, sashB: 0xa97c25, sashW: 0.06, skin: 0xc8a688, hair: ['Hair_Buzzed'], s: 0.93, s0: 820 }, roadPath(-1.6));
+    // round the great tower, keeping it on her right
+    { const [cx, , cz] = atP(2, 0, 0); walker({ g: 'F', act: 'Walk_Formal_Loop', lower: W.saree, cloth: '#c58f1f', border: '#6d1420', top: 0x6d1420, sash: 0xc58f1f, sashB: 0x6d1420, skin: 0xd4b190, bun: true, hair: ['Hair_BuzzedFemale'], s: 0.92, s0: 2 },
+      (P, dt) => { P.s += dt * 0.98 * P.root.scale.x / 31; const x = cx + 31 * Math.cos(P.s), z = cz + 31 * Math.sin(P.s); P.root.position.set(x, ground(x, z), z); P.root.rotation.y = Math.atan2(-Math.sin(P.s), Math.cos(P.s)); }); }
+    // the stepped tank: one crouched at the water on the far side, one standing at its edge with an offering
+    { const L = TANK.level, W1 = 1.7;
+      make({ g: 'F', act: 'Crouch_Idle_Loop', lower: W.saree, cloth: '#2b3f78', border: '#d08a2a', top: 0xd08a2a, sash: 0x2b3f78, sashB: 0xd08a2a, skin: 0xd6b493, bun: true, hair: ['Hair_BuzzedFemale'], s: 0.92, at: [TANK.x - TANK.hx + 3 * W1 + 0.5, L + 0.3 - 3 * 0.95, TANK.z + 3.5], ry: Math.PI / 2 });
+      make({ g: 'F', act: 'Interact', lower: W.saree, cloth: '#efe6cf', border: '#c18f2e', top: 0x7a1424, sash: 0xefe6cf, sashB: 0xc18f2e, skin: 0xe2c6a6, bun: true, hair: ['Hair_BuzzedFemale'], s: 0.92, at: [TANK.x + 4, L - 3.5 - 0.2, TANK.z - TANK.hz + 4 * W1 + 0.6], ry: 0 }); }   // ankle-deep on the drowned step
+    // the river ghats: a woman washing at the water, a man in the river offering water to the sun
+    { const gz = 62, dX = riverC(gz + 2) - riverC(gz - 2), bx = bankX(gz), rg = Math.atan2(dX, 4), top = ground(bx - 10, gz), c = Math.cos(rg), s = Math.sin(rg);
+      const gw = (lx, lz) => [bx + lx * c + lz * s, gz - lx * s + lz * c];
+      const [x1, z1] = gw(-9 + 7 * 1.8, 6); make({ g: 'F', act: 'Crouch_Idle_Loop', lower: W.saree, cloth: '#3d6a30', border: '#a51d5c', top: 0xa51d5c, sash: 0x3d6a30, sashB: 0xa51d5c, skin: 0xcfa985, bun: true, hair: ['Hair_BuzzedFemale'], s: 0.92, at: [x1, lerp(top + 0.2, -1.9, 7 / 9), z1], ry: Math.PI / 2 + rg });
+      const [x2, z2] = gw(10.5, -2); make({ g: 'M', act: 'Interact', lower: W.dhoti, cloth: '#f1ebdd', border: '#b08a3a', sash: 0xf1ebdd, sashB: 0xb08a3a, sashW: 0.05, skin: 0xc29e7e, hair: ['Hair_SimpleParted'], s: 0.95, at: [x2, -1.3 - 0.62, z2], ry: Math.atan2(SUN.x, SUN.z) }); }
+    // the koothambalam: lighting the ring of small clay lamps round the foot of the great brass lamp
+    { const p8 = places.find((q) => q.n === 8), clay = mat(0x8a4a2a, { roughness: 0.9 }), cup = new THREE.CylinderGeometry(0.07, 0.045, 0.05, 8), wick = new THREE.SphereGeometry(0.03, 6, 5).scale(1, 2, 1);
+      for (let i = 0; i < 9; i++) { const a = (i / 9 - 0.5) * 2.4, [x, y, z] = atP(8, Math.sin(a) * 1.18, 15 + Math.cos(a) * 1.18, 0.525);
+        const c = new THREE.Mesh(cup, clay); c.position.set(x, y, z); scene.add(c); if (i !== 6 && i !== 7) { const w = new THREE.Mesh(wick, flameM); w.position.set(x, y + 0.07, z); scene.add(w); } }
+      const [x, , z, f] = atP(8, 0.55, 16.95); make({ g: 'F', act: 'Fixing_Kneeling', lower: W.saree, cloth: '#f0e6cc', border: '#c79a3c', top: 0xb02a2a, sash: 0xf0e6cc, sashB: 0xc79a3c, skin: 0xd8b996, bun: true, hair: ['Hair_BuzzedFemale'], s: 0.92, at: [x, undefined, z], ry: f + Math.PI - 0.28 }); }
+    // the theatre: two waiting on the tiers for the film
+    for (const [i, ph, g] of [[2, 0.3, 'M'], [2, 0.37, 'F']]) {
+      const r0 = 15 + i * 2.6, [x, y, z, f] = atP(4, Math.sin(ph) * (r0 - 0.18), 2 + Math.cos(ph) * (r0 - 0.18), 0.75 * (i + 1) - 0.46);
+      make(g === 'M' ? { g, act: 'Sitting_Talking_Loop', lower: W.dhoti, cloth: '#ebe4d3', border: '#8a6a2a', top: 0x9fb4c8, sleeve: 0.55, topLow: kit.M.P('pelvis').y - 0.02, skin: 0xcaa483, hair: ['Hair_SimpleParted'], s: 0.95, at: [x, y, z], ry: f + ph + Math.PI }
+        : { g, act: 'Sitting_Idle_Loop', lower: W.saree, cloth: '#a0205a', border: '#d2a446', top: 0xd2a446, sash: 0xa0205a, sashB: 0xd2a446, skin: 0xdcbc9a, bun: true, hair: ['Hair_BuzzedFemale'], s: 0.92, at: [x, y, z], ry: f + ph + Math.PI });
+    }
+    // the stone chariot: a carver at work
+    { const [x, , z, f] = atP(7, 5.25, 10.6); make({ g: 'M', act: 'Fixing_Kneeling', lower: W.mundu, cloth: '#c9852f', border: '#6b3a16', sash: 0xe9e1cf, sashB: 0x9c7a35, sashW: 0.045, skin: 0xb98f6c, hair: ['Hair_Buzzed', 'Hair_Beard'], s: 0.95, at: [x, undefined, z], ry: f - Math.PI / 2 }); }
+    // the wheel: two friends talking
+    { const [x1, , z1, f] = atP(1, 12.5, 9), [x2, , z2] = atP(1, 13.6, 10.3);
+      make({ g: 'M', act: 'Idle_Talking_Loop', lower: W.dhoti, cloth: '#eee7d7', border: '#3c5a8a', top: 0xd6bf86, sleeve: 0.55, topLow: kit.M.P('pelvis').y - 0.02, skin: 0xc9a382, hair: ['Hair_SimpleParted'], s: 0.95, at: [x1, undefined, z1], ry: f + Math.atan2(x2 - x1, z2 - z1) - f });
+      make({ g: 'M', act: 'Idle_Loop', lower: W.dhoti, cloth: '#e6dcc4', border: '#7a2a1a', top: 0x3f5170, sleeve: 0.55, topLow: kit.M.P('pelvis').y - 0.02, skin: 0xb48d6c, hair: ['Hair_Buzzed'], s: 0.96, at: [x2, undefined, z2], ry: Math.atan2(x1 - x2, z1 - z2) }); }
+    // the terrace under the letters: a torch-bearer at the head of the stairs, waiting for the evening's visitors
+    make({ g: 'M', act: 'Idle_Torch_Loop', lower: W.dhoti, cloth: '#efe8d8', border: '#a87b2a', sash: 0xefe8d8, sashB: 0xa87b2a, sashW: 0.05, skin: 0xbf9a78, hair: ['Hair_SimpleParted', 'Hair_Beard'], s: 0.95, torch: true, at: [HX + 8.2, WAY.gy + 18.8, HZ + 62.6], ry: 0.12 });
+    crowd.ready = true; window.__valley && (window.__valley.people = crowd.list);
+  };
+  if (asText) fetch('models/people.txt').then((r) => r.text()).then((t) => loader.parse(Uint8Array.from(atob(t), (ch) => ch.charCodeAt(0)).buffer, '', got));
+  else loader.load('models/people.glb', got);
+}
+// each frame: walkers move on and everyone breathes. A person further than 220 m (150 m on a phone)
+// would be a few pixels tall, so is not drawn (and holds still); eyes, brows and jasmine are drawn only close up.
+const FAR2 = (LITE ? 150 : 220) ** 2;
+function peopleTick(dt) {
+  for (const p of crowd.list) {
+    if (p.path) p.path(p, dt);
+    const d2 = p.root.position.distanceToSquared(camera.position);
+    p.root.visible = d2 < FAR2;
+    if (!p.root.visible) continue;
+    p.mixer.update(dt);
+    for (const m of p.small) m.visible = d2 < 30 * 30;
+  }
+}
+
 // ---------- the film look ----------
 // The frame is finished like a film still: soft shadow where things meet (desktop), a glow round the
 // lanterns and the sun, a gentle evening grade (warm light, cool shade), a soft vignette and fine grain.
@@ -1941,13 +2180,15 @@ addEventListener('resize', resize); resize();
 go(0, true);
 // On phones the sun's shadows are drawn once the scene has settled, then only refreshed now and then,
 // which halves the work per frame. The sun never moves, so only the sway of leaf shadows is lost.
-let frame = 0, markFade = 0, lastMs = 0;
+let frame = 0, markFade = 0, lastMs = 0, prevMs = 0;
 if (LITE) renderer.shadowMap.autoUpdate = false;
 renderer.setAnimationLoop((ms) => {
+  const dt = still ? 0 : Math.min(0.1, (ms - (prevMs || ms)) / 1000); prevMs = ms;
   if (LITE && (frame < 900 ? frame % 45 === 0 : frame % 600 === 0)) renderer.shadowMap.needsUpdate = true;
   frame++;
   slideView();
   place();
+  peopleTick(dt);                                       // after the camera has moved, so a cut shows who is near at once
   if (!still || !wind.value) { wind.value = still ? 1 : ms / 1000; drift(wind.value); for (const t of waterM.all) t.offset.set(wind.value * 0.012, wind.value * 0.02); }
   const hideMarks = document.body.classList.contains('is-intro');   // no numbers behind the title screen
   // the numbers belong to the view of the whole valley: in a close shot they fade, so the frame reads as a film still

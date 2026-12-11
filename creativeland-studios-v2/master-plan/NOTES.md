@@ -416,7 +416,7 @@ Plan, one piece at a time, each shown before the next:
 
 The plan above (B to G) is approved, with people from free CC0 characters and a free animation library (option 1), dressed in dhotis and sarees, about 12 to 15 people at 8 to 10 places. Each piece is shown with a sheet as it is finished, without stopping to wait in between.
 
-Note on the people: the free character packs chosen (Quaternius "Universal Base Characters" and "Universal Animation Library", CC0) are downloaded through itch.io, which this machine cannot reach yet. The owner will be asked to allow it when the people piece starts.
+Note on the people: the free character packs chosen (Quaternius "Universal Base Characters" and "Universal Animation Library", CC0) are downloaded through itch.io, which this machine cannot reach yet. The owner will be asked to allow it when the people piece starts. (The owner allowed itch.io and its download host on 11 December; both packs are in.)
 
 ## B Ground (done, under review; sheet `review/b-ground.jpg`)
 
@@ -464,3 +464,21 @@ Done before F (the people), since F waits on permission to download the characte
 - **Sun shafts**: when the low sun is in or near the frame (stops 2 and 3, and wherever a flight turns toward it), its light streams out over the ridges and between the trees toward the camera. It fades out as the sun leaves the frame, so shots that face away from the sun are unchanged.
 - **Phone, stop 3**: on an upright phone the camera used to back away so far that it stood in the river bed, looking at the bank instead of the twin towers (a fault since before the ground piece). It now stops on the near bank, with the towers in frame.
 - **Cost**: the mist is a few sums per pixel added to the haze step every surface already does; the shafts are drawn at a quarter of the screen size and skipped entirely when the sun is out of view. Phones get the same air and shafts.
+
+## F People (done, under review; sheets `review/f-people.jpg`, `review/f-people-phone.jpg`)
+
+- **Fifteen people at their evening business**, at ten places:
+  - On the pilgrim path, keeping to its left: a couple (he in a white dhoti and a blue shirt, she in a red silk saree with a green blouse) and, elsewhere on the loop, a priest in a white dhoti with an upper cloth over his shoulder.
+  - Round the great tower (stop 2): a woman in a turmeric-yellow saree walking clockwise, keeping the tower on her right, as in a pradakshina.
+  - At the stepped tank (stop 5): a woman crouched at the water on a lower tier, and a woman standing ankle-deep on the drowned step.
+  - On the river ghats: a woman crouched on a low step, washing; a man standing waist-deep in the river, facing the setting sun with an offering of water.
+  - At the koothambalam (stop 8): a woman kneeling to light a ring of small clay lamps round the foot of the great brass lamp (seven lit, two still dark).
+  - In the theatre (stop 4): two people sitting on the third tier, waiting for the film.
+  - At the stone chariot (stop 7): a carver in an ochre mundu folded to the knee, kneeling at the carved base.
+  - By the wheel (stop 1): two friends talking.
+  - At the head of the hill stairs, under the letters: a torch-bearer with a lit torch raised in his left fist.
+- **Figures and movement**: the bodies and their movements are free CC0 assets by Quaternius ("Universal Base Characters" and "Universal Animation Library", from quaternius.itch.io): a man and a woman, plain hairstyles and a beard, and ten movements (standing, talking, two walks, sitting, sitting and talking, kneeling at work, reaching, holding a torch, crouching). They are in `models/people.glb` (0.8 MB).
+- **Clothes made here, in code**: every person's dhoti, mundu or saree is a cloth skirt shaped round that body's own hips and legs and moving with them, with a woven border at the hem (and up the front edge of a dhoti), a rolled waist on a dhoti, and pleats and gold flecks on a saree. Blouses, shirts, a saree's pallu and a man's upper cloth are painted onto the body where they lie, with their own borders. Each person has their own colours and skin tone. Women wear their hair in a bun at the nape with a string of jasmine.
+- **Placed to fit the shots**: people stand on what is under them (paving, steps, seats, water), keep out of the monuments, and face what they are doing. In the composed stop shots they read as small figures that give the monuments their scale (the pair by the wheel, the two in the seats, the women in the tank, the torch at the stair head); close up, and on the flights along the path, they can be seen at work.
+- **Cost**: a person is drawn only within 220 m of the camera (150 m on a phone), where they are more than a few pixels tall; eyes, brows and jasmine only within 30 m. On phones people cast no shadows (the phone's shadows are not redrawn every frame, so a walker's would lag behind). At a stop this adds at most about 140 to 220 draw calls (on 950 to 1,700) and under a million triangles (measured with a 300 m limit, so a little less now); the overview draws none.
+- **Not yet**: the people do not react to the camera, and no one carries anything but the torch. The man in the river offers water with a generic reaching movement; a true offering pose (both hands raised, pouring) would need a movement the free library does not have.
