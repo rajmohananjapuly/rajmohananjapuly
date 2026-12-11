@@ -852,6 +852,7 @@ ribbon(spurPts, 11, roadM, 0.45);
 // An oil flame, for every lamp in the valley: bright enough that only flames pass the glow's threshold.
 const flameM = new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xff8a2a, emissiveIntensity: 13 });
 // lamps along the road: a wooden post with a small oil flame on top (they were round electric-looking globes)
+const ROAD_LAMPS = [];                                   // [x, z, instance]; the set-ups below take out any that stand in a shot
 {
   const pts = loopPts.filter((_, i) => i % 6 === 0), n = pts.length - 1;
   const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.22, 3.2, 6), mat(0x4a4037), n);
@@ -863,8 +864,10 @@ const flameM = new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xff8
     o.scale.setScalar(Math.hypot(x - HX, z - HZ - 97) < 11 ? 0 : 1);             // none crowding the stone lanterns at the foot of the hill stairs
     o.position.set(x, y + 1.6, z); o.updateMatrix(); post.setMatrixAt(i, o.matrix);
     o.position.y = y + 3.42; o.updateMatrix(); lamp.setMatrixAt(i, o.matrix);
+    ROAD_LAMPS.push([x, z, i]);
   }
   post.castShadow = true; scene.add(post, lamp);
+  ROAD_LAMPS.meshes = [post, lamp];
 }
 
 // ---------- shapes shared by the monuments ----------
@@ -1235,6 +1238,17 @@ function inSight(x, z, m, near = false) {             // near: only right in fro
   }
   return false;
 }
+// The stone chariot at stop 7 is seen across the road: no road lamp stands between it and the camera
+// (two did, their posts cutting the frame and their flames on the chariot's carving).
+const SIGHT7 = SIGHT.filter((s, i) => places[i >> 1].n === 7);
+{
+  const M = new THREE.Matrix4().makeScale(0, 0, 0);
+  for (const [x, z, i] of ROAD_LAMPS) {
+    if (!SIGHT7.some((s) => { const ux = s.bx - s.ax, uz = s.bz - s.az, k = THREE.MathUtils.clamp(((x - s.ax) * ux + (z - s.az) * uz) / (ux * ux + uz * uz), 0, 1);
+      return Math.hypot(x - s.ax - ux * k, z - s.az - uz * k) < s.w + 2; })) continue;
+    for (const im of ROAD_LAMPS.meshes) { im.setMatrixAt(i, M); im.instanceMatrix.needsUpdate = true; }
+  }
+}
 
 // ---------- lotus ----------
 // Built from petals: an open flower is three rings of pointed, cupped petals, cream at the base and
@@ -1359,7 +1373,10 @@ function sowLotus(n, y, seed, at) {
     if (at.some(([ax, az, as]) => (ax - x) ** 2 + (az - z) ** 2 < ((as + sz) * 0.8) ** 2)) continue;
     at.push([x, z, sz, rnd()]);
   }
-  boulders(at.map(([x, z, sz, r]) => [x, ground(x, z), z, sz, r]), 0xaab4c0);
+  // none right in front of the lens at stop 7: one stood 7 m off, a stone cut by the frame's edge and a long
+  // ledge across the bottom of the shot (taken out after the drawing, so the rest keep their places)
+  const near7 = ([x, z, sz]) => SIGHT7.some((s) => Math.hypot(x - s.cx, z - s.cz) < 14 + sz * 1.3);
+  boulders(at.filter((b) => !near7(b)).map(([x, z, sz, r]) => [x, ground(x, z), z, sz, r]), 0xaab4c0);
 }
 
 {
