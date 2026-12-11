@@ -147,6 +147,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **11 December, 10:04 to 10:25 UTC.** You sent an 8-second AI video of a Kerala hall at blue hour and asked if the valley could reach that quality: the render, not the building. A side-by-side test (`7-61`): the same stop 8 in the live site, relit in about twenty minutes with nothing else changed. A deep blue night, warm lamps that light the hall, and the brass lamp's long reflection across the pond took it most of the way in mood. Still missing: sky in the frame, a wet stone floor, sharper materials, night versions of the tree pictures (they glowed yellow-green in the dark, a small blooper) and mist. No credits used.
 
+- **11 December, 10:35 to 11:10 UTC.** Your list of nine, first piece: people at work. At Rollingstone Recording Studio four musicians sit on cane stools on a red durrie before the hall: a tanpura, a singer at his microphone, a veena across a lap and a mridangam, with their hands moving on the strings and drum heads (`7-64`). At Studio Services a film unit shoots a scene with the temple as its set: two actors in costume, a director in a canvas chair at a monitor, a camera on a tripod with its operator, a boom over the actors, a soft light and a gold reflector (`7-63`). The valley now has 24 people. Everything is made in code; the instruments, the chair, the camera and the lights are built from simple shapes, and the people are the free figures already in the valley. Blooper: in the first close-up the crew's white dhotis looked speckled, because long grass stood in front of them; the ground is now trodden flat where they work. Review sheet `7-62`. No credits used.
+
 ## Material index
 
 | File | What it shows |
@@ -271,3 +273,6 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-59-sound-before-softening-60s.m4a` | 11 Dec. 60 s of the valley's sound before softening: meadow, flight, river bank, lamp, hill bell. |
 | `7-60-sound-after-softening-60s.m4a` | 11 Dec. The same flight after: no bells or drum, the river and wind about 8 dB quieter. |
 | `7-61-quality-test-blue-hour.jpg` | 11 Dec. Your AI video against the valley today and a quick blue-hour relight of stop 8 in the live site. |
+| `7-62-review-people.jpg` | 11 Dec. The review sheet for people at work: the recording at stop 7 and the film shoot at stop 6, before and after. |
+| `7-63-film-shoot-close.jpg` | 11 Dec. Close-up: the film unit at Studio Services, director, camera, boom, light and reflector. |
+| `7-64-recording-close.jpg` | 11 Dec. Close-up: the four musicians at Rollingstone, tanpura, singer, veena and mridangam. |

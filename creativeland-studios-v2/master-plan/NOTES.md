@@ -613,3 +613,16 @@ Owner, with an 8-second AI video of a Kerala hall at blue hour: "Can we achieve 
 - **Still missing for a full match**: sky in the shot; wet stone floors before the stops; sharper roof and wood materials; night versions of the tree pictures (they are drawn unlit and glowed yellow-green); low mist; lamps at every stop. The finest carving and fully soft, bounced light are beyond a live 3D page on a phone; an AI video paints every frame offline, a browser must draw 60 a second.
 - **To decide**: move the whole valley from golden evening to blue hour (the test's look), or keep the golden evening and only borrow the lamps, reflections and mist. Optional extra, paid and only with approval: a short AI clip at each stop, made from our own render so it matches, played when the camera arrives.
 
+## The owner's list of nine (11 December; replaces the list of seven)
+
+Owner: 1 people (musicians at Rollingstone, a crew shooting at Studio Services); 2 panels text only, no numbers, no "Stop" label, no picture, open directly; 3 water aqua blue, a bigger pond with more lotus and lilies, the flicker fixed; 4 lamp posts placed with purpose; 5 a cinematic sky with passing clouds (part of the blue-hour change if chosen); 6 stones pulled back where they crowd a monument; 7 sharper materials, and the rice fields used in the foreground or background of shots; 8 no numbers on the whole-valley view; 9 the card shows its content directly, no picture and no stop number.
+
+Order: people, then panels and valley numbers together (2, 8, 9), water, lamps, sky, stones, materials and fields. One review sheet per piece.
+
+## People at work (11 December; sheet `making-of/material/7-62-review-people.jpg`)
+
+- **Rollingstone Recording Studio (stop 7)**: four musicians on cane stools on a red durrie on the open grass before the hall: tanpura (green saree), singer at a microphone on a stand (white dhoti), veena across the lap (indigo saree), mridangam (with a second microphone). Hands move on the strings and drum heads.
+- **Studio Services (stop 6)**: a film unit shooting with the temple as its set, to the left of the stop's view: two actors in costume (red saree; maroon and cream), the director in a canvas chair at a monitor, the camera on a tripod with its operator, a boom operator with the microphone over the actors, a soft light and a gold reflector.
+- **Ground**: the long grass and flowers thin out where the crew works and where the musicians sit, so nothing stands in front of them.
+- The valley now has 24 people. All in code with the free figure set already used; no credits.
+

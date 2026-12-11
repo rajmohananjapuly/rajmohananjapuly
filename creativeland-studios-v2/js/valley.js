@@ -1992,6 +1992,11 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     const x = BED.x + a + (rnd() - 0.5) * 0.12, z = BED.z + b + (rnd() - 0.5) * 0.12;
     flowers.push([x, ground(x, z), z, 0.62 + rnd() * 0.2, rnd(), Math.floor(r / 3) % 2]);
   }
+  // the ground where the film unit works (stop 6) and the musicians sit (stop 7) is trodden: the long grass and
+  // flowers thin out toward it, so they do not stand in front of the people (see the people, below)
+  { const sets = [[6, -15, 26.3, 9.5], [7, 17, 17.5, 4.2]].map(([n, lx, lz, r]) => { const p = places.find((q) => q.n === n), c = Math.cos(p.face), s = Math.sin(p.face); return [p.pos.x + lx * c + lz * s, p.pos.z - lx * s + lz * c, r]; });
+    const trodden = ([x, , z]) => sets.some(([sx, sz, r]) => { const d = Math.hypot(x - sx, z - sz); return d < r * 0.7 || (d < r && hash(x, z) < (r - d) / (0.3 * r)); });
+    for (const L of [tufts, flowers]) for (let i = L.length; i--;) if (trodden(L[i])) L.splice(i, 1); }
   // weeds in the angle where stone meets earth, and stones fallen from the monuments, in uneven drifts
   const footTufts = [], rubble = [];
   for (const q of PADS) {
@@ -2632,7 +2637,7 @@ $('#open').addEventListener('click', openPanel);
 $('#panel-close').addEventListener('click', () => { closePanel(); $('#open').focus(); });
 
 // ---------- people ----------
-// The valley is lived in. Fifteen people go about their evening: a couple and a priest walking the
+// The valley is lived in. Twenty-four people go about their evening: a couple and a priest walking the
 // pilgrim path, a woman walking round the great tower with it on her right hand, women at the stepped
 // tank and on the river ghats, a man standing in the river offering water to the setting sun, a woman
 // lighting the brass lamp before the koothambalam, two people waiting on the theatre's tiers, a carver
@@ -2851,6 +2856,145 @@ float clothK = 0.0;`)
       make({ g: 'M', act: 'Idle_Loop', lower: W.dhoti, cloth: '#e6dcc4', border: '#7a2a1a', top: 0x3f5170, sleeve: 0.55, topLow: kit.M.P('pelvis').y - 0.02, skin: 0xb48d6c, hair: ['Hair_Buzzed'], s: 0.96, at: [x2, undefined, z2], ry: Math.atan2(x1 - x2, z1 - z2) }); }
     // the terrace under the letters: a torch-bearer at the head of the stairs, waiting for the evening's visitors
     make({ g: 'M', act: 'Idle_Torch_Loop', lower: W.dhoti, cloth: '#efe8d8', border: '#a87b2a', sash: 0xefe8d8, sashB: 0xa87b2a, sashW: 0.05, skin: 0xbf9a78, hair: ['Hair_SimpleParted', 'Hair_Beard'], s: 0.95, torch: true, at: [HX + 8.2, WAY.gy + 18.8, HZ + 62.6], ry: 0.12 });
+    // ---- two working scenes, all props made here. Before the Rollingstone hall (stop 7), a recording: four
+    // musicians on cane stools on a durrie (tanpura, the singer, veena and mridangam), with two microphones on
+    // stands. Before the star-shaped temple of Studio Services (stop 6), a film unit shooting a scene: two actors
+    // in costume, the camera on its tripod with its operator, the director in a canvas chair at a monitor, a boom
+    // held over the actors, a soft light and a gold reflector.
+    {
+      const wood = mat(0x4a2c18, { roughness: 0.45 }), dark = mat(0x1c1b1a, { roughness: 0.45, metalness: 0.4 }), brass = mat(0xc8a050, { roughness: 0.3, metalness: 0.85 }), cane = mat(0xb48c58, { roughness: 0.8 });
+      const bonesOf = (P) => { const o = {}; P.root.traverse((q) => { if (q.isBone) o[q.name] ??= q; }); P.root.updateMatrixWorld(true); return o; };
+      const wp = (b) => b.getWorldPosition(new THREE.Vector3());
+      const shade = (obj) => { obj.traverse((m) => { if (m.isMesh) { m.castShadow = !LITE; m.receiveShadow = true; } }); return obj; };
+      // fix a thing to a bone at a point and a turn given in the world, so it moves with the body
+      const hold = (P, bone, obj, pos, q) => { bone.add(shade(obj)); obj.position.copy(bone.worldToLocal(pos.clone())); obj.quaternion.copy(bone.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); obj.scale.setScalar(1 / P.root.scale.x); };
+      const put = (obj, x, y, z, ry = 0) => { obj.position.set(x, y, z); obj.rotation.y = ry; scene.add(shade(obj)); return obj; };
+      const qOf = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z, 'YXZ'));
+      const along = (from, to) => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize());
+      const rod = (r, len, m) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, 8).translate(0, len / 2, 0), m);
+      const legs = (g, h, spread, r, m) => { for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + 0.5, f = new THREE.Vector3(Math.cos(a) * spread, 0, Math.sin(a) * spread), t = new THREE.Vector3(0, h, 0), l = rod(r, f.distanceTo(t), m); l.position.copy(f); l.quaternion.copy(along(f, t)); g.add(l); } };
+      // a cane stool (mooda), hourglass-shaped, with a cloth cushion
+      const stool = (h, cloth) => { const g = new THREE.Group(), k = h / 0.45;
+        g.add(new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [0.19, 0], [0.15, 0.1], [0.12, 0.22], [0.15, 0.34], [0.19, 0.43], [0.19, 0.45]].map(([r, y]) => new THREE.Vector2(r, y * k)), 18), cane));
+        g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 18).translate(0, h, 0), mat(cloth, { roughness: 0.9 }))); return g; };
+      // a durrie: woven cotton, red with ochre and indigo bands and a border, lying on the ground
+      const durrie = (cx, cz, yaw, w, d) => {
+        const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; const x = cv.getContext('2d');
+        x.fillStyle = '#8e2a22'; x.fillRect(0, 0, 256, 160);
+        for (let i = 0; i < 160; i += 20) { x.fillStyle = i % 40 ? '#c88a2e' : '#2f3b6b'; x.fillRect(0, i + 8, 256, 4); }
+        x.strokeStyle = '#e7d3a0'; x.lineWidth = 6; x.strokeRect(9, 9, 238, 142); x.strokeStyle = '#2f3b6b'; x.lineWidth = 3; x.strokeRect(17, 17, 222, 126);
+        const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+        const geo = new THREE.PlaneGeometry(w, d, 16, 10).rotateX(-Math.PI / 2), p = geo.attributes.position, c = Math.cos(yaw), s = Math.sin(yaw);
+        for (let i = 0; i < p.count; i++) { const lx = p.getX(i), lz = p.getZ(i), X = cx + lx * c + lz * s, Z = cz - lx * s + lz * c; p.setXYZ(i, X, ground(X, Z) + 0.03, Z); }
+        geo.computeVertexNormals(); const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: 0.95 })); m.receiveShadow = true; scene.add(m); };
+      // instruments, each laid along x (a veena and a mridangam lie across the lap) or standing along y (a tanpura)
+      const veena = () => { const g = new THREE.Group(), body = mat(0x5a2e14, { roughness: 0.35 });
+        g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.04, 1.2, 10).rotateZ(Math.PI / 2), body));                       // the neck
+        g.add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 12).scale(0.9, 0.85, 1).translate(0.58, -0.02, 0), body));        // the great bowl
+        g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 16).rotateZ(Math.PI / 2).translate(0.42, 0.0, 0), brass));
+        g.add(new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10).translate(-0.4, -0.13, 0), mat(0x8a5a2a, { roughness: 0.5 })));   // the gourd under the neck
+        g.add(new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 8).rotateZ(Math.PI / 2).translate(-0.67, 0.02, 0), brass));     // the carved head
+        for (let i = 0; i < 9; i++) g.add(new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.012, 0.07).translate(-0.3 + i * 0.07, 0.04, 0), brass));
+        return g; };
+      const mridangam = () => { const g = new THREE.Group();
+        g.add(new THREE.Mesh(new THREE.LatheGeometry([[0, -0.3], [0.11, -0.3], [0.15, -0.08], [0.155, 0], [0.15, 0.08], [0.12, 0.3], [0, 0.3]].map(([r, y]) => new THREE.Vector2(r, y)), 18).rotateZ(Math.PI / 2), mat(0x6b3a1c, { roughness: 0.4 })));
+        for (const s of [-1, 1]) g.add(new THREE.Mesh(new THREE.CylinderGeometry(s < 0 ? 0.105 : 0.12, s < 0 ? 0.105 : 0.12, 0.012, 18).rotateZ(Math.PI / 2).translate(s * 0.306, 0, 0), mat(0xc9b08a, { roughness: 0.7 })));
+        g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.014, 14).rotateZ(Math.PI / 2).translate(0.312, 0, 0), mat(0x141210, { roughness: 0.6 })));
+        return g; };
+      const tanpura = () => { const g = new THREE.Group(), body = mat(0x6a3818, { roughness: 0.3 });
+        g.add(new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12).scale(1, 0.95, 0.75).translate(0, 0.24, 0), body));
+        g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.045, 1.05, 10).translate(0, 0.95, 0), body));
+        g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.015, 16).rotateX(Math.PI / 2).translate(0, 0.25, 0.165), mat(0x7a5530, { roughness: 0.45 })));
+        for (let i = 0; i < 4; i++) g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.09, 6).rotateZ(Math.PI / 2).translate(0, 1.2 + i * 0.06, 0), wood));
+        return g; };
+      // a microphone on a stand, its arm reaching to `to`
+      const micStand = (base, to) => { const g = new THREE.Group(), y = to.y - base.y; g.position.copy(base);
+        legs(g, 0.04, 0.28, 0.012, dark); const h = Math.max(0.5, y - 0.25); g.add(rod(0.011, h, dark));
+        const top = new THREE.Vector3(0, h, 0), tip = to.clone().sub(base), arm = rod(0.009, top.distanceTo(tip), dark); arm.position.copy(top); arm.quaternion.copy(along(top, tip)); g.add(arm);
+        const mic = new THREE.Group(); mic.add(new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.016, 0.12, 10), dark)); mic.add(new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8).translate(0, 0.075, 0), mat(0x55534f, { roughness: 0.6, metalness: 0.6 })));
+        mic.position.copy(tip); mic.quaternion.copy(along(top, tip)); g.add(mic); scene.add(shade(g)); };
+
+      // -- the recording
+      {
+        const [cx, , cz, f] = atP(7, 17, 17.5), yaw = f + 0.35;                         // turned out from the hall, a little toward the camera
+        const tx = Math.cos(yaw), tz = -Math.sin(yaw), fx = Math.sin(yaw), fz = Math.cos(yaw);
+        durrie(cx, cz, yaw, 5.6, 3.2);
+        const seat = (k, o) => {
+          const x = cx + tx * k * 1.3 + fx * 0.22 * k * k, z = cz + tz * k * 1.3 + fz * 0.22 * k * k, ry = yaw - k * 0.16;
+          const P = make({ ...o, at: [x, ground(x, z) + 0.03, z], ry }), b = bonesOf(P), pv = wp(b.pelvis), gy = ground(pv.x, pv.z) + 0.03;
+          put(stool(P.root.position.y + 0.46 - gy, o.cushion), pv.x, gy, pv.z);
+          const knee = wp(b.calf_l).add(wp(b.calf_r)).multiplyScalar(0.5), lap = pv.clone().lerp(knee, 0.62); lap.y += 0.1;
+          const side = kit[o.g].sL;                                                   // which way the left hand lies
+          return { P, b, ry, lap, fwd: new THREE.Vector3(Math.sin(ry), 0, Math.cos(ry)), left: new THREE.Vector3(Math.cos(ry), 0, -Math.sin(ry)).multiplyScalar(side) };
+        };
+        const tap = (P, b, rate, amp) => { let t = hash(rate, amp) * 10; P.after = (p, dt) => { t += dt; b.hand_l.rotateZ(amp * Math.max(0, Math.sin(t * rate))); b.hand_r.rotateZ(-amp * Math.max(0, Math.sin(t * rate * 1.31 + 1.7))); }; };
+        // the tanpura, upright on the durrie by her right knee, leaning back to her shoulder
+        const A = seat(-1.5, { g: 'F', act: 'Sitting_Idle_Loop', lower: W.saree, cloth: '#1f5a3a', border: '#d4a640', top: 0xd4a640, sash: 0x1f5a3a, sashB: 0xd4a640, skin: 0xd6b392, bun: true, hair: ['Hair_BuzzedFemale'], s: 0.92, cushion: 0x7a2a3a });
+        { const p = A.P.root.position.clone().addScaledVector(A.left, -0.3).addScaledVector(A.fwd, 0.3); put(tanpura(), p.x, ground(p.x, p.z) + 0.03, p.z, A.ry).rotateX(-0.22); }
+        // the singer, at a microphone
+        const S = seat(-0.5, { g: 'M', act: 'Sitting_Talking_Loop', lower: W.dhoti, cloth: '#f3eedf', border: '#b08a32', sash: 0xf0e6cf, sashB: 0xb08a32, sashW: 0.06, skin: 0xc49c7a, hair: ['Hair_SimpleParted'], s: 0.95, cushion: 0x2f3b6b });
+        { const mouth = wp(S.b.Head).addScaledVector(S.fwd, 0.22); mouth.y -= 0.04; const base = S.P.root.position.clone().addScaledVector(S.fwd, 0.75); base.y = ground(base.x, base.z) + 0.03; micStand(base, mouth); }
+        // the veena, across her lap, its great bowl to her right
+        const V = seat(0.5, { g: 'F', act: 'Sitting_Idle_Loop', lower: W.saree, cloth: '#3a2a6e', border: '#d8ab45', top: 0x8e1f2c, sash: 0x3a2a6e, sashB: 0xd8ab45, skin: 0xdcbd9c, bun: true, hair: ['Hair_BuzzedFemale'], s: 0.92, cushion: 0x8e2a22 });
+        hold(V.P, V.b.pelvis, veena(), V.lap.clone().addScaledVector(V.fwd, 0.05), qOf(0, V.ry - (kit.F.sL > 0 ? Math.PI : 0), -0.12)); tap(V.P, V.b, 5.5, 0.12);
+        // the mridangam, across his lap, both hands on its heads
+        const M = seat(1.5, { g: 'M', act: 'Sitting_Idle_Loop', lower: W.dhoti, cloth: '#f1ebdd', border: '#7a1f1f', sash: 0x7a1f1f, sashB: 0xd2a446, sashW: 0.05, skin: 0xb48a68, hair: ['Hair_Buzzed'], s: 0.95, cushion: 0x2f3b6b });
+        hold(M.P, M.b.pelvis, mridangam(), M.lap.clone().addScaledVector(M.fwd, 0.04), qOf(0, M.ry, 0)); tap(M.P, M.b, 8.5, 0.32);
+        { const to = M.lap.clone().addScaledVector(M.fwd, 0.25); to.y += 0.05; const base = M.P.root.position.clone().addScaledVector(M.fwd, 0.8).addScaledVector(M.left, -0.45); base.y = ground(base.x, base.z) + 0.03; micStand(base, to); }
+      }
+
+      // -- the film unit
+      {
+        const L = (lx, lz) => { const [x, , z] = atP(6, lx, lz); return new THREE.Vector3(x, ground(x, z), z); };
+        const face = (from, to) => Math.atan2(to.x - from.x, to.z - from.z);
+        const a1 = L(-13.0, 22.2), a2 = L(-11.7, 23.3), mid = a1.clone().lerp(a2, 0.5);
+        // the actors, in costume: she speaks, he listens
+        make({ g: 'F', act: 'Idle_Talking_Loop', lower: W.saree, cloth: '#b3121c', border: '#e0b040', top: 0x1f6a3a, sash: 0xb3121c, sashB: 0xe0b040, skin: 0xe2c2a0, bun: true, hair: ['Hair_BuzzedFemale'], s: 0.92, at: [a1.x, a1.y, a1.z], ry: face(a1, a2) - 0.35 });
+        make({ g: 'M', act: 'Idle_Loop', lower: W.dhoti, cloth: '#efe3c4', border: '#c79a3a', top: 0x6e1a26, sleeve: 0.75, topLow: kit.M.P('pelvis').y - 0.02, sash: 0xd9b45a, sashB: 0x8a6a2a, sashW: 0.05, skin: 0xc8a07c, hair: ['Hair_SimpleParted'], s: 0.96, at: [a2.x, a2.y, a2.z], ry: face(a2, a1) + 0.35 });
+        // the camera on its tripod, and its operator behind it
+        const cam = L(-18.2, 30.6), yawC = face(cam, mid);
+        { const g = new THREE.Group(); legs(g, 1.32, 0.42, 0.018, dark);
+          const head = new THREE.Group(); head.position.y = 1.34; g.add(head);
+          head.add(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.16), dark));
+          head.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.19, 0.36).translate(0, 0.14, 0.02), mat(0x2b2a28, { roughness: 0.5, metalness: 0.3 })));
+          head.add(new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.06, 0.24, 14).rotateX(Math.PI / 2).translate(0, 0.13, 0.32), dark));
+          head.add(new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.17, 0.1).translate(0, 0.13, 0.48), dark));                                 // matte box
+          head.add(new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.26).translate(0, 0.26, 0.02), dark));                                // top handle
+          head.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.015).translate(-0.12, 0.2, -0.05).rotateY(-0.5), new THREE.MeshStandardMaterial({ color: 0x0a0c10, emissive: 0x8fb0d8, emissiveIntensity: 1.2 })));
+          head.add(rod(0.012, 0.5, dark).rotateZ(Math.PI / 2).translateY(-0.05));                                                         // pan bar
+          head.rotation.x = 0.04; put(g, cam.x, cam.y, cam.z, yawC); }
+        const op = cam.clone().addScaledVector(new THREE.Vector3(Math.sin(yawC), 0, Math.cos(yawC)), -0.62);
+        make({ g: 'M', act: 'Interact', lower: W.mundu, cloth: '#e9e2d0', border: '#4a5a7a', top: 0x2a2d33, sleeve: 0.35, topLow: kit.M.P('pelvis').y - 0.02, skin: 0xb88f6d, hair: ['Hair_Buzzed', 'Hair_Beard'], s: 0.95, at: [op.x, op.y, op.z], ry: yawC });
+        // the director, in a canvas chair at a monitor
+        const dc = L(-21.4, 31.2), yawD = face(dc, mid);
+        { const g = new THREE.Group(), frame = mat(0x9a7a52, { roughness: 0.6 }), canvas = mat(0x232a3c, { roughness: 0.9 });
+          for (const sx of [-0.25, 0.25]) for (const sz of [-0.2, 0.2]) g.add(new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.46, 0.035).translate(sx, 0.23, sz), frame));
+          g.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.025, 0.42).translate(0, 0.45, 0), canvas));
+          for (const sx of [-0.25, 0.25]) { g.add(new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.5, 0.035).translate(sx, 0.7, -0.2), frame)); g.add(new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.44).translate(sx, 0.68, 0), frame)); }
+          g.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.015).translate(0, 0.84, -0.205), canvas));
+          put(g, dc.x, dc.y, dc.z, yawD); }
+        { const P = make({ g: 'M', act: 'Sitting_Talking_Loop', lower: W.dhoti, cloth: '#e8e1cf', border: '#6a5a3a', top: 0xe8dcc0, sleeve: 0.75, topLow: kit.M.P('pelvis').y - 0.1, skin: 0xc29a78, hair: ['Hair_SimpleParted', 'Hair_Beard'], s: 0.95, at: [dc.x, dc.y, dc.z], ry: yawD });
+          const b = bonesOf(P), pv = wp(b.pelvis); P.root.position.x += dc.x - pv.x; P.root.position.z += dc.z - pv.z; }
+        { const mp = dc.clone().addScaledVector(new THREE.Vector3(Math.sin(yawD), 0, Math.cos(yawD)), 0.85).addScaledVector(new THREE.Vector3(Math.cos(yawD), 0, -Math.sin(yawD)), 0.35);
+          const g = new THREE.Group(); legs(g, 0.05, 0.3, 0.012, dark); g.add(rod(0.014, 1.05, dark));
+          g.add(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.28, 0.04).translate(0, 1.18, 0), dark));
+          g.add(new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.24).rotateY(Math.PI).translate(0, 1.18, -0.021), new THREE.MeshStandardMaterial({ color: 0x0c0a08, emissive: 0xd8a870, emissiveIntensity: 1.1 })));
+          put(g, mp.x, mp.y, mp.z, face(mp, dc) + Math.PI); }
+        // the boom: a pole from the boom operator's raised hand out over the actors, the microphone in its furry windshield at the end
+        { const bo = L(-9.0, 25.4), P = make({ g: 'M', act: 'Idle_Torch_Loop', lower: W.mundu, cloth: '#ddd5c2', border: '#7a3a1a', top: 0x5a6a4a, sleeve: 0.35, topLow: kit.M.P('pelvis').y - 0.02, skin: 0xa87e5c, hair: ['Hair_Buzzed'], s: 0.95, at: [bo.x, bo.y, bo.z], ry: face(bo, mid) + 0.5 });
+          const b = bonesOf(P), grip = wp(b.hand_l).lerp(wp(b.middle_02_l), 0.55), over = mid.clone(); over.y += 2.35;
+          const dir = over.clone().sub(grip), len = dir.length() + 0.1, g = new THREE.Group();
+          g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, len + 0.7, 8).translate(0, (len + 0.7) / 2 - 0.7, 0), dark));
+          g.add(new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.2, 4, 10).rotateX(Math.PI / 2).translate(0, len + 0.02, -0.08), mat(0x8e8b84, { roughness: 1 })));
+          hold(P, b.hand_l, g, grip, along(grip, over)); }
+        // a soft light on a stand beside the camera, and a gold reflector across from it
+        const lightAt = (lx, lz, h, w, d, m, tilt) => { const p = L(lx, lz), g = new THREE.Group(); legs(g, 0.6, 0.45, 0.015, dark); g.add(rod(0.016, h, dark));
+          const lamp = new THREE.Group(); lamp.position.y = h; g.add(lamp); m(lamp, w, d); lamp.rotation.x = tilt; put(g, p.x, p.y, p.z, face(p, mid)); };
+        lightAt(-17.4, 24.0, 2.1, 0.75, 0.55, (o, w, d) => { o.add(new THREE.Mesh(new THREE.BoxGeometry(w, d, 0.32), dark));
+          o.add(new THREE.Mesh(new THREE.PlaneGeometry(w * 0.92, d * 0.9).translate(0, 0, 0.161), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff0d8, emissiveIntensity: 2.6 }))); }, 0.3);
+        lightAt(-8.6, 21.4, 0.95, 0.5, 0, (o, w) => { o.add(new THREE.Mesh(new THREE.CircleGeometry(w, 24), new THREE.MeshStandardMaterial({ color: 0xe0b860, roughness: 0.3, metalness: 0.7, side: THREE.DoubleSide }))); }, -0.15);
+      }
+    }
     crowd.ready = true; window.__valley && (window.__valley.people = crowd.list);
   };
   if (asText) fetch('models/people.txt').then((r) => r.text()).then((t) => loader.parse(Uint8Array.from(atob(t), (ch) => ch.charCodeAt(0)).buffer, '', got));
@@ -2866,6 +3010,7 @@ function peopleTick(dt) {
     p.root.visible = d2 < FAR2;
     if (!p.root.visible) continue;
     p.mixer.update(dt);
+    if (p.after) p.after(p, dt);                         // a hand at work on an instrument
     for (const m of p.small) m.visible = d2 < 30 * 30;
   }
 }
