@@ -636,3 +636,15 @@ Order: people, then panels and valley numbers together (2, 8, 9), water, lamps, 
 - **Phone**: the panel is a little shorter (54% of the screen, was 62%), so more of the monument shows above it; its words scroll.
 - **Left as it was**: the plain version without 3D (`?plain=1`) still shows the draft pictures, as a fallback; say if they should go there too.
 
+## Water, part one: the flicker (11 December; `making-of/material/7-66-flicker-map-tank-before-after.jpg`)
+
+- **Found by measuring**: frames rendered one at a time at 60 a second, once with time running and the camera still, once with time frozen and the camera creeping; pixels that pop between frames marked red.
+- **Stepped tank**: the water lay exactly level with the top of the lowest dry tier; it now lies 12 cm below it.
+- **Theatre**: the upper aisle steps were exactly level with the seats; they now stand 2 cm proud.
+- **Not flicker**: palm leaflets, long grass and the lamp flames change between frames because they move. They are left as they are.
+- **Rule from now on**: no two surfaces at the same height where they overlap.
+
+## Preview on Vercel (11 December)
+
+Owner: "give me preview link on vercel … browser link is on priority". None of the three Vercel projects on this repo serves the valley (their folders are `site`, `portfolio` and `book-my-friend`), and the Vercel token saved on this environment is rejected as invalid. Ways forward: a fourth Vercel project for the folder `creativeland-studios-v2` (then every push makes a preview), or a fresh token in the environment's settings.
+

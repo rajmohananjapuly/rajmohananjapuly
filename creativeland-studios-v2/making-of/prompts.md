@@ -130,3 +130,6 @@ These are the spine of the video: each one is a turn in the story.
 - 10:30 · Summary of work done and pending
 - 10:35 · (with a screenshot of the stop card) 1. People: musicians at stop 7 (Rollingstone Recording Studio) and a film crew shooting at Studio Services. / 2. Panels: text only. No numbers, no "Stop" label, no picture, and they open directly. / 3. Water: aqua blue, a bigger pond with more lotus and lilies, and the flicker fixed. / 4. Lamp posts: placed with purpose, not in runway rows. / 5. Sky: a cinematic sky with passing clouds. This becomes part of the blue-hour change if you choose it. / 6. Stones: pulled back where they crowd a monument, for example behind the stop 7 hall. / 7. Sharper Material, The agrculture land is good we can use it in foregorud or background. / 8. The numbers on the whole valley remove that / 9. Remove the image - stop number and show the content directly in the attached imge for ref
 - 10:45 · Give me live link for presentation
+- 11:50 · give me preview link on vercel
+- 12:05 · can we have surround sound
+- 12:10 · browser link is on priorty

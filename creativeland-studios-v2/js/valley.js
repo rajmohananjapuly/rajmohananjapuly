@@ -1082,7 +1082,7 @@ const builders = {
       const r0 = 15 + i * 2.6, r1 = r0 + 2.6, y = 0.75 * (i + 1);
       add(g, new THREE.LatheGeometry([new THREE.Vector2(r0, y - 0.75), new THREE.Vector2(r0, y)], 64, -Math.PI / 2, Math.PI), riser, 0, 0, 2).castShadow = false;
       add(g, new THREE.LatheGeometry([new THREE.Vector2(r0, y), new THREE.Vector2(r1 - 0.12, y), new THREE.Vector2(r1, y - 0.06)], 64, -Math.PI / 2, Math.PI), i % 2 ? tread2 : tread, 0, 0, 2).castShadow = false;
-      for (const ang of [-1.0, -0.33, 0.33, 1.0]) for (const [k, hh] of [[0.25, 0.375], [0.75, 0.75]]) {     // aisles of half-height steps
+      for (const ang of [-1.0, -0.33, 0.33, 1.0]) for (const [k, hh] of [[0.25, 0.375], [0.75, 0.77]]) {     // aisles of half-height steps; the upper one stands a little proud of the seat, never level with it (level faces flicker)
         const rr = r0 + 2.6 * k, st = box(g, 1.5, hh + 0.4, 1.3, aisle, Math.sin(ang) * rr, y - 0.75 + (hh + 0.4) / 2 - 0.4, 2 + Math.cos(ang) * rr); st.rotation.y = ang; st.castShadow = false;
       }
     }
@@ -1352,8 +1352,8 @@ function sowLotus(n, y, seed, at) {
     const ox = TANK.hx - 4 * W1 + 0.4, oz = TANK.hz - 4 * W1 + 0.4, wm = waterM(0x0f1b17, 3, 3, 0.35);
     Object.assign(wm, { roughness: 0.12, metalness: 0, envMapIntensity: 0.5 });
     const tw = mirrorWater(new THREE.PlaneGeometry(2 * ox, 2 * oz), wm, new THREE.Vector3(TANK.x, L, TANK.z), 'tank', 200);
-    tw.rotation.x = -Math.PI / 2; tw.position.y = L - 3.5; tw.receiveShadow = true; tg.add(tw);
-    sowLotus(150, L - 3.5, 31, (u, v) => [TANK.x + u * (ox - 1.2), TANK.z + v * (oz - 1.2)]);
+    tw.rotation.x = -Math.PI / 2; tw.position.y = L - 3.62; tw.receiveShadow = true; tg.add(tw);   // just below the lowest dry tier (at L - 3.5): level with it, the two flickered
+    sowLotus(150, L - 3.62, 31, (u, v) => [TANK.x + u * (ox - 1.2), TANK.z + v * (oz - 1.2)]);
   }
   // Ghats: broad steps down the west bank to the water beside the shore temple.
   const gz = 62, dX = riverC(gz + 2) - riverC(gz - 2), gh = new THREE.Group(), bx = bankX(gz);
@@ -3131,7 +3131,7 @@ go(0, true);
 // which halves the work per frame. The sun never moves, so only the sway of leaf shadows is lost.
 let frame = 0, prevMs = 0;
 if (LITE) renderer.shadowMap.autoUpdate = false;
-renderer.setAnimationLoop((ms) => {
+const tick = (ms) => {                                  // one frame; the page's own clock drives it (tests can too)
   const dt = still ? 0 : Math.min(0.1, (ms - (prevMs || ms)) / 1000); prevMs = ms;
   if (LITE && (frame < 900 ? frame % 45 === 0 : frame % 600 === 0)) renderer.shadowMap.needsUpdate = true;
   frame++;
@@ -3144,7 +3144,8 @@ renderer.setAnimationLoop((ms) => {
   for (const m of markers) m.visible = canPick;
   scene.fog.near = 500 + (wind.value / 1000) % 1;      // the mist's slow clock (a fraction of a metre on the haze, unseen)
   if (composer) { grain.uniforms.t.value = ms / 1000; composer.render(); } else renderer.render(scene, camera);
-});
+};
+renderer.setAnimationLoop(tick);
 // ---------- the opening ----------
 // The valley waits behind a title screen while the models load, seen low on the avenue outside the
 // gateway, looking through it between the lanterns. "Enter" cranes the camera up and back through the
@@ -3170,4 +3171,4 @@ else {
 document.body.classList.remove('is-loading');
 // for checks: hold(v) holds the camera on a set-up given as { t, r, th, ph, fov, sx, sy }
 const hold = (v) => { fly = null; hand = null; dwell = null; setView({ ...view, ...v, t: v.t ? new THREE.Vector3(...v.t) : view.t }); };
-window.__draft = window.__valley = { go, view, places, loaded, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, panel: { open: openPanel, close: closePanel } };
+window.__draft = window.__valley = { go, view, places, loaded, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel } };
