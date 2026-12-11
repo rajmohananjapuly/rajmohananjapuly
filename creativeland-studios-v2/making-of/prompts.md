@@ -123,3 +123,5 @@ These are the spine of the video: each one is a turn in the story.
 - 08:52 · Fix stop 7 next
 - 09:05 · 1. Remove the numbers - The panel should directly show the details without opening dont need the reference image on it only text - remove stop 1 and stop text / 2. We can add few more characters some playing music in the rolling stone service, some shooting a scene in srvices / 3. The water can be aqua blue / 4. The pond can be bigger with more lotus and lillies, The water and some area are flockeing resolve that / 5. The lamp post looks like runway put them strategicaly / 6. The sky can be cinmatic with passing clouds / 7. Few stops the stone is overlapping the structure too much
 - 09:20 · The sound is too loud especally the water and wisd gushing I guess, make it smoother and also remove some dongs and bangs keep it soothing environmental
+- 09:55 · Give me the preview link
+- 09:56 · Continue with sound

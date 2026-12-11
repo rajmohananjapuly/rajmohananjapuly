@@ -1,8 +1,8 @@
 // The valley's score, made in the browser with no audio files. It is an alaap:
 // unhurried, with no beat. A tanpura drone and low strings hold the ground, a
-// bansuri sings long notes that slide into one another, a sarod answers it, a
-// swarmandal ripples now and then, and a deep drum sounds far away to give it
-// scale. The notes are those of raga Bhoopali (Sa Re Ga Pa Dha), so nothing
+// bansuri sings long notes that slide into one another, a sarod answers it, and a
+// swarmandal ripples now and then. (A deep drum used to sound far away; the owner
+// wanted no dongs or bangs, so it is gone.) The notes are those of raga Bhoopali (Sa Re Ga Pa Dha), so nothing
 // ever clashes, and every phrase is made up afresh as it plays.
 // It only ever starts from a click or a key press.
 const SA = 146.83;                                             // the tonic (D)
@@ -17,7 +17,6 @@ export function createMusic(opts = {}) {
   let ctx = null, master = null, wet = null, tanWave = null, timer = null, want = false, ducked = false;
   const next = { tan: 0, tanI: 0, phrase: 0, pad: 0, n: 0, padI: 0, deg: 8 };
   let fluteWave = null, breath = null;
-  let noise = null;
   const level = () => (want ? (ducked ? 0.0001 : LEVEL) : 0.0001);
   const out = (node) => { node.connect(master); node.connect(wet); };
 
@@ -49,7 +48,6 @@ export function createMusic(opts = {}) {
     const wind = ctx.createBufferSource(), wf = ctx.createBiquadFilter(), wg = ctx.createGain(), wl = ctx.createOscillator(), wla = ctx.createGain();
     wind.buffer = nb; wind.loop = true; wf.type = 'lowpass'; wf.frequency.value = 420; wg.gain.value = 0.05; wl.frequency.value = 0.06; wla.gain.value = 0.03;
     wl.connect(wla); wla.connect(wg.gain); wind.connect(wf); wf.connect(wg); wg.connect(master); wind.start(); wl.start();
-    noise = ctx.createBuffer(1, ctx.sampleRate * 0.3, ctx.sampleRate); { const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
     const t = ctx.currentTime;
     next.tan = t + 0.3; next.pad = t + 1; next.phrase = t + 5;
   }
@@ -103,8 +101,8 @@ export function createMusic(opts = {}) {
   function sarod(f, from, t, vol) {
     const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), a = ctx.createGain();
     o.setPeriodicWave(tanWave); o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.14);
-    lp.type = 'lowpass'; lp.Q.value = 3; lp.frequency.setValueAtTime(3200, t); lp.frequency.exponentialRampToValueAtTime(500, t + 2.4);
-    env(a, t, 0.045 * vol, 0.006, 4.5); o.connect(lp); lp.connect(a); out(a); o.start(t); o.stop(t + 4.6);
+    lp.type = 'lowpass'; lp.Q.value = 1.5; lp.frequency.setValueAtTime(2000, t); lp.frequency.exponentialRampToValueAtTime(450, t + 2.4);
+    env(a, t, 0.04 * vol, 0.025, 4.5);                               // a soft touch on the string, not a snap o.connect(lp); lp.connect(a); out(a); o.start(t); o.stop(t + 4.6);
   }
 
   // swarmandal: a ripple up the strings
@@ -115,19 +113,10 @@ export function createMusic(opts = {}) {
     }
   }
 
-  // a great drum, far off
-  function drum(t, vol) {
-    const o = ctx.createOscillator(), a = ctx.createGain(); o.frequency.setValueAtTime(SA / 2, t); o.frequency.exponentialRampToValueAtTime(SA / 4, t + 0.5);
-    env(a, t, 0.11 * vol, 0.012, 2.6); o.connect(a); out(a); o.start(t); o.stop(t + 2.7);
-    const n = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); n.buffer = noise; f.type = 'lowpass'; f.frequency.value = 260;
-    env(g, t, 0.05 * vol, 0.004, 0.25); n.connect(f); f.connect(g); out(g); n.start(t); n.stop(t + 0.3);
-  }
-
   const home = (d) => { const m = ((d % 5) + 5) % 5; return m === 0 || m === 3; };       // Sa or Pa: a place to rest
 
   // one phrase: the flute sings, or the sarod answers; then silence
   function phrase(n, t) {
-    if (n % 4 === 0) { drum(t, 1); if (Math.random() < 0.5) drum(t + 1.1, 0.5); }
     if (n % 3 === 0) ripple(t + 0.4);
     const answer = n % 3 === 2, count = answer ? 4 + Math.floor(Math.random() * 4) : 3 + Math.floor(Math.random() * 3);
     let end = t + 1.2;

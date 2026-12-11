@@ -586,3 +586,21 @@ Proposed order (each shown on a review sheet before the next): palms → shore t
 - **Light**: when a shot looks toward the low sun, the edges of all stone (monuments, stairs, platforms, the logo) catch a warm rim of light. Shade is a little cooler against the gold. The lamps and vignette were already warm and soft and are unchanged.
 - **Checked**: stops 2, 3, 5, 6 and 7 after the change; nothing near them moved.
 - **Still open**: stop 7's foreground (a rock and a log in front of the pavilion) is cluttered and wants its own composition pass. A cliff at the river's gorge shows at the top right of the whole view; it reads as rock, but could be dressed.
+
+## Stop 7 and the owner's list of seven (11 December)
+
+Owner: "Fix stop 7 next", then: panels text only with no numbers or "Stop" label and no picture, open directly; more people (musicians at Rollingstone, a crew shooting at Studio Services); aqua-blue water; a bigger pond with more lotus and lilies, and the flicker fixed; lamp posts placed with purpose, not in runway rows; a cinematic sky with passing clouds; stones pulled back where they crowd a monument. Then, on sound: "too loud especially the water and wind … remove some dongs and bangs, keep it soothing".
+
+Agreed order: sound, people, panel, water and pond, lamp posts, sky, stones. One review per piece.
+
+- **Stop 7 (done)**: the rock and the log in front of the pavilion were one boulder of the stop's Hampi pile, seen from close to; the two lamp posts were road lamps. Any boulder of that pile near stop 7's line of sight and any road lamp standing in it are now left out (the other boulders keep their places). The grass in front is kept open for the musicians.
+- **Seen on the way, for the stones piece**: the big boulders behind the hall's right end stand against it; that is the kind of overlap item 7 is about.
+
+## Sound, softened (11 December; owner: "make it smoother … keep it soothing environmental"; preview `making-of/material/7-60-sound-after-softening-60s.m4a`)
+
+- **Taken out**: the hill temple's bell, the hand bell at the lamp, the drops in the water, the river's bright glints, and the drum in the score. Nothing now strikes or clangs.
+- **Softer**: the river is a low, slow wash with a gentle babble; the wind is lower in pitch and quieter (it still grows a little on high); leaves only rustle near the ground under trees; the rush of air in flight is a low hush; the laps at the water's edge are slow swells; the koel calls about once every one to two minutes. The sarod's pluck is softer, and the score plays at 0.2 of its old level (was 0.25).
+- **Levels** (same 60 s offline flight, all sound together): meadow about −30 dB (was −27), river bank −28 (was −20), at the lamp −29 (was −24), hilltop −33 (was −21); the loudest moment anywhere −15 dB (was −4.5). On its own, the river is now about −31 dB and the score about −32 dB, so neither drowns the other.
+- **Limiter**: a gentle one, only for the rare peak. Set low, it had been pulling the quiet sounds back up, which is why the first softer mix measured no quieter.
+- **Still to decide** (unchanged): sound starts when "Enter the valley" is clicked; it could instead stay off until the Sound button is pressed.
+

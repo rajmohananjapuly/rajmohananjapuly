@@ -1,17 +1,18 @@
-// The valley's evening, heard. Everything is made in the browser, with no audio files, and follows the camera:
-// the river is loud on its bank and faint from the hill, and sits on whichever side of the picture the water
-// is; the breeze swells with the same gusts that move the trees and grows on high; crickets and the birds
-// settling for the night belong to the meadow and fade as the camera climbs; the hill temple's great bell
-// rings now and then and carries across the whole valley, muffled with distance; a small hand bell rings
-// at the koothambalam's lamp; water laps at the tank, the ponds and the ghats; and in flight the air rushes
-// past. A koel calls from somewhere in the trees. Nothing plays until the visitor clicks.
+// The valley's evening, heard. Everything is made in the browser, with no audio files, and follows the camera.
+// It is kept soft and slow, a bed to rest in rather than a show: the river is a low murmur on its bank and
+// gone from the hill, and sits on whichever side of the picture the water is; the breeze is a faint, slow
+// breath that rises a little on high; crickets and the birds settling for the night belong to the meadow
+// and fade as the camera climbs; water laps quietly at the tank, the ponds and the ghats; and in flight the
+// air only sighs past. A koel calls now and then from somewhere in the trees. There are no bells, no knocks
+// and no sudden sounds (the owner found the temple bell and the hand bell too much). Nothing plays until
+// the visitor clicks.
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (l) => l[Math.floor(Math.random() * l.length)];
 
 export function createAmbience(opts = {}) {
   let ctx = null, master = null, verb = null, want = false, timer = null;
   const bus = {}, next = {};
-  let white, pink, brown;
+  let pink, brown;
   const gain = (v) => { const g = ctx.createGain(); g.gain.value = v; return g; };
   const filt = (type, f, q = 0.7) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
   const pan = (v) => { const p = ctx.createStereoPanner(); p.pan.value = v; return p; };
@@ -32,7 +33,6 @@ export function createAmbience(opts = {}) {
       }
       return buf;
     };
-    white = make((m) => Float32Array.from({ length: m }, () => Math.random() * 2 - 1), 1);
     pink = make((m) => {                                       // Paul Kellet's filter
       const o = new Float32Array(m); let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
       for (let i = 0; i < m; i++) {
@@ -50,37 +50,35 @@ export function createAmbience(opts = {}) {
     ctx = opts.ctx || new (window.AudioContext || window.webkitAudioContext)();
     noises();
     master = gain(0.0001);
-    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3;
+    const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 10; comp.ratio.value = 2.5; comp.attack.value = 0.05; comp.release.value = 0.8;   // only catches a peak: a low threshold would lift the quiet sounds back up
     master.connect(comp); comp.connect(ctx.destination);
     // the open air of the valley: a soft tail, so far sounds sit back among the hills
     const len = Math.floor(ctx.sampleRate * 3.4), ir = ctx.createBuffer(2, len, ctx.sampleRate), on = ctx.sampleRate * 0.03;
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4) * Math.min(1, i / on); }
     verb = ctx.createConvolver(); verb.buffer = ir; chain(verb, gain(0.45), master);
 
-    // the river: a deep wash, the babble over stones, and bright glints, panned to where the water is
+    // the river: a deep wash and a soft murmur over stones, slowly changing, panned to where the water is;
+    // everything above 1.6 kHz is taken off, so it never hisses or gushes
     bus.river = gain(0); bus.riverPan = pan(0);
-    chain(loopSrc(brown), filt('lowpass', 420), gain(0.9), bus.river);
-    const bab = filt('bandpass', 900, 0.9); lfo(0.23, 260, bab.frequency); chain(loopSrc(pink), bab, gain(1.3), bus.river);
-    const gl = filt('bandpass', 2800, 2.5), glg = gain(0.2); lfo(0.71, 700, gl.frequency); lfo(1.3, 0.14, glg.gain); chain(loopSrc(pink, 1.13), gl, glg, bus.river);
-    chain(bus.river, bus.riverPan); send(bus.riverPan, 1, 0.12);
-    // the breeze, swelling with each gust, and leaves stirring in the trees
-    bus.windF = filt('bandpass', 380, 0.6); bus.wind = gain(0.02); chain(loopSrc(pink, 0.7), bus.windF, bus.wind); send(bus.wind, 1, 0.1);
-    bus.leaf = gain(0); chain(loopSrc(white), filt('highpass', 2600), filt('lowpass', 7000), bus.leaf); send(bus.leaf, 0.8, 0.25);
+    chain(loopSrc(brown), filt('lowpass', 300), gain(0.9), bus.river);
+    const bab = filt('bandpass', 620, 0.7), babg = gain(0.42); lfo(0.07, 90, bab.frequency); lfo(0.05, 0.08, babg.gain); chain(loopSrc(pink), bab, babg, bus.river);
+    chain(bus.river, filt('lowpass', 1600, 0.5), bus.riverPan); send(bus.riverPan, 1, 0.15);
+    // the breeze, a faint low breath that rises slowly with the gusts, and leaves stirring in the trees
+    bus.windF = filt('bandpass', 300, 0.5); bus.wind = gain(0.01); chain(loopSrc(pink, 0.7), bus.windF, filt('lowpass', 700), bus.wind); send(bus.wind, 1, 0.1);
+    bus.leaf = gain(0); chain(loopSrc(pink), filt('highpass', 1800), filt('lowpass', 4200), bus.leaf); send(bus.leaf, 0.8, 0.25);
     // the camera in flight: air going past
-    bus.airF = filt('bandpass', 500, 0.5); bus.air = gain(0); chain(loopSrc(pink, 1.4), bus.airF, bus.air, master);
+    bus.airF = filt('lowpass', 300, 0.5); bus.air = gain(0); chain(loopSrc(brown, 1.2), bus.airF, bus.air, master);
     // crickets in the grass, each with its own pitch, pace and place
     bus.crickets = gain(0); send(bus.crickets, 1, 0.3);
     bus.cricket = Array.from({ length: 7 }, () => {
       const o = ctx.createOscillator(), g = gain(0); o.frequency.value = rnd(3900, 5300); chain(o, g, pan(rnd(-0.9, 0.9)), bus.crickets); o.start();
       return { g, t: ctx.currentTime + rnd(0, 2), period: rnd(0.42, 0.9), pulses: pick([2, 3, 3, 4]) };
     });
-    // birds, the bells and the water: a bus each
+    // birds and the water: a bus each
     bus.birds = gain(0.5); send(bus.birds, 0.9, 0.5);
-    bus.bell = gain(0.2); bus.bellF = filt('lowpass', 2500); bus.bellPan = pan(0); chain(bus.bell, bus.bellF, bus.bellPan); send(bus.bellPan, 0.7, 0.8);
-    bus.water = gain(0); send(bus.water, 1, 0.3);
-    bus.aarti = gain(0); bus.aartiPan = pan(0); chain(bus.aarti, bus.aartiPan); send(bus.aartiPan, 0.9, 0.6);
+    bus.water = gain(0); send(chain(bus.water, filt('lowpass', 1400)), 1, 0.3);
     const t = ctx.currentTime;
-    Object.assign(next, { bird: t + 1.5, koel: t + rnd(7, 14), bell: t + rnd(4, 9), lap: t + 1, aarti: t + rnd(6, 12) });
+    Object.assign(next, { bird: t + 1.5, koel: t + rnd(10, 20), lap: t + 1 });
   }
 
   // one oscillator, swept from f0 to f1 under a quick envelope
@@ -126,23 +124,11 @@ export function createAmbience(opts = {}) {
     }
     return at;
   }
-  // a great bronze bell: its partials sit at bell, not string, ratios, and the low ones ring longest
-  const BELL = [[0.5, 0.9, 7], [1, 0.75, 5.5], [1.19, 0.45, 3.8], [1.5, 0.3, 3], [2, 0.42, 2.6], [2.52, 0.18, 1.9], [2.66, 0.16, 1.6], [3.01, 0.12, 1.2], [4.08, 0.06, 0.8]];
-  function bell(dest, t, f, vol) {
-    for (const [r, a, d] of BELL) for (const k of [1, 1.0018]) {
-      const o = ctx.createOscillator(), g = gain(0.0001); o.frequency.value = f * r * k;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a * vol * 0.17, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-      chain(o, g, dest); o.start(t); o.stop(t + d + 0.05);
-    }
-    const s = ctx.createBufferSource(), g = gain(0.0001); s.buffer = white; env(g, t, vol * 0.1, 0.002, 0.04);   // the clapper's knock
-    chain(s, filt('bandpass', f * 6, 1.5), g, dest); s.start(t, rnd(0, 3), 0.08);
-  }
-  // water lapping at stone, and now and then a drop
+  // water lapping softly at stone: a slow swell and fall, no splash
   function lap(t) {
-    const s = ctx.createBufferSource(), g = gain(0.0001); s.buffer = white;
-    env(g, t, rnd(0.06, 0.14), rnd(0.06, 0.14), rnd(0.25, 0.5));
-    chain(s, filt('bandpass', rnd(260, 720), 1.3), g, pan(rnd(-0.6, 0.6)), bus.water); s.start(t, rnd(0, 3), 0.8);
-    if (Math.random() < 0.3) tone(bus.water, t + rnd(0.1, 0.4), rnd(900, 1300), rnd(1700, 2600), 0.06, 0.035, rnd(-0.6, 0.6));
+    const s = ctx.createBufferSource(), g = gain(0.0001); s.buffer = pink;
+    env(g, t, rnd(0.03, 0.06), rnd(0.25, 0.45), rnd(0.7, 1.2));
+    chain(s, filt('bandpass', rnd(220, 480), 1.1), g, pan(rnd(-0.5, 0.5)), bus.water); s.start(t, rnd(0, 2.5), 1.8);
   }
 
   // keep the next second or so written ahead of the clock
@@ -158,18 +144,8 @@ export function createAmbience(opts = {}) {
       }
     }
     while (next.bird < until) next.bird = birdPhrase(next.bird) + rnd(0.4, 3.2);
-    while (next.koel < until) next.koel = koel(next.koel) + rnd(28, 55);
-    while (next.bell < until) {                                     // the temple bell: a few strokes, then a long quiet
-      let at = next.bell; const f = rnd(380, 400);
-      for (let i = 0, n = 3 + Math.floor(rnd(0, 4)); i < n; i++) { bell(bus.bell, at, f, i ? 0.8 : 1); at += rnd(1.2, 1.5); }
-      next.bell = at + rnd(35, 70);
-    }
-    while (next.aarti < until) {                                    // the hand bell at the lamp, rung quickly for a few seconds
-      let at = next.aarti; const f = rnd(1900, 2300), end = at + rnd(3, 5);
-      while (at < end) { bell(bus.aarti, at, f, 0.25); at += rnd(0.13, 0.17); }
-      next.aarti = end + rnd(25, 45);
-    }
-    while (next.lap < until) { lap(next.lap); next.lap += rnd(0.5, 2); }
+    while (next.koel < until) next.koel = koel(next.koel) + rnd(60, 110);
+    while (next.lap < until) { lap(next.lap); next.lap += rnd(1.4, 3); }
   }
 
   const sm = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -177,29 +153,28 @@ export function createAmbience(opts = {}) {
   // their sides of the picture (riverPan, hillPan, lampPan), the gust and the camera's speed in metres a second
   function update(s, t = ctx?.currentTime) {
     if (!ctx) return;
-    const T = (param, v, tc = 0.4) => param.setTargetAtTime(v, t, tc), gust = Math.max(0, s.gust), high = 1 - s.ground;
-    T(bus.river.gain, 0.32 * s.river); T(bus.riverPan.pan, s.riverPan * 0.8);
-    T(bus.wind.gain, 0.05 + 0.05 * high + 0.03 * gust, 0.6); T(bus.windF.frequency, 320 + 160 * gust + 260 * high, 0.6);
-    T(bus.leaf.gain, (0.008 + 0.02 * gust) * s.ground * s.trees, 0.5);
-    T(bus.air.gain, 0.09 * Math.min(1, s.speed / 45), 0.3); T(bus.airF.frequency, 350 + 10 * Math.min(60, s.speed), 0.3);
-    T(bus.crickets.gain, 0.12 * s.ground, 1);
-    T(bus.birds.gain, 3 * (0.35 + 0.65 * s.ground) * (0.5 + 0.5 * s.trees), 1);
-    T(bus.bell.gain, 0.2 + 0.8 * s.hill, 0.8); T(bus.bellF.frequency, 700 + 5500 * s.hill ** 1.5, 0.8); T(bus.bellPan.pan, s.hillPan * 0.7, 0.8);
-    T(bus.water.gain, s.water, 0.5);
-    T(bus.aarti.gain, 0.4 * s.lamp, 0.5); T(bus.aartiPan.pan, (s.lampPan ?? 0) * 0.7, 0.5);
+    // every level glides over seconds, so a cut or a gust never jumps
+    const T = (param, v, tc = 1.5) => param.setTargetAtTime(v, t, tc), gust = Math.max(0, s.gust), high = 1 - s.ground;
+    T(bus.river.gain, 0.11 * s.river, 2); T(bus.riverPan.pan, s.riverPan * 0.6, 2);
+    T(bus.wind.gain, 0.012 + 0.016 * high + 0.006 * gust, 3); T(bus.windF.frequency, 260 + 40 * gust + 90 * high, 3);
+    T(bus.leaf.gain, (0.003 + 0.004 * gust) * s.ground * s.trees, 3);
+    T(bus.air.gain, 0.018 * Math.min(1, s.speed / 60), 1.5); T(bus.airF.frequency, 220 + 2 * Math.min(60, s.speed), 1.5);
+    T(bus.crickets.gain, 0.05 * s.ground, 2);
+    T(bus.birds.gain, 1.6 * (0.35 + 0.65 * s.ground) * (0.5 + 0.5 * s.trees), 2);
+    T(bus.water.gain, 0.6 * s.water, 2);
   }
 
   function start() {
     want = true;
     try { if (!ctx) build(); if (ctx.state === 'suspended' && !opts.ctx) ctx.resume(); } catch { want = false; return false; }
-    master.gain.setTargetAtTime(1.4, ctx.currentTime, 1.2);
+    master.gain.setTargetAtTime(0.9, ctx.currentTime, 2.5);
     if (!timer && !opts.ctx) timer = setInterval(() => { if (ctx.state === 'running') schedule(ctx.currentTime + 1.2); }, 250);
     return true;
   }
   function stop() { want = false; if (ctx) master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.3); }
   if (!opts.ctx) document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (want) ctx.resume(); });
 
-  // cue('koel' | 'bell' | 'aarti' | 'bird' | 'lap', t): bring the next of these forward to time t (for previews)
+  // cue('koel' | 'bird' | 'lap', t): bring the next of these forward to time t (for previews)
   const cue = (name, t) => { if (ctx && name in next) next[name] = t; };
   return { start, stop, update, schedule, cue, get on() { return want; }, toggle() { if (want) stop(); else start(); return want; } };
 }

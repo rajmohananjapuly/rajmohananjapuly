@@ -2558,11 +2558,11 @@ menuBtn.addEventListener('click', () => toggleMenu());
 canvas.addEventListener('pointerdown', () => toggleMenu(false));
 
 // ---------- sound ----------
-// The evening is heard as well as seen (sound.js): the river, the breeze, crickets, birds, the hill
-// temple's bell, all following the camera. The first version's score (music.js) plays softly under it.
+// The evening is heard as well as seen (sound.js): the river, the breeze, crickets, birds and lapping
+// water, all following the camera, all kept soft. The first version's score (music.js) plays softly under it.
 // Entering the valley is the click that lets it start; one button turns it all off and on, and the
 // visitor's choice is remembered for the next visit.
-const amb = createAmbience(), music = createMusic({ level: 0.25 }), soundBtn = $('#sound-btn');
+const amb = createAmbience(), music = createMusic({ level: 0.2 }), soundBtn = $('#sound-btn');
 const soundOff = () => { try { return localStorage.getItem('cl-sound') === 'off'; } catch { return false; } };
 function setSound(on, save) {
   if (on) { amb.start(); music.start(); } else { amb.stop(); music.stop(); }

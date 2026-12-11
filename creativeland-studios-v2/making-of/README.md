@@ -141,6 +141,10 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **11 December, 08:30 to 08:50 UTC.** Piece 6, the whole valley and the light. The view of the whole valley was high and steep and read as a map (`7-47`). Four cameras were tried (`7-55`); the winner is lower and from the south-east, so the monuments stand up, the logo faces the camera and the river leads in (`7-48`). The slopes now show woods and clearings instead of an even scatter, and the river holds the evening sky from afar. On phones the old view had been looking off the edge of the land all along; the new one looks down more steeply and shows all nine stops (`7-49`, `7-50`). Light: stone catches a warm rim when the camera looks toward the sun (`7-51`, `7-52`), and shade is a touch cooler. Bloopers: a river so bright it looked like ice (`7-53`), and a phone view off the edge of the world (`7-54`). No credits used.
 
+- **11 December, 08:52 to 09:55 UTC.** You said "Fix stop 7 next", then sent a list of seven changes (panels, more people, water, pond, lamp posts, sky, stones). Stop 7 first. Before (`7-57`): a rock and a "log" filled the front of the shot, with two road lamps standing in it. Hiding things one at a time showed that the rock and the log were one stone: a single boulder of the pile round the pavilion, seen from close to. The lamps were two of the road lamps, set every few metres down both sides of the road (the "runway" look you pointed out). Now nothing stands between the camera and the chariot and hall, and the grass in front is left open for the musicians that are coming (`7-58`). No credits used.
+
+- **11 December, 09:20 to 10:05 UTC.** You said the sound was too loud, the water and wind especially, and to take out the "dongs and bangs". The temple bell, the hand bell, the drops in the water and the drum in the score are gone. The river is darker and slower, and its bright glints are gone; the wind is softer and lower; the laps at the water's edge are slow swells; the koel calls about once every minute or two. Measured on the same 60-second flight before and after (`7-59`, `7-60`): the riverbank went from about −20 dB to −28 dB, its loudest moments from −5 dB to −15 dB, and the hilltop from −21 dB to −33 dB. Blooper of the day: the softer mix first measured no quieter than the old one, because the new safety limiter, set low to catch peaks, was pulling the quiet sounds back up. It now only touches real peaks. No credits used.
+
 ## Material index
 
 | File | What it shows |
@@ -260,3 +264,7 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-54-blooper-edge-of-the-world.jpg` | 11 Dec. Blooper: the first lower phone view, looking off the land into black. |
 | `7-55-whole-view-candidates.jpg` | 11 Dec. Piece 6: four cameras tried for the whole valley (the old one top left). |
 | `7-56-review-whole-valley.jpg` | 11 Dec. The review sheet for piece 6, before and after. |
+| `7-57-stop-7-before-cleanup.jpg` | 11 Dec. Stop 7 before: a boulder (the "rock" and the "log") and road lamps in front of the chariot. |
+| `7-58-stop-7-after-cleanup.jpg` | 11 Dec. Stop 7 after: open grass in front, chariot and hall clear. |
+| `7-59-sound-before-softening-60s.m4a` | 11 Dec. 60 s of the valley's sound before softening: meadow, flight, river bank, lamp, hill bell. |
+| `7-60-sound-after-softening-60s.m4a` | 11 Dec. The same flight after: no bells or drum, the river and wind about 8 dB quieter. |
