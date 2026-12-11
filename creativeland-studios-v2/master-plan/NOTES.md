@@ -604,3 +604,12 @@ Agreed order: sound, people, panel, water and pond, lamp posts, sky, stones. One
 - **Limiter**: a gentle one, only for the rare peak. Set low, it had been pulling the quiet sounds back up, which is why the first softer mix measured no quieter.
 - **Still to decide** (unchanged): sound starts when "Enter the valley" is clicked; it could instead stay off until the Sound button is pressed.
 
+## Render quality: the owner's AI video (11 December; sheet `making-of/material/7-61-quality-test-blue-hour.jpg`)
+
+Owner, with an 8-second AI video of a Kerala hall at blue hour: "Can we achieve this quality … not the structure, the visual render quality".
+
+- **What makes the video look that way**: a deep blue sky against warm lamps (colour contrast), many small lamps that really light the building, a wet stone floor and a pond full of long reflections, mist that separates near from far, crisp carved materials, and a simple frontal shot with the sky above the roof.
+- **Test**: stop 8 relit in the live site (light only): moonlit blue ambient, a dark blue sky and haze, a warm light at the brass lamp, four under the eaves and one inside the hall. It got most of the mood at once.
+- **Still missing for a full match**: sky in the shot; wet stone floors before the stops; sharper roof and wood materials; night versions of the tree pictures (they are drawn unlit and glowed yellow-green); low mist; lamps at every stop. The finest carving and fully soft, bounced light are beyond a live 3D page on a phone; an AI video paints every frame offline, a browser must draw 60 a second.
+- **To decide**: move the whole valley from golden evening to blue hour (the test's look), or keep the golden evening and only borrow the lamps, reflections and mist. Optional extra, paid and only with approval: a short AI clip at each stop, made from our own render so it matches, played when the camera arrives.
+

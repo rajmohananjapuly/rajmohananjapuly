@@ -145,6 +145,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **11 December, 09:20 to 10:05 UTC.** You said the sound was too loud, the water and wind especially, and to take out the "dongs and bangs". The temple bell, the hand bell, the drops in the water and the drum in the score are gone. The river is darker and slower, and its bright glints are gone; the wind is softer and lower; the laps at the water's edge are slow swells; the koel calls about once every minute or two. Measured on the same 60-second flight before and after (`7-59`, `7-60`): the riverbank went from about −20 dB to −28 dB, its loudest moments from −5 dB to −15 dB, and the hilltop from −21 dB to −33 dB. Blooper of the day: the softer mix first measured no quieter than the old one, because the new safety limiter, set low to catch peaks, was pulling the quiet sounds back up. It now only touches real peaks. No credits used.
 
+- **11 December, 10:04 to 10:25 UTC.** You sent an 8-second AI video of a Kerala hall at blue hour and asked if the valley could reach that quality: the render, not the building. A side-by-side test (`7-61`): the same stop 8 in the live site, relit in about twenty minutes with nothing else changed. A deep blue night, warm lamps that light the hall, and the brass lamp's long reflection across the pond took it most of the way in mood. Still missing: sky in the frame, a wet stone floor, sharper materials, night versions of the tree pictures (they glowed yellow-green in the dark, a small blooper) and mist. No credits used.
+
 ## Material index
 
 | File | What it shows |
@@ -268,3 +270,4 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-58-stop-7-after-cleanup.jpg` | 11 Dec. Stop 7 after: open grass in front, chariot and hall clear. |
 | `7-59-sound-before-softening-60s.m4a` | 11 Dec. 60 s of the valley's sound before softening: meadow, flight, river bank, lamp, hill bell. |
 | `7-60-sound-after-softening-60s.m4a` | 11 Dec. The same flight after: no bells or drum, the river and wind about 8 dB quieter. |
+| `7-61-quality-test-blue-hour.jpg` | 11 Dec. Your AI video against the valley today and a quick blue-hour relight of stop 8 in the live site. |

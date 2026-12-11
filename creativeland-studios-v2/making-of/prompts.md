@@ -125,3 +125,5 @@ These are the spine of the video: each one is a turn in the story.
 - 09:20 · The sound is too loud especally the water and wisd gushing I guess, make it smoother and also remove some dongs and bangs keep it soothing environmental
 - 09:55 · Give me the preview link
 - 09:56 · Continue with sound
+- 10:04 · (with an 8-second AI video of a Kerala hall at blue hour) Can we achieve this quality
+- 10:06 · Not eth structure the visual render quality
