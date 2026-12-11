@@ -137,6 +137,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **11 December, 07:15 to 07:40 UTC.** Piece 4, the ground. The meadow was one even lawn. It now has fields of deep green and straw-gold a few dozen metres across, worn earth along the path's edges, damp dark green round the water, darker ground with fallen leaves under every tree, long grass in drifts, about 6,000 wildflowers in drifts of one kind each (yellow, marigold orange, white, pink), and small piles of the hill's granite out in the open. The falling leaves, which had been the size of a sheet of paper, are now leaf-sized and never cross the lens (`7-33`). Blooper: the first try was too faint to see and had left the meadow barer than before (`7-29`). Four rounds of renders (`7-27` to `7-34`). No credits used.
 
+- **11 December, 07:40 to 08:30 UTC.** Piece 5, the empty places. The meadow east of the shore-temple road was bare grass under a few trees (`7-35`). It now has eight rice plots on levelled ground, green rice and freshly flooded water, and a hamlet: three mud-and-thatch huts round a trodden yard, a well, drying saris, haystacks and a banana grove (`7-36`, `7-37`, `7-38`). West of stop 5, a great old tree on a stone platform ringed with oil lamps, with a threshing floor and a bullock cart (`7-39`). Painted boats on the river, upstream of the shore temple (`7-40`), and marigold garlands with hanging tassels along the gateway avenue (`7-41`). Bloopers: the first huts were orange and cartoonish (`7-42`); the first garlands were strings of beads as thick as a wrist, then smooth orange cables (`7-43`); the bananas took four tries, coming out first as little palm trees on sticks (`7-44`); and the great tree's platform stood beside the tree, not round it (`7-45`). That last one taught us something: the tree pictures were photographed with the foot of the trunk off-centre, by about 8 m at that size, so we measured the offset in all twelve pictures and moved the tree to match. Before and after were rendered from the same camera, the before from the last commit. Ten rounds of renders. No credits used. No cattle: the free models were too crude for this look (see the notes).
+
 ## Material index
 
 | File | What it shows |
@@ -234,3 +236,15 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-32-ground-long-grass-close.jpg` | 11 Dec. Piece 4: a drift of long grass close up, by the old trees at the wheel. |
 | `7-33-blooper-giant-falling-leaf.jpg` | 11 Dec. Blooper: a falling leaf the size of a sheet of paper, drifting across the lens. |
 | `7-34-review-ground.jpg` | 11 Dec. The review sheet for piece 4, before and after. |
+| `7-35-hamlet-before.jpg` | 11 Dec. Piece 5 before: the meadow east of the shore-temple road, grass and a few trees. |
+| `7-36-hamlet-after.jpg` | 11 Dec. Piece 5 after, same camera: rice fields, three huts round a yard, haystacks, a banana grove. |
+| `7-37-hamlet-yard.jpg` | 11 Dec. Piece 5: the hamlet yard, with the well, drying saris and lamps in the doorways. |
+| `7-38-banana-grove.jpg` | 11 Dec. Piece 5: the banana grove, broad torn leaves and dead ones hanging down the stems. |
+| `7-39-great-tree.jpg` | 11 Dec. Piece 5: the great tree on its lamp-ringed platform, with haystacks and a bullock cart. |
+| `7-40-river-boats.jpg` | 11 Dec. Piece 5: painted boats pulled in on the river, upstream of the shore temple. |
+| `7-41-marigold-garlands.jpg` | 11 Dec. Piece 5: marigold garlands with hanging tassels along the gateway avenue. |
+| `7-42-blooper-orange-huts.jpg` | 11 Dec. Blooper: the first huts, bright orange with white stripes, like toys. |
+| `7-43-blooper-bead-garlands.jpg` | 11 Dec. Blooper: the first garlands, strings of beads as thick as a wrist. |
+| `7-44-blooper-palm-bananas.jpg` | 11 Dec. Blooper: bananas that came out as little palm trees on sticks. |
+| `7-45-blooper-platform-beside-tree.jpg` | 11 Dec. Blooper: the great tree's platform standing beside the tree, not round it (the tree pictures have the trunk off-centre). |
+| `7-46-review-hamlet.jpg` | 11 Dec. The review sheet for piece 5, before and after. |

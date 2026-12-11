@@ -83,6 +83,25 @@ function nearestOnRoad(x, z) { let b = LOOP_PTS[0], d = Infinity; for (const q o
 const RISES = [[128, 22, 58, 5], [30, -77, 40, 7], [-250, 118, 55, 9]];
 // the stepped tank beside the long temple: centre, half-length (x), half-width (z)
 const TANK = { x: -58, z: 104, hx: 17, hz: 13 };
+// A hamlet in the open meadow east of the wheel: a block of rice fields, some flooded and some green, and
+// south of them three thatched huts round a trodden yard with a well, haystacks, a banana grove and a
+// marigold bed. In the west meadow a great old tree with a stone platform round its trunk, where the
+// village sits in the evening, and beside it a threshing floor with haystacks and a cart.
+const FIELD = { x: 124, z: 100, hx: 26, hz: 16, nx: 4, nz: 2, wet: [1, 0, 0, 1, 0, 0, 1, 0] };
+const HAMLET = { x: 124, z: 146, r: 20 };
+const BIGTREE = { x: -118, z: 50, r: 7 };
+const THRESH = { x: -97, z: 41, r: 9 };
+const BED = { x: 103, z: 129, hx: 5, hz: 2.2 };
+function fieldPlot(x, z) {                            // which rice field a point is in, and where in it (0 to 1 across)
+  const u = (x - FIELD.x + FIELD.hx) / (2 * FIELD.hx) * FIELD.nx, v = (z - FIELD.z + FIELD.hz) / (2 * FIELD.hz) * FIELD.nz;
+  if (u < 0 || v < 0 || u >= FIELD.nx || v >= FIELD.nz) return null;
+  const i = Math.floor(u), j = Math.floor(v); return { i, j, u: u - i, v: v - j, wet: FIELD.wet[j * FIELD.nx + i] };
+}
+function inHamlet(x, z, m = 0) {                      // within m metres of the fields, the yard, the great tree's platform or the threshing floor
+  const e = Math.max(0, 3 + m);
+  if (Math.abs(x - FIELD.x) < FIELD.hx + e && Math.abs(z - FIELD.z) < FIELD.hz + e) return true;
+  return [HAMLET, BIGTREE, THRESH].some((q) => Math.hypot(x - q.x, z - q.z) < q.r + 2 + m);
+}
 // Lotus ponds: each sits in a basin cut into the meadow, with level ground round its stone edge.
 // [map x, map y, half-length, half-width, turn]
 // [map x, map y, half-length, half-width, turn, reflects]
@@ -180,6 +199,10 @@ function groundA(x, z) {                              // the ground as shaped; o
     y = lerp(y, TANK.level, sm(9, 3, ex));
     if (ex < 0.5) y = TANK.level - 6;
   }
+  const fe = Math.max(Math.abs(x - FIELD.x) - FIELD.hx, Math.abs(z - FIELD.z) - FIELD.hz);   // the rice fields lie level, cut into the meadow
+  if (fe < 9) { FIELD.level ??= ground0(FIELD.x, FIELD.z) - 0.3; y = lerp(y, FIELD.level, sm(9, 0.5, fe)); }
+  const dh = Math.hypot(x - HAMLET.x, z - HAMLET.z);                                // and the yard is trodden nearly flat
+  if (dh < HAMLET.r + 10) { HAMLET.level ??= ground0(HAMLET.x, HAMLET.z); y = lerp(y, HAMLET.level, 0.85 * sm(HAMLET.r + 10, HAMLET.r - 6, dh)); }
   return wayGround(x, z, y);
 }
 let ground = groundA;
@@ -597,6 +620,7 @@ function seated(m) {                                  // stone that stands in th
   // granite: a warm pale grey once the ground's tint is on it, and darker where lichen has taken
   const granite = new THREE.Color().setRGB(0.42, 0.33, 0.3), granite2 = new THREE.Color().setRGB(0.3, 0.25, 0.22);
   const damp = new THREE.Color(0x46632b), straw = new THREE.Color(0xb59d5c), lush = new THREE.Color(0x3d6826), trod = new THREE.Color(0x8a6a46);
+  const rice = new THREE.Color(0x5e8f2c), paddyMud = new THREE.Color(0x3a3324), tilled = new THREE.Color(0x5a4430), yard = new THREE.Color(0xa8784a);
   const bloom = [0xc8741e, 0xc9a838, 0xc4bfa6, 0xb06a80].map((h) => new THREE.Color(h));   // the wildflowers' colours, faintly, so a drift still reads from far off
   g.computeVertexNormals();
   const nrm = g.attributes.normal;
@@ -645,6 +669,16 @@ function seated(m) {                                  // stone that stands in th
     for (const q of PONDS) if ((x - q.p.x) ** 2 + (z - q.p.z) ** 2 < (q.r + 16) ** 2) wet = Math.max(wet, sm(2.7, 1.15, pondE(q, x, z)));
     wet = Math.max(wet, sm(16, 4, Math.max(Math.abs(x - TANK.x) - TANK.hx, Math.abs(z - TANK.z) - TANK.hz)), sm(bk - 36, bk - 20, x) * (1 - sm(bk - 15, bk - 9, x)));
     if (wet > 0) { const k = wet * (0.6 + 0.4 * vnoise(x * 0.1 + 4, z * 0.1 + 2)); c.lerp(damp, 0.8 * k); wd *= 1 - k; wm += k; }
+    // the hamlet: bright green rice, or dark mud under the flooded fields; trodden earth in the yards; the tilled marigold bed
+    const fe = Math.max(Math.abs(x - FIELD.x) - FIELD.hx, Math.abs(z - FIELD.z) - FIELD.hz);
+    if (fe < 3) { const fp = fieldPlot(x, z), k = sm(3, 0, fe), green = fp && !fp.wet;
+      c.lerp(green ? rice : paddyMud, k); wm = lerp(wm, green ? 1.4 : 0.3, k); wd *= 1 - k; wp += (green ? 0 : 0.8) * k; }
+    for (const q of [HAMLET, BIGTREE, THRESH]) {
+      const dq = Math.hypot(x - q.x, z - q.z), R = q === BIGTREE ? 13 : q.r; if (dq > R) continue;
+      const n = fbm(x * 0.12 + 5, z * 0.12 + 1, 3), e = Math.min(1, sm(R, R * 0.4, dq) * (0.55 + 0.7 * n));
+      c.lerp(yard, 0.95 * e); wd += 1.8 * e; wp += 0.7 * e; wm *= 1 - 0.9 * e;
+    }
+    if (Math.abs(x - BED.x) < BED.hx + 0.6 && Math.abs(z - BED.z) < BED.hz + 0.6) { c.lerp(tilled, 0.9); wd += 1; wm *= 0.1; }
     let dp = 99; for (const q of PADS) if ((x - q.x) ** 2 + (z - q.z) ** 2 < (q.R + 14) ** 2) dp = Math.min(dp, q.sdf(x, z));
     if (dp < 14) {                                    // trodden earth and grit round every monument, darkest against the stone
       const n = fbm(x * 0.09 + 3, z * 0.09 + 7, 3), e = Math.min(1, sm(6 + 9 * n, 0.3, dp) * (0.45 + 0.9 * n));
@@ -1335,6 +1369,307 @@ function sowLotus(n, y, seed, at) {
 }
 const wind = { value: 0 };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ---------- the hamlet, the great tree, boats and festoons ----------
+// The life of the valley between the monuments, all made here: rice fields with earth bunds, flooded
+// ones holding the evening sky and green ones in rows; round thatched huts of red mud; a stone well with
+// its pulley; haystacks; a bullock cart resting on its shafts; banana plants with torn leaves; a great
+// tree with a stone platform and small oil lamps on its edge; country boats moored at the ghats; and
+// strings of marigold hung between the lamps on the way in. No figures of gods anywhere.
+{
+  let s = 71; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const paint = (w, h, draw) => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h);
+    const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
+  // thatch: thousands of short straws running down the slope, weathered grey-gold
+  const thatchT = paint(512, 256, (x, w, h) => {
+    x.fillStyle = '#5e4c33'; x.fillRect(0, 0, w, h);
+    const tone = ['#9c8256', '#8a7149', '#b39867', '#76613f', '#a68c5d', '#c0a674'];
+    for (let i = 0; i < 9000; i++) { const px = rnd() * w, py = rnd() * h, l = 14 + rnd() * 40, a = (rnd() - 0.5) * 0.25;
+      x.strokeStyle = tone[Math.floor(rnd() * tone.length)]; x.globalAlpha = 0.55 + 0.45 * rnd(); x.lineWidth = 1 + rnd() * 1.4;
+      x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.sin(a) * l, py + Math.cos(a) * l); x.stroke(); }
+    x.globalAlpha = 1;
+  });
+  // red mud plaster, mottled, splashed darker at the foot, with a band of lime wash
+  const mudT = paint(256, 128, (x, w, h) => {
+    x.fillStyle = '#93704f'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(96,66,44,0.2)' : 'rgba(176,146,112,0.16)'; x.beginPath(); x.arc(rnd() * w, rnd() * h, 2 + rnd() * 9, 0, 6.283); x.fill(); }
+    const g = x.createLinearGradient(0, h * 0.78, 0, h); g.addColorStop(0, 'rgba(80,46,26,0)'); g.addColorStop(1, 'rgba(80,46,26,0.75)'); x.fillStyle = g; x.fillRect(0, h * 0.7, w, h * 0.3);
+    x.fillStyle = 'rgba(214,204,182,0.45)'; x.fillRect(0, h * 0.66, w, 2);
+  });
+  const woodT = paint(128, 128, (x, w, h) => {
+    x.fillStyle = '#5a4a3a'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 160; i++) { x.strokeStyle = rnd() < 0.5 ? 'rgba(40,26,16,0.35)' : 'rgba(150,112,76,0.3)'; x.lineWidth = 1 + rnd() * 2; const yy = rnd() * h;
+      x.beginPath(); x.moveTo(0, yy); x.bezierCurveTo(w * 0.3, yy + (rnd() - 0.5) * 6, w * 0.7, yy + (rnd() - 0.5) * 6, w, yy); x.stroke(); }
+  });
+  const thatchM = new THREE.MeshStandardMaterial({ map: thatchT, roughness: 1, side: THREE.DoubleSide, color: 0xe6dccb });
+  const hayM = new THREE.MeshStandardMaterial({ map: thatchT, roughness: 1, color: 0xe2d2ae });
+  const mudM = seated(new THREE.MeshStandardMaterial({ map: mudT, roughness: 1, side: THREE.DoubleSide, color: 0xd6cbbd })), plinthM = seated(new THREE.MeshStandardMaterial({ color: 0x6a5240, roughness: 1, map: tex('g_dry_c', 3, 1) }));
+  const woodM = new THREE.MeshStandardMaterial({ map: woodT, roughness: 0.9 });
+  const darkM = new THREE.MeshStandardMaterial({ color: 0x1e140c, roughness: 1 });
+  const potM = new THREE.MeshStandardMaterial({ color: 0x7a4630, roughness: 0.85 });
+  const V2 = (x, y) => new THREE.Vector2(x, y);
+  const mesh = (geo, m, x, y, z, ry = 0, sc = 1) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.y = ry; o.scale.setScalar(sc); o.castShadow = o.receiveShadow = true; scene.add(o); return o; };
+  // a shaggy surface: every point pushed in or out a little by smooth noise of where it is, so seams stay closed
+  const shag = (geo, amp, f = 1.6, keepBase = true) => {
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i), r = Math.hypot(x, z); if (r < 1e-4) continue;
+      const k = 1 + amp * (vnoise(x * f + 3, y * f * 1.3 + z * f) - 0.5) * (keepBase ? sm(0, 0.4, y) : 1);
+      p.setXYZ(i, x * k, y, z * k);
+    }
+    geo.computeVertexNormals(); return geo;
+  };
+
+  // ---- the rice fields ----
+  {
+    const L = FIELD.level, cw = 2 * FIELD.hx / FIELD.nx, cd = 2 * FIELD.hz / FIELD.nz;
+    const wm = waterM(0x3a4a48, 6, 6, 2.4); Object.assign(wm, { roughness: 0.06, metalness: 0.15 });
+    const wfx = waterFx(wm, { key: 'paddy', glint: 0.8 });
+    // the bunds: low banks of earth along every edge, rounded on top
+    const bundM = seated(new THREE.MeshStandardMaterial({ color: 0xa8a47a, roughness: 1, map: tex('g_meadow_c', 2, 8) }));
+    const bund = (len) => { const g = new THREE.CylinderGeometry(0.42, 0.42, len, 10, 1, false, 0, Math.PI); g.rotateZ(Math.PI / 2); g.scale(1, 0.85, 1); return g; };
+    for (let k = 0; k <= FIELD.nx; k++) { const g = bund(2 * FIELD.hz + 0.8); g.rotateY(Math.PI / 2); mesh(g, bundM, FIELD.x - FIELD.hx + k * cw, L + 0.02, FIELD.z); }
+    for (let k = 0; k <= FIELD.nz; k++) mesh(bund(2 * FIELD.hx + 0.8), bundM, FIELD.x, L + 0.02, FIELD.z - FIELD.hz + k * cd);
+    // flooded fields hold water a hand deep, with young rice standing out of it in rows; the others are green rice, knee high
+    const young = [], grown = [];
+    for (let j = 0; j < FIELD.nz; j++) for (let i = 0; i < FIELD.nx; i++) {
+      const wet = FIELD.wet[j * FIELD.nx + i], x0 = FIELD.x - FIELD.hx + i * cw, z0 = FIELD.z - FIELD.hz + j * cd;
+      if (wet) { const w = mesh(new THREE.PlaneGeometry(cw - 0.6, cd - 0.6), wfx, x0 + cw / 2, L + 0.14, z0 + cd / 2); w.rotation.x = -Math.PI / 2; w.castShadow = false; }
+      const sp = LITE ? 1.3 : 1, dx = (wet ? 0.8 : 0.62) * sp, dz = (wet ? 0.55 : 0.45) * sp, list = wet ? young : grown;
+      for (let x = x0 + 0.9; x < x0 + cw - 0.6; x += dx) for (let z = z0 + 0.8; z < z0 + cd - 0.6; z += dz) {
+        if (wet && rnd() < 0.18) continue;                                                   // gaps where seedlings failed
+        list.push([x + (rnd() - 0.5) * 0.12, L + (wet ? 0.05 : 0.02), z + (rnd() - 0.5) * 0.12, wet ? 0.32 + rnd() * 0.16 : 0.7 + rnd() * 0.25, rnd()]);
+      }
+    }
+    const riceM = fadeOut(new THREE.MeshStandardMaterial({ map: tex('grassc'), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0.7, color: new THREE.Color(1.25, 1.85, 0.8), alphaToCoverage: true }), 1.5, 90, 170);
+    riceM.map.wrapS = riceM.map.wrapT = THREE.ClampToEdgeWrapping;
+    const inner = riceM.onBeforeCompile;
+    riceM.onBeforeCompile = (sh) => { inner(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal); nonPerturbedNormal = normal;'); };
+    const lean = new THREE.Vector3(0, 1, 0).addScaledVector(SUN, 0.4).normalize(), pos = [], nor = [], uvs = [], idx = [];
+    [0, 1].forEach((j) => { const q = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0).rotateY(j * Math.PI / 2 + 0.4), b = j * 4;
+      pos.push(...q.attributes.position.array); for (let e = 0; e < 4; e++) nor.push(lean.x, lean.y, lean.z);
+      const uv = q.attributes.uv.array; for (let e = 0; e < uv.length; e += 2) uvs.push((1 + uv[e]) / 3, uv[e + 1]);
+      idx.push(...Array.from(q.index.array, (v) => v + b)); });
+    const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); rg.setIndex(idx);
+    const o = new THREE.Object3D(), c = new THREE.Color();
+    for (const [list, hue, lit] of [[grown, 0.24, 0.56], [young, 0.26, 0.66]]) {
+      const im = new THREE.InstancedMesh(rg, riceM, list.length);
+      list.forEach(([x, y, z, h, v], i) => { o.position.set(x, y, z); o.rotation.set(0, v * 6.283, 0); o.scale.set(h * 0.8, h, h * 0.8); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setHSL(hue + v * 0.03, 0.6, lit + v * 0.08)); });
+      im.receiveShadow = true; im.layers.set(NO_MIRROR); scene.add(im);
+    }
+    window.__rice = young.length + grown.length;
+  }
+
+  // ---- the huts, round a yard ----
+  const HUTS = [[-8.5, -3.5, 1.15, 0.25], [1.5, 5, 1.28, -0.12], [10, -2.5, 1.08, -0.3]];   // offsets from the yard's centre, size, turn (door toward the yard)
+  {
+    const wall = new THREE.CylinderGeometry(2.3, 2.42, 2.2, 28, 1, true).translate(0, 1.1, 0);
+    const plinth = new THREE.CylinderGeometry(2.75, 2.9, 0.4, 28).translate(0, 0.12, 0);
+    const prof = [V2(0.02, 4.75), V2(0.3, 4.55), V2(1.05, 3.95), V2(1.9, 3.2), V2(2.65, 2.5), V2(3.15, 2.08), V2(3.3, 1.95)];
+    const roof = new THREE.LatheGeometry(prof, 36); roof.attributes.uv.array.forEach((v, i, a) => { if (i % 2 === 0) a[i] = v * 7; });
+    { const p = roof.attributes.position;                                          // a ragged eave: the straws hang to uneven lengths
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); if (y > 2.1) continue;
+        const n = vnoise(Math.atan2(x, z) * 9 + 4, 1.3); p.setY(i, y - 0.28 * n); } }
+    shag(roof, 0.07, 2.2, false);
+    for (const [dx, dz, k, ry] of HUTS) {
+      const x = HAMLET.x + dx, z = HAMLET.z + dz, y = ground(x, z) - 0.05;
+      const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry + Math.atan2(-dx, -dz); g.scale.setScalar(k); scene.add(g);
+      for (const [geo, m] of [[plinth, plinthM], [wall, mudM], [roof, thatchM]]) { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; g.add(o); }
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.7, 0.3), darkM); door.position.set(0, 1.05, 2.3); g.add(door);
+      const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.16, 0.36), woodM); lintel.position.set(0, 1.95, 2.34); lintel.castShadow = true; g.add(lintel);
+      const top = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8).scale(1, 1.4, 1), plinthM); top.position.y = 4.78; g.add(top);
+    }
+    // a lamp glowing in one doorway: the yard is lived in
+    const [dx, dz, k, ry] = HUTS[1], a = ry + Math.atan2(-dx, -dz), lx = HAMLET.x + dx + Math.sin(a) * 2.6 * k, lz = HAMLET.z + dz + Math.cos(a) * 2.6 * k;
+    mesh(new THREE.SphereGeometry(0.07, 8, 6).scale(1, 1.5, 1), flameM, lx, ground(lx, lz) + 0.12, lz).castShadow = false;
+    // clay water pots by the doors
+    const pot = new THREE.LatheGeometry([V2(0, 0), V2(0.16, 0.02), V2(0.3, 0.2), V2(0.32, 0.36), V2(0.22, 0.56), V2(0.12, 0.62), V2(0.15, 0.7), V2(0.13, 0.72)], 16);
+    HUTS.forEach(([dx, dz, k, ry], i) => { const a = ry + Math.atan2(-dx, -dz) + 0.6 + i * 0.3, px = HAMLET.x + dx + Math.sin(a) * 2.9 * k, pz = HAMLET.z + dz + Math.cos(a) * 2.9 * k;
+      mesh(pot, potM, px, ground(px, pz) - 0.02, pz, i, 0.9 + 0.2 * i); if (i !== 1) mesh(pot, potM, px + 0.6, ground(px + 0.6, pz) - 0.02, pz + 0.3, i + 1, 0.7); });
+    // saris drying on a line between two bamboo poles
+    { const x0 = HAMLET.x - 10, z0 = HAMLET.z + 6, len = 7, ang = 0.5, ex = Math.cos(ang), ez = -Math.sin(ang);
+      for (const t of [0, len]) mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6).translate(0, 1.2, 0), woodM, x0 + ex * t, ground(x0 + ex * t, z0 + ez * t) - 0.1, z0 + ez * t);
+      const y0 = ground(x0, z0) + 2.15, rope = mesh(new THREE.CylinderGeometry(0.01, 0.01, len, 4).rotateZ(Math.PI / 2), darkM, x0 + ex * len / 2, y0, z0 + ez * len / 2, ang);
+      rope.castShadow = false;
+      [[0.6, 1.5, 0xc8782a], [2.4, 1.2, 0x8e2c2a], [3.9, 1.45, 0x3a4a72], [5.6, 1.1, 0x557a3c]].forEach(([t, w, col], i) => {
+        const g = new THREE.PlaneGeometry(w, 1.35, 6, 6).translate(0, -0.68, 0), p = g.attributes.position;
+        for (let k = 0; k < p.count; k++) { const X = p.getX(k), Y = p.getY(k); p.setZ(k, 0.09 * Math.sin(X * 6 + i) * (0.4 - Y) - 0.1 * Y * Math.sin(X * 2.5 + i)); p.setY(k, Y - 0.08 * Math.cos(X / w * 3.14) ** 2 * (-Y)); }
+        g.computeVertexNormals();
+        const cm = breeze(new THREE.MeshStandardMaterial({ color: col, roughness: 0.9, side: THREE.DoubleSide }), 0.8, false);
+        mesh(g, cm, x0 + ex * t, y0, z0 + ez * t, ang);
+      }); }
+  }
+
+  // ---- haystacks: domed, shaggy, a pole through the top ----
+  {
+    const stack = shag(new THREE.LatheGeometry([V2(0, 0), V2(1.6, 0), V2(1.82, 0.8), V2(1.78, 1.8), V2(1.45, 2.75), V2(0.95, 3.45), V2(0.4, 3.9), V2(0, 4.02)], 40), 0.3, 2.4);
+    const pole = new THREE.CylinderGeometry(0.05, 0.07, 1.7, 6).translate(0, 4.6, 0);
+    const at = [[HAMLET.x + 16, HAMLET.z + 10, 1, 0], [HAMLET.x + 20.5, HAMLET.z + 5, 0.8, 1], [THRESH.x - 4, THRESH.z - 3, 1.1, 2], [THRESH.x + 3, THRESH.z - 5, 0.9, 3], [THRESH.x + 6, THRESH.z + 1, 0.75, 4]];
+    for (const [x, z, k, v] of at) { const y = ground(x, z) - 0.1; mesh(stack, hayM, x, y, z, v * 1.7, k); mesh(pole, woodM, x, y, z, 0, k); }
+  }
+
+  // ---- the well: a ring of stone, two posts, a beam and a pulley, a rope down to dark water ----
+  {
+    const x = HAMLET.x + 1, z = HAMLET.z - 8, y = ground(x, z), wm = stone(0x9a8f80), g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+    add(g, new THREE.CylinderGeometry(1.35, 1.45, 1.2, 20, 1, true), wm, 0, 0.35, 0);
+    add(g, new THREE.CylinderGeometry(1.0, 1.0, 1.4, 20, 1, true), stone(0x6f675c, { side: THREE.BackSide }), 0, 0.25, 0);
+    add(g, new THREE.RingGeometry(1.0, 1.38, 20).rotateX(-Math.PI / 2), wm, 0, 0.95, 0);
+    add(g, new THREE.CircleGeometry(1.0, 20).rotateX(-Math.PI / 2), darkM, 0, -0.35, 0);
+    for (const sx of [-1, 1]) box(g, 0.2, 2.5, 0.2, woodM, sx * 1.15, 1.6, 0);
+    add(g, new THREE.CylinderGeometry(0.07, 0.07, 2.6, 8).rotateZ(Math.PI / 2), woodM, 0, 2.75, 0);
+    add(g, new THREE.TorusGeometry(0.2, 0.05, 6, 16), woodM, 0, 2.62, 0);
+    add(g, new THREE.CylinderGeometry(0.012, 0.012, 2.3, 4), darkM, 0.2, 1.4, 0);
+    add(g, new THREE.SphereGeometry(0.24, 12, 8).scale(1, 0.85, 1), new THREE.MeshStandardMaterial({ color: 0xb08a3c, roughness: 0.35, metalness: 0.8 }), 0.95, 1.12, 0.75);
+  }
+
+  // ---- a bullock cart at rest on the threshing floor, its shafts on the ground ----
+  {
+    const x = THRESH.x - 2, z = THRESH.z + 5, g = new THREE.Group(); g.position.set(x, ground(x, z), z); g.rotation.y = 0.9; g.scale.setScalar(1.25); scene.add(g);
+    const R = 0.78;
+    for (const sx of [-1, 1]) {
+      add(g, new THREE.TorusGeometry(R, 0.07, 6, 28).rotateY(Math.PI / 2), woodM, sx * 0.85, R, 0);
+      add(g, new THREE.CylinderGeometry(0.13, 0.13, 0.32, 10).rotateZ(Math.PI / 2), woodM, sx * 0.85, R, 0);
+      for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2, sp = new THREE.BoxGeometry(0.05, R * 0.95, 0.07); sp.translate(0, R * 0.47, 0); sp.rotateX(a); add(g, sp, woodM, sx * 0.85, R, 0); }
+    }
+    add(g, new THREE.CylinderGeometry(0.06, 0.06, 1.9, 8).rotateZ(Math.PI / 2), woodM, 0, R, 0);
+    const bed = new THREE.Group(); bed.position.set(0, R + 0.1, 0); bed.rotation.x = 0.21; g.add(bed);   // tipped forward onto the shafts
+    for (let k = -2; k <= 2; k++) box(bed, 0.26, 0.06, 2.6, woodM, k * 0.27, 0.05, 0.2);
+    for (const sx of [-1, 1]) { box(bed, 0.07, 0.5, 2.6, woodM, sx * 0.72, 0.3, 0.2); box(bed, 0.1, 0.1, 3.4, woodM, sx * 0.3, -0.02, 2.3); }
+    box(bed, 1.3, 0.12, 0.12, woodM, 0, 0.0, 3.9);                                  // the yoke, resting where the bullocks will stand
+  }
+
+  // ---- bananas: a soft stem and long, bowed leaves torn into strips by the wind, behind the huts ----
+  {
+    const leafT = paint(256, 128, (x, w, h) => {                                      // two leaves in one picture: a green one above, a dead one below
+      x.clearRect(0, 0, w, h);
+      const leaf = (y0, hh, cols, rib, tears, tip) => {
+        const g = x.createLinearGradient(0, y0, 0, y0 + hh); cols.forEach((c, i) => g.addColorStop(i / (cols.length - 1), c)); x.fillStyle = g;
+        x.beginPath(); x.moveTo(0, y0 + hh / 2); for (let i = 0; i <= 20; i++) { const u = i / 20; x.lineTo(u * w, y0 + hh / 2 - hh * 0.47 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.04)), 0.45)); }
+        for (let i = 20; i >= 0; i--) { const u = i / 20; x.lineTo(u * w, y0 + hh / 2 + hh * 0.47 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.04)), 0.45)); } x.fill();
+        x.strokeStyle = 'rgba(30,45,12,0.3)'; x.lineWidth = 1; for (let u = 6; u < w; u += 4) { x.beginPath(); x.moveTo(u, y0 + hh / 2); x.lineTo(u + 7, y0 + 2); x.moveTo(u, y0 + hh / 2); x.lineTo(u + 7, y0 + hh - 2); x.stroke(); }
+        x.fillStyle = rib; x.fillRect(0, y0 + hh / 2 - 1.5, w * 0.96, 3);
+        if (tip) { x.globalCompositeOperation = 'source-atop'; const tg = x.createLinearGradient(w * 0.8, 0, w, 0); tg.addColorStop(0, 'rgba(122,96,48,0)'); tg.addColorStop(0.5, tip); tg.addColorStop(1, tip); x.fillStyle = tg; x.fillRect(w * 0.8, y0, w * 0.2, hh); x.globalCompositeOperation = 'source-over'; }   // the dry tip, only on the leaf
+        x.globalCompositeOperation = 'destination-out';                                  // tears from the edge in toward the midrib
+        for (let i = 0; i < tears; i++) { const u = 16 + rnd() * (w - 24), side = rnd() < 0.5 ? y0 : y0 + hh; x.lineWidth = 1.2 + rnd() * 1.6;
+          x.beginPath(); x.moveTo(u, side); x.lineTo(u + 5, side > y0 ? y0 + hh / 2 + 3 : y0 + hh / 2 - 3); x.stroke(); }
+        x.globalCompositeOperation = 'source-over';
+      };
+      leaf(0, 64, ['#44622a', '#5a7830', '#4e6c2a', '#3a561e'], '#b4ba7c', 12, 'rgba(122,96,48,0.8)');
+      leaf(64, 64, ['#3e3020', '#5a4a30', '#4c3c26', '#36291a'], '#6e5e40', 40, null);
+    });
+    const leafM = breeze(new THREE.MeshStandardMaterial({ map: leafT, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.7, envMapIntensity: 0.6 }), 0.22);
+    leafM.map.wrapS = leafM.map.wrapT = THREE.ClampToEdgeWrapping;
+    const stemM = new THREE.MeshStandardMaterial({ color: 0x4c5530, roughness: 0.8 });
+    const plant = (seed) => {                                                         // one plant: a squat soft stem and a fountain of broad leaves, the old ones dead and hanging
+      const P = [], U = [], n = 8 + Math.floor(hash(seed, 3) * 4), top = 1.95;
+      const blade = (base, az, el, bend, L, w, fold, dead) => {                        // a leaf as a strip that bends from upright to drooping; its halves sag from the midrib
+        const d = [Math.sin(az), 0, Math.cos(az)], S = [Math.cos(az), 0, -Math.sin(az)], M = 10, pts = [];
+        let p = base.slice();
+        for (let k = 0; k <= M; k++) {
+          const t = k / M, ang = el - bend * t, T = [d[0] * Math.cos(ang), Math.sin(ang), d[2] * Math.cos(ang)];
+          const Nn = [T[1] * S[2] - T[2] * S[1], T[2] * S[0] - T[0] * S[2], T[0] * S[1] - T[1] * S[0]];
+          pts.push([p.slice(), Nn, t]);
+          p = [p[0] + T[0] * L / M, p[1] + T[1] * L / M, p[2] + T[2] * L / M];
+        }
+        const v0 = dead ? 0.005 : 0.505, v1 = dead ? 0.495 : 0.995, vm = (v0 + v1) / 2;
+        const edge = (q, sgn) => [q[0][0] + sgn * S[0] * w - q[1][0] * fold * w, q[0][1] + sgn * S[1] * w - q[1][1] * fold * w, q[0][2] + sgn * S[2] * w - q[1][2] * fold * w];
+        for (let k = 0; k < M; k++) {
+          const A = pts[k], B = pts[k + 1];
+          for (const [sgn, ve] of [[-1, v0], [1, v1]]) {
+            const q = [[...A[0], A[2], vm], [...B[0], B[2], vm], [...edge(B, sgn), B[2], ve], [...edge(A, sgn), A[2], ve]];
+            for (const vi of [0, 1, 2, 0, 2, 3]) { const v = q[vi]; P.push(v[0], v[1], v[2]); U.push(v[3], v[4]); }
+          }
+        }
+      };
+      for (let i = 0; i < n; i++) {                                                   // young leaves stand near upright at the heart; older ones arch out and hang their tips
+        const age = 1 - i / (n - 1), az = i * 2.4 + hash(i, seed) * 0.6;
+        const el = 1.42 - 0.38 * age + 0.1 * (hash(i + 3, seed) - 0.5), bend = 0.5 + 1.9 * age + 0.4 * hash(i + 7, seed), L = 1.9 + 0.8 * hash(i + 5, seed) + 0.4 * age;
+        blade([Math.sin(az) * 0.1, top - 0.3 * age, Math.cos(az) * 0.1], az, el, bend, L, 0.34 + 0.04 * hash(i + 9, seed), 0.28, false);
+      }
+      for (let i = 0, m = 2 + Math.floor(hash(seed, 5) * 2); i < m; i++) {           // dead leaves folded down against the stem
+        const az = i * 2.1 + hash(i, seed + 4) * 1.5, y = top - 0.3 - 0.25 * i;
+        blade([Math.sin(az) * 0.2, y, Math.cos(az) * 0.2], az, -1.42 - 0.1 * hash(i, seed + 6), -0.1, 0.8 + 0.5 * hash(i, seed + 8), 0.15, 0.7, true);
+      }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+      g.computeVertexNormals();
+      return g;
+    };
+    const kinds = [plant(11), plant(23), plant(37)], stem = new THREE.CylinderGeometry(0.17, 0.3, 2.1, 10).translate(0, 1.0, 0);
+    const spots = [];
+    for (const [cx, cz] of [[-14, 18], [-2, 20], [11, 17]]) for (let k = 0, n = 4 + Math.floor(rnd() * 3); k < n; k++) {   // clumps: a tall mother plant and her suckers
+      const a = rnd() * 6.283, r = k ? 1 + rnd() * 2.2 : 0, x = HAMLET.x + cx + Math.sin(a) * r, z = HAMLET.z + cz + Math.cos(a) * r;
+      if (roadDist(x, z) < 7 || inSight(x, z, 1)) continue;
+      spots.push([x, z, k ? 0.6 + rnd() * 0.45 : 1.05 + rnd() * 0.2, rnd()]);
+    }
+    const o = new THREE.Object3D();
+    kinds.forEach((geo, k) => {
+      const list = spots.filter((p, i) => i % 3 === k), lm = new THREE.InstancedMesh(geo, leafM, list.length), sm2 = new THREE.InstancedMesh(stem, stemM, list.length);
+      list.forEach(([x, z, h, v], i) => { o.position.set(x, ground(x, z) - 0.05, z); o.rotation.set(0, v * 6.283, (v - 0.5) * 0.12); o.scale.setScalar(h); o.updateMatrix(); lm.setMatrixAt(i, o.matrix); sm2.setMatrixAt(i, o.matrix); });
+      lm.castShadow = sm2.castShadow = true; lm.receiveShadow = sm2.receiveShadow = true;
+      lm.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafT, alphaTest: 0.4 });
+      scene.add(lm, sm2);
+    });
+    window.__bananas = spots.length;
+  }
+
+  // ---- the great tree's platform: two tiers of dressed stone, worn smooth, with small oil lamps on its edge ----
+  {
+    const { x, z } = BIGTREE, y = ground(x, z), g = new THREE.Group(); g.position.set(x, y, z); scene.add(g);
+    add(g, new THREE.CylinderGeometry(BIGTREE.r, BIGTREE.r + 0.25, 1.1, 10), stone(0xa09581), 0, 0.15, 0);
+    add(g, new THREE.CylinderGeometry(BIGTREE.r - 0.7, BIGTREE.r - 0.55, 0.5, 10), stone(0xa89c88), 0, 0.95, 0);
+    const lamps = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 8, 6).scale(1, 1.6, 1), flameM, 9), dishes = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.05, 0.05, 10), potM, 9), o = new THREE.Object3D();
+    for (let i = 0; i < 9; i++) { const a = 0.4 + i * 0.32, r = BIGTREE.r - 0.25;
+      o.position.set(x + Math.sin(a) * r, y + 0.73, z + Math.cos(a) * r); o.updateMatrix(); dishes.setMatrixAt(i, o.matrix);
+      o.position.y += 0.07; o.updateMatrix(); lamps.setMatrixAt(i, o.matrix); }
+    scene.add(lamps, dishes);
+  }
+
+  // ---- country boats at the ghats: plank hulls with upswept ends, two thwarts, a pole ----
+  {
+    const L = 7.5, Wd = 1.35, D = 0.62, P = [], U = [], idx = [], NU = 18, NV = 8;
+    for (let i = 0; i <= NU; i++) for (let j = 0; j <= NV; j++) {
+      const u = i / NU, v = j / NV * 2 - 1, hw = Wd / 2 * Math.pow(Math.sin(Math.PI * u), 0.6), sheer = 0.45 * Math.pow(2 * u - 1, 4), dep = D * Math.pow(Math.sin(Math.PI * u), 0.35);
+      P.push(v * hw, sheer - dep * (1 - v * v), (u - 0.5) * L); U.push(u * 3, j / NV);
+    }
+    for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) { const a = i * (NV + 1) + j, b = a + NV + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    const hull = new THREE.BufferGeometry(); hull.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); hull.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); hull.setIndex(idx); hull.computeVertexNormals();
+    const hullT = paint(256, 64, (x, w, h) => {                                    // a painted band under each gunwale, tarred planks below
+      x.fillStyle = '#2b2721'; x.fillRect(0, 0, w, h);
+      for (const y0 of [0, h - 12]) { x.fillStyle = '#3d6a80'; x.fillRect(0, y0, w, 12); x.fillStyle = '#9a3a22'; x.fillRect(0, y0 ? y0 - 3 : 12, w, 3); }
+      x.strokeStyle = 'rgba(0,0,0,0.35)'; for (let y = 18; y < h - 18; y += 5) { x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
+      for (let i = 0; i < 400; i++) { x.fillStyle = 'rgba(200,190,170,0.08)'; x.fillRect(rnd() * w, rnd() * h, 3 + rnd() * 10, 1); }
+    });
+    const hullM = new THREE.MeshStandardMaterial({ map: hullT, roughness: 0.8, side: THREE.DoubleSide });
+    for (const [z, off, turn, k] of [[178, 11, 0.08, 1.1], [188, 13.5, -0.05, 1], [199, 10.5, 0.15, 1.15], [214, 28, -0.3, 0.95]]) {   // upstream of the ghats, out of the shore temple's shot
+      const x = bankX(z) + off, g = new THREE.Group(); g.position.set(x, -1.3 + 0.32, z); g.rotation.set(0.02, turn, 0.03 * (k - 0.9)); g.scale.setScalar(k); scene.add(g);
+      const h = new THREE.Mesh(hull, hullM); h.castShadow = h.receiveShadow = true; g.add(h);
+      for (const zz of [-1.3, 1.2]) box(g, Wd * 0.85, 0.06, 0.28, woodM, 0, 0.0, zz);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 5.5, 6), woodM); pole.position.set(0.25, 0.35, 0.4); pole.rotation.set(1.35, 0, 0.12); g.add(pole);
+    }
+  }
+
+  // ---- marigold garlands between the lamps on the way in from the gateway: flower heads strung close, in
+  // bands of orange and yellow, with short strands hanging from the swag every couple of metres ----
+  {
+    const heads = [], o = new THREE.Object3D(), c = new THREE.Color();
+    const ORANGE = [0xd8661a, 0xe07a1e, 0xcc5814], YELLOW = [0xe8b030, 0xf0c040];
+    for (const sx of [-1, 1]) for (let z = 252; z < 290; z += 19) {
+      const x = -18 + sx * 8.5, y0 = ground(x, z) + 3.0, y1 = ground(x, z + 19) + 3.0, sag = 1.0, at = (t) => [x, lerp(y0, y1, t) - sag * 4 * t * (1 - t), z + 19 * t];
+      let n = 0;
+      for (let t = 0.015; t < 0.985; t += 0.07 / 19, n++) {
+        const [px, py, pz] = at(t), band = n % 14 < 9;
+        heads.push([px + (rnd() - 0.5) * 0.04, py + (rnd() - 0.5) * 0.04, pz, 0.85 + rnd() * 0.4, band ? ORANGE[n % 3] : YELLOW[n % 2]]);
+      }
+      for (let t = 0.1; t < 0.95; t += 0.1) {                                        // a strand hanging from the swag, ending in a bigger flower
+        const [px, py, pz] = at(t), m = 4 + Math.floor(rnd() * 4);
+        for (let k = 1; k <= m; k++) heads.push([px + (rnd() - 0.5) * 0.02, py - k * 0.075, pz + (rnd() - 0.5) * 0.02, k === m ? 1.5 : 0.8 + rnd() * 0.3, k === m ? 0xb8401a : (k % 2 ? ORANGE[k % 3] : YELLOW[0])]);
+      }
+    }
+    const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.058, 1), new THREE.MeshStandardMaterial({ roughness: 0.9, emissive: 0x140800, flatShading: true }), heads.length);
+    heads.forEach(([x, y, z, sc, col], i) => { o.position.set(x, y, z); o.rotation.set(i * 1.3, i * 2.1, i * 0.7); o.scale.set(sc, sc * (0.8 + 0.2 * hash(i, 7)), sc); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.set(col).multiplyScalar(0.9 + 0.2 * hash(i, 9))); });
+    im.castShadow = false; scene.add(im);
+  }
+}
+
 // ---------- trees, bushes, grass and rocks ----------
 // the breeze: plants lean with slow gusts that roll across the valley, and their leaves flutter
 // grass shrinks away beyond near distance (n to f metres from the camera) and sways like the trees
@@ -1474,6 +1809,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     if (m > -3 && places.some((p) => { if (p.hill) return false; const dx = x - p.pos.x, dz = z - p.pos.z, d = Math.hypot(dx, dz);
       return d < p.size * 1.5 + 25 && Math.cos(Math.atan2(dx, dz) - (p.gate ? 0 : p.face)) > 0.5; })) return false;
     if (PONDS.some((q) => (q.p.x - x) ** 2 + (q.p.z - z) ** 2 < (q.r + m) ** 2)) return false;
+    if (inHamlet(x, z, m)) return false;
     if (m >= 0 ? inSight(x, z, m) : m > -4 && inSight(x, z, 0, true)) return false;   // nothing in the way of a set-up
     return true;
   };
@@ -1526,6 +1862,10 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     if (places.some((p) => !p.hill && (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < (p.size * 0.9 + 12) ** 2)) continue;
     if (!free(x, z, 9) || leafy.flat().some(([tx, , tz]) => (tx - x) ** 2 + (tz - z) ** 2 < 900)) continue;
     leafy[n % 2].push([x, ground(x, z), z, 20 + rnd() * 8, rnd()]); n++;
+  }
+  {                                                                                   // the village's great tree, its trunk inside the stone platform: in the
+    const s = 27 * 1.08 * IMP.tree2.frame;                                             // pictures of this tree the foot of the trunk stands off the middle, by
+    leafy[1].push([BIGTREE.x + 0.0116 * s, ground(BIGTREE.x, BIGTREE.z) - 0.2, BIGTREE.z + 0.1747 * s, 27, 0.35]);   // these fractions of the picture, so the tree is moved to put it there
   }
   for (let i = 0; i < 6000 && bushes.length < (LITE ? 220 : 380); i++) {
     const x = (rnd() - 0.5) * 760, z = (rnd() - 0.5) * 700;
@@ -1599,6 +1939,11 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     if (graniteAt(x, z) * sm(2.5, 10, hillH(x, z)) > 0.4) continue;            // no long grass on bare rock
     tufts.push([x, ground(x, z), z, 0.9 + rnd() * 1.1 + (f - 0.5) * 1.6, rnd(), sm(0.44, 0.7, fbm(x * 0.007 + 3, z * 0.007 + 1, 4))]);   // last: how dry the ground is there
   }
+  // grass along the bunds between the rice fields, and round the edge of the block
+  for (let k = 0; k <= FIELD.nx; k++) for (let z = FIELD.z - FIELD.hz; z <= FIELD.z + FIELD.hz; z += 0.8) if (rnd() < 0.55) {
+    const x = FIELD.x - FIELD.hx + k * 2 * FIELD.hx / FIELD.nx + (rnd() - 0.5) * 0.5; tufts.push([x, ground(x, z), z, 0.5 + rnd() * 0.45, rnd(), 0.3 * rnd()]); }
+  for (let k = 0; k <= FIELD.nz; k++) for (let x = FIELD.x - FIELD.hx; x <= FIELD.x + FIELD.hx; x += 0.8) if (rnd() < 0.55) {
+    const z = FIELD.z - FIELD.hz + k * 2 * FIELD.hz / FIELD.nz + (rnd() - 0.5) * 0.5; tufts.push([x, ground(x, z), z, 0.5 + rnd() * 0.45, rnd(), 0.3 * rnd()]); }
   // wildflowers in drifts across the meadow, one kind to a drift: marigold orange, yellow, white daisies, pink
   const flowers = [];
   for (let i = 0; i < 260000 && flowers.length < (LITE ? 3000 : 9000); i++) {
@@ -1606,6 +1951,11 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     if (f < 0.6 + 0.12 * rnd() || hillH(x, z) > 3 || !free(x, z, -5)) continue;
     const kind = Math.floor(4 * ((vnoise(x * 0.011 + 5, z * 0.011 + 9) * 3.7) % 1));
     flowers.push([x, ground(x, z), z, 0.5 + rnd() * 0.35 + (f - 0.6) * 0.8, rnd(), kind]);
+  }
+  // the marigold bed by the huts, in rows of orange and yellow
+  for (let r = 0, a = -BED.hx + 0.4; a <= BED.hx - 0.4; a += 0.5, r++) for (let b = -BED.hz + 0.35; b <= BED.hz - 0.35; b += 0.5) {
+    const x = BED.x + a + (rnd() - 0.5) * 0.12, z = BED.z + b + (rnd() - 0.5) * 0.12;
+    flowers.push([x, ground(x, z), z, 0.62 + rnd() * 0.2, rnd(), Math.floor(r / 3) % 2]);
   }
   // weeds in the angle where stone meets earth, and stones fallen from the monuments, in uneven drifts
   const footTufts = [], rubble = [];
@@ -1841,7 +2191,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
           const uv = q.attributes.uv.array; for (let e = 0; e < uv.length; e += 2) uvs.push(((k % 2) + uv[e]) / 2, ((k >> 1) + uv[e + 1]) / 2);
           idx.push(...Array.from(q.index.array, (v) => v + b)); });
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx);
-        scatter(g, fm, flowers.filter((f) => f[5] === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.03, z); o.scale.set(h * 1.2, h, h * 1.2); m.setColorAt(i, c.setScalar(0.85 + 0.3 * v)); }, false);
+        scatter(g, fm, flowers.filter((f) => f[5] === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.03, z); o.scale.set(h * 1.2, h, h * 1.2); m.setColorAt(i, c.setScalar(0.85 + 0.3 * v)); }, false)?.layers.set(NO_MIRROR);
       }
       window.__flowers = flowers.length;
     }
@@ -2626,4 +2976,4 @@ else {
 document.body.classList.remove('is-loading');
 // for checks: hold(v) holds the camera on a set-up given as { t, r, th, ph, fov, sx, sy }
 const hold = (v) => { fly = null; hand = null; dwell = null; setView({ ...view, ...v, t: v.t ? new THREE.Vector3(...v.t) : view.t }); };
-window.__draft = window.__valley = { go, view, places, loaded, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, get fly() { return fly; } };
+window.__draft = window.__valley = { go, view, places, loaded, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; } };

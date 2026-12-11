@@ -564,3 +564,15 @@ Proposed order (each shown on a review sheet before the next): palms → shore t
 - **Falling leaves**: were the size of a sheet of paper and could drift across the lens. Now leaf-sized, and any within a few metres of the camera shrinks away.
 - **Bushes**: a little lighter and more varied in colour, so they read against the grass.
 - **Still to do here**: the trunk of a tree seen from very close is a flat picture (piece 6, the light pass, will look at it). The valley is still empty of life from above: that is piece 5.
+
+## Piece 5: the empty places, filled with life (11 December; sheet `review/hamlet.jpg`)
+
+- **Where**: the open meadow east of the shore-temple road (between stops 1, 2 and 3) and the meadow west of stop 5 were the emptiest ground. Everything new keeps out of the camera's line of sight at every stop (each stop has a corridor from camera to subject, and nothing is placed in it).
+- **Rice fields**: eight plots on levelled ground east of the road, divided by low earth bunds with grass along them. Five are green rice (about 4,000 plants, shown only near the camera), three are flooded and freshly planted, with water that catches the sky. A small tilled bed of marigolds by the yard.
+- **A hamlet**: three round huts of mud and thatch round a trodden earth yard, each with a dark plinth, a doorway lit by an oil lamp, clay pots, a stone well with its pulley and brass pot, a line of drying saris, two haystacks, and a grove of banana plants behind (broad torn leaves standing up from a short stem, dead leaves hanging down it).
+- **The great tree**: west of stop 5, one huge old tree on a two-step stone platform with nine small oil lamps round its trunk. Beside it, a threshing floor with three haystacks and a bullock cart resting on its shafts.
+- **Found on the way**: in the pictures our trees are drawn from, the foot of the trunk is off-centre (for the great tree, about 8 m). We measured it in all twelve pictures and moved the great tree so its trunk stands in the platform. The other trees need no change, as nothing stands against their trunks; anything placed against a tree later must allow for it.
+- **Boats**: four painted wooden boats (blue band, red line, tarred planks) pulled in on the river, upstream of the shore temple so they stay out of its shot.
+- **Garlands**: marigold garlands, flower heads strung in bands of orange and yellow with short strands hanging from them, between the lanterns along the gateway avenue.
+- **Honest limits**: no cattle. The free models we could find were low-detail and would clash with the realistic look; a good bullock would need to be made, or bought with the owner's approval. The flooded plots read pale from far off, more like slabs than water, though close to they hold the sky. The hut walls are smooth; a closer look would want more texture. The view of the whole valley from the gateway still does not show the hamlet: that is piece 6.
+- **Cost**: all made in code; no downloads, no credits.
