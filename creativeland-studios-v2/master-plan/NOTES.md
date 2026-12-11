@@ -454,3 +454,13 @@ Note on the people: the free character packs chosen (Quaternius "Universal Base 
 - **Side walls with a capping stone** run along every flight, their tops following the slope and their feet buried in the earth; carved stone scrolls finish the walls at the foot of the grand flight. The high landing has a low parapet round its front and sides.
 - **Lanterns**: stone lanterns at the foot, on each landing of the grand flight, at its top on the terrace, and on the high landing (14 in all, the same lanterns as at the stops). The road lamp post that crowded the foot of the stairs was taken away.
 - **Cost**: the whole way is a few dozen simple pieces (one shape for each run of steps, plus its walls and coping), a small load beside the temple and the trees.
+
+## G Volumetric light and mist (done, under review; sheets `review/g-air.jpg`, `review/g-air-phone.jpg`)
+
+Done before F (the people), since F waits on permission to download the character packs.
+
+- **The air catches the low sun**: the far haze glows gold, brighter toward the sun, and turns a cool grey away from it, so the hills behind a monument melt into light when the camera faces the sun and stand out cooler when it faces away.
+- **Ground mist**: a thin mist lies along the valley floor and thins out within about 8 m of height, so it gathers thickest in the hollows and over the river and leaves the hill's upper slopes and the towers clear. It lies in banks with clear lanes between them, which drift slowly (about 40 cm a second). Against the sun it glows pale gold; away from it, it is a soft grey. It works for every surface, the water and the reflections in it.
+- **Sun shafts**: when the low sun is in or near the frame (stops 2 and 3, and wherever a flight turns toward it), its light streams out over the ridges and between the trees toward the camera. It fades out as the sun leaves the frame, so shots that face away from the sun are unchanged.
+- **Phone, stop 3**: on an upright phone the camera used to back away so far that it stood in the river bed, looking at the bank instead of the twin towers (a fault since before the ground piece). It now stops on the near bank, with the towers in frame.
+- **Cost**: the mist is a few sums per pixel added to the haze step every surface already does; the shafts are drawn at a quarter of the screen size and skipped entirely when the sun is out of view. Phones get the same air and shafts.

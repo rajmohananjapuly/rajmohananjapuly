@@ -238,6 +238,54 @@ const scene = new THREE.Scene();
 // One evening for the whole valley: a low warm sun, a real sky, and the sky's own
 // light reflected onto every model so shaded stone never goes black.
 const SUN = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 12), THREE.MathUtils.degToRad(-64));
+// ---------- the evening air ----------
+// The air itself catches the low sun: the far haze glows gold toward the sun and turns a cool grey away
+// from it, and a thin mist lies along the valley floor, thickest in the hollows and over the river,
+// drifting slowly in banks and lit gold where the sun shines through it. It replaces three.js's shared
+// haze step, so every surface, the water and its reflections all stand in the same air.
+const AIR = { y0: 0, h: 8, a: 0.0032 };               // the mist: floor level, metres for it to thin to a third, density at the floor
+{
+  const v3 = (v) => `vec3(${v.x.toFixed(4)}, ${v.y.toFixed(4)}, ${v.z.toFixed(4)})`, f = (x) => x.toFixed(5);
+  THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth;\nvarying vec3 vAirW;\n#endif';
+  THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\nvFogDepth = - mvPosition.z;\nvAirW = (mvPosition.xyz - viewMatrix[3].xyz) * mat3(viewMatrix);\n#endif';   // back to world space
+  THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
+uniform vec3 fogColor; varying float vFogDepth; varying vec3 vAirW;
+#ifdef FOG_EXP2
+uniform float fogDensity;
+#else
+uniform float fogNear; uniform float fogFar;
+#endif
+float airHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float airNoise(vec2 p) { vec2 i = floor(p), u = fract(p); u = u * u * (3.0 - 2.0 * u);
+  return mix(mix(airHash(i), airHash(i + vec2(1.0, 0.0)), u.x), mix(airHash(i + vec2(0.0, 1.0)), airHash(i + vec2(1.0, 1.0)), u.x), u.y); }
+vec3 airMix(vec3 col, float haze) {
+  vec3 d = vAirW - cameraPosition; float t = length(d); vec3 rd = d / max(t, 0.001);
+  float c = max(dot(rd, ${v3(SUN)}), 0.0), away = max(-dot(rd, ${v3(SUN)}), 0.0);
+  vec3 air = fogColor * (0.9 + 0.3 * pow(c, 5.0) + 0.45 * pow(c, 24.0)) * mix(vec3(1.0), vec3(0.86, 0.92, 1.08), away);
+  // the mist along this line of sight: its density falls away with height above the valley floor
+  float cy = max(cameraPosition.y, ${f(AIR.y0 - 2)});                    // (a reflection's camera stands below the water)
+  float e0 = exp(-(cy - ${f(AIR.y0)}) / ${f(AIR.h)}), e1 = exp(-(vAirW.y - ${f(AIR.y0)}) / ${f(AIR.h)}), dy = vAirW.y - cy;
+  float od = ${f(AIR.a)} * t * (abs(dy) < 0.05 ? e0 : (e0 - e1) * ${f(AIR.h)} / dy);
+  if (od > 0.002) {
+    float ph = fract(fogNear) * 6.2831853;            // the drift's slow clock rides in the fraction of the haze's start distance (see the frame loop)
+    vec2 q = mix(cameraPosition.xz, vAirW.xz, 0.7);
+    float n = airNoise(q / 110.0 + vec2(cos(ph), sin(ph)) * 0.6) * 0.65 + airNoise(q / 37.0 - vec2(sin(ph), cos(ph)) * 1.3) * 0.35;
+    od *= mix(0.25, 1.9, smoothstep(0.25, 0.75, n));    // banks and clear lanes
+  }
+  vec3 mc = mix(vec3(dot(air, vec3(0.2126, 0.7152, 0.0722))), air, 0.8) * 1.12 * (1.0 + 0.6 * pow(c, 8.0));   // paler than the haze, and bright against the sun
+  col = mix(col, mc, 1.0 - exp(-od));
+  return mix(col, air, haze);
+}
+#endif`;
+  THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
+#ifdef FOG_EXP2
+float fogFactor = 1.0 - exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
+#else
+float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
+#endif
+gl_FragColor.rgb = airMix(gl_FragColor.rgb, fogFactor);
+#endif`;
+}
 {
   // Visible sky: a photographed evening sky (CC0, Poly Haven "evening road 01", clouds only), turned so
   // its sun sits where our sun is, fading into the warm haze at the horizon so the hills melt into it.
@@ -610,7 +658,7 @@ function seated(m) {                                  // stone that stands in th
     reflectedLight.directDiffuse *= mix(1.0, 1.4, vSnow);                              // and glows where the low sun reaches it`)
       .replace('#include <fog_fragment>', `#ifdef USE_FOG
     float fogFactor = smoothstep(fogNear, fogFar, vFogDepth) * mix(1.0, 0.42, smoothstep(140.0, 560.0, vMY));
-    gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, fogFactor);
+    gl_FragColor.rgb = airMix(gl_FragColor.rgb, fogFactor);
     #endif`);
   };
   const rk1 = new THREE.Color(0x56575a), rk2 = new THREE.Color(0x77726a), green = new THREE.Color(0x3c4630), hz = new THREE.Color(0xc9ad8a), c = new THREE.Color();
@@ -1023,7 +1071,7 @@ for (const s of STOPS) {
 const SHOT = {
   1: { az: 0.55, eye: 3.5, ty: 0.42, fill: 0.7 },                // the wheel, low, three-quarter, the sun glancing off its far rim
   2: { az: 0.4, eye: 2.5, ty: 0.45, fill: 0.7 },                 // the tower from low down, against the evening sun
-  3: { th: 2.6, eye: 3, ty: 0.42, fill: 0.7 },                   // from the river bank, the twin towers against the sky
+  3: { th: 2.6, eye: 3, rTall: 95, ty: 0.42, fill: 0.7 },        // from the river bank, the twin towers against the sky (on a phone, not so far back that the camera drops into the river bed)
   4: { az: 0, eye: 3, dz: -10, r: 85, ty: 0.5, fill: 0.5 },     // from the top row of seats, down to the screen
   5: { th: 1.42, eye: 18, r: 112, ty: 0.06, fill: 0.5, fovW: 42 },   // from up on a crane over the stepped tank: its lotus and dark water lead the eye to the great tower
   6: { az: -0.6, eye: 2.5, r: 58, rTall: 84, ty: 0.45, fill: 0.62 },       // low, close, the steps of the star platform
@@ -1809,6 +1857,51 @@ if (FX) {
   // glow only round the lantern flames: anything dimmer (the bright evening sky above all) stays out of it,
   // or on a tall phone screen the sky's glow spreads down over the whole valley as a veil
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.2, 3.6));
+  // sun shafts: where the low sun shows through the trees, past a tower or over a ridge, its light streams
+  // out through the evening air toward the camera. The bright sky round the sun is drawn small, smeared
+  // out from the sun in three passes, then added over the picture; it fades as the sun leaves the frame.
+  {
+    const opt = { type: THREE.HalfFloatType, depthBuffer: false }, rA = new THREE.WebGLRenderTarget(1, 1, opt), rB = new THREE.WebGLRenderTarget(1, 1, opt);
+    const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+    const sunUv = new THREE.Vector2(), px = new THREE.Vector2();
+    const maskM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: vs,
+      uniforms: { tDiffuse: { value: null }, sun: { value: sunUv }, px: { value: px }, aspect: { value: 1 } },
+      fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 sun, px; uniform float aspect; varying vec2 vUv;
+        void main(){ vec3 c = 0.25 * (texture2D(tDiffuse, vUv + px * vec2(-1.5, -1.5)).rgb + texture2D(tDiffuse, vUv + px * vec2(1.5, -1.5)).rgb
+                                    + texture2D(tDiffuse, vUv + px * vec2(-1.5, 1.5)).rgb + texture2D(tDiffuse, vUv + px * vec2(1.5, 1.5)).rgb);
+          float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec2 d = (vUv - sun) * vec2(aspect, 1.0);
+          gl_FragColor = vec4(c * smoothstep(0.55, 1.6, l) * exp(-dot(d, d) / 0.14), 1.0); }` });
+    const blurM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: vs,
+      uniforms: { tIn: { value: null }, sun: { value: sunUv }, len: { value: 1 } },
+      fragmentShader: `uniform sampler2D tIn; uniform vec2 sun; uniform float len; varying vec2 vUv;
+        void main(){ vec2 st = (sun - vUv) * len / 16.0, uv = vUv; vec3 a = vec3(0.0); float w = 1.0, ws = 0.0;
+          for (int i = 0; i < 16; i++) { a += texture2D(tIn, uv).rgb * w; ws += w; w *= 0.92; uv += st; }
+          gl_FragColor = vec4(a / ws, 1.0); }` });
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), maskM), qcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false;
+    const shafts = new ShaderPass({
+      uniforms: { tDiffuse: { value: null }, tShafts: { value: rB.texture }, k: { value: 0 }, tint: { value: new THREE.Color(1.0, 0.78, 0.5) } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `uniform sampler2D tDiffuse, tShafts; uniform float k; uniform vec3 tint; varying vec2 vUv;
+        void main(){ vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(c.rgb + texture2D(tShafts, vUv).rgb * tint * k, c.a); }` });
+    const sp = new THREE.Vector3(), look = new THREE.Vector3(), base = shafts.render.bind(shafts);
+    shafts.render = (r, wb, rb, ...a) => {
+      sp.copy(SUN).multiplyScalar(2000).add(camera.position).project(camera);
+      const facing = camera.getWorldDirection(look).dot(SUN), off = Math.max(Math.abs(sp.x), Math.abs(sp.y));
+      const k = 1.8 * sm(0.15, 0.55, facing) * (1 - sm(1.0, 1.7, off));
+      shafts.uniforms.k.value = k;
+      if (k > 0.005) {
+        sunUv.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); px.set(1 / rb.width, 1 / rb.height); maskM.uniforms.aspect.value = rb.width / rb.height;
+        const was = r.getRenderTarget();
+        maskM.uniforms.tDiffuse.value = rb.texture; quad.material = maskM; r.setRenderTarget(rA); r.render(quad, qcam);
+        quad.material = blurM;
+        for (const [src, dst, len] of [[rA, rB, 1.0], [rB, rA, 0.28], [rA, rB, 0.08]]) { blurM.uniforms.tIn.value = src.texture; blurM.uniforms.len.value = len; r.setRenderTarget(dst); r.render(quad, qcam); }
+        r.setRenderTarget(was);
+      }
+      base(r, wb, rb, ...a);
+    };
+    shafts.setSize = (w, h) => { rA.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); rB.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); };
+    composer.addPass(shafts);
+  }
   composer.addPass(new ShaderPass({
     uniforms: { tDiffuse: { value: null } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
@@ -1860,6 +1953,7 @@ renderer.setAnimationLoop((ms) => {
   // the numbers belong to the view of the whole valley: in a close shot they fade, so the frame reads as a film still
   markFade += ((!hideMarks && !ORDER[current] && !fly ? 1 : 0) - markFade) * (1 - Math.exp(-(ms - lastMs) / 220)); lastMs = ms;
   for (const m of markers) { m.material.opacity = markFade; m.visible = markFade > 0.02; m.scale.setScalar(Math.max(2.5, camera.position.distanceTo(m.position) * 0.034)); }
+  scene.fog.near = 500 + (wind.value / 1000) % 1;      // the mist's slow clock (a fraction of a metre on the haze, unseen)
   if (composer) { grain.uniforms.t.value = ms / 1000; composer.render(); } else renderer.render(scene, camera);
 });
 // ---------- the opening ----------
