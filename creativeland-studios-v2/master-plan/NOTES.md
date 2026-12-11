@@ -648,3 +648,15 @@ Order: people, then panels and valley numbers together (2, 8, 9), water, lamps, 
 
 Owner: "give me preview link on vercel … browser link is on priority". None of the three Vercel projects on this repo serves the valley (their folders are `site`, `portfolio` and `book-my-friend`), and the Vercel token saved on this environment is rejected as invalid. Ways forward: a fourth Vercel project for the folder `creativeland-studios-v2` (then every push makes a preview), or a fresh token in the environment's settings.
 
+
+## Water, part two: aqua, a bigger pond, lotus and lilies (11 December; sheet `making-of/material/7-67-review-water.jpg`)
+
+- **Aqua water**: every water now has its own colour, the aqua of clear water seen from above: deep teal in the middle, paler where it shoals toward the edge, with a little light scattered back up out of it. Seen low across, the water still mirrors what stands beyond it; looking down into it, the aqua shows.
+  - The stop 8 pond and the stepped tank (both with live reflections): the brighter aqua.
+  - The meadow pond, and every pond and the tank on phones (no live reflection): a deeper aqua, and the sky in them takes the same tint, so they never read as a swimming pool.
+  - The river: the same aqua, darker, paler over the shallows along its banks.
+- **Bigger ponds**: the stop 8 pond is 36 by 22 m (was 22 by 16), its middle moved 3 m toward the hall so its near edge stays where the camera had it; the stone lamp now stands in the water at the far edge. The meadow pond is 30 by 19 m (was 22 by 14). Everything round them (trees, palms, people, damp ground) keeps clear of them by itself.
+- **More lotus**: twice as many sown in the ponds, and 230 in the tank (was 150). At stop 8 they are thinner where the hall's reflection lies, so it stays clear.
+- **Water lilies** (new): star-shaped flowers of narrow pointed petals that open flat on the water beside the pads: most white, some pink, a few pale blue. About three pads in ten carry one.
+- **Pads**: a darker, true green with fine veins and a darker rim; they no longer go white with the sky. A few young ones are bronze. The lotus leaves that stand above the water are a little darker too.
+- **Not changed**: the small white sparks of the evening sky on the water are as before; the near rim of the stop 8 pond on phones shows its stone edge (seen before too).

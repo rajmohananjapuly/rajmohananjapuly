@@ -153,6 +153,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **11 December, 11:30 to 11:50 UTC.** Third piece, water, part one: the flicker. Rather than guess, the page was driven one frame at a time at 60 frames a second, and the pixels that pop on and off between frames were painted red (`7-66`: the stepped tank before and after). Two culprits, both the same mistake: the tank's water lay exactly level with the top of its lowest stone tier, and the theatre's aisle steps were exactly level with the seats, so the screen could not decide which to draw and flickered along the joins. The water now lies 12 cm lower and the steps stand 2 cm proud. The palms and grass also light up in the test, but only because they sway. Aqua water and the bigger pond come next. No credits used.
 
+- **11 December, 11:52 to 12:40 UTC.** Third piece, water, part two (item 3 of your list). The water is aqua now: deep teal in the middle, paler toward the edges, with light coming back up out of it; seen low across, it still mirrors the hall and the temples. The stop 8 pond is half as big again (36 by 22 m) and the meadow pond grew too. The ponds hold twice as much lotus, and there are water lilies for the first time: star-shaped flowers that open flat on the water, most white, some pink, a few pale blue (`7-68`). The pads were nearly white with the sky; they are a true green with veins now. Phones have no live reflection, so their water is a deeper aqua and the sky in it is tinted, otherwise the meadow pond looked like a swimming pool. Blooper: the first try drew no water at all, because a note written into the water's code ran on to the end of the line and hid the bracket that closed it. Review sheet `7-67`. No credits used.
+
 ## Material index
 
 | File | What it shows |
@@ -282,3 +284,5 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-64-recording-close.jpg` | 11 Dec. Close-up: the four musicians at Rollingstone, tanpura, singer, veena and mridangam. |
 | `7-65-review-panels.jpg` | 11 Dec. The review sheet for the panels: words only, opened on arrival, and no numbers in the valley, before and after, wide and on a phone. |
 | `7-66-flicker-map-tank-before-after.jpg` | 11 Dec. The flicker test: pixels that pop between frames in red, at the stepped tank before and after the fix. Good for the "how do you find a bug you can only half see" moment. |
+| `7-67-review-water.jpg` | 11 Dec. The review sheet for the water: aqua water, the bigger pond, lotus and water lilies, before and after, wide and on a phone. |
+| `7-68-lilies-close.jpg` | 11 Dec. Close-up of the stop 8 pond: aqua water with the sky and hall in it, water lilies, lotus and veined pads. |
