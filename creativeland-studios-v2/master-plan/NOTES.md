@@ -488,3 +488,38 @@ Done before F (the people), since F waits on permission to download the characte
 - **Where**: `making-of/`. `README.md` holds the story, the numbers, the chapters, a suggested 10 to 12 minute cut, a list of what the owner should record on their own machine and phone, a dated log, and the material index. `prompts.md` holds every message from the owner, in order. `material/` holds 59 stills and clips numbered by chapter (19 MB, stills reduced to 1600 px wide).
 - **Routine after every piece from now on**: add a dated log entry (what was asked, what was done, what went wrong, what it cost); copy the before and after stills and any review sheet into `material/`; keep bloopers, rendering them again on purpose from the faulty code if they were fixed before they could be captured; add new prompts to `prompts.md`.
 - **Privacy**: the owner's email and the Google Drive link are left out of `prompts.md`.
+
+## Sound (11 December, owner: "you can start on sound also"; done, under review; preview `making-of/material/7-10-sound-preview-60s.m4a`)
+
+- **What plays**: an evening soundscape made in the browser with no audio files (`js/sound.js`), with the first version's score (`js/music.js`, a slow alaap in raga Bhoopali) playing softly under it. Both follow one button.
+- **It follows the camera**, ten times a second:
+  - the river: a deep wash, the babble over stones and bright glints; loud on its bank, faint from the hill, and on whichever side of the picture the water is;
+  - the breeze: swells with the same gusts that move the trees, and grows on high; leaves rustle near the ground;
+  - air rushing past while the camera flies;
+  - crickets and birds settling for the night (sparrow chips, a bulbul's few notes, a myna's whistle), on the meadow, fading as the camera climbs; now and then a koel's rising call;
+  - the hill temple's great bell, a few strokes every minute or so, heard across the whole valley, muffled and soft from far away, bright and close at the top;
+  - a small hand bell rung for a few seconds at the koothambalam's lamp;
+  - water lapping at the tank, the ponds and the ghats, with now and then a drop.
+- **When it plays**: clicking "Enter the valley" starts it (a browser only lets a page play sound after a click). A "Sound on / Sound off" button sits beside Menu; turning it off is remembered for the next visit. With `?intro=0` nothing plays until the button is pressed. It pauses when the tab is hidden.
+- **Levels** (measured on a 60 s offline render along a scripted path): meadow about −27 dB, in flight −27, on the river bank −20, at the lamp −24, at the hill bell −21; peaks no higher than −5 dB. The score is set to 0.25 of its old level, about −31 dB on its own.
+- **To decide**: the earlier plan said sound would be off by default. It now starts with Enter, because the button is a clear click and the valley feels empty without it. If you prefer it off until asked for, that is one line.
+
+## Valley analysis 2 (11 December; sheet `review/analysis-2.jpg`)
+
+Owner: "I still feel the ground and centre hill is not up to the mark, the stairs also the full valley view is not good, the camera angle of shore temple can be with water bodies also some places looks empty and negative the concount tree not looking good … Let's get some Pixar quality".
+
+What "Pixar quality" is taken to mean here: the same cinematic, realistic look, made with Pixar's care. Every frame is composed with one clear focal point; light is designed (a warm key, cool blue-violet shadows, rim light on the monuments, warm bounce); the eye's path is dense with detail and the rest stays calm; every corner holds a small story; silhouettes are bold and readable; and secondary motion (fronds, flags, birds) keeps the frame alive. Not a cartoon restyle (to be confirmed by the owner).
+
+What is wrong now, and the proposed fix (all made in code or from free CC0 assets; no paid generation needed):
+
+1. **Coconut palms**: bare sticks with tiny two-strip crowns, thin even pink trunks, in even rows. → Palms made in code: 18 to 24 arching fronds with leaflets (alpha-cut leaf texture), ringed trunks with a swollen foot and a lean toward the water, coconut clusters and a few hanging dry fronds, planted in groups of 3 to 5 at mixed heights, swaying.
+2. **Shore temple (stop 3)**: shot from inland with the river behind the camera. → Camera low on the ghat steps or just over the river, looking across the water at the twin towers, with reflections (a mirror-water patch on the river near the ghats) and the steps as leading lines.
+3. **Centre hill**: a smooth green dome, like a golf mound. → A granite boulder hill, like Hampi or Mahabalipuram: rock shelves and big boulders breaking the outline, terraces with retaining walls, trees and shrubs in its folds, lamps.
+4. **Stairs**: the main flight is good; the side arms are thin ramps on bare grass with nothing under them, and from the terrace up there is only lawn. → One processional axis up the hill, cut into the rock, with landings, parapets, lamp pillars and a small pavilion halfway; the side arms go.
+5. **Ground**: one even green everywhere, flowers scattered like litter, no worn paths. → Golden dry patches, darker damp ground near water, worn earth by the paths and monuments, flowers in drifts, rock clusters, contact shadow at the foot of every monument and tree.
+6. **Empty places** (between the long temple and the theatre; east of the wheel): → Life in clusters: paddy fields with bunds near the river, banana and areca groves, a banyan with a stone platform, a well with a pulley, marigold beds, a bullock cart and haystacks, grazing cattle, a few thatched huts, festoons along the path, boats on the river. (No deities or statues.)
+7. **Whole valley view**: reads as a map: high and steep, flat light, the road loop is the boldest shape, the river a dark ribbon, the mountainsides one carpet of identical trees. → A lower three-quarter view from the south-east with the sunset beyond the river, so the water shines and leads the eye to the hill; deeper haze with distance; varied forest (rock bands, clearings, lighter and darker trees); the light pass below.
+8. **Light pass**: cooler shadows against the golden key, rim light on the monuments, warmer lamps, a gentle vignette; checked on every stop.
+9. **Found on the way**: a falling leaf near the lens draws as a large flat yellow diamond (still 7-07); fix with the ground pass.
+
+Proposed order (each shown on a review sheet before the next): palms → shore temple shot → hill, rock and stairs → ground → empty places → whole valley view and light pass.

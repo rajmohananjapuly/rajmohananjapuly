@@ -1,6 +1,8 @@
 // The version 2 valley with the converted 3D models in place of the draft
 // block-out shapes. Hand-built parts (tiers, screen, platforms, lamp, gatehouse, terrace) are dressed in a stone block photo. Layout follows master-plan/index.html.
 import * as THREE from '../vendor/three.models.js';
+import { createAmbience } from './sound.js';
+import { createMusic } from './music.js';
 import { GLTFLoader, MeshoptDecoder, SkeletonUtils, EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, GTAOPass, OutputPass, Reflector } from '../vendor/three.models.js';
 
 const $ = (s) => document.querySelector(s);
@@ -1798,6 +1800,44 @@ function toggleMenu(on = menu.hidden) { menu.hidden = !on; menuBtn.setAttribute(
 menuBtn.addEventListener('click', () => toggleMenu());
 canvas.addEventListener('pointerdown', () => toggleMenu(false));
 
+// ---------- sound ----------
+// The evening is heard as well as seen (sound.js): the river, the breeze, crickets, birds, the hill
+// temple's bell, all following the camera. The first version's score (music.js) plays softly under it.
+// Entering the valley is the click that lets it start; one button turns it all off and on, and the
+// visitor's choice is remembered for the next visit.
+const amb = createAmbience(), music = createMusic({ level: 0.25 }), soundBtn = $('#sound-btn');
+const soundOff = () => { try { return localStorage.getItem('cl-sound') === 'off'; } catch { return false; } };
+function setSound(on, save) {
+  if (on) { amb.start(); music.start(); } else { amb.stop(); music.stop(); }
+  soundBtn.textContent = on ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(on));
+  if (save) try { localStorage.setItem('cl-sound', on ? 'on' : 'off'); } catch { /* private mode */ }
+}
+soundBtn.addEventListener('click', () => setSound(!amb.on, true));
+// What the camera hears, as shares from 0 to 1, worked out ten times a second.
+const ear = { at: 0, pos: new THREE.Vector3(), speed: 0, right: new THREE.Vector3(), d: new THREE.Vector3() };
+const LAMP = STOPS[7].at, HILLTOP = [HX, ground0(HX, HZ) + 26, HZ];
+function hear(ms) {
+  if (!amb.on || ms - ear.at < 100) return;
+  const dt = Math.min(0.5, (ms - ear.at) / 1000), p = camera.position; ear.at = ms;
+  const v = ear.pos.distanceTo(p) / dt; ear.pos.copy(p);
+  if (v < 400) ear.speed += (Math.min(150, v) - ear.speed) * 0.35;              // a cut is a jump, not a flight: no rush of air
+  ear.right.setFromMatrixColumn(camera.matrixWorld, 0);
+  const side = (x, z) => { ear.d.set(x - p.x, 0, z - p.z); const l = ear.d.length(); return l < 1 ? 0 : ear.d.dot(ear.right) / l; };
+  const h = Math.max(0, p.y - ground(p.x, p.z)), far = (x, y, z) => Math.hypot(x - p.x, y - p.y, z - p.z);
+  const rc = riverC(p.z), rd = Math.hypot(Math.max(0, Math.abs(p.x - rc) - 18), h);
+  let water = 1 - sm(4, 45, Math.hypot(Math.max(0, Math.abs(p.x - TANK.x) - TANK.hx), Math.max(0, Math.abs(p.z - TANK.z) - TANK.hz), h));
+  for (const q of PONDS) water = Math.max(water, 1 - sm(q.r, q.r + 40, far(q.p.x, ground(q.p.x, q.p.z), q.p.z)));
+  water = Math.max(water, 1 - sm(10, 60, rd));                                   // the river's edge and the ghats
+  const gph = p.x * 0.045 + p.z * 0.06;
+  amb.update({
+    river: 1 - sm(25, 260, rd), riverPan: side(rc, p.z),
+    water, ground: 1 - sm(8, 110, h), trees: 0.55 + 0.45 * sm(120, 320, Math.hypot(p.x, p.z - 60)),
+    hill: 1 - sm(30, 480, far(...HILLTOP)), hillPan: side(HX, HZ),
+    lamp: 1 - sm(15, 110, far(LAMP[0], ground(LAMP[0], LAMP[1]) + 2, LAMP[1])), lampPan: side(LAMP[0], LAMP[1]),
+    speed: ear.speed, gust: 0.5 + 0.33 * Math.sin(wind.value * 0.9 - gph) + 0.17 * Math.sin(wind.value * 2.1 - gph * 1.7),   // the trees' own gusts
+  });
+}
+
 // ---------- content panels ----------
 // The words for each stop live in content.json, in stop order. The panel opens from the card.
 let content = null;
@@ -2189,6 +2229,7 @@ renderer.setAnimationLoop((ms) => {
   slideView();
   place();
   peopleTick(dt);                                       // after the camera has moved, so a cut shows who is near at once
+  hear(ms);
   if (!still || !wind.value) { wind.value = still ? 1 : ms / 1000; drift(wind.value); for (const t of waterM.all) t.offset.set(wind.value * 0.012, wind.value * 0.02); }
   const hideMarks = document.body.classList.contains('is-intro');   // no numbers behind the title screen
   // the numbers belong to the view of the whole valley: in a close shot they fade, so the frame reads as a film still
@@ -2206,6 +2247,7 @@ const intro = $('#intro'), skipIntro = new URLSearchParams(location.search).get(
 function enter() {
   intro.classList.add('is-gone'); setTimeout(() => { intro.hidden = true; }, 900);
   document.body.classList.remove('is-intro'); go(0, false, 4800);
+  if (!soundOff()) setSound(true, false);                          // the click on Enter is what lets a browser play it
 }
 if (skipIntro) { intro.hidden = true; document.body.classList.remove('is-intro'); }
 else {
@@ -2221,4 +2263,4 @@ else {
 document.body.classList.remove('is-loading');
 // for checks: hold(v) holds the camera on a set-up given as { t, r, th, ph, fov, sx, sy }
 const hold = (v) => { fly = null; hand = null; dwell = null; setView({ ...view, ...v, t: v.t ? new THREE.Vector3(...v.t) : view.t }); };
-window.__draft = window.__valley = { go, view, places, loaded, renderer, scene, composer, lite: LITE, enter, camera, viewOf, shotOf, SHOT, hold, ORDER, ground, place, roadDist, get fly() { return fly; } };
+window.__draft = window.__valley = { go, view, places, loaded, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, get fly() { return fly; } };

@@ -21,8 +21,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .head h1{margin:0;line-height:0}
 .head h1 img,#intro > img{filter:invert(.96) sepia(.12)}
 .head h1 img{height:24px;width:auto;display:block}
-#menu-btn{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9px;font-weight:600}
-#menu-btn:hover,#menu-btn[aria-expanded="true"]{background:rgba(251,244,226,.12)}
+#menu-btn,#sound-btn{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9px;font-weight:600}
+#sound-btn{margin-left:auto;color:var(--muted)}#sound-btn[aria-pressed="true"]{color:inherit}
+#menu-btn:hover,#menu-btn[aria-expanded="true"],#sound-btn:hover{background:rgba(251,244,226,.12)}
 #menu{position:fixed;left:16px;top:72px;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 160px);overflow-y:auto;padding:8px;background:rgba(16,24,13,.94);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(10px);animation:rise .25s ease both}
 #menu[hidden]{display:none}
 #menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;text-align:left;font-weight:600}
@@ -117,6 +118,7 @@ body.is-plain{overflow:auto;background:var(--ink)}
 <canvas id="world" aria-label="3D valley with models"></canvas>
 <header class="head">
   <h1><img src="media/logo.png" alt="Creativeland Studios Entertainment"></h1>
+  <button id="sound-btn" type="button" aria-pressed="false">Sound off</button>
   <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
 </header>
 <nav id="menu" aria-label="All stops" hidden>

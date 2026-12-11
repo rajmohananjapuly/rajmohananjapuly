@@ -118,3 +118,4 @@ These are the spine of the video: each one is a turn in the story.
 ## Friday 11 December 2026
 
 - 02:55 · Simultaneously I want to make a YouTube video how I build this website keep a note and collect material as you go
+- 05:25 · Analyse the valley, what can be done better. I still feel the ground and centre hill is not up to the mark, the stairs also the full valley view is not good, the camera angle of shore temple can be with water bodies also some places looks empty and negative the concount tree not looking good how can we improve you can start on sound also, / Let's get some Pixar quality

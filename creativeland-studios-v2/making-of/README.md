@@ -131,6 +131,7 @@ Material that only exists on this session's temporary machine is copied here bef
 ## Log
 
 - **11 December, 03:00 UTC.** You asked for the making-of. This folder was set up: 59 pieces of material collected from the build so far (the scratch renders would otherwise be lost when this session's machine is recycled), your prompts gathered, and the two "sarees as capes" bloopers recreated from the faulty version of the code. Next piece: sound (waiting for your go-ahead).
+- **11 December, 05:25 to 06:00 UTC.** You asked for a second analysis ("Let's get some Pixar quality") and said to start on sound. Eight views were rendered from the live code and put on one sheet with what is wrong and what would fix it (`7-01` to `7-09`); the plan waits for your approval. A good blooper turned up: a falling leaf near the lens drawn as a big flat yellow diamond (`7-07`). Sound was built: an evening soundscape made entirely in code (river, breeze, crickets, birds, a koel, the hill temple's bell, a hand bell at the lamp, water at the steps) that follows the camera, with the version 1 score under it. A 60-second preview was rendered offline along a scripted flight and measured; the first mix had the meadow 30 dB under the bells, so it was rebalanced three times (`7-10`, `7-11`). No credits used.
 
 ## Material index
 
@@ -195,4 +196,15 @@ Material that only exists on this session's temporary machine is copied here bef
 | `6-04-now-shore-temple.jpg` | 11 Dec. Stop 3, the shore temple. |
 | `6-05-now-theatre.jpg` | 11 Dec. Stop 4, the preview theatre. |
 | `6-06-now-logo-hill.jpg` | 11 Dec. The logo hill and its stairs. |
+| `7-01-analysis-2-sheet.jpg` | 11 Dec. Analysis 2: eight views, what is wrong (yellow) and the fix (green). |
+| `7-02-before-overview.jpg` | Before: the whole valley reads as a map. |
+| `7-03-before-hill.jpg` | Before: the centre hill as a smooth green dome. |
+| `7-04-before-stairs.jpg` | Before: the stair arms laid on bare grass. |
+| `7-05-before-shore-temple.jpg` | Before: the shore temple shot from inland, no water. |
+| `7-06-before-palms.jpg` | Before: coconut palms as bare sticks. |
+| `7-07-before-empty-west-and-leaf-blooper.jpg` | Before: an empty meadow; blooper, a falling leaf drawn as a flat yellow diamond. |
+| `7-08-before-empty-east.jpg` | Before: flowers scattered like litter on an even green. |
+| `7-09-before-from-gateway.jpg` | Before: the view from the gateway, the strongest frame. |
+| `7-10-sound-preview-60s.m4a` | Sound: 60 s along a flight: meadow and koel, up over the valley, the river bank, the lamp's hand bell, the hill bell. |
+| `7-11-sound-spectrogram.jpg` | Sound: the same 60 s as a spectrogram (crickets as dotted lines, the koel's hooks, the bells' bands). |
 

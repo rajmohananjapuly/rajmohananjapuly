@@ -12,16 +12,17 @@ const PADS = [[0, 3, 5], [0, 2, 3], [-1, 2, 5], [0, 3, 7]];     // slow harmonie
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-export function createMusic() {
+export function createMusic(opts = {}) {
+  const LEVEL = opts.level ?? 0.8;                              // the valley plays it lower, under its own sounds
   let ctx = null, master = null, wet = null, tanWave = null, timer = null, want = false, ducked = false;
   const next = { tan: 0, tanI: 0, phrase: 0, pad: 0, n: 0, padI: 0, deg: 8 };
   let fluteWave = null, breath = null;
   let noise = null;
-  const level = () => (want ? (ducked ? 0.0001 : 0.8) : 0.0001);
+  const level = () => (want ? (ducked ? 0.0001 : LEVEL) : 0.0001);
   const out = (node) => { node.connect(master); node.connect(wet); };
 
   function build() {
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    ctx = opts.ctx || new (window.AudioContext || window.webkitAudioContext)();
     master = ctx.createGain(); master.gain.value = 0.0001;
     const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
     // a long hall: noise that dies away
@@ -151,9 +152,9 @@ export function createMusic() {
   }
 
   // keep a little music written ahead of the clock
-  function schedule() {
-    if (!ctx || ctx.state !== 'running') return;
-    const now = ctx.currentTime, ahead = now + 1.2;
+  function schedule(until) {
+    if (!ctx || (until === undefined && ctx.state !== 'running')) return;
+    const now = ctx.currentTime, ahead = until ?? now + 1.2;
     while (next.tan < ahead) { pluck([SA * 0.75, SA, SA, SA / 2][next.tanI++ % 4], Math.max(next.tan, now)); next.tan += 1.7; }
     while (next.pad < ahead) { pad(PADS[next.padI++ % PADS.length], Math.max(next.pad, now), 22); next.pad += 15; }
     if (next.phrase < ahead) next.phrase = phrase(next.n++, Math.max(next.phrase, now));
@@ -162,17 +163,17 @@ export function createMusic() {
   function fade(seconds) { if (master) master.gain.setTargetAtTime(level(), ctx.currentTime, seconds / 3); }
   function start() {
     want = true;
-    try { if (!ctx) build(); ctx.resume(); } catch { want = false; return false; }
+    try { if (!ctx) build(); if (!opts.ctx) ctx.resume(); } catch { want = false; return false; }
     fade(3);
-    if (!timer) timer = setInterval(schedule, 300);
+    if (!timer && !opts.ctx) timer = setInterval(schedule, 300);
     return true;
   }
   function stop() { want = false; fade(1); }
 
-  document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (want) ctx.resume(); });
+  if (!opts.ctx) document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (want) ctx.resume(); });
 
   return {
-    start, stop,
+    start, stop, schedule,
     get on() { return want; },
     toggle() { if (want) stop(); else start(); return want; },
     // step back while a film plays with its own sound
