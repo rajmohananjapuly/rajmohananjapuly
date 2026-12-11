@@ -540,6 +540,7 @@ function groundMesh(x, z) {                           // the height of the drawn
   const [i, u] = gridCell(GX, x), [j, v] = gridCell(GZ, z), w = GX.length, h = (a, b) => GH[(j + b) * w + i + a];
   return u + v <= 1 ? h(0, 0) + (h(1, 0) - h(0, 0)) * u + (h(0, 1) - h(0, 0)) * v : h(1, 1) + (h(0, 1) - h(1, 1)) * (1 - u) + (h(1, 0) - h(1, 1)) * (1 - v);
 }
+let GROUND_MESH = null;                               // the valley floor, once built (trees darken its colours under them)
 // The ground's height as a small texture over the valley floor, so stone can darken where it meets the earth.
 const HMAP = { tex: { value: null }, at: { value: new THREE.Vector4(-300, -240, 1 / 560, 1 / 560) } };
 function seated(m) {                                  // stone that stands in the earth: damp and moss-stained at the foot
@@ -595,6 +596,8 @@ function seated(m) {                                  // stone that stands in th
   const grass = new THREE.Color(0x6a7a3a), grass2 = new THREE.Color(0x4a582b), dry = new THREE.Color(0xa89458), rock = new THREE.Color(0x6c675e), mud = new THREE.Color(0x857659), earth = new THREE.Color(0x9a8462), wood = new THREE.Color(0x3b4a2c), sand = new THREE.Color(0x9c8c6a);
   // granite: a warm pale grey once the ground's tint is on it, and darker where lichen has taken
   const granite = new THREE.Color().setRGB(0.42, 0.33, 0.3), granite2 = new THREE.Color().setRGB(0.3, 0.25, 0.22);
+  const damp = new THREE.Color(0x46632b), straw = new THREE.Color(0xb59d5c), lush = new THREE.Color(0x3d6826), trod = new THREE.Color(0x8a6a46);
+  const bloom = [0xc8741e, 0xc9a838, 0xc4bfa6, 0xb06a80].map((h) => new THREE.Color(h));   // the wildflowers' colours, faintly, so a drift still reads from far off
   g.computeVertexNormals();
   const nrm = g.attributes.normal;
   for (let i = 0; i < p.count; i++) {
@@ -606,7 +609,12 @@ function seated(m) {                                  // stone that stands in th
     if (x > bk - 16) { const k = sm(bk - 16, bk - 5, x); wp += 3 * k; wm *= 1 - k; wd *= 1 - k; }   // pebbles and sand along the river
     if (y < 0.4) { const k = sm(0.4, -1.5, y); wp += 2 * k; wm *= 1 - k; }
     const rr = Math.hypot(x * 0.9, z);
-    c.copy(grass).lerp(grass2, sm(0.38, 0.68, pb)).lerp(dry, 0.6 * sm(0.42, 0.72, pa));
+    c.copy(grass).lerp(grass2, sm(0.38, 0.68, pb)).lerp(dry, 0.7 * sm(0.44, 0.7, pa)).lerp(straw, 0.4 * sm(0.58, 0.78, pa) * sm(0.4, 0.65, pb));   // sun-dried drifts, straw-gold at their hearts
+    // the meadow in fields of colour a few dozen metres across: deep green where it stays moist, straw-gold where it has dried
+    const pm = fbm(x * 0.018 + 41, z * 0.018 + 13, 3);
+    c.lerp(lush, 0.6 * sm(0.47, 0.32, pm)).lerp(straw, 0.5 * sm(0.56, 0.72, pm)); wd += 1.4 * sm(0.56, 0.72, pm);
+    const ff = fbm(x * 0.05 + 31, z * 0.05 + 17, 3);
+    if (ff > 0.6) c.lerp(bloom[Math.floor(4 * ((vnoise(x * 0.011 + 5, z * 0.011 + 9) * 3.7) % 1))], 0.24 * sm(0.6, 0.76, ff));
     if (x > bk - 16) c.lerp(sand, sm(bk - 16, bk - 4, x));
     if (y < 0.4) c.lerp(mud, sm(0.4, -1.5, y));
     if (rr > 290) {                                   // foothills: dark forest floor, then bare rock higher up and on steep ground
@@ -626,6 +634,17 @@ function seated(m) {                                  // stone that stands in th
       c.lerp(lichen < 0.45 ? granite2 : granite, rk);
       wr += 5 * rk; wm *= 1 - rk; wd *= 1 - 0.7 * rk;
     }
+    // ground with a history: bare earth and trampled grass along the path, worn unevenly; and dark,
+    // damp green round every pond, the tank and the river bank, where the ground never dries
+    const rd = roadDist(x, z);
+    if (rd < 11) {
+      const n = fbm(x * 0.15 + 2, z * 0.15 + 9, 3), e = Math.min(1, sm(8 + 4 * n, 3.8, rd) * (0.55 + 0.8 * n));
+      c.lerp(trod, 0.9 * e).multiplyScalar(1 - 0.12 * e); wd += 1.6 * e; wp += 1.2 * e * sm(7, 4, rd); wm *= 1 - 0.8 * e;
+    }
+    let wet = 0;
+    for (const q of PONDS) if ((x - q.p.x) ** 2 + (z - q.p.z) ** 2 < (q.r + 16) ** 2) wet = Math.max(wet, sm(2.7, 1.15, pondE(q, x, z)));
+    wet = Math.max(wet, sm(16, 4, Math.max(Math.abs(x - TANK.x) - TANK.hx, Math.abs(z - TANK.z) - TANK.hz)), sm(bk - 36, bk - 20, x) * (1 - sm(bk - 15, bk - 9, x)));
+    if (wet > 0) { const k = wet * (0.6 + 0.4 * vnoise(x * 0.1 + 4, z * 0.1 + 2)); c.lerp(damp, 0.8 * k); wd *= 1 - k; wm += k; }
     let dp = 99; for (const q of PADS) if ((x - q.x) ** 2 + (z - q.z) ** 2 < (q.R + 14) ** 2) dp = Math.min(dp, q.sdf(x, z));
     if (dp < 14) {                                    // trodden earth and grit round every monument, darkest against the stone
       const n = fbm(x * 0.09 + 3, z * 0.09 + 7, 3), e = Math.min(1, sm(6 + 9 * n, 0.3, dp) * (0.45 + 0.9 * n));
@@ -636,7 +655,7 @@ function seated(m) {                                  // stone that stands in th
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('splat', new THREE.BufferAttribute(spl, 4));
   const m = new THREE.Mesh(g, splatMaterial());
-  m.receiveShadow = true; scene.add(m);
+  m.receiveShadow = true; scene.add(m); GROUND_MESH = m;
 }
 // river and far mountains
 {
@@ -1532,6 +1551,41 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     if (z - HZ > 16 || !hillOk(x, z, 4) || leafy.flat().some(([tx, , tz]) => (tx - x) ** 2 + (tz - z) ** 2 < 144)) continue;
     leafy[n % 2].push([x, ground(x, z), z, 8 + rnd() * 5, rnd()]); n++;
   }
+  // a few small piles of the hill's granite out in the open meadow, sunk in the grass with scrub at their
+  // feet, so the open ground between the stops has landmarks of its own
+  for (let i = 0, n = 0; i < 4000 && n < (LITE ? 8 : 14); i++) {
+    const x = -230 + rnd() * 430, z = -50 + rnd() * 290;
+    if (!free(x, z, 5) || Math.hypot(x - HX, z - HZ) < 110 || leafy.flat().some(([tx, , tz]) => (tx - x) ** 2 + (tz - z) ** 2 < 144)) continue;
+    if (HILL_ROCKS.some(([rx, , rz]) => (rx - x) ** 2 + (rz - z) ** 2 < 50 ** 2)) continue;
+    const big = 1.6 + rnd() * 1.8;
+    for (let k = 0, m = 2 + Math.floor(rnd() * 3); k < m; k++) {
+      const a = rnd() * 6.283, r = k ? big * (1 + 0.6 * rnd()) : 0, s = k ? big * (0.4 + 0.35 * rnd()) : big, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
+      const yc = ground(px, pz); let lo = yc;
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) lo = Math.min(lo, ground(px + dx * s * 0.7, pz + dz * s * 0.7));
+      HILL_ROCKS.push([px, (yc + lo) / 2 + 0.05 * s, pz, s, rnd()]);
+    }
+    for (let k = 0, m = 1 + Math.floor(rnd() * 3); k < m; k++) {
+      const a = rnd() * 6.283, r = big * (1.3 + 0.8 * rnd()), px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
+      bushes.push([px, ground(px, pz), pz, 1.2 + rnd() * 1.6, rnd()]);
+    }
+    n++;
+  }
+  // the ground under each tree and bush is darker and strewn with fallen leaves, so it stands in its own shade
+  {
+    const col = GROUND_MESH.geometry.attributes.color, a = col.array, nx = GX.length, L = new THREE.Color(0x4e4128).multiplyScalar(1.22).toArray();
+    const shade = (x, z, R, k) => {
+      const [i0] = gridCell(GX, x - R), [i1] = gridCell(GX, x + R), [j0] = gridCell(GZ, z - R), [j1] = gridCell(GZ, z + R);
+      for (let j = j0; j <= j1 + 1; j++) for (let i = i0; i <= i1 + 1; i++) {
+        const d = Math.hypot(GX[i] - x, GZ[j] - z); if (d > R) continue;
+        const w = k * sm(R, R * 0.3, d) * (0.65 + 0.35 * vnoise(GX[i] * 0.4, GZ[j] * 0.4)), n = (j * nx + i) * 3;
+        for (let e = 0; e < 3; e++) a[n + e] = (a[n + e] + (L[e] - a[n + e]) * 0.7 * w) * (1 - 0.42 * w);
+      }
+    };
+    for (const [x, , z, h] of leafy.flat()) shade(x, z, h * 0.5, 1);
+    for (const [x, , z, h] of pines) shade(x, z, h * 0.4, 0.8);
+    for (const [x, , z, h] of bushes) shade(x, z, h * 0.8, 0.6);
+    col.needsUpdate = true;
+  }
   for (let i = 0; i < 6000 && rocks.length < 280; i++) {
     const x = (rnd() - 0.5) * 1100, z = (rnd() - 0.5) * 1000, d = Math.hypot(x * 0.9, z), b = bankX(z);
     const shore = x > b - 16 && x < b + 2;
@@ -1541,9 +1595,17 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   }
   for (let i = 0; i < 200000 && tufts.length < (LITE ? 14000 : 42000); i++) {    // long grass in drifts across the meadow, short lawn between
     const x = (rnd() - 0.5) * 640, z = (rnd() - 0.5) * 600, f = fbm(x * 0.03 + 11, z * 0.03 + 2, 3);
-    if (!free(x, z, -5) || f < 0.42 + 0.2 * rnd()) continue;
+    if (!free(x, z, -5) || (f < 0.5 + 0.14 * rnd() && rnd() < 0.8)) continue;   // in drifts, thick at their hearts, and a few strays between
     if (graniteAt(x, z) * sm(2.5, 10, hillH(x, z)) > 0.4) continue;            // no long grass on bare rock
-    tufts.push([x, ground(x, z), z, 0.9 + rnd() * 1.1 + (f - 0.5) * 1.2, rnd()]);
+    tufts.push([x, ground(x, z), z, 0.9 + rnd() * 1.1 + (f - 0.5) * 1.6, rnd(), sm(0.44, 0.7, fbm(x * 0.007 + 3, z * 0.007 + 1, 4))]);   // last: how dry the ground is there
+  }
+  // wildflowers in drifts across the meadow, one kind to a drift: marigold orange, yellow, white daisies, pink
+  const flowers = [];
+  for (let i = 0; i < 260000 && flowers.length < (LITE ? 3000 : 9000); i++) {
+    const x = -300 + rnd() * 600, z = -230 + rnd() * 520, f = fbm(x * 0.05 + 31, z * 0.05 + 17, 3);
+    if (f < 0.6 + 0.12 * rnd() || hillH(x, z) > 3 || !free(x, z, -5)) continue;
+    const kind = Math.floor(4 * ((vnoise(x * 0.011 + 5, z * 0.011 + 9) * 3.7) % 1));
+    flowers.push([x, ground(x, z), z, 0.5 + rnd() * 0.35 + (f - 0.6) * 0.8, rnd(), kind]);
   }
   // weeds in the angle where stone meets earth, and stones fallen from the monuments, in uneven drifts
   const footTufts = [], rubble = [];
@@ -1726,7 +1788,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     });
     window.__palms = palms.length;
   }
-  for (const [k, kind] of [[0, 'tree1'], [1, 'tree2']]) impostors(kind, bushes.filter((b, i) => i % 2 === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.15, z); o.scale.setScalar(h * 1.9 * IMP[kind].frame); m.setColorAt(i, c.setHSL(0.21 + v * 0.07, 0.38, 0.74 + v * 0.18)); });
+  for (const [k, kind] of [[0, 'tree1'], [1, 'tree2']]) impostors(kind, bushes.filter((b, i) => i % 2 === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.15, z); o.scale.setScalar(h * 1.9 * IMP[kind].frame); m.setColorAt(i, c.setHSL(0.18 + v * 0.1, 0.4, 0.8 + v * 0.17)); });
   {
     // grass: three photographed clumps (CC0 Poly Haven "grass medium 01"), each on three crossed cards
     const grassM = (near, far) => {
@@ -1746,8 +1808,42 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
       const g = parts[0].clone(); const pos = [], nor = [], uvs = [], idx = [];
       parts.forEach((q, j) => { const b = j * 4; pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); uvs.push(...q.attributes.uv.array); idx.push(...Array.from(q.index.array, (v) => v + b)); });
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx);
-      scatter(g, gm, tufts.filter((f, i) => i % 3 === t), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.05, z); o.scale.set(h, h * (0.85 + v * 0.3), h); m.setColorAt(i, c.setHSL(0.18 + v * 0.06, 0.3, 0.75 + v * 0.2)); }, false)?.layers.set(NO_MIRROR);
+      scatter(g, gm, tufts.filter((f, i) => i % 3 === t), ([x, y, z, h, v, dry], i, m) => { o.position.set(x, y - 0.05, z); o.scale.set(h, h * (0.85 + v * 0.3), h); m.setColorAt(i, c.setHSL(0.21 - 0.07 * dry + v * 0.03, 0.26 + 0.12 * dry, 0.52 + 0.14 * v + 0.12 * dry)); }, false)?.layers.set(NO_MIRROR);
       scatter(g, gmFoot, footTufts.filter((f, i) => i % 3 === t), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.05, z); o.scale.set(h, h * (0.8 + v * 0.4), h); m.setColorAt(i, c.setHSL(0.16 + v * 0.07, 0.32, 0.6 + v * 0.25)); }, false)?.layers.set(NO_MIRROR);
+    }
+    // the wildflowers: four kinds painted on one sheet, each on two crossed cards that lean to the sun like the grass
+    {
+      const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S * 2; const x = cv.getContext('2d');
+      const KIND = [['#e8801a', '#b4520c', 'ball'], ['#eec43a', '#a77a10', 'spray'], ['#f2eee2', '#e0b030', 'daisy'], ['#dc7a9c', '#a8456a', 'cup']];
+      KIND.forEach(([c1, c2, form], k) => {
+        const ox = (k % 2) * S, oy = (1 - (k >> 1)) * S, R = (a, b) => a + (b - a) * hash(k * 97 + (R.n = (R.n || 0) + 1), 41 + k);
+        for (let st = 0, n = 7 + (k % 2) * 3; st < n; st++) {
+          const bx = ox + R(0.3, 0.7) * S, by = oy + S, tx = ox + R(0.14, 0.86) * S, ty = oy + R(0.22, 0.62) * S;
+          x.strokeStyle = '#4f6a2c'; x.lineWidth = 3; x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo((bx + tx) / 2 + R(-12, 12), (by + ty) / 2, tx, ty); x.stroke();
+          x.fillStyle = '#58772f'; for (let l = 0; l < 2; l++) { const ly = by - (by - ty) * R(0.15, 0.55), lx = bx + (tx - bx) * (by - ly) / (by - ty);
+            x.beginPath(); x.ellipse(lx + R(-9, 9), ly, 9, 3.5, R(-0.8, 0.8), 0, 6.283); x.fill(); }
+          const r = R(10, 17);
+          if (form === 'ball') { for (let q = 0; q < 9; q++) { x.fillStyle = q % 3 ? c1 : c2; x.beginPath(); x.arc(tx + R(-0.5, 0.5) * r, ty + R(-0.4, 0.4) * r, r * R(0.45, 0.7), 0, 6.283); x.fill(); } }
+          else if (form === 'spray') { for (let q = 0; q < 7; q++) { x.fillStyle = q % 2 ? c1 : c2; x.beginPath(); x.ellipse(tx + R(-0.6, 0.6) * r, ty - q * r * 0.32, r * 0.32, r * 0.42, 0, 0, 6.283); x.fill(); } }
+          else { const np = form === 'daisy' ? 12 : 5, pl = form === 'daisy' ? r : r * 0.8;
+            x.fillStyle = c1; for (let q = 0; q < np; q++) { const a = q / np * 6.283; x.beginPath(); x.ellipse(tx + Math.cos(a) * pl * 0.5, ty + Math.sin(a) * pl * 0.32, pl * (form === 'daisy' ? 0.5 : 0.55), pl * 0.22, a, 0, 6.283); x.fill(); }
+            x.fillStyle = c2; x.beginPath(); x.arc(tx, ty, r * 0.26, 0, 6.283); x.fill(); }
+        }
+      });
+      const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+      const fm = fadeOut(new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.6, alphaToCoverage: true }), 2, 80, 140);
+      const inner = fm.onBeforeCompile;
+      fm.onBeforeCompile = (sh) => { inner(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal); nonPerturbedNormal = normal;'); };
+      for (let k = 0; k < 4; k++) {
+        const pos = [], nor = [], uvs = [], idx = [];
+        [0, 1].forEach((j) => { const q = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0).rotateY(j * Math.PI / 2), b = j * 4;
+          pos.push(...q.attributes.position.array); for (let e = 0; e < 4; e++) nor.push(lean.x, lean.y, lean.z);
+          const uv = q.attributes.uv.array; for (let e = 0; e < uv.length; e += 2) uvs.push(((k % 2) + uv[e]) / 2, ((k >> 1) + uv[e + 1]) / 2);
+          idx.push(...Array.from(q.index.array, (v) => v + b)); });
+        const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx);
+        scatter(g, fm, flowers.filter((f) => f[5] === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.03, z); o.scale.set(h * 1.2, h, h * 1.2); m.setColorAt(i, c.setScalar(0.85 + 0.3 * v)); }, false);
+      }
+      window.__flowers = flowers.length;
     }
   }
   boulders(rocks.map(([x, y, z, h, v]) => [x, y - h * 0.45, z, h, v]), 0xa2acb8);
@@ -1820,7 +1916,8 @@ const drift = (() => {
       const [bx, bz, by, ph, sp] = base[i];
       const x = ((bx + t * 5.5 * sp) % 600) - 300, z = ((bz + t * 2.2 * sp + 12 * Math.sin(t * 0.3 + ph)) % 600 + 600) % 600 - 300;
       const y = ground(x, z) + 1 + (((by - t * 0.9 * sp) % 26) + 26) % 26 + 1.2 * Math.sin(t * 1.3 + ph);
-      o.position.set(x, y, z); o.rotation.set(t * 1.7 * sp + ph, t * 1.1 + ph * 2, Math.sin(t * 2 + ph)); o.scale.setScalar(sp); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+      const near = sm(3, 9, camera.position.distanceTo(o.position.set(x, y, z)));   // a leaf never drifts across the lens
+      o.rotation.set(t * 1.7 * sp + ph, t * 1.1 + ph * 2, Math.sin(t * 2 + ph)); o.scale.setScalar(0.42 * sp * near); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
     }
     m.instanceMatrix.needsUpdate = true;
   };

@@ -552,3 +552,15 @@ Proposed order (each shown on a review sheet before the next): palms → shore t
 - **Lamp pillars**: two tall stone deepastambhas (9.4 m, the lantern design at 2.6 times the size) on the high landing, either side of the last flight to the temple.
 - **Terrace**: a moulded cornice under its top slab, two lines of shadow.
 - **Bloopers kept for the film**: the first rock came out lilac; the scanned boulder, set up on the slope, turned out to be an open shell (stones like broken crates with black holes).
+
+## Piece 4: ground with a history (11 December; sheet `review/ground.jpg`)
+
+- **Colour fields**: the meadow is no longer one lawn. It lies in fields a few dozen metres across: deep green where it stays moist, straw-gold where it has dried (the gold also takes the dry-grass texture). The old broad patches stay underneath.
+- **Wear and water**: bare, trodden earth along the path's edges, worn unevenly (more in some stretches than others, and most where the path bends). Dark damp green round every pond, the tank and the river bank.
+- **Shade**: the ground under every tree and bush is darker and strewn with fallen leaves, so each stands in its own shade.
+- **Long grass**: in drifts, thick at their hearts, with a few strays between, coloured by the ground they grow on (greener in the moist fields, gold in the dry). No long grass on the hill's bare rock.
+- **Wildflowers**: about 6,000 (3,000 on phones), in drifts of one kind each: yellow sprays, marigold orange, white daisies, pink. They are painted in code on one small sheet, so they add nothing to the download. They show only near the camera; further off, the ground under a drift takes a faint tint of its colour so the drift still reads.
+- **Granite in the meadow**: 14 small piles of the hill's granite (8 on phones) out in the open, with scrub at their feet, as landmarks between the stops.
+- **Falling leaves**: were the size of a sheet of paper and could drift across the lens. Now leaf-sized, and any within a few metres of the camera shrinks away.
+- **Bushes**: a little lighter and more varied in colour, so they read against the grass.
+- **Still to do here**: the trunk of a tree seen from very close is a flat picture (piece 6, the light pass, will look at it). The valley is still empty of life from above: that is piece 5.
