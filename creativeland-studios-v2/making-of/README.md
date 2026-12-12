@@ -155,6 +155,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **11 December, 11:52 to 12:40 UTC.** Third piece, water, part two (item 3 of your list). The water is aqua now: deep teal in the middle, paler toward the edges, with light coming back up out of it; seen low across, it still mirrors the hall and the temples. The stop 8 pond is half as big again (36 by 22 m) and the meadow pond grew too. The ponds hold twice as much lotus, and there are water lilies for the first time: star-shaped flowers that open flat on the water, most white, some pink, a few pale blue (`7-68`). The pads were nearly white with the sky; they are a true green with veins now. Phones have no live reflection, so their water is a deeper aqua and the sky in it is tinted, otherwise the meadow pond looked like a swimming pool. Blooper: the first try drew no water at all, because a note written into the water's code ran on to the end of the line and hid the bracket that closed it. Review sheet `7-67`. No credits used.
 
+- **12 December, 19:10 to 20:30 UTC.** You said "Yeah add and make the world even better… Should win awards". Piece one, 3D sound: every sound with a place in the valley now comes from that place, through the browser's headphone 3D audio, and the listener is the camera. The river is heard from three points along it, crickets from dry ground round you, birds from real trees, the lapping from the nearest water's edge. New: the musicians at Rollingstone play, a veena and a tanpura made in code from plucked-string physics, and the score steps back near them. Every view was measured before and after (within about 2 dB of the approved level). A good blooper for the "it wasn't magic" part: the score's sarod had been silent for a day, because a code comment had swallowed the line that plays it. Same-journey headphone comparison in `7-70` (before) and `7-71` (after); the sheet is `7-69`.
+
 ## Material index
 
 | File | What it shows |
@@ -286,3 +288,6 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-66-flicker-map-tank-before-after.jpg` | 11 Dec. The flicker test: pixels that pop between frames in red, at the stepped tank before and after the fix. Good for the "how do you find a bug you can only half see" moment. |
 | `7-67-review-water.jpg` | 11 Dec. The review sheet for the water: aqua water, the bigger pond, lotus and water lilies, before and after, wide and on a phone. |
 | `7-68-lilies-close.jpg` | 11 Dec. Close-up of the stop 8 pond: aqua water with the sky and hall in it, water lilies, lotus and veined pads. |
+| `7-69-review-sound-3d.jpg` | 12 Dec. The review sheet for 3D sound: where each sound comes from at stops 3 and 7, the musicians, and loudness before and after. |
+| `7-70-sound-before.m4a` | 12 Dec. 50 seconds of the same journey through the valley with the sound as it was (left-right only). Listen with headphones. |
+| `7-71-sound-3d-after.m4a` | 12 Dec. The same 50 seconds in 3D: the river turns as the camera turns, and the musicians at stop 7. Listen with headphones. |

@@ -660,3 +660,17 @@ Owner: "give me preview link on vercel … browser link is on priority". None of
 - **Water lilies** (new): star-shaped flowers of narrow pointed petals that open flat on the water beside the pads: most white, some pink, a few pale blue. About three pads in ten carry one.
 - **Pads**: a darker, true green with fine veins and a darker rim; they no longer go white with the sky. A few young ones are bronze. The lotus leaves that stand above the water are a little darker too.
 - **Not changed**: the small white sparks of the evening sky on the water are as before; the near rim of the stop 8 pond on phones shows its stone edge (seen before too).
+
+## 3D sound (12 December; sheet `making-of/material/7-69-review-sound-3d.jpg`)
+
+Owner: "Yeah add and make the world even better." (approving surround sound).
+
+- **How it works**: every sound with a place in the valley is now a source at that place, heard through the browser's 3D audio (HRTF, the head-related filtering used for headphones; plain left-right panning on phones). The listener is the camera: where it stands, where it looks and which way is up. On a cut between stops it jumps; during a flight it glides.
+- **River**: three sources along the river, upstream, abreast and downstream of the camera, each a deep wash plus a slow brighter swell. It fades with distance (fully gone 340 m from the river).
+- **Crickets**: seven, each on dry ground 8 to 30 m round the camera, never in the river, a pond or the tank. When the camera moves more than 45 m, they fade and settle round it again.
+- **Birds**: each phrase sings from a real tree or palm 15 to 60 m off; the koel from one 40 to 110 m off.
+- **Water lapping**: from the nearest edge of the nearest water (the tank, a pond or the river bank).
+- **Wind, leaves, air**: all round, as before (they have no one place).
+- **Musicians at stop 7** (new): a veena and a tanpura play from the musicians' mat, a real plucked-string sound made in code (Karplus-Strong, with the buzz of a veena's bridge). Raga Bhoopali, nine short phrases with bends between notes; a tanpura drone underneath, its four strings plucked in turn. Heard from about 75 m, full from 40 m; at stop 7 the film score steps back to 15%.
+- **Loudness**: every view stays within about 2 dB of the level approved on 11 December (table on the sheet).
+- **Fixed in passing**: the score's sarod had been silent since 11 December (a comment had swallowed the line that plays it).

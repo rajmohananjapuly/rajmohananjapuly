@@ -27,4 +27,4 @@ window.showPlain = function (why) {
 };
 // Start: the plain version on request, otherwise the 3D valley, falling back to plain if it cannot run.
 if (new URLSearchParams(location.search).get('plain') === '1') window.showPlain('asked');
-else import('./valley.js').catch(() => window.showPlain('no3d'));
+else import('./valley.js').catch((e) => { console.error(e); window.showPlain('no3d'); });   // say why, for whoever looks

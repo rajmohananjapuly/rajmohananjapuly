@@ -111,6 +111,9 @@ const POND_DEF = [
   [516.7, 601.7, 25, 15.5, 0.3, false],              // in the open meadow between the gateway and the wheel (30 by 19 m; was 22 by 14)
 ];
 const PONDS = POND_DEF.map(([a, b, rx, ry, t, mirror]) => { const p = W(a, b); return { p, rx: rx * S, ry: ry * S, t, r: Math.max(rx, ry) * S + 5, mirror }; });
+// tree tops by 50 m square, where the birds sit (filled as the trees are planted; sound.js asks for one near the camera)
+const PERCH = new Map();
+const perchAdd = (x, y, z) => { const k = Math.floor(x / 50) + ',' + Math.floor(z / 50); let l = PERCH.get(k); if (!l) PERCH.set(k, l = []); l.push([x, y, z]); };
 function pondE(q, x, z) {                             // 1 on the water's edge, less inside, more outside
   const dx = x - q.p.x, dz = z - q.p.z, c = Math.cos(q.t), s = Math.sin(q.t);
   return ((dx * c + dz * s) / q.rx) ** 2 + ((-dx * s + dz * c) / q.ry) ** 2;
@@ -278,7 +281,7 @@ const liteQ = new URLSearchParams(location.search).get('lite');
 const LITE = liteQ ? liteQ === '1' : matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
 renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;         // soft-edged in this version of three.js (the 'soft' kind is gone)
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.3;
 
@@ -871,24 +874,6 @@ ribbon(spurPts, 11, roadM, 0.45);
 
 // An oil flame, for every lamp in the valley: bright enough that only flames pass the glow's threshold.
 const flameM = new THREE.MeshStandardMaterial({ color: 0xffd08a, emissive: 0xff8a2a, emissiveIntensity: 13 });
-// lamps along the road: a wooden post with a small oil flame on top (they were round electric-looking globes)
-const ROAD_LAMPS = [];                                   // [x, z, instance]; the set-ups below take out any that stand in a shot
-{
-  const pts = loopPts.filter((_, i) => i % 6 === 0), n = pts.length - 1;
-  const post = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.22, 3.2, 6), mat(0x4a4037), n);
-  const lamp = new THREE.InstancedMesh(new THREE.SphereGeometry(0.15, 10, 8).scale(1, 1.6, 1), flameM, n);
-  const o = new THREE.Object3D();
-  for (let i = 0; i < n; i++) {
-    const a = pts[i], b = pts[i + 1], nx = -(b.z - a.z), nz = b.x - a.x, l = Math.hypot(nx, nz), s = i % 2 ? 1 : -1;
-    const x = a.x + nx / l * 6.6 * s, z = a.z + nz / l * 6.6 * s, y = ground(x, z);
-    o.scale.setScalar(Math.hypot(x - HX, z - HZ - 97) < 11 ? 0 : 1);             // none crowding the stone lanterns at the foot of the hill stairs
-    o.position.set(x, y + 1.6, z); o.updateMatrix(); post.setMatrixAt(i, o.matrix);
-    o.position.y = y + 3.42; o.updateMatrix(); lamp.setMatrixAt(i, o.matrix);
-    ROAD_LAMPS.push([x, z, i]);
-  }
-  post.castShadow = true; scene.add(post, lamp);
-  ROAD_LAMPS.meshes = [post, lamp];
-}
 
 // ---------- shapes shared by the monuments ----------
 function hipRoof(p, w, d, h, ridge, m, x, y, z) {
@@ -1258,16 +1243,82 @@ function inSight(x, z, m, near = false) {             // near: only right in fro
   }
   return false;
 }
-// The stone chariot at stop 7 is seen across the road: no road lamp stands between it and the camera
-// (two did, their posts cutting the frame and their flames on the chariot's carving).
-const SIGHT7 = SIGHT.filter((s, i) => places[i >> 1].n === 7);
+const SIGHT7 = SIGHT.filter((s, i) => places[i >> 1].n === 7);   // stop 7's two shots (wide and phone)
+// ---------- lamps on the pilgrim path ----------
+// A lamp stands where a traveller would want one, never in rows: where the way in from the gateway meets the
+// path, on the outside of the sharper bends, at the hamlet, and halfway along the longer dark stretches
+// between the stone lanterns at the stops. Each is a carved timber post on a granite footing, with a bracket
+// from which a brass oil lamp hangs on a short chain, three small flames on its rim. None stands in a shot's
+// line of sight, crowds a stone lantern or a monument, stands in water, or stands within 45 m of another.
+// (Until 12 December a post stood every 15 m along both sides of the path, which read as a runway.)
+const ROAD_LAMPS = [];
 {
-  const M = new THREE.Matrix4().makeScale(0, 0, 0);
-  for (const [x, z, i] of ROAD_LAMPS) {
-    if (!SIGHT7.some((s) => { const ux = s.bx - s.ax, uz = s.bz - s.az, k = THREE.MathUtils.clamp(((x - s.ax) * ux + (z - s.az) * uz) / (ux * ux + uz * uz), 0, 1);
-      return Math.hypot(x - s.ax - ux * k, z - s.az - uz * k) < s.w + 2; })) continue;
-    for (const im of ROAD_LAMPS.meshes) { im.setMatrixAt(i, M); im.instanceMatrix.needsUpdate = true; }
+  const P = loopPts, N = P.length, ang = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const dir = (i) => { const a = P[(i - 2 + N) % N], b = P[(i + 2) % N]; return Math.atan2(b.z - a.z, b.x - a.x); };
+  const bend = (i) => ang(dir((i + 10) % N) - dir((i - 10 + N) % N));            // how far the path turns over about 50 m, and which way
+  // the lights there are already: the stone lanterns at each stop, along the avenue, round the tank and up the hill
+  const lit = [];
+  for (const p of places) { if (p.hill) continue; const fx = Math.sin(p.face), fz = Math.cos(p.face), d = p.size * 0.5 + 3; for (const sg of [-1, 1]) lit.push([p.pos.x + fx * d + fz * sg * 7, p.pos.z + fz * d - fx * sg * 7]); }
+  for (let z = 252; z <= 290; z += 19) for (const sg of [-1, 1]) lit.push([-18 + sg * 8.5, z]);
+  lit.push([TANK.x - TANK.hx - 3, TANK.z - TANK.hz - 3], [TANK.x + TANK.hx + 3, TANK.z - TANK.hz - 3], [TANK.x - TANK.hx - 3, TANK.z + TANK.hz + 3], [TANK.x + TANK.hx + 3, TANK.z + TANK.hz + 3]);
+  for (const [x, z] of HILL_LAMPS) lit.push([x, z]);
+  const at = [];
+  const clear = (x, z) => !inSight(x, z, 2) && lit.every(([a, b]) => Math.hypot(x - a, z - b) > 16) && at.every(([a, b]) => Math.hypot(x - a, z - b) > 45)
+    && places.every((q) => q.hill ? Math.hypot(x - HX, z - HZ) > 70 : Math.hypot(x - q.pos.x, z - q.pos.z) > q.size * 0.6 + 7)
+    && PONDS.every((q) => pondE(q, x, z) > 1.25) && !(Math.abs(x - TANK.x) < TANK.hx + 4 && Math.abs(z - TANK.z) < TANK.hz + 4) && x < bankX(z) - 4;
+  // beside the path at loop point i, on side sg (+1 left of the way round), `off` metres from its middle; the bracket reaches over the path
+  const put = (i, sg, off = 6.4) => {
+    const a = P[(i - 2 + N) % N], b = P[(i + 2) % N], l = Math.hypot(b.x - a.x, b.z - a.z), nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l;
+    const x = P[i].x + nx * off * sg, z = P[i].z + nz * off * sg;
+    if (!clear(x, z)) return false;
+    at.push([x, z, Math.atan2(-nx * sg, -nz * sg)]); return true;
+  };
+  // 1. where the way in meets the path, on the corner, facing the gateway
+  { let j = 0, d = Infinity; P.forEach((q, i) => { const e = Math.hypot(q.x + 18, q.z - 206); if (e < d) { d = e; j = i; } }); for (const k of [6, -6, 12, -12]) if (put((j + k + N) % N, -1)) break; }
+  // 2. on the outside of each sharp bend, at its sharpest
+  for (let i = 0; i < N; i++) {
+    const t = bend(i); if (Math.abs(t) < 0.62) continue;
+    if (Math.abs(bend((i + 1) % N)) > Math.abs(t) || Math.abs(bend((i - 1 + N) % N)) > Math.abs(t)) continue;
+    put(i, -Math.sign(t));
   }
+  // 3. at the hamlet, where its yard opens on to the path
+  { let j = 0, d = Infinity; P.forEach((q, i) => { const e = Math.hypot(q.x - HAMLET.x, q.z - HAMLET.z); if (e < d) { d = e; j = i; } }); for (const k of [0, 4, -4, 8, -8]) if (put((j + k + N) % N, Math.sign((HAMLET.x - P[j].x) * -(P[(j + 2) % N].z - P[j].z) + (HAMLET.z - P[j].z) * (P[(j + 2) % N].x - P[j].x)) || 1)) break; }
+  // 4. halfway along any stretch that is still long and dark, on whichever side is free
+  const lightAt = (i) => [...lit, ...at].some(([a, b]) => Math.hypot(P[i].x - a, P[i].z - b) < 22);
+  for (let pass = 0; pass < 2; pass++) {
+    let run = 0;
+    for (let i = 0; i < N * 1.2; i++) {
+      const k = i % N;
+      if (lightAt(k)) { run = 0; continue; }
+      if (++run < 44) continue;                                                     // about 110 m of dark path
+      const m = (k - 22 + N) % N, sg = hash(m, 5) < 0.5 ? 1 : -1;
+      if (put(m, sg) || put(m, -sg) || put((m + 4) % N, sg) || put((m - 4 + N) % N, -sg)) run = 0;
+    }
+  }
+  // the lamp: footing, post, carved capital, bracket and brace, chain, bowl and three flames
+  const teak = mat(0x3a2818, { roughness: 0.62 }), brass = mat(0xc49a4a, { roughness: 0.32, metalness: 0.85 }), granite = stone(0x8d8170, { roughness: 0.9 });
+  const V2 = (x, y) => new THREE.Vector2(x, y);
+  const parts = [
+    [blockUV(new THREE.BoxGeometry(0.56, 0.34, 0.56)), granite, 0, 0.12, 0],
+    [new THREE.CylinderGeometry(0.095, 0.12, 3.0, 8), teak, 0, 1.75, 0],
+    [new THREE.LatheGeometry([V2(0, 0), V2(0.13, 0), V2(0.16, 0.05), V2(0.12, 0.1), V2(0.17, 0.18), V2(0.17, 0.24), V2(0, 0.24)], 8), teak, 0, 3.18, 0],
+    [new THREE.BoxGeometry(0.09, 0.1, 1.0), teak, 0, 3.3, 0.45],
+    [new THREE.BoxGeometry(0.06, 0.62, 0.06).rotateX(-0.76), teak, 0, 3.0, 0.22],
+    [new THREE.CylinderGeometry(0.012, 0.012, 0.44, 4), brass, 0, 3.03, 0.88],
+    [new THREE.LatheGeometry([V2(0.02, -0.05), V2(0.1, -0.035), V2(0.155, 0.0), V2(0.15, 0.025), V2(0.13, 0.02), V2(0.03, -0.025)], 14), brass, 0, 2.8, 0.88],
+    [new THREE.LatheGeometry([V2(0, 0.0), V2(0.04, 0.03), V2(0.022, 0.08), V2(0.035, 0.11), V2(0, 0.14)], 8), brass, 0, 2.79, 0.88],
+  ];
+  const o = new THREE.Object3D(), meshes = [];
+  for (const [geo, m, dx, y, dz] of parts) {
+    const im = new THREE.InstancedMesh(geo, m, at.length);
+    at.forEach(([x, z, f], i) => { o.position.set(x + Math.sin(f) * dz + Math.cos(f) * dx, ground(x, z) + y, z + Math.cos(f) * dz - Math.sin(f) * dx); o.rotation.set(0, f, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
+    im.castShadow = m !== brass; im.receiveShadow = true; scene.add(im); meshes.push(im);
+  }
+  const fl = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 8, 6).scale(1, 1.7, 1), flameM, at.length * 3);
+  at.forEach(([x, z, f], i) => { for (let k = 0; k < 3; k++) { const a = f + k * 2.094, cx = x + Math.sin(f) * 0.88, cz = z + Math.cos(f) * 0.88; o.position.set(cx + Math.sin(a) * 0.13, ground(x, z) + 2.86, cz + Math.cos(a) * 0.13); o.rotation.set(0, 0, 0); o.updateMatrix(); fl.setMatrixAt(i * 3 + k, o.matrix); } });
+  scene.add(fl);
+  for (const q of at) ROAD_LAMPS.push(q);
+  ROAD_LAMPS.meshes = [...meshes, fl];
 }
 
 // ---------- lotus ----------
@@ -2004,6 +2055,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     pines.forEach((t, i) => { t.k = i % 2; });                                        // each keeps the kind of tree it was given
     const p2 = pines.filter(keep); pines.length = 0; pines.push(...p2);
     for (const list of leafy) { const l2 = list.filter(keep); list.length = 0; list.push(...l2); }
+    for (const list of [pines, ...leafy]) for (const [x, y, z, h] of list) perchAdd(x, y + h * 0.7, z);
   }
   // the ground under each tree and bush is darker and strewn with fallen leaves, so it stands in its own shade
   {
@@ -2201,7 +2253,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
       }
       for (let j = 0; j < 3; j++) frond(j * 2.1 + hash(j, seed + 9), -1.25 - 0.15 * hash(j + 1, seed), 0.05, 0.19, 0.03, 1.3, true, 0.75);
       // the coconuts: two bunches tucked under the crown
-      const nut = new THREE.IcosahedronGeometry(1, 1).toNonIndexed(), np = nut.attributes.position;
+      const nut = new THREE.IcosahedronGeometry(1, 1), np = nut.attributes.position;   // already one triangle per face
       for (let b = 0; b < 2; b++) {
         const ba = b * 3.1 + hash(b, seed) * 1.2;
         for (let i = 0; i < 6; i++) {
@@ -2235,6 +2287,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
         palms.push({ x: px, y: ground(px, pz) - 0.2, z: pz, h, yaw: Math.atan2(-lz, lx), v: rnd(), kind: k ? 1 + Math.floor(rnd() * 2) : Math.floor(rnd() * 2) });
       }
     }
+    for (const q of palms) perchAdd(q.x, q.y + q.h * 0.95, q.z);                     // birds in the palm crowns too
     KINDS.forEach((K, ki) => {
       const list = palms.filter((q) => q.kind === ki).map((q) => [q.x, q.y, q.z, q.h, 0, q.yaw, q.v]);
       const put = ([x, y, z, h, , yaw]) => { o.position.set(x, y, z); o.rotation.set(0, yaw, 0); o.scale.setScalar(h); };
@@ -2591,9 +2644,12 @@ const nav = $('#stops');
 ORDER.forEach((p, i) => {
   const b = document.createElement('button');
   b.type = 'button'; b.title = p ? p.title : 'Whole valley';                     // the stops are dots: no numbers
-  if (!p || p.hill) b.textContent = p ? 'Creativeland' : 'Whole valley'; else { b.className = 'dot'; b.setAttribute('aria-label', p.title); }
+  if (!p || p.hill) { b.textContent = p ? 'Creativeland' : 'Whole valley'; b.className = 'end'; } else { b.className = 'dot'; b.setAttribute('aria-label', p.title); }
   b.addEventListener('click', () => go(i)); nav.append(b);
 });
+// on a narrow screen the bar scrolls: its ends fade where there is more to see, rather than cutting a word off
+const edges = () => { nav.classList.toggle('fade-l', nav.scrollLeft > 2); nav.classList.toggle('fade-r', nav.scrollLeft < nav.scrollWidth - nav.clientWidth - 2); };
+nav.addEventListener('scroll', edges, { passive: true }); addEventListener('resize', edges); edges();
 $('#prev').addEventListener('click', () => go(current - 1));
 $('#next').addEventListener('click', () => go(current + 1));
 function showCard(p) {
@@ -2633,7 +2689,16 @@ canvas.addEventListener('pointerdown', () => toggleMenu(false));
 // water, all following the camera, all kept soft. The first version's score (music.js) plays softly under it.
 // Entering the valley is the click that lets it start; one button turns it all off and on, and the
 // visitor's choice is remembered for the next visit.
-const amb = createAmbience(), music = createMusic({ level: 0.2 }), soundBtn = $('#sound-btn');
+// a tree top near (x, z), r0 to r1 metres off, for a bird to call from
+function perch(x, z, r0, r1) {
+  const c = [];
+  for (let i = Math.floor((x - r1) / 50); i <= Math.floor((x + r1) / 50); i++) for (let j = Math.floor((z - r1) / 50); j <= Math.floor((z + r1) / 50); j++)
+    for (const q of PERCH.get(i + ',' + j) ?? []) { const d = Math.hypot(q[0] - x, q[2] - z); if (d >= r0 && d <= r1) c.push(q); }
+  return c.length ? c[Math.floor(Math.random() * c.length)] : null;
+}
+// dry ground, where a cricket can sit: not the river, a pond or the tank
+const dry = (x, z) => ground(x, z) > RIVER_Y + 0.4 && PONDS.every((q) => pondE(q, x, z) > 1.05) && !(Math.abs(x - TANK.x) < TANK.hx && Math.abs(z - TANK.z) < TANK.hz);
+const amb = createAmbience({ lite: LITE, ground, perch, dry }), music = createMusic({ level: 0.2 }), soundBtn = $('#sound-btn');
 const soundOff = () => { try { return localStorage.getItem('cl-sound') === 'off'; } catch { return false; } };
 function setSound(on, save) {
   if (on) { amb.start(); music.start(); } else { amb.stop(); music.stop(); }
@@ -2641,27 +2706,40 @@ function setSound(on, save) {
   if (save) try { localStorage.setItem('cl-sound', on ? 'on' : 'off'); } catch { /* private mode */ }
 }
 soundBtn.addEventListener('click', () => setSound(!amb.on, true));
-// What the camera hears, as shares from 0 to 1, worked out ten times a second.
-const ear = { at: 0, pos: new THREE.Vector3(), speed: 0, right: new THREE.Vector3(), d: new THREE.Vector3() };
-const LAMP = STOPS[7].at, HILLTOP = [HX, ground0(HX, HZ) + 26, HZ];
+// What the camera hears, worked out ten times a second: how near the river, the water, the ground and the
+// trees are, as shares from 0 to 1, and where the camera and the sounds are, so sound.js can place each sound.
+const ear = { at: 0, pos: new THREE.Vector3(), speed: 0, f: new THREE.Vector3(), u: new THREE.Vector3(), w: [0, 0, 0] };
+let BAND_AT = null;                                        // where the musicians sit before the Rollingstone hall (set with them)
+const RIVER_Y = -1.3;
 function hear(ms) {
   if (!amb.on || ms - ear.at < 100) return;
   const dt = Math.min(0.5, (ms - ear.at) / 1000), p = camera.position; ear.at = ms;
-  const v = ear.pos.distanceTo(p) / dt; ear.pos.copy(p);
-  if (v < 400) ear.speed += (Math.min(150, v) - ear.speed) * 0.35;              // a cut is a jump, not a flight: no rush of air
-  ear.right.setFromMatrixColumn(camera.matrixWorld, 0);
-  const side = (x, z) => { ear.d.set(x - p.x, 0, z - p.z); const l = ear.d.length(); return l < 1 ? 0 : ear.d.dot(ear.right) / l; };
-  const h = Math.max(0, p.y - ground(p.x, p.z)), far = (x, y, z) => Math.hypot(x - p.x, y - p.y, z - p.z);
+  const v = ear.pos.distanceTo(p) / dt, cut = v >= 600; ear.pos.copy(p);           // the fastest flight stays under 300 m a second; a cut jumps far further
+  if (!cut) ear.speed += (Math.min(150, v) - ear.speed) * 0.35;                  // a cut is a jump, not a flight: no rush of air
+  camera.getWorldDirection(ear.f); ear.u.setFromMatrixColumn(camera.matrixWorld, 1);
+  const gy = ground(p.x, p.z), h = Math.max(0, p.y - gy), far = (x, y, z) => Math.hypot(x - p.x, y - p.y, z - p.z);
   const rc = riverC(p.z), rd = Math.hypot(Math.max(0, Math.abs(p.x - rc) - 18), h);
   let water = 1 - sm(4, 45, Math.hypot(Math.max(0, Math.abs(p.x - TANK.x) - TANK.hx), Math.max(0, Math.abs(p.z - TANK.z) - TANK.hz), h));
   for (const q of PONDS) water = Math.max(water, 1 - sm(q.r, q.r + 40, far(q.p.x, ground(q.p.x, q.p.z), q.p.z)));
   water = Math.max(water, 1 - sm(10, 60, rd));                                   // the river's edge and the ghats
+  // the nearest water's edge, where the lapping is heard: the tank's rim, a pond's or the river bank
+  const w = ear.w, C = THREE.MathUtils.clamp; let wd;
+  { const x = C(p.x, TANK.x - TANK.hx, TANK.x + TANK.hx), z = C(p.z, TANK.z - TANK.hz, TANK.z + TANK.hz); wd = Math.hypot(x - p.x, z - p.z); w[0] = x; w[1] = ground(x, z) - 2; w[2] = z; }
+  for (const q of PONDS) {
+    const dx = p.x - q.p.x, dz = p.z - q.p.z, l = Math.hypot(dx, dz) || 1, r = Math.min(l, Math.min(q.rx, q.ry));
+    if (l - r < wd) { wd = l - r; w[0] = q.p.x + dx / l * r; w[1] = ground(q.p.x, q.p.z); w[2] = q.p.z + dz / l * r; }
+  }
+  { const d = Math.max(0, Math.abs(p.x - rc) - 20); if (d < wd) { w[0] = d ? rc + Math.sign(p.x - rc) * 20 : p.x; w[1] = RIVER_Y; w[2] = p.z; } }
+  // the musicians are heard from 75 m in (only faintly from the film unit's ground next door), and while
+  // they play the score steps back
+  const near = BAND_AT ? 1 - sm(40, 75, far(...BAND_AT)) : 0;
+  music.mix(1 - 0.85 * near);
   const gph = p.x * 0.045 + p.z * 0.06;
   amb.update({
-    river: 1 - sm(25, 260, rd), riverPan: side(rc, p.z),
-    water, ground: 1 - sm(8, 110, h), trees: 0.55 + 0.45 * sm(120, 320, Math.hypot(p.x, p.z - 60)),
-    hill: 1 - sm(30, 480, far(...HILLTOP)), hillPan: side(HX, HZ),
-    lamp: 1 - sm(15, 110, far(LAMP[0], ground(LAMP[0], LAMP[1]) + 2, LAMP[1])), lampPan: side(LAMP[0], LAMP[1]),
+    ear: { x: p.x, y: p.y, z: p.z, fx: ear.f.x, fy: ear.f.y, fz: ear.f.z, ux: ear.u.x, uy: ear.u.y, uz: ear.u.z, gy }, cut,
+    reach: [riverC(p.z - 70), RIVER_Y, p.z - 70, rc, RIVER_Y, p.z, riverC(p.z + 70), RIVER_Y, p.z + 70],
+    river: 1 - sm(60, 340, rd), water, waterAt: w, band: BAND_AT, near,        // (nearer than that, distance does the rest)
+    ground: 1 - sm(8, 110, h), trees: 0.55 + 0.45 * sm(120, 320, Math.hypot(p.x, p.z - 60)),
     speed: ear.speed, gust: 0.5 + 0.33 * Math.sin(wind.value * 0.9 - gph) + 0.17 * Math.sin(wind.value * 2.1 - gph * 1.7),   // the trees' own gusts
   });
 }
@@ -2688,16 +2766,19 @@ function openPanel(auto) {
   const last = p.n === 9;
   $('#panel-go').textContent = last ? 'Back to the whole valley' : c.button;
   $('#panel-go').onclick = () => go(last ? 0 : 9);                      // every stop's button leads to Contact for now
-  panel.hidden = false; document.body.classList.add('has-panel'); panel.querySelector('.scroll').scrollTop = 0;
+  panel.hidden = false; document.body.classList.add('has-panel'); panel.querySelector('.scroll').scrollTop = 0; more();
   if (auto !== true) $('#panel-close').focus();                         // opened by arriving, it leaves the keyboard where it was
 }
 function closePanel() { if (panel.hidden) return; panel.hidden = true; document.body.classList.remove('has-panel'); }
+// the panel's foot fades while there is more to scroll to, so nothing looks cut off
+const more = () => { const sc = panel.querySelector('.scroll'); panel.classList.toggle('is-more', sc.scrollTop + sc.clientHeight < sc.scrollHeight - 6); };
+panel.querySelector('.scroll').addEventListener('scroll', more, { passive: true }); addEventListener('resize', () => { if (!panel.hidden) more(); });
 // While a panel is open the picture slides aside (or up, on a tall phone) so the monument stays clear of it,
 // as far as the shot's own framing does not already keep it clear.
 const slide = { x: 0, y: 0 };
 function slideView() {
   const open = !panel.hidden, r = open ? panel.getBoundingClientRect() : null, tall = innerWidth < 760 && innerHeight > innerWidth;
-  const tx = open && !tall ? Math.max(0, r.width / 2 - view.sx * innerWidth) : 0, ty = open && tall ? Math.max(0, r.height * 0.42 - view.sy * innerHeight) : 0;
+  const tx = open && !tall ? Math.max(0, r.width / 2 - view.sx * innerWidth) : 0, ty = open && tall ? Math.max(0, r.height * 0.5 - view.sy * innerHeight) : 0;
   slide.x += (tx - slide.x) * 0.08; slide.y += (ty - slide.y) * 0.08;
 }
 $('#card-open').addEventListener('click', () => openPanel());
@@ -2984,6 +3065,7 @@ float clothK = 0.0;`)
       // -- the recording
       {
         const [cx, , cz, f] = atP(7, 17, 17.5), yaw = f + 0.35;                         // turned out from the hall, a little toward the camera
+        BAND_AT = [cx, ground(cx, cz) + 1.1, cz];                                       // their music is heard from here (sound.js)
         const tx = Math.cos(yaw), tz = -Math.sin(yaw), fx = Math.sin(yaw), fz = Math.cos(yaw);
         durrie(cx, cz, yaw, 5.6, 3.2);
         const seat = (k, o) => {
@@ -3127,10 +3209,13 @@ if (FX) {
           gl_FragColor = vec4(a / ws, 1.0); }` });
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), maskM), qcam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); quad.frustumCulled = false;
     const shafts = new ShaderPass({
-      uniforms: { tDiffuse: { value: null }, tShafts: { value: rB.texture }, k: { value: 0 }, tint: { value: new THREE.Color(1.0, 0.78, 0.5) } },
+      uniforms: { tDiffuse: { value: null }, tShafts: { value: null }, k: { value: 0 }, tint: { value: new THREE.Color(1.0, 0.78, 0.5) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `uniform sampler2D tDiffuse, tShafts; uniform float k; uniform vec3 tint; varying vec2 vUv;
         void main(){ vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(c.rgb + texture2D(tShafts, vUv).rgb * tint * k, c.a); }` });
+    // set after the pass is made: making it copies its uniforms, and a render target's picture cannot be copied
+    // (it came out empty, so until 12 December the shafts were worked out every frame and never shown)
+    shafts.uniforms.tShafts.value = rB.texture;
     const sp = new THREE.Vector3(), look = new THREE.Vector3(), base = shafts.render.bind(shafts);
     shafts.render = (r, wb, rb, ...a) => {
       sp.copy(SUN).multiplyScalar(2000).add(camera.position).project(camera);
@@ -3231,4 +3316,4 @@ else {
 document.body.classList.remove('is-loading');
 // for checks: hold(v) holds the camera on a set-up given as { t, r, th, ph, fov, sx, sy }
 const hold = (v) => { fly = null; hand = null; dwell = null; setView({ ...view, ...v, t: v.t ? new THREE.Vector3(...v.t) : view.t }); };
-window.__draft = window.__valley = { go, view, places, loaded, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel } };
+window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel } };

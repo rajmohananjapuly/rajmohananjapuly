@@ -14,10 +14,10 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 export function createMusic(opts = {}) {
   const LEVEL = opts.level ?? 0.8;                              // the valley plays it lower, under its own sounds
-  let ctx = null, master = null, wet = null, tanWave = null, timer = null, want = false, ducked = false;
+  let ctx = null, master = null, wet = null, tanWave = null, timer = null, want = false, ducked = false, share = 1;
   const next = { tan: 0, tanI: 0, phrase: 0, pad: 0, n: 0, padI: 0, deg: 8 };
   let fluteWave = null, breath = null;
-  const level = () => (want ? (ducked ? 0.0001 : LEVEL) : 0.0001);
+  const level = () => (want ? (ducked ? 0.0001 : Math.max(0.0001, LEVEL * share)) : 0.0001);
   const out = (node) => { node.connect(master); node.connect(wet); };
 
   function build() {
@@ -102,7 +102,8 @@ export function createMusic(opts = {}) {
     const o = ctx.createOscillator(), lp = ctx.createBiquadFilter(), a = ctx.createGain();
     o.setPeriodicWave(tanWave); o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.14);
     lp.type = 'lowpass'; lp.Q.value = 1.5; lp.frequency.setValueAtTime(2000, t); lp.frequency.exponentialRampToValueAtTime(450, t + 2.4);
-    env(a, t, 0.04 * vol, 0.025, 4.5);                               // a soft touch on the string, not a snap o.connect(lp); lp.connect(a); out(a); o.start(t); o.stop(t + 4.6);
+    env(a, t, 0.04 * vol, 0.025, 4.5);                               // a soft touch on the string, not a snap
+    o.connect(lp); lp.connect(a); out(a); o.start(t); o.stop(t + 4.6);
   }
 
   // swarmandal: a ripple up the strings
@@ -167,5 +168,7 @@ export function createMusic(opts = {}) {
     toggle() { if (want) stop(); else start(); return want; },
     // step back while a film plays with its own sound
     duck(b) { ducked = b; if (ctx) fade(1); },
+    // play at this share of the usual level (the valley turns the score down where musicians are playing), gliding over seconds
+    mix(v) { if (Math.abs(v - share) < 0.02) return; share = v; if (ctx && want && !ducked) fade(4); },
   };
 }
