@@ -26,7 +26,10 @@ function fbm(x, y, oct = 4) { let t = 0, amp = 0.5, f = 1; for (let i = 0; i < o
 // on the ghats, the theatre against a bank, the tower on a rise, the long temple by a stepped tank).
 const HX = -42, HZ = -117;                            // the temple hill
 // the river's middle line, a slow bend from the hills in the north to the gorge in the south-east
-const RIVER = [[-420, 330], [-225, 321], [-165, 279], [-93, 264], [-21, 276], [45, 255], [99, 240], [165, 246], [219, 285], [255, 345], [420, 420]];
+// Past the head of the valley the river bends away north-east, so where it leaves (through a gorge in the
+// foothills) it is out of sight from the valley's views (until 12 December it ran straight out to the north,
+// and its gorge's wall stood in the corner of the whole-valley view and at the edge of the hill view).
+const RIVER = [[-700, 560], [-420, 330], [-225, 321], [-165, 279], [-93, 264], [-21, 276], [45, 255], [99, 240], [165, 246], [219, 285], [255, 345], [420, 420]];
 const riverC = (() => {
   const c = new THREE.CatmullRomCurve3(RIVER.map(([z, x]) => new THREE.Vector3(x, 0, z))), t = c.getSpacedPoints(400).map((v) => [v.z, v.x]);
   return (z) => { if (z <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (z <= t[i][0]) return lerp(t[i - 1][1], t[i][1], (z - t[i - 1][0]) / (t[i][0] - t[i - 1][0] || 1)); return t[t.length - 1][1]; };
@@ -73,7 +76,7 @@ const STOPS = [
   { n: 4, at: [58, -62], title: 'Preview Theatre', seatsTo: [HX, HZ] , foot: [['c', 0, 2, 35.8], ['r', -27.5, 27.5, -22.6, 2]], reach: 8 },   // after Rani ki Vav, Gujarat
   { n: 5, at: [-122, 96], title: 'Syndication' , foot: [['r', -36, 36, -13.6, 13.6]] },   // after Khajuraho, Madhya Pradesh
   { n: 6, at: [-160, -38], title: 'Studio Services' , foot: [['c', 0, 0, 21]] },   // after Hoysala, Belur and Halebidu
-  { n: 7, at: [-212, 96], title: 'Rollingstone Recording Studio' , foot: [['r', -15, 15, -13, 1], ['r', -4, 4, 1, 4], ['r', -4.5, 4.5, 6.7, 13.3], ['r', -27, 32, -36.5, -17.3]] },   // after Vittala Temple, Hampi
+  { n: 7, at: [-212, 96], title: 'Rollingstone Recording Studio' , foot: [['r', -15, 15, -13, 1], ['r', -4, 4, 1, 4], ['r', -4.5, 4.5, 6.7, 13.3]] },   // after Vittala Temple, Hampi (its boulder ridge behind the hall, and the pad under it, taken away 12 December)
   { n: 8, at: [182, 212], title: 'Founder’s Vision' , foot: [['r', -14.5, 14.5, -7.2, 8], ['c', 0, 15, 1.4]] },   // after Koothambalam, Kerala
   { n: 9, at: [-18, 236], title: 'Contact', gate: true , foot: [['r', -8.6, 8.6, -1.6, 1.6], ['r', 12.5, 17.5, 0, 4]] },   // after Kakatiya Kala Thoranam, Warangal
 ];
@@ -87,7 +90,9 @@ const TANK = { x: -58, z: 104, hx: 17, hz: 13 };
 // south of them three thatched huts round a trodden yard with a well, haystacks, a banana grove and a
 // marigold bed. In the west meadow a great old tree with a stone platform round its trunk, where the
 // village sits in the evening, and beside it a threshing floor with haystacks and a cart.
-const FIELD = { x: 124, z: 100, hx: 26, hz: 16, nx: 4, nz: 2, wet: [1, 0, 0, 1, 0, 0, 1, 0] };
+// The two flooded fields one behind the other in the middle lie between the stop 2 shot and its tower, so the
+// tower stands again in their water (until 12 December the far one was green and the tower had no reflection).
+const FIELD = { x: 124, z: 100, hx: 26, hz: 16, nx: 4, nz: 2, wet: [1, 0, 1, 0, 0, 0, 1, 0] };
 const HAMLET = { x: 124, z: 146, r: 20 };
 const BIGTREE = { x: -118, z: 50, r: 7 };
 const THRESH = { x: -97, z: 41, r: 9 };
@@ -245,15 +250,27 @@ function ground0(x, z) {
   y += hillH(x, z);                                   // temple hill, flat on top
   y += bumps(x, z, d);
   for (const [rx, rz, rr, rh] of RISES) y += rh * sm(rr, rr * 0.25, Math.hypot(x - rx, z - rz));
-  const r = Math.hypot(x * 0.9, z);
+  const r = Math.hypot(x * 0.9, z), b = bankX(z);
   if (r > 300) {                                      // the valley rim: broken foothills, not a smooth bowl
-    y += (r - 300) * (r - 300) * 0.0016 * (0.55 + 0.9 * fbm(x * 0.0045 + 9, z * 0.0045 + 4, 3));
-    y += sm(300, 400, r) * 26 * (fbm(x * 0.016, z * 0.016) - 0.47);
+    // They rise ever more steeply, then level off into a broken upland about 300 m up, so the far corners of
+    // the ground do not climb into walls 500 to 750 m high that end in a sheer cut (until 12 December they did,
+    // seen at the right of the hill view and the top right of the whole-valley view).
+    const rise = (r - 300) * (r - 300) * 0.0016 * (0.55 + 0.9 * fbm(x * 0.0045 + 9, z * 0.0045 + 4, 3));
+    let rim = rise < 200 ? rise : 200 + 100 * Math.tanh((rise - 200) / 100);
+    rim += sm(300, 400, r) * 26 * (fbm(x * 0.016, z * 0.016) - 0.47);
     let rg = 0, ra = 1, rf = 0.011;                   // ridges and gullies, so the slopes are not one smooth sheet
     for (let k = 0; k < 4; k++) { rg += ra * (1 - Math.abs(vnoise(x * rf + 31, z * rf + 17) * 2 - 1)) ** 2; ra *= 0.5; rf *= 2.1; }
-    y += sm(310, 430, r) * 34 * (rg - 0.55);
+    rim += sm(310, 430, r) * 34 * (rg - 0.55);
+    // Where the river runs between them they climb from its banks at about 66 degrees, so its way out is a
+    // steep gorge rather than a slot between sheer walls, its walls carved by the same ridges and gullies as the
+    // slopes above (24 m up and down, so the sunlit wall is not one smooth slab). A gentler gorge was tried: it
+    // had to be so wide that it lowered the green foothills at the edge of the hill view, and laid bare the rocky
+    // foot of a snow peak behind them. (Until 12 December this held only past the head of the valley; where it
+    // began the foothills dropped 120 m in one step, whose shadowed foot showed as black notches in the
+    // whole-valley and hill views, and above it the river ran between sheer banks up to 75 m high.)
+    const gd = Math.max(b - 6 - x, x - b - 62, 0), t = rim - (6 + 2.2 * gd + sm(0, 25, gd) * 24 * (rg - 0.55));
+    y += rim - (t > 0 ? t + 8 * Math.log1p(Math.exp(-t / 8)) : 8 * Math.log1p(Math.exp(t / 8)));   // the lesser of the two, rounded off
   }
-  const b = bankX(z);
   if (x > b - 6) {                                    // river bed
     const into = sm(b - 6, b + 8, x) * (1 - sm(b + 46, b + 62, x));
     y = lerp(y, -5, into);
@@ -337,20 +354,82 @@ float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
 gl_FragColor.rgb = airMix(gl_FragColor.rgb, fogFactor);
 #endif`;
 }
+const SKY_CLOCK = { value: 0 };                           // seconds, for the clouds that pass (set every frame)
 {
   // Visible sky: a photographed evening sky (CC0, Poly Haven "evening road 01", clouds only), turned so
   // its sun sits where our sun is, fading into the warm haze at the horizon so the hills melt into it.
-  const skyT = new THREE.TextureLoader().load('tex/sky.webp');
+  // Its light (the photograph shrunk and blurred, wrapping round its seam, its top and bottom rows carried on)
+  // is worked out here as the photograph arrives, in half floats, so it changes smoothly. Until 12 December it
+  // came as a picture file, in steps of 1/256 squeezed into blocks: looking up into the sky, the glow round the
+  // sun showed in rings and squares.
+  const base = { value: new THREE.DataTexture(new Uint16Array([0x3c00, 0x3c00, 0x3c00, 0x3c00]), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType) };
+  base.value.needsUpdate = true;
+  const skyLight = (img, W = 512, H = 137, r = 11) => {      // three boxes of 2r+1 each way: about a Gaussian blur of r (8 degrees)
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const cx = cv.getContext('2d'); cx.imageSmoothingQuality = 'high'; cx.drawImage(img, 0, 0, W, H);
+    const px = cx.getImageData(0, 0, W, H).data, N = W * H, w = 2 * r + 1;
+    let a = new Float32Array(N * 3), b = new Float32Array(N * 3);
+    for (let i = 0; i < N; i++) for (let c = 0; c < 3; c++) a[i * 3 + c] = px[i * 4 + c] / 255;
+    const wrap = new Int32Array(W + 2 * r + 2), clampY = new Int32Array(H + 2 * r + 2);   // index k sits at k + r + 1
+    for (let k = -r - 1; k <= W + r; k++) wrap[k + r + 1] = ((k % W) + W) % W;          // round the seam
+    for (let k = -r - 1; k <= H + r; k++) clampY[k + r + 1] = Math.min(H - 1, Math.max(0, k));   // the top and bottom rows carried on
+    for (let pass = 0; pass < 6; pass++) {
+      const across = pass < 3, n = across ? W : H, ix = across ? wrap : clampY, step = across ? 1 : W;
+      for (let L = 0; L < (across ? H : W); L++) for (let c = 0, o = across ? L * W : L; c < 3; c++) {
+        let acc = 0; for (let k = -r; k <= r; k++) acc += a[(o + ix[k + r + 1] * step) * 3 + c];
+        for (let k = 0; k < n; k++) { b[(o + k * step) * 3 + c] = acc / w; acc += a[(o + ix[k + 2 * r + 2] * step) * 3 + c] - a[(o + ix[k + 1] * step) * 3 + c]; }
+      }
+      [a, b] = [b, a];
+    }
+    const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), d = new Uint16Array(N * 4);
+    for (let i = 0; i < N; i++) { for (let c = 0; c < 3; c++) d[i * 4 + c] = THREE.DataUtils.toHalfFloat(lin(a[i * 3 + c])); d[i * 4 + 3] = 0x3c00; }
+    const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, THREE.HalfFloatType);
+    t.wrapS = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
+    return t;
+  };
+  const skyT = new THREE.TextureLoader().load('tex/sky.webp', (t) => { base.value = skyLight(t.image); });
   skyT.colorSpace = THREE.SRGBColorSpace; skyT.flipY = false; skyT.wrapS = THREE.RepeatWrapping; skyT.generateMipmaps = false; skyT.minFilter = THREE.LinearFilter;
+  // The clouds pass. The photograph is split in two: its light (the same picture blurred, so the glow round
+  // the sun and the gold of the horizon stay where they are) and its clouds (the picture divided by its light).
+  // The clouds turn slowly about the zenith, once round in 50 minutes, so they pass across the sky and each
+  // takes the light of the sky it moves into, while the photograph's top stays overhead. Moved by nothing but
+  // the clock, so a still frame stays still. (Until 12 December they were laid on a layer 2.5 km up and carried
+  // along it by a wind, two copies taking turns: within minutes the wind dragged the photograph's top, stretched
+  // thin round its pole, down to 25 degrees above the horizon as a grey smear ringed with steps, and for half a
+  // minute in every five and a half, while one copy gave way to the other, the whole sky went soft and grey.)
   const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 64, 32), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { sky: { value: skyT }, sun: { value: SUN }, off: { value: 0.607 - Math.atan2(SUN.x, SUN.z) / (Math.PI * 2) },
-      hz: { value: new THREE.Color(0xdcb88c) }, glow: { value: new THREE.Color(0xffa04a) }, tint: { value: new THREE.Vector3(1.12, 0.97, 0.82) } },
-    vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `varying vec3 d; uniform sampler2D sky; uniform vec3 sun, hz, glow, tint; uniform float off;
-      void main(){ vec3 n = normalize(d); float el = asin(clamp(n.y, -1.0, 1.0));
-        float u = atan(n.x, n.z) / 6.2831853 + off, v = (1.5707963 - el) / 1.6755161;      // the image runs from the zenith to 6 degrees below the horizon
-        vec3 c = texture2D(sky, vec2(u, clamp(v, 0.0, 0.999))).rgb * 8.0 * 0.62 * tint;
+    uniforms: { sky: { value: skyT }, base, sun: { value: SUN }, off: { value: 0.607 - Math.atan2(SUN.x, SUN.z) / (Math.PI * 2) },
+      hz: { value: new THREE.Color(0xdcb88c) }, glow: { value: new THREE.Color(0xffa04a) }, time: SKY_CLOCK },
+    vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = (projectionMatrix * modelViewMatrix * vec4(position, 1.0)).xyww; }',
+    fragmentShader: `varying vec3 d; uniform sampler2D sky, base; uniform vec3 sun, hz, glow; uniform float off, time;
+      vec2 at(vec3 n) { float el = asin(clamp(n.y, -1.0, 1.0));                          // the image runs from the zenith to 6 degrees below the horizon
+        return vec2(atan(n.x, n.z) / 6.2831853 + off, clamp((1.5707963 - el) / 1.6755161, 0.0, 0.999)); }
+      // The photograph, smoothed where it is smooth: it is stored in steps of 1/256, and graded up the steps show
+      // in open sky as rings. Four samples 8 to 20 texels off, turned at random from pixel to pixel, are averaged
+      // wherever each opposite pair of them averages out to the middle within a few steps: a steady slope of light
+      // passes, a cloud's edge does not and keeps its sharpness. (Until 12 December each sample was held to the
+      // middle itself, and on the slopes of light round the sun the test failed and left the rings in place.)
+      vec3 photo(vec2 uv) {
+        vec3 c = texture2D(sky, uv).rgb;
+        float g = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), a = 6.2831853 * g;
+        vec2 o = vec2(cos(a), sin(a)) * (8.0 + 12.0 * fract(g * 7.31)), px = vec2(1.0 / 4096.0, 1.0 / 1092.0);
+        vec3 s1 = texture2D(sky, uv + o * px).rgb, s2 = texture2D(sky, uv - o * px).rgb, s3 = texture2D(sky, uv + vec2(-o.y, o.x) * px).rgb, s4 = texture2D(sky, uv - vec2(-o.y, o.x) * px).rgb;
+        vec3 d = max(abs(0.5 * (s1 + s2) - c), abs(0.5 * (s3 + s4) - c));
+        float flat1 = step(max(d.r, max(d.g, d.b)), 0.03 * dot(c, vec3(0.3333)) + 0.002);
+        return mix(c, (s1 + s2 + s3 + s4) * 0.25, flat1); }
+      vec3 clouds(vec3 n) { vec2 uv = at(n); uv.x += fract(time * 0.12 / 360.0);           // the clouds seen along n, turned 0.12 degrees a second
+        return photo(uv) / max(texture2D(base, uv).rgb, vec3(0.004)); }
+      void main(){ vec3 n = normalize(d);
+        // the evening's colours: the clouds given more body, gold low down and toward the sun, a dusk blue above;
+        // the faces of the clouds that catch the sun warm (peach away from it, gold toward it), their undersides slate
+        vec3 kk = pow(clouds(n), vec3(1.3)), c = texture2D(base, at(n)).rgb * kk * 2.2;
+        float e = smoothstep(0.04, 0.42, max(n.y, 0.0)), s0 = max(dot(n, sun), 0.0);
+        c *= mix(vec3(1.42, 0.93, 0.58), vec3(0.92, 0.98, 1.1) * 0.82, e * (1.0 - 0.7 * pow(s0, 3.0)));
+        float lum = dot(kk, vec3(0.3333)), lit = smoothstep(1.0, 1.35, lum), under = smoothstep(1.0, 0.75, lum);
+        c *= mix(vec3(1.0), mix(vec3(1.18, 0.9, 0.88), vec3(1.32, 0.92, 0.7), s0), lit * (1.0 - e * 0.3));
+        c *= mix(vec3(1.0), vec3(0.86, 0.84, 0.98), under);
+        c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.18 - 0.12 * e), 0.0);
         float h = max(n.y, 0.0), s = max(dot(n, sun), 0.0);
         vec3 haze = hz * (0.82 + 0.55 * pow(s, 4.0));
         c = mix(haze, c, smoothstep(0.0, 0.13, h + 0.015));
@@ -360,6 +439,12 @@ gl_FragColor.rgb = airMix(gl_FragColor.rgb, fogFactor);
         #include <colorspace_fragment>
       }`,
   }));
+  // The sky is drawn round whichever camera looks at it, as if endlessly far off: behind everything, and after
+  // everything, so only the part that shows is drawn. (Until 12 December it stood round the middle of the valley:
+  // from the whole-valley view on a phone, a kilometre out, its far side lay beyond the camera's reach and a black
+  // hole opened over the mountains, and seen from away from the middle its sun glow sat off the true sun.)
+  sky.frustumCulled = false; sky.renderOrder = 2;
+  sky.onBeforeRender = (r, s, cam) => sky.matrixWorld.copyPosition(cam.matrixWorld);
   scene.add(sky);
   // Reflected sky light comes from a plain painted dome (blue above, warm at the horizon,
   // a glow toward the sun, earth below) so its brightness is under control.
@@ -490,7 +575,10 @@ function waterFx(m, o = {}) {
       { vec3 nm = inverseTransformDirection(normal, viewMatrix);
         vec4 mc = vMir; mc.xy += nm.xz * ${(o.mirror.bend ?? 0.05).toFixed(3)} * mc.w;
         vec3 mr = texture2DProj(tMirror, mc).rgb * 1.8; mr /= 1.0 + max(mr.r, max(mr.g, mr.b)) * 0.35;   // the bright sky eased, so it never burns out
-        radiance = mix(radiance, mr, uMirror${o.mirror.fade ? ' * (' + o.mirror.fade + ')' : ''}); }` : `
+        // with the mirror off (the camera too far off to draw it), low in the water lie the dark trees and hills, as
+        // in the waters without one (until 12 December it held the open sky: from stop 4 the rice fields were white sheets)
+        vec3 rr = reflect(normalize(vWW - cameraPosition), normalize(nm));
+        radiance = mix(radiance * mix(mix(0.2, 1.0, smoothstep(0.1, 0.55, rr.y)), 1.0, uMirror), mr, uMirror${o.mirror.fade ? ' * (' + o.mirror.fade + ')' : ''}); }` : `
       { vec3 rr = reflect(normalize(vWW - cameraPosition), normalize(inverseTransformDirection(normal, viewMatrix)));
         radiance *= mix(0.2, 1.0, smoothstep(0.1, 0.55, rr.y));${B ? `
         radiance *= vec3(0.62, 1.0, 1.06);` : ''} }   // without a mirror: low in the water lie the dark trees and hills, not the bright sky (and the sky in it takes the water's aqua)
@@ -509,7 +597,14 @@ function waterFx(m, o = {}) {
         reflectedLight.directSpecular *= 0.1;   // the sun's one smooth highlight would bloom into a white blob: it is broken into the glitter above instead
         totalEmissiveRadiance += vec3(1.0, 0.76, 0.5) * g * ${glint.toFixed(2)};${B ? `
         totalEmissiveRadiance += bodyC * ${(B.glow ?? 0.12).toFixed(3)} * (1.0 - fr);   // light scattered back up out of the clear water
-       ` : ''} }`);
+       ` : ''} }${o.rice ? `
+      // o.rice: from where the young rice standing in the water is no longer drawn, the water takes its green
+      // instead, more of it the lower the eye (seen low across, the rows hide the water between them). Until
+      // 12 December the far flooded fields were bare water: white sheets from stop 4, slate blue from above.
+      { float cv = smoothstep(${o.rice[0].toFixed(1)}, ${o.rice[1].toFixed(1)}, length(vWW - cameraPosition)) * mix(0.4, 0.85, pow(1.0 - abs(normalize(cameraPosition - vWW).y), 3.0));
+        vec3 al = vec3(0.05, 0.13, 0.01) / max(material.diffuseColor, vec3(0.004));
+        reflectedLight.directDiffuse *= mix(vec3(1.0), al, cv); reflectedLight.indirectDiffuse *= mix(vec3(1.0), al, cv);
+        reflectedLight.directSpecular *= 1.0 - cv; reflectedLight.indirectSpecular *= 1.0 - cv; totalEmissiveRadiance *= 1.0 - cv; }` : ''}`);
   };
   const key = m.customProgramCacheKey;
   m.customProgramCacheKey = () => key.call(m) + 'water' + (o.key ?? '') + (o.mirror ? 'm' : '') + glint + (B ? B.kind + B.glow : '');   // the source differs per water, so must the key
@@ -520,13 +615,16 @@ function waterFx(m, o = {}) {
 // The grass is too fine to show in a reflection: it is kept on a layer of its own that the mirrors skip.
 const NO_MIRROR = 3;
 camera.layers.enable(NO_MIRROR);
+// more.lite: on phones (LITE) a water has no mirror unless it gives one here, a narrower picture to reflect
+// into (the rice fields before stop 2 do: holding the tower is what they are in its shot for)
 function mirrorWater(geo, material, at, key, near = 260, bend, more = {}) {
-  if (LITE) { waterFx(material, { key, ...more }); return new THREE.Mesh(geo, material); }
-  const w = 960, h = Math.round(w * innerHeight / innerWidth);
+  const { lite, ...fx } = more;
+  if (LITE && !lite) { waterFx(material, { key, ...fx }); return new THREE.Mesh(geo, material); }
+  const w = LITE ? lite : 960, h = Math.round(w * innerHeight / innerWidth);
   const rf = new Reflector(geo, { textureWidth: w, textureHeight: h, clipBias: 0.003, multisample: 0 });
   rf.getReflectionCamera(camera).layers.disable(NO_MIRROR);
   const tm = rf.material.uniforms.textureMatrix.value, on = { value: 0 }, draw = rf.onBeforeRender;
-  rf.material.dispose(); rf.material = waterFx(material, { key, ...more, mirror: { tex: rf.getRenderTarget().texture, tm, on, bend, fade: more.fade } });
+  rf.material.dispose(); rf.material = waterFx(material, { key, ...fx, mirror: { tex: rf.getRenderTarget().texture, tm, on, bend, fade: fx.fade } });
   let last = -1;
   rf.onBeforeRender = (r, sc, cam, ...a) => {                  // once a frame, for the main camera only
     if (cam !== camera || r.info.render.frame === last) return;
@@ -549,21 +647,31 @@ function splatMaterial() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.96, envMapIntensity: 0.8 });
   m.onBeforeCompile = (sh) => {
     for (const k of ['meadow', 'dry', 'pebble', 'rock']) { sh.uniforms['c_' + k] = { value: GROUND[k].c }; sh.uniforms['n_' + k] = { value: GROUND[k].n }; }
-    sh.vertexShader = 'attribute vec4 splat; varying vec4 vSplat; varying vec3 vW;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSplat = splat; vW = (modelMatrix * vec4(position, 1.0)).xyz;');
-    sh.fragmentShader = 'uniform sampler2D c_meadow, c_dry, c_pebble, c_rock, n_meadow, n_dry, n_pebble, n_rock; varying vec4 vSplat; varying vec3 vW;\n' +
-      `vec4 two(sampler2D t, vec2 p, float a, float b, float mx){ return mix(texture2D(t, p / a), texture2D(t, p / b + vec2(0.37, 0.71)), mx); }\n` + sh.fragmentShader
+    sh.vertexShader = 'attribute vec4 splat; varying vec4 vSplat; varying vec3 vW, vWN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vSplat = splat; vW = (modelMatrix * vec4(position, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+    // The four grounds are laid on from above; where the ground steepens (the foothills round the valley) they
+    // are laid on from the side as well, weighted by how squarely the slope faces each way, so the grain stays
+    // sharp instead of being dragged down the slope in streaks (until 12 December it was from above only).
+    sh.fragmentShader = 'uniform sampler2D c_meadow, c_dry, c_pebble, c_rock, n_meadow, n_dry, n_pebble, n_rock; varying vec4 vSplat; varying vec3 vW, vWN;\n' +
+      `vec4 two(sampler2D t, vec2 p, float a, float b, float mx){ return mix(texture2D(t, p / a), texture2D(t, p / b + vec2(0.37, 0.71)), mx); }
+      vec3 albAt(vec2 p, vec4 w, float mx) { return two(c_meadow, p, 3.2, 13.7, mx).rgb * w.x + two(c_dry, p, 3.6, 15.1, mx).rgb * w.y
+                 + two(c_pebble, p, 2.4, 9.3, mx).rgb * w.z + two(c_rock, p, 9.0, 37.0, mx).rgb * w.w; }
+      vec3 nrmAt(vec2 p, vec4 w, float mx) { return (two(n_meadow, p, 3.2, 13.7, mx).xyz * w.x + two(n_dry, p, 3.6, 15.1, mx).xyz * w.y
+                 + two(n_pebble, p, 2.4, 9.3, mx).xyz * w.z + two(n_rock, p, 9.0, 37.0, mx).xyz * w.w) * 2.0 - 1.0; }\n` + sh.fragmentShader
       .replace('#include <map_fragment>', `
         vec2 gp = vW.xz;
         float mx = clamp(0.5 + 0.9 * (texture2D(c_dry, gp / 211.0).g - 0.45), 0.15, 0.85);   // which of the two sizes shows, varying slowly
         vec4 w = vSplat / max(vSplat.x + vSplat.y + vSplat.z + vSplat.w, 1e-3);
-        vec3 alb = two(c_meadow, gp, 3.2, 13.7, mx).rgb * w.x + two(c_dry, gp, 3.6, 15.1, mx).rgb * w.y
-                 + two(c_pebble, gp, 2.4, 9.3, mx).rgb * w.z + two(c_rock, gp, 9.0, 37.0, mx).rgb * w.w;
+        vec3 tw = pow(abs(normalize(vWN)), vec3(4.0)); tw = max(tw / (tw.x + tw.y + tw.z) - 0.03, 0.0); tw /= tw.x + tw.y + tw.z;   // level ground: from above only
+        vec3 alb = albAt(gp, w, mx) * tw.y;
+        if (tw.x > 0.0) alb += albAt(vW.zy, w, mx) * tw.x;
+        if (tw.z > 0.0) alb += albAt(vW.xy, w, mx) * tw.z;
         vec3 mean = vec3(0.3201, 0.2364, 0.1064) * w.x + vec3(0.4253, 0.3055, 0.2014) * w.y + vec3(0.2322, 0.1962, 0.1554) * w.z + vec3(0.1724, 0.1231, 0.0518) * w.w;
         diffuseColor.rgb *= mix(vec3(1.0), alb / mean, 1.0) * vec3(0.40, 0.45, 0.27);`)
       .replace('#include <normal_fragment_maps>', `
-        vec3 tn = (two(n_meadow, gp, 3.2, 13.7, mx).xyz * w.x + two(n_dry, gp, 3.6, 15.1, mx).xyz * w.y
-                 + two(n_pebble, gp, 2.4, 9.3, mx).xyz * w.z + two(n_rock, gp, 9.0, 37.0, mx).xyz * w.w) * 2.0 - 1.0;
-        normal = normalize(normal + (viewMatrix * vec4(tn.x * 0.9, 0.0, -tn.y * 0.9, 0.0)).xyz);`);
+        vec3 tn = nrmAt(gp, w, mx), pert = vec3(tn.x, 0.0, -tn.y) * tw.y;
+        if (tw.x > 0.0) { tn = nrmAt(vW.zy, w, mx); pert += vec3(0.0, tn.y, tn.x) * tw.x; }
+        if (tw.z > 0.0) { tn = nrmAt(vW.xy, w, mx); pert += vec3(tn.x, tn.y, 0.0) * tw.z; }
+        normal = normalize(normal + (viewMatrix * vec4(pert * 0.9, 0.0)).xyz);`);
   };
   m.customProgramCacheKey = () => 'splat';
   return m;
@@ -734,7 +842,7 @@ function seated(m) {                                  // stone that stands in th
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vRW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
     varying vec3 vRW; uniform float uRiv[64];
-    float rivC(float z) { float f = clamp((z + 420.0) / 840.0, 0.0, 1.0) * 63.0; int i = int(floor(f)); return mix(uRiv[i], uRiv[min(i + 1, 63)], fract(f)); }
+    float rivC(float z) { float f = clamp((z + 700.0) / 1120.0, 0.0, 1.0) * 63.0; int i = int(floor(f)); return mix(uRiv[i], uRiv[min(i + 1, 63)], fract(f)); }
     float rn(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(fract(sin(i * 91.7) * 43758.5), fract(sin((i + 1.0) * 91.7) * 43758.5), f); }`)
       .replace(w ? '#include <lights_fragment_end>' : '#include <lights_fragment_maps>', `${w ? '' : '#include <lights_fragment_maps>'}
     { vec3 rv = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);   // the mirrored ray, ripples and all
@@ -753,11 +861,11 @@ function seated(m) {                                  // stone that stands in th
       outgoingLight += vec3(0.038, 0.05, 0.068) * smoothstep(0.12, 0.45, vd.y / dd) * smoothstep(150.0, 350.0, dd); }
     #include <opaque_fragment>`); };
   return rm; };
-  const RIVX = Array.from({ length: 64 }, (_, i) => riverC(-420 + i * 840 / 63));   // the river's middle line, for the shader
+  const RIVX = Array.from({ length: 64 }, (_, i) => riverC(-700 + i * 1120 / 63));   // the river's middle line, for the shader
   const rm = riverM();
   waterFx(rm, { glint: 1.2, key: 'river', body: RIVER_AQUA });
-  const w = new THREE.Mesh(new THREE.PlaneGeometry(300, 1300), rm);
-  w.rotation.x = -Math.PI / 2; w.position.set(320, -1.3, 0); w.receiveShadow = true; scene.add(w);
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(420, 1300), rm);
+  w.rotation.x = -Math.PI / 2; w.position.set(380, -1.3, 0); w.receiveShadow = true; scene.add(w);
   // Beside the shore temple the river is a true mirror, so the temple, the ghats and the sky stand in the
   // water in front of the camera. It fades out up and down the river into the worked-out reflection.
   if (!LITE) {
@@ -772,16 +880,32 @@ function seated(m) {                                  // stone that stands in th
   // open sky. High up the air is thinner, so the summits stand clear of the evening haze.
   const mr = pbr('g_rock', 90, 14), mm = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, envMapIntensity: 0.5, map: mr.c, normalMap: mr.n, normalScale: new THREE.Vector2(1.4, 1.4) });
   mm.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float snow; varying float vSnow; varying float vMY;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vSnow = snow; vMY = (modelMatrix * vec4(transformed, 1.0)).y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vSnow; varying float vMY;')
-      .replace('#include <map_fragment>', `vec4 sampledDiffuseColor = texture2D(map, vMapUv);
+    // The rock is laid on from three sides at once (east-west, north-south and from above), each weighted by
+    // how squarely the slope faces it, so the grain stays sharp on the steep faces instead of being dragged
+    // down them in streaks (until 12 December it was laid on from above only).
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float snow; varying float vSnow; varying float vMY; varying vec3 vWP, vWN;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vSnow = snow; vWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vMY = vWP.y; vWN = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+    varying float vSnow; varying float vMY; varying vec3 vWP, vWN;
+    vec3 triW() { vec3 b = pow(abs(normalize(vWN)), vec3(4.0)); return b / (b.x + b.y + b.z); }
+    vec2 triX() { return vec2(vWP.z * sign(vWN.x), vWP.y) / 40.0; }                 // mirrored on the far sides, so the relief keeps its hand
+    vec2 triZ() { return vec2(-vWP.x * sign(vWN.z), vWP.y) / 40.0; }
+    vec4 tri(sampler2D t, vec3 b) { return texture2D(t, triX()) * b.x + texture2D(t, vWP.xz / 40.0) * b.y + texture2D(t, triZ()) * b.z; }`)
+      .replace('#include <map_fragment>', `vec3 triB = triW(); vec4 sampledDiffuseColor = tri(map, triB);
     float farK = 0.0;
     #ifdef USE_FOG
     farK = smoothstep(700.0, 1300.0, vFogDepth);   // past a kilometre the rock's grain cannot be seen, only smeared down the steep faces
     #endif
     diffuseColor.rgb *= mix(vec3(1.0), sampledDiffuseColor.rgb / vec3(0.1724, 0.1231, 0.0518), (0.8 - 0.75 * vSnow) * (1.0 - 0.55 * farK)) * mix(vec3(0.39, 0.38, 0.37), vec3(0.7), vSnow);`)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n normal = normalize(mix(normal, nonPerturbedNormal, max(vSnow * 0.85, farK * 0.6)));')   // snow smooths over the rock's grain
+      .replace('#include <normal_fragment_maps>', `{                                                      // the rock's relief from the same three sides
+      vec3 N = normalize(vWN), sx = sign(N);
+      vec3 nX = texture2D(normalMap, triX()).xyz * 2.0 - 1.0, nY = texture2D(normalMap, vWP.xz / 40.0).xyz * 2.0 - 1.0, nZ = texture2D(normalMap, triZ()).xyz * 2.0 - 1.0;
+      nX.xy *= normalScale; nY.xy *= normalScale; nZ.xy *= normalScale;
+      nX = vec3(nX.xy * vec2(sx.x, 1.0) + N.zy, abs(nX.z) * N.x); nY = vec3(nY.xy + N.xz, abs(nY.z) * N.y); nZ = vec3(nZ.xy * vec2(-sx.z, 1.0) + N.xy, abs(nZ.z) * N.z);
+      vec3 wn = normalize(nX.zyx * triB.x + nY.xzy * triB.y + nZ.xyz * triB.z);
+      normal = normalize((viewMatrix * vec4(wn, 0.0)).xyz);
+    }
+    normal = normalize(mix(normal, nonPerturbedNormal, max(vSnow * 0.85, farK * 0.6)));`)   // snow smooths over the rock's grain
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
     reflectedLight.indirectDiffuse *= mix(vec3(1.0), vec3(0.3, 0.42, 0.85), vSnow);   // snow in shadow is lit only by the blue open sky
     reflectedLight.directDiffuse *= mix(1.0, 1.4, vSnow);                              // and glows where the low sun reaches it`)
@@ -1091,14 +1215,36 @@ const builders = {
         const rr = r0 + 2.6 * k, st = box(g, 1.5, hh + 0.4, 1.3, aisle, Math.sin(ang) * rr, y - 0.75 + (hh + 0.4) / 2 - 0.4, 2 + Math.cos(ang) * rr); st.rotation.y = ang; st.castShadow = false;
       }
     }
-    add(g, new THREE.LatheGeometry([new THREE.Vector2(15 + 8 * 2.6, 6), new THREE.Vector2(15 + 8 * 2.6, 0)], 64, -Math.PI / 2, Math.PI), riser, 0, 0, 2).castShadow = false;
+    // its back, seen from the hill and the path, is a dressed wall: sand-coloured stone on a stepped plinth, a
+    // pilaster every 10 degrees and a moulded coping (until 12 December it was the dark stone of the risers, bare,
+    // and from outside read as a plain red-brown box beside the hill)
+    const R = 15 + 8 * 2.6, V = (x, y) => new THREE.Vector2(x, y), ring = (pts, mat) => add(g, new THREE.LatheGeometry(pts, 64, -Math.PI / 2, Math.PI), mat, 0, 0, 2);
+    const back = stone(0xa48e70, { side: THREE.DoubleSide }), trim = stone(0xbaa585, { side: THREE.DoubleSide });
+    ring([V(R, 6), V(R, 0)], back).castShadow = false;
+    ring([V(R, 0), V(R + 0.7, 0), V(R + 0.7, 0.45), V(R + 0.4, 0.6), V(R + 0.4, 0.95), V(R, 1.05)], trim);                        // the plinth, in two steps
+    ring([V(R - 0.6, 6), V(R + 0.5, 6), V(R + 0.5, 6.32), V(R + 0.25, 6.42), V(R - 0.6, 6.42)], trim);                              // the coping
+    ring([V(R, 5.25), V(R + 0.22, 5.32), V(R + 0.22, 5.5), V(R, 5.58)], trim);                                                      // a moulding under it
+    for (let i = 0; i <= 18; i++) { const a = -Math.PI / 2 + i * Math.PI / 18, pl = box(g, 1.1, 4.25, 0.36, trim, Math.sin(a) * (R + 0.18), 3.1, 2 + Math.cos(a) * (R + 0.18)); pl.rotation.y = a; }
     cyl(g, 15, 15, 0.3, stone(0xa99a80), 0, 0.15, 2, 64);
     model(g, 4, { w: 54, z: -15 });
     box(g, 27, 10.4, 0.6, mat(0x1f1c19), 0, 9.6, -15);
     // the screen is lit with a frame of the valley at dusk (to be replaced by a trailer frame when there is one)
     const film = TL.load('draft/ref/2.jpg'); film.colorSpace = THREE.SRGBColorSpace; film.repeat.set(1, 0.635); film.offset.set(0, 0.18);
     const scr = box(g, 25.6, 9.2, 0.2, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: film, emissiveIntensity: 0.85, roughness: 1 }), 0, 9.6, -14.6); scr.castShadow = false;
-    box(g, 1.6, 1.4, 1.6, m2, 0, 0.7, 12); box(g, 1, 0.7, 1.4, mat(0x2a2a2a), 0, 1.75, 12);
+    // a film projector on a stone plinth in the middle of the floor, its brass lens on the screen and its two
+    // reels standing up on top, so it reads as a projector from the seats and from the air (until 12 December
+    // it was a plain dark box, and read as one)
+    box(g, 1.6, 1.4, 1.6, m2, 0, 0.7, 12);
+    const iron = new THREE.MeshStandardMaterial({ color: 0x34302b, metalness: 0.55, roughness: 0.5 }), brass = new THREE.MeshStandardMaterial({ color: 0xb08a48, metalness: 0.85, roughness: 0.32 });
+    box(g, 0.56, 0.8, 1.15, iron, 0, 1.8, 12);                                                     // the body
+    box(g, 0.62, 0.12, 1.25, iron, 0, 1.46, 12);                                                   // its base plate
+    cyl(g, 0.13, 0.15, 0.42, brass, 0, 1.92, 11.25, 20).rotation.x = Math.PI / 2;                  // the lens, toward the screen
+    cyl(g, 0.17, 0.17, 0.05, iron, 0, 1.92, 11.03, 20).rotation.x = Math.PI / 2;                   // its hood ring
+    for (const [z, y, r] of [[11.55, 2.67, 0.42], [12.5, 2.63, 0.38]]) {                           // the feed reel in front, the take-up reel behind (clear of each other)
+      cyl(g, r, r, 0.06, iron, 0, y, z, 32).rotation.z = Math.PI / 2;
+      cyl(g, 0.07, 0.07, 0.14, brass, 0, y, z, 12).rotation.z = Math.PI / 2;                       // the hub
+      box(g, 0.04, y - 2.15, 0.06, iron, 0.05, (y + 2.15) / 2, z);                                 // the arm it turns on
+    }
     return { h: 21, size: 66, fw: 72 };
   },
   5(g) {                                                    // Khajuraho, the whole long temple
@@ -1118,7 +1264,7 @@ const builders = {
     return { h: 13, size: 50, fw: 52 };
   },
   7(g) {                                                    // Vittala stone chariot and the musical pillars
-    const m = stone(0xb3a08f), m2 = stone(0x9f8c7b), b = new THREE.MeshStandardMaterial({ color: 0xa49c92, roughness: 0.95, flatShading: true, map: tex('rock', 2, 2) });
+    const m = stone(0xb3a08f), m2 = stone(0x9f8c7b);
     model(g, 7, { h: 8.4, sy: 0.9, z: 10 });
     box(g, 30, 1.6, 14, m2, 0, 0.8, -6); steps(g, 8, 3, 1.6, 4, m2, 0, 0, 1);
     for (let i = 0; i < 8; i++) for (const z of [-10.5, -6, -1.5]) {
@@ -1127,13 +1273,9 @@ const builders = {
       for (const k of [-0.32, 0.32]) cyl(g, 0.3, 0.34, 3.8, m, x + k, 4.1, z, 8);
     }
     box(g, 31, 0.9, 15, m, 0, 7.05, -6); box(g, 26, 0.7, 11, m2, 0, 7.85, -6);
-    let s = 3; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 9; i++) {
-      const r = 4 + rnd() * 5, geo = new THREE.IcosahedronGeometry(r, 3), q = geo.attributes.position, v = new THREE.Vector3(), o = rnd() * 40;
-      for (let j = 0; j < q.count; j++) { v.fromBufferAttribute(q, j); const f = 0.78 + 0.45 * fbm(v.x * 0.35 + o, v.y * 0.35 + v.z * 0.3, 3); q.setXYZ(j, v.x * f, v.y * f, v.z * f); }
-      geo.computeVertexNormals();
-      const k = add(g, geo, b, -24 + i * 6 + rnd() * 3, r * 0.4, -22 - rnd() * 8); k.scale.y = 0.72; k.rotation.set(rnd() * 0.4, rnd() * 3, rnd() * 0.4);
-    }
+    // (Until 12 December a ridge of nine great boulders, 8 to 18 m across, stood hard behind the hall and
+    // rose above its roof; they were taken away so the hall stands clear against the trees. The broken
+    // granite country round it is the boulder field below, kept back from the hall.)
     return { h: 10, size: 44, fw: 40 };
   },
   8(g) {                                                    // Koothambalam roof over a brass lamp
@@ -1205,14 +1347,18 @@ for (const s of STOPS) {
 // walls and pillars stay upright, as with an architectural lens.
 const SHOT = {
   1: { az: 0.55, eye: 3.5, ty: 0.42, fill: 0.7 },                // the wheel, low, three-quarter, the sun glancing off its far rim
-  2: { az: 0.4, eye: 2.5, ty: 0.45, fill: 0.7 },                 // the tower from low down, against the evening sun
+  2: { th: 0.04, eye: 1.8, r: 103, ty: 0.3, fill: 0.7, fovW: 40, back: 0.1 },   // from low beside the flooded rice fields: the tower stands over them and again in their water, against the peaks (until 12 December: from the meadow to its south-east, against the evening sun)
   3: { th: 0.55, camY: 6, r: 92, ty: 0.42, fill: 0.7 },        // from a crane out over the river, downstream: the water, the ghats running in along the bank, the towers side-lit by the low sun and again in the water
   4: { az: 0, eye: 3, dz: -10, r: 85, ty: 0.5, fill: 0.5 },     // from the top row of seats, down to the screen
   5: { th: 1.42, eye: 18, r: 112, ty: 0.06, fill: 0.5, fovW: 42 },   // from up on a crane over the stepped tank: its lotus and dark water lead the eye to the great tower
   6: { az: -0.6, eye: 2.5, r: 58, rTall: 84, ty: 0.45, fill: 0.62 },       // low, close, the steps of the star platform
   7: { az: 0.6, eye: 3.2, r: 60, ty: 0.45, fill: 0.62 },        // past the boulders to the chariot and the hall
   8: { az: 0.3, eye: 2.6, r: 56, ty: 0.3, fill: 0.72, fovW: 38 },  // across the lotus pond, the hall and its brass lamp standing in the water
-  9: { az: 0, eye: 2.5, ty: 0.5, fill: 0.62, centre: true },     // square on, through the gateway
+  9: { az: Math.atan2(-18 - HX, 236 - (HZ + 56)), eye: 2.5, ty: 0.5, fill: 0.62, centre: true, round: 0, rTall: 37 },   // through the gateway, from on the line that
+     // runs from the letters on the hill through its middle, so they stand centred in its opening; at rest it only pushes in, along that line, as a drift round
+     // would slide them behind a pillar. On a phone it stands as close as on a wide screen (37 m; the gate's feet go out of frame): from further back the
+     // opening is too narrow to hold the letters. (Until 12 December it was square on, 5 degrees off that line, 67 m back on a phone, and drifted round:
+     // the C, then the ND, stood behind a pillar.)
   0: { th: 0.1, eye: 4, r: 150, ty: 0.4, fill: 0.62, h: 80, w: 70, at: [HX, 0, HZ + 26] },   // the temple hill, from the meadow at the foot of its stairs
 };
 function camPos(v, out = new THREE.Vector3()) { const s = Math.sin(v.ph); return out.set(v.t.x + v.r * s * Math.sin(v.th), v.t.y + v.r * Math.cos(v.ph), v.t.z + v.r * s * Math.cos(v.th)); }
@@ -1232,9 +1378,23 @@ function shotOf(p, s, aspect = camera.aspect) {
 // The line of sight of every set-up (on a wide screen and on a phone), kept clear of trees, from the
 // monument to a little behind the camera, so nothing stands in the shot or in its way in.
 const SIGHT = places.flatMap((p) => [16 / 9, 0.46].map((asp) => {
-  const v = shotOf(p, SHOT[p.hill ? 0 : p.n], asp), c = camPos(v), d = Math.hypot(c.x - v.t.x, c.z - v.t.z);
-  return { ax: v.t.x, az: v.t.z, bx: c.x + (c.x - v.t.x) * 0.35, bz: c.z + (c.z - v.t.z) * 0.35, cx: c.x, cz: c.z, w: 6 + d * 0.06 };
+  const s = SHOT[p.hill ? 0 : p.n], v = shotOf(p, s, asp), c = camPos(v), d = Math.hypot(c.x - v.t.x, c.z - v.t.z), k = s.back ?? 0.35;   // back: how far it runs on behind the camera, as a share of the distance
+  return { ax: v.t.x, az: v.t.z, bx: c.x + (c.x - v.t.x) * k, bz: c.z + (c.z - v.t.z) * k, cx: c.x, cz: c.z, w: 6 + d * 0.06 };
 }));
+// Stop 9 is shot through the gateway, to the letters on the hill 300 m beyond: what shows through it, out to
+// the letters, is kept clear of trees as well, as a wedge from the camera that widens to the letters' width
+// (and a tree's crown) at the hill. Until 12 December only the way to the gateway was kept clear, and a tree
+// could stand in front of the letters. Only trees are taken out of it, and only once everything else has been
+// placed (see the woods below), so nothing else moves: past the gateway the line to the letters runs well above
+// stones and scrub. (Kept out as things were placed, they moved bushes and stones into four other shots.)
+const THROUGH = [16 / 9, 0.46].map((asp) => {                                   // from the camera on a wide screen and on a phone
+  const p = places.find((q) => q.n === 9), c = camPos(shotOf(p, SHOT[9], asp));
+  return { cx: c.x, cz: c.z, lx: HX, lz: HZ + 56, half: 30 };                       // the letters stand 56 m in front of the hill's middle, 54 m wide
+});
+const inThrough = (x, z, m) => THROUGH.some((s) => {
+  const ux = s.lx - s.cx, uz = s.lz - s.cz, L = Math.hypot(ux, uz), k = ((x - s.cx) * ux + (z - s.cz) * uz) / (L * L);
+  return k > 0 && k < 1 && Math.abs((x - s.cx) * uz - (z - s.cz) * ux) / L < s.half * k + 7 + m;
+});
 function inSight(x, z, m, near = false) {             // near: only right in front of the camera (for bushes)
   for (const s of SIGHT) {
     if (near) { if (Math.hypot(x - s.cx, z - s.cz) < 16 + m) return true; continue; }
@@ -1244,12 +1404,26 @@ function inSight(x, z, m, near = false) {             // near: only right in fro
   return false;
 }
 const SIGHT7 = SIGHT.filter((s, i) => places[i >> 1].n === 7);   // stop 7's two shots (wide and phone)
+// A monument stands clear in its own shot: no stone stands behind it, inside its outline as the camera sees
+// it, unless it is far enough back to read as part of the distance (the bigger the stone, the further).
+// (12 December: the hill's boulders sat on stop 6's roof line and two great stones stood behind stop 7's hall.)
+function backdrop(x, z, sz) {
+  for (let i = 0; i < SIGHT.length; i++) {
+    const p = places[i >> 1], s = SIGHT[i]; if (p.hill) continue;           // the hill's own stones are its look
+    const vx = p.pos.x - s.cx, vz = p.pos.z - s.cz, vd = Math.hypot(vx, vz), bx = x - s.cx, bz = z - s.cz, bd = Math.hypot(bx, bz);
+    if (bd < vd || bd - vd > 40 + sz * 12) continue;                         // in front (other rules see to those), or far back
+    const ang = Math.acos(THREE.MathUtils.clamp((vx * bx + vz * bz) / (vd * bd), -1, 1));
+    if (ang < Math.atan2(p.size * 0.5, vd) + Math.atan2(sz, bd) + 0.04) return true;
+  }
+  return false;
+}
 // ---------- lamps on the pilgrim path ----------
 // A lamp stands where a traveller would want one, never in rows: where the way in from the gateway meets the
 // path, on the outside of the sharper bends, at the hamlet, and halfway along the longer dark stretches
-// between the stone lanterns at the stops. Each is a carved timber post on a granite footing, with a bracket
-// from which a brass oil lamp hangs on a short chain, three small flames on its rim. None stands in a shot's
+// between the stone lanterns at the stops. Each is the same turned stone lamp pillar as those at the stops,
+// a little smaller (see the stone lanterns below), so the valley has one kind of lamp. None stands in a shot's
 // line of sight, crowds a stone lantern or a monument, stands in water, or stands within 45 m of another.
+// (A carved timber post with a hanging brass lamp was tried first: from a few metres off it read as a street lamp.)
 // (Until 12 December a post stood every 15 m along both sides of the path, which read as a runway.)
 const ROAD_LAMPS = [];
 {
@@ -1266,8 +1440,8 @@ const ROAD_LAMPS = [];
   const clear = (x, z) => !inSight(x, z, 2) && lit.every(([a, b]) => Math.hypot(x - a, z - b) > 16) && at.every(([a, b]) => Math.hypot(x - a, z - b) > 45)
     && places.every((q) => q.hill ? Math.hypot(x - HX, z - HZ) > 70 : Math.hypot(x - q.pos.x, z - q.pos.z) > q.size * 0.6 + 7)
     && PONDS.every((q) => pondE(q, x, z) > 1.25) && !(Math.abs(x - TANK.x) < TANK.hx + 4 && Math.abs(z - TANK.z) < TANK.hz + 4) && x < bankX(z) - 4;
-  // beside the path at loop point i, on side sg (+1 left of the way round), `off` metres from its middle; the bracket reaches over the path
-  const put = (i, sg, off = 6.4) => {
+  // beside the path at loop point i, on side sg (+1 left of the way round), `off` metres from its middle, just off its edge
+  const put = (i, sg, off = 5.2) => {
     const a = P[(i - 2 + N) % N], b = P[(i + 2) % N], l = Math.hypot(b.x - a.x, b.z - a.z), nx = -(b.z - a.z) / l, nz = (b.x - a.x) / l;
     const x = P[i].x + nx * off * sg, z = P[i].z + nz * off * sg;
     if (!clear(x, z)) return false;
@@ -1295,30 +1469,7 @@ const ROAD_LAMPS = [];
       if (put(m, sg) || put(m, -sg) || put((m + 4) % N, sg) || put((m - 4 + N) % N, -sg)) run = 0;
     }
   }
-  // the lamp: footing, post, carved capital, bracket and brace, chain, bowl and three flames
-  const teak = mat(0x3a2818, { roughness: 0.62 }), brass = mat(0xc49a4a, { roughness: 0.32, metalness: 0.85 }), granite = stone(0x8d8170, { roughness: 0.9 });
-  const V2 = (x, y) => new THREE.Vector2(x, y);
-  const parts = [
-    [blockUV(new THREE.BoxGeometry(0.56, 0.34, 0.56)), granite, 0, 0.12, 0],
-    [new THREE.CylinderGeometry(0.095, 0.12, 3.0, 8), teak, 0, 1.75, 0],
-    [new THREE.LatheGeometry([V2(0, 0), V2(0.13, 0), V2(0.16, 0.05), V2(0.12, 0.1), V2(0.17, 0.18), V2(0.17, 0.24), V2(0, 0.24)], 8), teak, 0, 3.18, 0],
-    [new THREE.BoxGeometry(0.09, 0.1, 1.0), teak, 0, 3.3, 0.45],
-    [new THREE.BoxGeometry(0.06, 0.62, 0.06).rotateX(-0.76), teak, 0, 3.0, 0.22],
-    [new THREE.CylinderGeometry(0.012, 0.012, 0.44, 4), brass, 0, 3.03, 0.88],
-    [new THREE.LatheGeometry([V2(0.02, -0.05), V2(0.1, -0.035), V2(0.155, 0.0), V2(0.15, 0.025), V2(0.13, 0.02), V2(0.03, -0.025)], 14), brass, 0, 2.8, 0.88],
-    [new THREE.LatheGeometry([V2(0, 0.0), V2(0.04, 0.03), V2(0.022, 0.08), V2(0.035, 0.11), V2(0, 0.14)], 8), brass, 0, 2.79, 0.88],
-  ];
-  const o = new THREE.Object3D(), meshes = [];
-  for (const [geo, m, dx, y, dz] of parts) {
-    const im = new THREE.InstancedMesh(geo, m, at.length);
-    at.forEach(([x, z, f], i) => { o.position.set(x + Math.sin(f) * dz + Math.cos(f) * dx, ground(x, z) + y, z + Math.cos(f) * dz - Math.sin(f) * dx); o.rotation.set(0, f, 0); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
-    im.castShadow = m !== brass; im.receiveShadow = true; scene.add(im); meshes.push(im);
-  }
-  const fl = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 8, 6).scale(1, 1.7, 1), flameM, at.length * 3);
-  at.forEach(([x, z, f], i) => { for (let k = 0; k < 3; k++) { const a = f + k * 2.094, cx = x + Math.sin(f) * 0.88, cz = z + Math.cos(f) * 0.88; o.position.set(cx + Math.sin(a) * 0.13, ground(x, z) + 2.86, cz + Math.cos(a) * 0.13); o.rotation.set(0, 0, 0); o.updateMatrix(); fl.setMatrixAt(i * 3 + k, o.matrix); } });
-  scene.add(fl);
   for (const q of at) ROAD_LAMPS.push(q);
-  ROAD_LAMPS.meshes = [...meshes, fl];
 }
 
 // ---------- lotus ----------
@@ -1481,7 +1632,18 @@ function sowLotus(n, y, seed, at, lily = 0.3) {
   // none right in front of the lens at stop 7: one stood 7 m off, a stone cut by the frame's edge and a long
   // ledge across the bottom of the shot (taken out after the drawing, so the rest keep their places)
   const near7 = ([x, z, sz]) => SIGHT7.some((s) => Math.hypot(x - s.cx, z - s.cz) < 14 + sz * 1.3);
-  boulders(at.filter((b) => !near7(b)).map(([x, z, sz, r]) => [x, ground(x, z), z, sz, r]), 0xaab4c0);
+  // and none crowding the hall (12 December: two great stones stood hard behind it, as big as the hall):
+  // the bigger a stone, the further from the hall it keeps, and further still behind the hall as the
+  // camera sees it, so the hall stands clear against the trees and the hills
+  const crowd = ([x, z, sz]) => {
+    const d = Math.hypot(x - p7[0], z - p7[1]);
+    if (d < 34 + sz * 2.6) return true;
+    return SIGHT7.some((s) => {
+      const vx = p7[0] - s.cx, vz = p7[1] - s.cz, bx = x - s.cx, bz = z - s.cz, bd = Math.hypot(bx, bz), vd = Math.hypot(vx, vz);
+      return Math.acos(THREE.MathUtils.clamp((vx * bx + vz * bz) / (vd * bd), -1, 1)) < 0.62 && bd > vd - 10 && d < 45 + sz * 4;
+    });
+  };
+  boulders(at.filter((b) => !near7(b) && !crowd(b) && !backdrop(b[0], b[1], b[2])).map(([x, z, sz, r]) => [x, ground(x, z), z, sz, r]), 0xaab4c0);
 }
 
 {
@@ -1558,8 +1720,11 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // ---- the rice fields ----
   {
     const L = FIELD.level, cw = 2 * FIELD.hx / FIELD.nx, cd = 2 * FIELD.hz / FIELD.nz;
-    const wm = waterM(0x3a4a48, 6, 6, 2.4); Object.assign(wm, { roughness: 0.06, metalness: 0.15 });
-    const wfx = waterFx(wm, { key: 'paddy', glint: 0.8 });
+    // still water a hand deep over dark mud: barely ruffled, holding its reflection against the dark, without
+    // the glitter of open water (until 12 December it was a pale grey-green, and seen close it read as a grey
+    // slab strewn with white sparks)
+    const wm = waterM(0x1b211d, 6, 6, 2.4); Object.assign(wm, { roughness: 0.04, metalness: 0.05 }); wm.normalScale.set(0.07, 0.07);
+    const wetAt = [];
     // the bunds: low banks of earth along every edge, rounded on top
     const bundM = seated(new THREE.MeshStandardMaterial({ color: 0xa8a47a, roughness: 1, map: tex('g_meadow_c', 2, 8) }));
     const bund = (len) => { const g = new THREE.CylinderGeometry(0.42, 0.42, len, 10, 1, false, 0, Math.PI); g.rotateZ(Math.PI / 2); g.scale(1, 0.85, 1); return g; };
@@ -1567,14 +1732,26 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     for (let k = 0; k <= FIELD.nz; k++) mesh(bund(2 * FIELD.hx + 0.8), bundM, FIELD.x, L + 0.02, FIELD.z - FIELD.hz + k * cd);
     // flooded fields hold water a hand deep, with young rice standing out of it in rows; the others are green rice, knee high
     const young = [], grown = [];
+    let rs = 73; const rr = () => (rs = (rs * 16807) % 2147483647) / 2147483647;   // a run of random numbers of the rice's own, so which fields are flooded moves nothing else in the hamlet
     for (let j = 0; j < FIELD.nz; j++) for (let i = 0; i < FIELD.nx; i++) {
       const wet = FIELD.wet[j * FIELD.nx + i], x0 = FIELD.x - FIELD.hx + i * cw, z0 = FIELD.z - FIELD.hz + j * cd;
-      if (wet) { const w = mesh(new THREE.PlaneGeometry(cw - 0.6, cd - 0.6), wfx, x0 + cw / 2, L + 0.14, z0 + cd / 2); w.rotation.x = -Math.PI / 2; w.castShadow = false; }
+      if (wet) wetAt.push([x0 + cw / 2 - FIELD.x, z0 + cd / 2 - FIELD.z]);
       const sp = LITE ? 1.3 : 1, dx = (wet ? 0.8 : 0.62) * sp, dz = (wet ? 0.55 : 0.45) * sp, list = wet ? young : grown;
       for (let x = x0 + 0.9; x < x0 + cw - 0.6; x += dx) for (let z = z0 + 0.8; z < z0 + cd - 0.6; z += dz) {
-        if (wet && rnd() < 0.18) continue;                                                   // gaps where seedlings failed
-        list.push([x + (rnd() - 0.5) * 0.12, L + (wet ? 0.05 : 0.02), z + (rnd() - 0.5) * 0.12, wet ? 0.32 + rnd() * 0.16 : 0.7 + rnd() * 0.25, rnd()]);
+        if (wet && rr() < 0.18) continue;                                                    // gaps where seedlings failed
+        list.push([x + (rr() - 0.5) * 0.12, L + (wet ? 0.05 : 0.02), z + (rr() - 0.5) * 0.12, wet ? 0.32 + rr() * 0.16 : 0.7 + rr() * 0.25, rr()]);
       }
+    }
+    // The flooded fields are one still mirror: from low beside them they hold the sky, the peaks and the tower of
+    // stop 2 (until 12 December they had no reflection of their own, and seen low across they read as grey slabs).
+    {
+      const P = [], N = [], U = [], I = [];
+      wetAt.forEach(([x, z], k) => { const q = new THREE.PlaneGeometry(cw - 0.6, cd - 0.6).translate(x, -z, 0);
+        P.push(...q.attributes.position.array); N.push(...q.attributes.normal.array); U.push(...q.attributes.uv.array); I.push(...Array.from(q.index.array, (v) => v + k * 4)); });
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I);
+      const w = mirrorWater(g, wm, new THREE.Vector3(FIELD.x, L + 0.14, FIELD.z), 'paddy', 150, 0.02, { glint: 0.2, lite: 480, rice: [90, 170] });   // rice: as the seedlings fade (riceM)
+      w.rotation.x = -Math.PI / 2; w.position.set(FIELD.x, L + 0.14, FIELD.z); w.receiveShadow = true; scene.add(w);
     }
     const riceM = fadeOut(new THREE.MeshStandardMaterial({ map: tex('grassc'), alphaTest: 0.4, side: THREE.DoubleSide, roughness: 1, envMapIntensity: 0.7, color: new THREE.Color(1.25, 1.85, 0.8), alphaToCoverage: true }), 1.5, 90, 170);
     riceM.map.wrapS = riceM.map.wrapT = THREE.ClampToEdgeWrapping;
@@ -1809,6 +1986,49 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // ---------- trees, bushes, grass and rocks ----------
 // the breeze: plants lean with slow gusts that roll across the valley, and their leaves flutter
 // grass shrinks away beyond near distance (n to f metres from the camera) and sways like the trees
+// Far off, a clump of grass on a card shrinks to a few pixels, the mipmaps thin out its blades' alpha, and only
+// its dense dark heart passed the alpha test: the meadow was dotted with dark specks (until 12 December). Here
+// the blades are kept as the clump shrinks (the alpha is raised with the mipmap level, so about the same share
+// of the clump shows), and with distance (20 to 80 m) a clump of grass takes on the colour of the ground it grows
+// from (gTone, read off the ground under each clump).
+// Where the ground it grows from turns away from the low sun, a clump is lit as that ground is (gNrm, the drawn
+// ground's own normal under it), keeping a quarter of its cards' lean to the sun near to; on level ground and
+// slopes that face the sun its blades lean to the light and glow gold against it, and far off every clump is
+// lit as the ground. Until 12 December the cards leaned to the sun everywhere: on slopes turned away from it,
+// where the ground lies in shade, the clumps still caught it in full and stood out as pale puffs (behind the
+// stop 7 hall). For a day after, every clump was lit as the ground, and the meadow's grass lost its glow.
+// w, h: the texture's size in texels; tone: whether the mesh carries gTone and gNrm (the grass), or only keeps its blades.
+const BLADES = { keep: { value: 0.3 }, far: { value: 0.9 } };
+function keepBlades(sh, w, h, tone) {
+  sh.uniforms.uKeep = BLADES.keep; sh.uniforms.uFar = BLADES.far;
+  if (tone) sh.vertexShader = 'attribute vec3 gTone, gNrm; varying vec3 vGTone, vGNrm; varying float vGShade;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    vGTone = gTone; vGNrm = normalize((viewMatrix * vec4(gNrm, 0.0)).xyz);
+    vGShade = 0.75 * smoothstep(0.17, 0.03, dot(gNrm, vec3(${SUN.x.toFixed(4)}, ${SUN.y.toFixed(4)}, ${SUN.z.toFixed(4)})));`);
+  sh.fragmentShader = 'uniform float uKeep, uFar;\n' + (tone ? 'varying vec3 vGTone, vGNrm; varying float vGShade;\n' : '') + sh.fragmentShader
+    .replace('#include <alphatest_fragment>', `{
+      vec2 ts = vMapUv * vec2(${w}.0, ${h}.0);
+      float mp = max(0.0, 0.5 * log2(max(dot(dFdx(ts), dFdx(ts)), dot(dFdy(ts), dFdy(ts)))));
+      diffuseColor.a *= 1.0 + uKeep * mp;
+      ${tone ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vGTone, uFar * smoothstep(20.0, 80.0, length(vViewPosition)));' : ''}
+    }
+    #include <alphatest_fragment>`)
+    .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+    ${tone ? 'normal = normalize(mix(normal, normalize(vGNrm), mix(vGShade, 1.0, uFar * smoothstep(20.0, 80.0, length(vViewPosition)))));' : ''}`);
+}
+// the ground's own colour under a point, as the ground shader starts from (its vertex colour and the tint it
+// lays over its photographs), for the grass that stands on it
+function groundTone(x, z) {
+  const [i, u] = gridCell(GX, x), [j, v] = gridCell(GZ, z), w = GX.length, c = GROUND_MESH.geometry.attributes.color.array, k = (j * w + i) * 3, kz = k + w * 3;
+  const at = (e) => (c[k + e] * (1 - u) + c[k + 3 + e] * u) * (1 - v) + (c[kz + e] * (1 - u) + c[kz + 3 + e] * u) * v;
+  return [at(0) * 0.4, at(1) * 0.45, at(2) * 0.27];
+}
+// and the drawn ground's normal there (it lies in world space: the ground mesh is neither moved nor turned)
+function groundNormal(x, z) {
+  const [i, u] = gridCell(GX, x), [j, v] = gridCell(GZ, z), w = GX.length, n = GROUND_MESH.geometry.attributes.normal.array, k = (j * w + i) * 3, kz = k + w * 3;
+  const at = (e) => (n[k + e] * (1 - u) + n[k + 3 + e] * u) * (1 - v) + (n[kz + e] * (1 - u) + n[kz + 3 + e] * u) * v;
+  const a = at(0), b = at(1), c = at(2), l = Math.hypot(a, b, c) || 1;
+  return [a / l, b / l, c / l];
+}
 function fadeOut(material, amp, n, f) {
   breeze(material, amp); const inner = material.onBeforeCompile;
   material.onBeforeCompile = (sh) => { inner(sh); sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -1906,6 +2126,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   // stones keep off the way and out of the front, and none stand right behind the letters
   const keepClear = (lx, lz, s) => lz > 56 || nearWay(lx, lz, s * 0.9 + 2) || (Math.abs(lx) < 30 + s && lz > 28 && lz < 50);
   const inRock = (x, z, m = 0) => HILL_ROCKS.some(([rx, , rz, rs]) => (x - rx) ** 2 + (z - rz) ** 2 < (rs * 1.15 + 1 + m) ** 2);
+  let pileNo = 0;
   {
     // Each stone is a rounded granite boulder, as at Hampi, sitting up on the slope: buried a little on its
     // uphill side, its downhill face clear. Some rest on the big stone of their pile.
@@ -1917,13 +2138,13 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
         for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) lo = Math.min(lo, ground(x + dx * s * 0.7, z + dz * s * 0.7));
         y = (yc + lo) / 2 + 0.15 * s;
       }
-      HILL_ROCKS.push([x, y, z, s, rnd()]);                                      // y: the stone's centre
+      HILL_ROCKS.push([x, y, z, s, rnd(), pileNo]);                              // y: the stone's centre; and its pile
       return { x, z, s, c: y };
     };
     for (let i = 0; i < 6000 && PILES.length < (LITE ? 12 : 20); i++) {
       const a = rnd() * 6.283, d = 26 + rnd() * 54, lx = Math.sin(a) * d, lz = Math.cos(a) * d, big = 4 + rnd() * 3.5;
       if (keepClear(lx, lz, big) || PILES.some((p) => Math.hypot(p.x - HX - lx, p.z - HZ - lz) < p.s + big + 9)) continue;
-      const x = HX + lx, z = HZ + lz, main = put(x, z, big); PILES.push(main);
+      pileNo = PILES.length; const x = HX + lx, z = HZ + lz, main = put(x, z, big); PILES.push(main);
       for (let k = 0, n = 1 + Math.floor(rnd() * 4); k < n; k++) {
         const b = rnd() * 6.283, s = big * (0.35 + 0.35 * rnd());
         if (rnd() < 0.3) { put(x + Math.sin(b) * big * 0.3, z + Math.cos(b) * big * 0.3, s, main); continue; }
@@ -1932,6 +2153,13 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
       }
     }
   }
+  // the ground where the film unit works (stop 6) and the musicians sit (stop 7), and the spots of the stone
+  // lanterns at the approach to each stop (see the stone lanterns, below): no tree or bush stands on them, so
+  // none hides the people or a lantern's flame (until 12 December a young tree could grow in the middle of the
+  // film unit, before the boom operator and a lantern)
+  const WORK = [[6, -15, 26.3, 9.5], [7, 17, 17.5, 4.2]].map(([n, lx, lz, r]) => { const p = places.find((q) => q.n === n), c = Math.cos(p.face), sn = Math.sin(p.face); return [p.pos.x + lx * c + lz * sn, p.pos.z - lx * sn + lz * c, r]; });
+  const STOP_LAMPS = places.filter((p) => !p.hill).flatMap((p) => { const fx = Math.sin(p.face), fz = Math.cos(p.face), d = p.size * 0.5 + 3; return [-1, 1].map((sg) => [p.pos.x + fx * d + fz * sg * 7, p.pos.z + fz * d - fx * sg * 7]); });
+  const clearOfPeople = (x, z, m) => !WORK.some(([wx, wz, r]) => Math.hypot(x - wx, z - wz) < r + m) && !STOP_LAMPS.some(([lx, lz]) => Math.hypot(x - lx, z - lz) < m);
   const free = (x, z, m = 0) => {
     const d = Math.hypot(x - HX, z - HZ);
     if (x > bankX(z) - 10 - m && x < bankX(z) + 66) return false;
@@ -1981,28 +2209,36 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   };
   const pines = [], leafy = [[], []], bushes = [], rocks = [], tufts = [];
   const GROVES = [[-200, -80, 70], [-10, -175, 90], [90, 250, 45], [-110, 200, 50], [-260, 20, 60]];
+  // Each spot a tree may take draws its numbers from its own place in the list (th), so ground or a rule
+  // changed in one part of the valley moves no tree anywhere else. Until 12 December they drew from one run
+  // of numbers, and any change to the ground, or to where trees may stand, reshuffled every tree in the valley.
+  const th = (i, k) => hash(i, 900 + k);
   for (let i = 0; i < 14000 && pines.length + leafy[0].length + leafy[1].length < (LITE ? 1100 : 1900); i++) {
-    const x = (rnd() - 0.5) * 1250, z = (rnd() - 0.5) * 1080, d = Math.hypot(x * 0.9, z);
-    if (!free(x, z)) continue;
+    const x = (th(i, 0) - 0.5) * 1250, z = (th(i, 1) - 0.5) * 1080, d = Math.hypot(x * 0.9, z);
+    if (!free(x, z) || !clearOfPeople(x, z, 9)) continue;
     const y = ground(x, z); if (y > 150) continue;
     let grove = fbm(x * 0.012 + 20, z * 0.012 + 7, 3);         // trees gather in groves, with open meadow between
     for (const [gx, gz, gr] of GROVES) grove += 0.35 * sm(gr, gr * 0.4, Math.hypot(x - gx, z - gz));
-    if (d < 300 && (grove < 0.5 || rnd() < 0.35)) continue;
+    if (d < 300 && (grove < 0.5 || th(i, 2) < 0.35)) continue;
     if (d >= 300 && grove < 0.3) continue;
-    const pine = rnd() < sm(200, 330, d) * 0.85 + 0.1;
-    if (pine) pines.push([x, y, z, 12 + rnd() * 11, rnd()]); else leafy[rnd() < 0.5 ? 0 : 1].push([x, y, z, 10 + rnd() * 7, rnd()]);
+    const pine = th(i, 3) < sm(200, 330, d) * 0.85 + 0.1;
+    if (pine) pines.push([x, y, z, 12 + th(i, 4) * 11, th(i, 5)]); else leafy[th(i, 6) < 0.5 ? 0 : 1].push([x, y, z, 10 + th(i, 4) * 7, th(i, 5)]);
   }
   // a few great old shade trees standing alone in the open meadow inside the ring, so it feels lived in
   for (let i = 0, n = 0; i < 3000 && n < 16; i++) {
-    const x = -170 + rnd() * 330, z = -40 + rnd() * 240;
+    const x = -170 + th(i, 10) * 330, z = -40 + th(i, 11) * 240;
     if (places.some((p) => !p.hill && (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < (p.size * 0.9 + 12) ** 2)) continue;
-    if (!free(x, z, 9) || leafy.flat().some(([tx, , tz]) => (tx - x) ** 2 + (tz - z) ** 2 < 900)) continue;
-    leafy[n % 2].push([x, ground(x, z), z, 20 + rnd() * 8, rnd()]); n++;
+    if (!free(x, z, 9) || !clearOfPeople(x, z, 12) || leafy.flat().some(([tx, , tz]) => (tx - x) ** 2 + (tz - z) ** 2 < 900)) continue;
+    leafy[n % 2].push([x, ground(x, z), z, 20 + th(i, 12) * 8, th(i, 13)]); n++;
   }
   {                                                                                   // the village's great tree, its trunk inside the stone platform: in the
     const s = 27 * 1.08 * IMP.tree2.frame;                                             // pictures of this tree the foot of the trunk stands off the middle, by
     leafy[1].push([BIGTREE.x + 0.0116 * s, ground(BIGTREE.x, BIGTREE.z) - 0.2, BIGTREE.z + 0.1747 * s, 27, 0.35]);   // these fractions of the picture, so the tree is moved to put it there
   }
+  // Each kind of plant and stone draws from a run of random numbers of its own, so a change to the trees
+  // (or to the ground they stand on) does not move every bush, stone, clump of grass and flower in the
+  // valley as well (until 12 December they all drew from one run, and any change reshuffled them all).
+  s = 101;
   for (let i = 0; i < 6000 && bushes.length < (LITE ? 220 : 380); i++) {
     const x = (rnd() - 0.5) * 760, z = (rnd() - 0.5) * 700;
     if (!free(x, z, -3) || fbm(x * 0.02 + 5, z * 0.02, 3) < 0.48) continue;
@@ -2010,6 +2246,10 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   }
   // on the hill: scrub at the foot of each pile of stones, and a few trees in its hollows and behind the temple
   const hillOk = (x, z, m) => !keepClear(x - HX, z - HZ, m) && !inRock(x, z, m) && !inSight(x, z, m);
+  // The hill's scrub and trees, and the granite piles out in the meadow, take up the run of numbers where the
+  // bushes left it on 12 December, when they were set where they stand: a camera moved since moves a few bushes,
+  // and no longer moves all of these with them (moving stop 9's camera moved piles into four other shots).
+  s = LITE ? 312236080 : 1820914812;
   for (const p of PILES) for (let k = 0, n = 3 + Math.floor(rnd() * 4); k < n; k++) {
     const b = rnd() * 6.283, rr = p.s * (1.1 + 0.9 * rnd()), x = p.x + Math.sin(b) * rr, z = p.z + Math.cos(b) * rr;
     if (hillOk(x, z, 0.5)) bushes.push([x, ground(x, z), z, 2.2 + rnd() * 3, rnd()]);
@@ -2029,6 +2269,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   }
   // a few small piles of the hill's granite out in the open meadow, sunk in the grass with scrub at their
   // feet, so the open ground between the stops has landmarks of its own
+  s = LITE ? 789984774 : 529638663;
   for (let i = 0, n = 0; i < 4000 && n < (LITE ? 8 : 14); i++) {
     const x = -230 + rnd() * 430, z = -50 + rnd() * 290;
     if (!free(x, z, 5) || Math.hypot(x - HX, z - HZ) < 110 || leafy.flat().some(([tx, , tz]) => (tx - x) ** 2 + (tz - z) ** 2 < 144)) continue;
@@ -2038,7 +2279,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
       const a = rnd() * 6.283, r = k ? big * (1 + 0.6 * rnd()) : 0, s = k ? big * (0.4 + 0.35 * rnd()) : big, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
       const yc = ground(px, pz); let lo = yc;
       for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) lo = Math.min(lo, ground(px + dx * s * 0.7, pz + dz * s * 0.7));
-      HILL_ROCKS.push([px, (yc + lo) / 2 + 0.05 * s, pz, s, rnd()]);
+      HILL_ROCKS.push([px, (yc + lo) / 2 + 0.05 * s, pz, s, rnd(), 1000 + n]);
     }
     for (let k = 0, m = 1 + Math.floor(rnd() * 3); k < m; k++) {
       const a = rnd() * 6.283, r = big * (1.3 + 0.8 * rnd()), px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r;
@@ -2048,15 +2289,18 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   }
   // On the slopes the woods stand in masses with open grass between them, and thin out high up, so from the
   // whole valley the mountainsides read as forest and clearing, not an even scatter. The trees are taken away
-  // only after every tree has been placed, so all the ones near the stops stay exactly where they were.
+  // only after every tree has been placed, so all the ones near the stops stay exactly where they were. So are
+  // the trees in the way of stop 9's view through its gateway to the letters on the hill (THROUGH).
   {
     const woods = (x, z) => { let g = fbm(x * 0.012 + 20, z * 0.012 + 7, 3); for (const [gx, gz, gr] of GROVES) g += 0.35 * sm(gr, gr * 0.4, Math.hypot(x - gx, z - gz)); return g; };
-    const keep = ([x, y, z], i) => Math.hypot(x * 0.9, z) < 320 || (woods(x, z) > 0.42 + 0.06 * hash(i, 71) && hash(i, 77) > 0.55 * sm(70, 140, y));
-    pines.forEach((t, i) => { t.k = i % 2; });                                        // each keeps the kind of tree it was given
-    const p2 = pines.filter(keep); pines.length = 0; pines.push(...p2);
-    for (const list of leafy) { const l2 = list.filter(keep); list.length = 0; list.push(...l2); }
+    const keep = ([x, y, z, , v]) => Math.hypot(x * 0.9, z) < 320 || (woods(x, z) > 0.42 + 0.06 * hash(v * 9973, 71) && hash(v * 9973, 77) > 0.55 * sm(70, 140, y));   // by each tree's own number, not its place in the list
+    pines.forEach((t) => { t.k = hash(t[4] * 9973, 79) < 0.5 ? 0 : 1; });            // each keeps the kind of tree it was given
+    const clear = (t) => keep(t) && !inThrough(t[0], t[2], Math.max(0, t[3] * 0.6 - 8));   // the bigger the tree, the wider its crown
+    const p2 = pines.filter(clear); pines.length = 0; pines.push(...p2);
+    for (const list of leafy) { const l2 = list.filter(clear); list.length = 0; list.push(...l2); }
     for (const list of [pines, ...leafy]) for (const [x, y, z, h] of list) perchAdd(x, y + h * 0.7, z);
   }
+  for (let i = bushes.length; i--;) if (!clearOfPeople(bushes[i][0], bushes[i][2], 3)) bushes.splice(i, 1);   // none on the people's ground or at a lantern
   // the ground under each tree and bush is darker and strewn with fallen leaves, so it stands in its own shade
   {
     const col = GROUND_MESH.geometry.attributes.color, a = col.array, nx = GX.length, L = new THREE.Color(0x4e4128).multiplyScalar(1.22).toArray();
@@ -2073,6 +2317,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     for (const [x, , z, h] of bushes) shade(x, z, h * 0.8, 0.6);
     col.needsUpdate = true;
   }
+  s = 202;
   for (let i = 0; i < 6000 && rocks.length < 280; i++) {
     const x = (rnd() - 0.5) * 1100, z = (rnd() - 0.5) * 1000, d = Math.hypot(x * 0.9, z), b = bankX(z);
     const shore = x > b - 16 && x < b + 2;
@@ -2080,6 +2325,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     if (places.some((p) => (p.pos.x - x) ** 2 + (p.pos.z - z) ** 2 < (p.size * 0.6) ** 2)) continue;
     rocks.push([x, ground(x, z), z, (shore ? 0.6 : 0.9) + rnd() * rnd() * (d > 290 ? 7 : 2.6), rnd()]);
   }
+  s = 303;
   for (let i = 0; i < 200000 && tufts.length < (LITE ? 14000 : 42000); i++) {    // long grass in drifts across the meadow, short lawn between
     const x = (rnd() - 0.5) * 640, z = (rnd() - 0.5) * 600, f = fbm(x * 0.03 + 11, z * 0.03 + 2, 3);
     if (!free(x, z, -5) || (f < 0.5 + 0.14 * rnd() && rnd() < 0.8)) continue;   // in drifts, thick at their hearts, and a few strays between
@@ -2093,6 +2339,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     const z = FIELD.z - FIELD.hz + k * 2 * FIELD.hz / FIELD.nz + (rnd() - 0.5) * 0.5; tufts.push([x, ground(x, z), z, 0.5 + rnd() * 0.45, rnd(), 0.3 * rnd()]); }
   // wildflowers in drifts across the meadow, one kind to a drift: marigold orange, yellow, white daisies, pink
   const flowers = [];
+  s = 404;
   for (let i = 0; i < 260000 && flowers.length < (LITE ? 3000 : 9000); i++) {
     const x = -300 + rnd() * 600, z = -230 + rnd() * 520, f = fbm(x * 0.05 + 31, z * 0.05 + 17, 3);
     if (f < 0.6 + 0.12 * rnd() || hillH(x, z) > 3 || !free(x, z, -5)) continue;
@@ -2106,8 +2353,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   }
   // the ground where the film unit works (stop 6) and the musicians sit (stop 7) is trodden: the long grass and
   // flowers thin out toward it, so they do not stand in front of the people (see the people, below)
-  { const sets = [[6, -15, 26.3, 9.5], [7, 17, 17.5, 4.2]].map(([n, lx, lz, r]) => { const p = places.find((q) => q.n === n), c = Math.cos(p.face), s = Math.sin(p.face); return [p.pos.x + lx * c + lz * s, p.pos.z - lx * s + lz * c, r]; });
-    const trodden = ([x, , z]) => sets.some(([sx, sz, r]) => { const d = Math.hypot(x - sx, z - sz); return d < r * 0.7 || (d < r && hash(x, z) < (r - d) / (0.3 * r)); });
+  { const trodden = ([x, , z]) => WORK.some(([sx, sz, r]) => { const d = Math.hypot(x - sx, z - sz); return d < r * 0.7 || (d < r && hash(x, z) < (r - d) / (0.3 * r)); });
     for (const L of [tufts, flowers]) for (let i = L.length; i--;) if (trodden(L[i])) L.splice(i, 1); }
   // weeds in the angle where stone meets earth, and stones fallen from the monuments, in uneven drifts
   const footTufts = [], rubble = [];
@@ -2297,7 +2543,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     });
     window.__palms = palms.length;
   }
-  for (const [k, kind] of [[0, 'tree1'], [1, 'tree2']]) impostors(kind, bushes.filter((b, i) => i % 2 === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.15, z); o.scale.setScalar(h * 1.9 * IMP[kind].frame); m.setColorAt(i, c.setHSL(0.18 + v * 0.1, 0.4, 0.8 + v * 0.17)); });
+  for (const [k, kind] of [[0, 'tree1'], [1, 'tree2']]) impostors(kind, bushes.filter((b, i) => i % 2 === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.15, z); o.scale.setScalar(h * 1.9 * IMP[kind].frame); m.setColorAt(i, c.setHSL(0.18 + v * 0.1, 0.4, 0.8 + v * 0.17).multiplyScalar(1.35)); });   // a third lighter than the trees: in the open they read as dark specks
   {
     // grass: three photographed clumps (CC0 Poly Haven "grass medium 01"), each on three crossed cards
     const grassM = (near, far) => {
@@ -2305,7 +2551,8 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
       gm.map.wrapS = gm.map.wrapT = THREE.ClampToEdgeWrapping;
       const inner = gm.onBeforeCompile;                                          // both faces of a card take the light the same way, so a clump seen
       gm.onBeforeCompile = (sh) => { inner(sh);                                  // against the sun glows instead of turning into a dark speck
-        sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal); nonPerturbedNormal = normal;'); };
+        sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal); nonPerturbedNormal = normal;');
+        keepBlades(sh, 768, 256, true); };
       return gm;
     };
     const gm = grassM(70, 130), gmFoot = grassM(150, 260);                      // the weeds at the monuments' feet stay in view further off
@@ -2317,8 +2564,20 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
       const g = parts[0].clone(); const pos = [], nor = [], uvs = [], idx = [];
       parts.forEach((q, j) => { const b = j * 4; pos.push(...q.attributes.position.array); nor.push(...q.attributes.normal.array); uvs.push(...q.attributes.uv.array); idx.push(...Array.from(q.index.array, (v) => v + b)); });
       g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setIndex(idx);
-      scatter(g, gm, tufts.filter((f, i) => i % 3 === t), ([x, y, z, h, v, dry], i, m) => { o.position.set(x, y - 0.05, z); o.scale.set(h, h * (0.85 + v * 0.3), h); m.setColorAt(i, c.setHSL(0.21 - 0.07 * dry + v * 0.03, 0.26 + 0.12 * dry, 0.52 + 0.14 * v + 0.12 * dry)); }, false)?.layers.set(NO_MIRROR);
-      scatter(g, gmFoot, footTufts.filter((f, i) => i % 3 === t), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.05, z); o.scale.set(h, h * (0.8 + v * 0.4), h); m.setColorAt(i, c.setHSL(0.16 + v * 0.07, 0.32, 0.6 + v * 0.25)); }, false)?.layers.set(NO_MIRROR);
+      const toned = (list) => { const gg = g.clone(), a = new Float32Array(list.length * 3), nn = new Float32Array(list.length * 3);
+        list.forEach(([x, , z], i) => { a.set(groundTone(x, z), i * 3); nn.set(groundNormal(x, z), i * 3); });
+        gg.setAttribute('gTone', new THREE.InstancedBufferAttribute(a, 3)); gg.setAttribute('gNrm', new THREE.InstancedBufferAttribute(nn, 3)); return gg; };
+      const near = tufts.filter((f, i) => i % 3 === t), foot = footTufts.filter((f, i) => i % 3 === t);
+      // each clump takes its colour from the ground it grows on (green on the lush ground, straw on the dry), a
+      // little darker than the ground and varied clump to clump; until 12 December it had its own pattern of
+      // dryness, which did not match the ground's, and straw clumps dotted the green lawn
+      scatter(toned(near), gm, near, ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.05, z); o.scale.set(h, h * (0.85 + v * 0.3), h);
+        const [r, gg, b] = groundTone(x, z), k = 0.55 * (0.85 + 0.3 * v); m.setColorAt(i, c.setRGB(Math.min(2, r / 0.141 * k), Math.min(2, gg / 0.117 * k), Math.min(2, b / 0.018 * k))); }, false)?.layers.set(NO_MIRROR);   // 0.141...: the grass photo's mean colour, tinted
+      // the weeds at the monuments' feet: half the ground's colour, half dry straw
+      const dryC = new THREE.Color();
+      scatter(toned(foot), gmFoot, foot, ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.05, z); o.scale.set(h, h * (0.8 + v * 0.4), h);
+        const [r, gg, b] = groundTone(x, z), k = 0.6 * (0.85 + 0.3 * v);
+        m.setColorAt(i, c.setRGB(Math.min(2, r / 0.141 * k), Math.min(2, gg / 0.117 * k), Math.min(2, b / 0.018 * k)).lerp(dryC.setHSL(0.16 + v * 0.07, 0.32, 0.6 + v * 0.25), 0.5)); }, false)?.layers.set(NO_MIRROR);
     }
     // the wildflowers: four kinds painted on one sheet, each on two crossed cards that lean to the sun like the grass
     {
@@ -2340,9 +2599,12 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
         }
       });
       const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
-      const fm = fadeOut(new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.6, alphaToCoverage: true }), 2, 80, 140);
+      // they shrink away between 45 and 95 m: further off a flower head is under a pixel, and the cards read as
+      // pale specks (until 12 December they went at 80 to 140 m); a drift's colour is in the ground itself
+      const fm = fadeOut(new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.6, alphaToCoverage: true }), 2, 45, 95);
       const inner = fm.onBeforeCompile;
-      fm.onBeforeCompile = (sh) => { inner(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal); nonPerturbedNormal = normal;'); };
+      fm.onBeforeCompile = (sh) => { inner(sh); sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\n normal = normalize(vNormal); nonPerturbedNormal = normal;');
+        keepBlades(sh, 512, 512, false); };
       for (let k = 0; k < 4; k++) {
         const pos = [], nor = [], uvs = [], idx = [];
         [0, 1].forEach((j) => { const q = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0).rotateY(j * Math.PI / 2), b = j * 4;
@@ -2355,15 +2617,17 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
       window.__flowers = flowers.length;
     }
   }
-  boulders(rocks.map(([x, y, z, h, v]) => [x, y - h * 0.45, z, h, v]), 0xa2acb8);
+  boulders(rocks.filter(([x, , z, h]) => !backdrop(x, z, h)).map(([x, y, z, h, v]) => [x, y - h * 0.45, z, h, v]), 0xa2acb8);
   {
     const shapes = graniteShapes(), m = seated(new THREE.MeshStandardMaterial({ color: 0xd2c0aa, roughness: 0.92, map: tex('rock', 1.5, 1.5), envMapIntensity: 0.7 }));
+    const away = new Set(HILL_ROCKS.filter(([x, , z, sz]) => backdrop(x, z, sz)).map((r) => r[5]));   // whole piles that crowd a monument's shot
     const o = new THREE.Object3D(), c = new THREE.Color();
     shapes.forEach((geo, k) => {
-      const list = HILL_ROCKS.filter((r, i) => i % shapes.length === k), im = new THREE.InstancedMesh(geo, m, list.length);
-      list.forEach(([x, y, z, s, v], i) => {
-        o.position.set(x, y, z); o.rotation.set((v - 0.5) * 0.3, v * 41, (v - 0.5) * 0.2); o.scale.set(s * (1 + 0.25 * v), s * 0.72, s * (0.85 + 0.25 * hash(i, k)));
-        o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setRGB(1, 1, 1).multiplyScalar(0.85 + 0.3 * hash(i + 3, k)));
+      const list = HILL_ROCKS.filter((r, i) => i % shapes.length === k), shown = list.map((r, j) => [r, j]).filter(([r]) => !away.has(r[5]));
+      const im = new THREE.InstancedMesh(geo, m, shown.length);
+      shown.forEach(([[x, y, z, s, v], j], i) => {                         // j: its place among all, so the others keep their looks
+        o.position.set(x, y, z); o.rotation.set((v - 0.5) * 0.3, v * 41, (v - 0.5) * 0.2); o.scale.set(s * (1 + 0.25 * v), s * 0.72, s * (0.85 + 0.25 * hash(j, k)));
+        o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setRGB(1, 1, 1).multiplyScalar(0.85 + 0.3 * hash(j + 3, k)));
       });
       im.castShadow = im.receiveShadow = true; scene.add(im);
     });
@@ -2373,8 +2637,8 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
 }
 
 // ---------- stone lanterns ----------
-// A pair at the approach to each stop and a row along the avenue from the gateway, each with a small
-// flame, so the evening has points of warm light between the monuments.
+// A pair at the approach to each stop, a row along the avenue from the gateway and a few on the pilgrim path
+// (placed above), each with a small flame, so the evening has points of warm light between the monuments.
 {
   const at = [];
   for (const p of places) {
@@ -2404,6 +2668,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     scene.add(f);
   };
   posts(at, 1);
+  posts(ROAD_LAMPS.map(([x, z]) => [x, z]), 0.85);                                  // the lamps on the pilgrim path, a little smaller (their third number is a facing, not a height)
   // two tall lamp pillars on the high landing, flanking the last flight up to the temple
   WAY ??= makeWay();
   posts([-1, 1].map((sg) => [HX + 13 * sg, HZ + 27.6, WAY.gy + WAY.landing.y]), 2.6);
@@ -2530,7 +2795,7 @@ function cruise(k, a = 0.26, d = 0.42) {
 const smoother = (a, b, v) => { const t = THREE.MathUtils.clamp((v - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 function setView(v) { view.t.copy(v.t); view.r = v.r; view.th = v.th; view.ph = v.ph; view.fov = v.fov; view.sx = v.sx; view.sy = v.sy; }
 // At rest the camera keeps breathing: a slow push in and a slight drift round, over half a minute.
-function settle() { arrive(); dwell = still ? null : { t0: performance.now(), r: view.r, th: view.th, k: ORDER[current] ? 0.05 : 0.0, a: (current % 2 ? 1 : -1) * (ORDER[current] ? 0.05 : 0.06) }; }
+function settle() { arrive(); dwell = still ? null : { t0: performance.now(), r: view.r, th: view.th, k: ORDER[current] ? 0.05 : 0.0, a: (current % 2 ? 1 : -1) * (ORDER[current] ? SHOT[ORDER[current].n].round ?? 0.05 : 0.06) }; }   // round: a set-up's own drift
 const look = new THREE.Vector3();
 function go(i, instant, dur) {
   const was = ORDER[current];
@@ -3288,6 +3553,7 @@ const tick = (ms) => {                                  // one frame; the page's
   const canPick = !ORDER[current] && !fly && !document.body.classList.contains('is-intro');   // monuments are clicked in the whole valley
   for (const m of markers) m.visible = canPick;
   scene.fog.near = 500 + (wind.value / 1000) % 1;      // the mist's slow clock (a fraction of a metre on the haze, unseen)
+  SKY_CLOCK.value = wind.value;
   if (composer) { grain.uniforms.t.value = ms / 1000; composer.render(); } else renderer.render(scene, camera);
 };
 renderer.setAnimationLoop(tick);
@@ -3316,4 +3582,4 @@ else {
 document.body.classList.remove('is-loading');
 // for checks: hold(v) holds the camera on a set-up given as { t, r, th, ph, fov, sx, sy }
 const hold = (v) => { fly = null; hand = null; dwell = null; setView({ ...view, ...v, t: v.t ? new THREE.Vector3(...v.t) : view.t }); };
-window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel } };
+window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel }, blades: BLADES };

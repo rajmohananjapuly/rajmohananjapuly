@@ -674,3 +674,61 @@ Owner: "Yeah add and make the world even better." (approving surround sound).
 - **Musicians at stop 7** (new): a veena and a tanpura play from the musicians' mat, a real plucked-string sound made in code (Karplus-Strong, with the buzz of a veena's bridge). Raga Bhoopali, nine short phrases with bends between notes; a tanpura drone underneath, its four strings plucked in turn. Heard from about 75 m, full from 40 m; at stop 7 the film score steps back to 15%.
 - **Loudness**: every view stays within about 2 dB of the level approved on 11 December (table on the sheet).
 - **Fixed in passing**: the score's sarod had been silent since 11 December (a comment had swallowed the line that plays it).
+
+## Sky with passing clouds (12 December; sheet `making-of/material/7-72-review-sky.jpg`)
+
+Item 5 of the owner's list of nine. Blue hour stays the owner's choice (to be shown as a variant); this is the evening sky.
+
+- **Two layers from one photograph**: the CC0 sky photo (`tex/sky.webp`) is split into its light (a heavy blur of it, 1024 by 273) and its clouds (the photo divided by that light). The light stays fixed, so the glow round the sun never moves; only the clouds travel. The light is worked out in the page as the photo arrives, in half floats: first made as a picture file, it was stored in 8-bit steps squeezed into blocks, and looking up, the glow round the sun showed as rings and squares (found in the third valley analysis).
+- **Passing**: the clouds turn slowly about the zenith, once round in 50 minutes (0.12 degrees a second), so they pass across the sky and each takes the light of the part of the sky it moves into; the glow round the sun stays put. With reduced motion turned on in the browser the clouds stand still. (First they were laid on a ceiling 2.5 km up and carried on a wind, two copies taking turns; see the third valley analysis for why that went.)
+- **Grade**: gold low down and toward the sun, dusk blue overhead (a little darker high up), lit cloud faces warm (peach away from the sun, gold toward it), cloud undersides a cool slate, colour slightly richer than the photo.
+- **Result**: the blown-out white sky and the glare over the ridge at stop 2 are gone; the snow peaks stand against blue and broken cloud.
+- **Tried and dropped**: clouds drawn in code (noise on a ceiling 1.5 km up) looked like grey smudges; the first photographic drift was far too bright and clipped to cream white.
+
+
+## Stones pulled back from the monuments (12 December; sheet `making-of/material/7-74-review-stones.jpg`)
+
+Item 6 of the owner's list of nine ("pulled back where they crowd a monument, for example behind the stop 7 hall").
+
+- **Rule**: a monument stands clear in its own shot. No stone may stand behind it, inside its outline as the camera sees it, unless it is far enough back to read as distance (40 m plus 12 m for every metre of the stone's size). The rule runs on every stop's two shots (wide and phone) and covers the meadow boulders, the scattered rocks and the piles on the temple hill.
+- **Hill piles go whole**: when one stone of a pile on the hill breaks the rule, the whole pile is left out, so no half-pile is left hanging on the slope. The other piles keep their exact looks.
+- **Stop 7**: the two great stones behind the hall were part of the stop 7 model itself (a ridge of nine boulders), so the rule could not see them. The ridge and the ground pad under it are gone; the hall now stands against the slope and a tree.
+- **Stop 6**: the hill's boulders no longer sit on the pavilion's roof line.
+- The open meadow keeps its scattered boulders; only the ones in a monument's way went.
+
+## Lamps placed with purpose (12 December; sheet `making-of/material/7-75-review-lamps.jpg`)
+
+Item 4 of the owner's list of nine ("placed with purpose, not in runway rows").
+
+- **Before**: a post every 15 m along both sides of the pilgrim path, which read as a runway.
+- **Now 8 lamps, each with a reason**: one where the way in from the gateway meets the path; six on the outside of the sharp bends, each at its sharpest; one at the hamlet, where its yard opens on to the path. A lamp would also go halfway along any stretch left dark for more than about 110 m, but with these in place none is.
+- **Kept apart**: none stands in a shot's line of sight, in water, near a monument, within 16 m of a stone lantern that is already there, or within 45 m of another path lamp.
+- **One kind of lamp**: the path lamps are the valley's own stone lantern (a lantern on a turned stone column with an eight-sided base), a little smaller. A carved timber post with a hanging brass lamp was tried first; from a few metres off it read as a street lamp.
+
+## Valley analysis 3: every flaw found, and fixed (12 December; sheet `making-of/material/7-76-review-fixes.jpg`)
+
+Owner, 12 December: "Do a through analysis, change things if needed, this needs to be the best without any flaws. Should win awards". Every stop, wide and on a phone, plus the whole valley, the hill, the sky looking up and the far edges, was rendered and looked over. What was found, and what was done:
+
+- **The edge of the land**: the foothills round the valley climbed into walls 500 to 750 m high ending in a sheer cut, seen at the right of the hill view and the top right of the whole-valley view. They now rise ever more steeply, then level off into a broken upland about 300 m up.
+- **The river's way out**: it left straight north, and its gorge wall stood in the corner of the whole-valley view. It now bends away north-east, out of every view. Its gorge is cut out of the foothills and its walls carry the same ridges and gullies as the slopes above (24 m up and down), so the sunlit wall is not one smooth slab. Where the gorge began the foothills used to drop 120 m in one step, and its shadowed foot showed as black notches.
+- **The sky follows the camera**: it stood round the middle of the valley, so from the whole-valley view on a phone a black hole opened over the mountains, and away from the middle the sun's glow sat off the true sun. It is now drawn round whichever camera looks at it, as if endlessly far off.
+- **Rings and a grey smear in the sky**: looking up, the glow round the sun showed as rings and squares, and toward the head of the valley a grey patch ringed with steps came and went. Three causes, all fixed: the sky's light came as an 8-bit picture file (now worked out in the page in half floats); the photograph's own 8-bit steps were drawn out by the colour grade (now smoothed where the sky is even, keeping the cloud edges sharp); and the wind that carried the clouds dragged the photograph's top, stretched thin round its pole, down to 25 degrees above the horizon within minutes, while the two cloud copies that took turns left the whole sky soft and grey for half a minute in every five and a half. The clouds now turn slowly about the zenith instead: they still pass, the photograph's top stays overhead, and no hand-over between copies is needed.
+- **Steep ground and rock**: textures laid on from above were dragged down the slopes in streaks. Ground and rock are now laid on from the side as well where the slope is steep, so the grain stays sharp.
+- **The meadow**: far off, grass clumps thinned to their dark hearts and dotted the meadow with dark specks; clumps on slopes turned from the sun still caught it and stood out as pale puffs (behind the stop 7 hall); straw clumps dotted the green lawn; far flower heads read as pale specks; bushes seen in the open read as dark specks. Now the blades hold as a clump shrinks and take on the ground's colour with distance, the grass glows gold only where the ground faces the sun, every clump takes its colour from the ground it grows on, flowers fade out between 45 and 95 m, and bushes are a third lighter than the trees.
+- **The theatre's projector**: a plain dark box, it read as one. It is now a film projector on a stone plinth, its brass lens on the screen and two reels standing up on top.
+- **Trees that stay put**: every tree, bush, stone, grass clump and flower drew from one run of random numbers, so any change anywhere reshuffled the whole valley. Each spot a tree may take now draws from its own place in the list, and each kind of plant and stone has a run of its own. A change in one place moves nothing elsewhere.
+- **People and lanterns kept clear**: a young tree could grow in the middle of the film unit at stop 6, in front of the boom operator and a lantern. No tree or bush now stands on the ground where the film unit and the musicians work, or on a stone lantern's spot.
+- **Stop 9, through the gateway**: with the trees reshuffled, two stood in the line through the gateway and hid most of the CREATIVELAND letters on the hill. What shows through the gateway, out to the letters 300 m beyond, is now kept clear of trees, as a wedge from the camera widening to the letters' width. The camera also stands on the line from the letters through the middle of the gateway, so the name sits centred in its opening (square on, the C stood behind the left pillar); at rest it only pushes in along that line (its slow drift round slid the letters behind a pillar); and on a phone it stands as close as on a wide screen, 37 m, the gate's feet just out of frame (from 67 m back the opening was too narrow to hold the name). Only trees are taken out of the wedge, and only after everything else has been placed: kept out as things were placed, the change moved bushes and the meadow's granite piles into four other shots (a boulder cut off in the corner of stop 1, a new one in the meadow at stop 5). The scrub and trees on the hill and the meadow's granite piles now take up their random numbers exactly where they stood on 12 December, so a camera moved later moves a few bushes at most; they were checked to stand exactly where they were in the shots on the stones sheet (7-74).
+- **The theatre from behind**: its outer wall was the dark stone of the seat risers, bare, and from the hill view it read as a plain red-brown box beside the hill. It is now dressed in the theatre's warm stone: a moulded plinth, a band of moulding and a coping along the top, and pilasters all round.
+- **Far water**: a water whose mirror is off (the camera too far to draw it) held the open sky, bright as the sky itself, and from stop 4 the flooded rice fields were white sheets. Low in the water now lie the dark trees and hills, as in the waters that have no mirror at all. And the young rice standing in the flooded fields is only drawn out to 90 to 170 m; beyond that the fields were bare water, slate-blue panels from the whole-valley view. The water now takes the young rice's green where the seedlings fade, more of it the lower the eye, so the flooded fields read as young rice from every distance. Stop 2's mirror, close by, is unchanged.
+- **Checked and left as they are**: the pale crag seen through the stop 6 pavilion (natural granite); a haze bank over the river in the whole-valley view (the drifting evening haze); thin bright rims along the foothill crests at stop 7 (the low sun catching the ridge tops).
+
+## Fields in the shots: stop 2 over the flooded rice (12 December; sheet `making-of/material/7-77-review-fields.jpg`)
+
+Item 7 of the owner's list of nine ("The agrculture land is good we can use it in foregorud or background").
+
+- **Stop 2's shot** now looks from low beside the flooded rice fields: the distribution tower stands over them and again in their water, against the snow peaks. (Before, it looked from the meadow to the south-east, into the evening sun.)
+- **The fields**: the two flooded fields one behind the other in the middle lie between the shot and the tower, so the tower is held in both (the far one was green, and the tower had no reflection).
+- **The water**: still water a hand deep over dark mud, barely ruffled, holding its reflection against the dark, without the glitter of open water. It was a pale grey-green, and seen low across it read as a grey slab strewn with white sparks.
+- **On phones too**: phones draw no water mirrors, to keep them fast; the rice fields alone get a narrower one, since holding the tower is what they are in the shot for.
+- **Elsewhere**: the fields and the hamlet also open up behind the Preview Theatre (stop 4).
