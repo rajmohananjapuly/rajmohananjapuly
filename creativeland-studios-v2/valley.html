@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Creativeland Studios Entertainment LLP</title>
+<meta name="description" content="Step into Creativeland, an evening valley of nine stops: film production, distribution, marketing, a preview theatre, syndication, studio services and a recording studio.">
+<meta name="theme-color" content="#10180d">
+<link rel="icon" type="image/png" href="media/icon-48.png">
+<link rel="apple-touch-icon" href="media/icon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Creativeland Studios Entertainment LLP">
+<meta property="og:description" content="Step into Creativeland, an evening valley of nine stops for film and music.">
+<meta property="og:image" content="media/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Anton";src:url("fonts/anton-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Instrument Sans";src:url("fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{--ink:#10180d;--ivory:#fbf4e2;--muted:#c4bda6;--gold:#f0b445;--line:rgba(251,244,226,.2);--glass:rgba(16,24,13,.8);
+  --display:"Anton","Impact","Arial Narrow Bold",sans-serif;--body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--ink);color:var(--ivory);font-family:var(--body);font-size:15px;line-height:1.45;overflow:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#world.is-drag{cursor:grabbing}#world.is-hover{cursor:pointer}
+.head{position:fixed;left:16px;top:14px;max-width:min(420px,calc(100vw - 32px));padding:12px 16px;background:var(--glass);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px)}
+.head{display:flex;align-items:center;gap:14px;padding:8px 8px 8px 16px}
+.head h1{margin:0;line-height:0}
+.head h1 img,#intro > img{filter:invert(.96) sepia(.12)}
+.head h1 img{height:24px;width:auto;display:block}
+#menu-btn,#sound-btn{height:36px;padding:0 14px;border:1px solid var(--line);border-radius:9px;font-weight:600}
+#sound-btn{margin-left:auto;color:var(--muted)}#sound-btn[aria-pressed="true"]{color:inherit}
+#menu-btn:hover,#menu-btn[aria-expanded="true"],#sound-btn:hover{background:rgba(251,244,226,.12)}
+#menu{position:fixed;left:16px;top:72px;width:min(300px,calc(100vw - 32px));max-height:calc(100vh - 160px);overflow-y:auto;padding:8px;background:rgba(16,24,13,.94);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(10px);animation:rise .25s ease both}
+#menu[hidden]{display:none}
+#menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;text-align:left;font-weight:600}
+#menu button:hover{background:rgba(251,244,226,.12)}
+#menu a,#intro a{display:block;margin-top:6px;padding:9px 10px;color:var(--muted);font-size:12.5px}
+#intro{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 45%,rgba(16,24,13,.5),rgba(16,24,13,.88));transition:opacity .9s ease}
+#intro[hidden]{display:none}#intro.is-gone{opacity:0;pointer-events:none}
+#intro > img{width:min(560px,82vw);height:auto}
+#intro p{max-width:520px;margin:0;font-size:16px;line-height:1.55}
+#intro .load{width:min(260px,60vw);height:3px;border-radius:9px;background:var(--line);overflow:hidden}
+#intro .load i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+#intro .cta{margin:0;padding:12px 26px;font-size:15px}#intro .cta:disabled{background:transparent;color:var(--muted);border:1px solid var(--line);cursor:default}
+.is-intro .head,.is-intro .bar,.is-intro #card{display:none}
+body.is-plain{overflow:auto;background:var(--ink)}
+.is-plain #world,.is-plain .head,.is-plain .bar,.is-plain #card,.is-plain #intro,.is-plain #menu,.is-plain #panel{display:none}
+#plain{max-width:760px;margin:0 auto;padding:32px 20px 64px}
+#plain[hidden]{display:none}
+#plain .logo{width:min(420px,80%);filter:invert(.96) sepia(.12)}
+#plain .note{margin:14px 0 0;color:var(--muted);font-size:13px}
+#plain .intro{margin:18px 0 8px;font-size:17px;line-height:1.55}
+#plain article{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+#plain article img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:#222}
+#plain h2{margin:14px 0 6px;font-family:var(--display);font-weight:400;font-size:30px;line-height:1.1}
+#plain .lead{margin:0 0 12px;font-size:16px}
+#plain dl{margin:0}#plain dl > div{padding:9px 0;border-bottom:1px solid var(--line)}
+#plain dt{font-weight:700}#plain dd{margin:2px 0 0;color:var(--muted)}
+#plain article p{color:var(--muted);line-height:1.6}
+#plain .tbc{font-style:italic}
+#plain a{color:var(--gold)}
+.bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100vw - 20px);padding:8px;background:var(--glass);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(8px)}
+#stops{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;min-width:0;position:relative}
+#stops button{flex:none}
+#stops::-webkit-scrollbar{display:none}
+#stops.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px);mask-image:linear-gradient(90deg,transparent,#000 24px)}
+#stops.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+#stops.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
+.bar button{min-width:40px;height:40px;padding:0 12px;border-radius:9px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar button:hover{background:rgba(251,244,226,.12)}
+.bar button[aria-current="true"]{background:var(--gold);color:var(--ink)}
+.bar .step{border:1px solid var(--line)}
+#card{position:fixed;right:16px;top:14px;width:min(340px,calc(100vw - 32px));background:var(--glass);border:1px solid var(--line);border-radius:12px;overflow:hidden;backdrop-filter:blur(8px)}
+#card[hidden]{display:none}
+#card-open{display:block;width:100%;padding:13px 16px 14px;text-align:left;border-radius:0}
+#card-open:hover{background:rgba(251,244,226,.08)}
+#card .t{display:block;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.1}
+#card .l{display:block;margin-top:4px;color:var(--ivory);font-size:13px;line-height:1.45}
+#card .more{display:block;margin-top:6px;color:var(--gold);font-size:12px;font-weight:600}
+#card.is-hill .more{display:none}#card.is-hill #card-open{cursor:default}#card.is-hill #card-open:hover{background:none}
+#tip{position:fixed;z-index:3;transform:translate(14px,-130%);padding:6px 11px;background:var(--glass);border:1px solid var(--line);border-radius:9px;backdrop-filter:blur(8px);font-size:13px;font-weight:600;white-space:nowrap;pointer-events:none}
+#tip[hidden]{display:none}
+#stops .dot{min-width:30px;padding:0}
+#stops .dot::before{content:'';display:block;width:8px;height:8px;margin:auto;border-radius:99px;background:var(--muted);opacity:.75}
+#stops .dot[aria-current="true"]{background:transparent}
+#stops .dot[aria-current="true"]::before{width:11px;height:11px;background:var(--gold);opacity:1;box-shadow:0 0 0 3px rgba(240,180,69,.25)}
+#open,.cta{display:inline-block;margin-top:10px;padding:8px 16px;border-radius:99px;background:var(--gold);color:var(--ink);font-weight:700;font-size:13px}
+#open:hover,.cta:hover{filter:brightness(1.08)}
+#open[hidden]{display:none}
+#panel{position:fixed;top:14px;right:16px;bottom:76px;width:min(420px,calc(100vw - 32px));background:rgba(16,24,13,.92);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);overflow:hidden;animation:rise .35s ease both}
+#panel[hidden]{display:none}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#panel .scroll{height:100%;overflow-y:auto;padding:22px 24px 24px;overscroll-behavior:contain}
+#panel.is-more .scroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 44px),transparent);mask-image:linear-gradient(#000 calc(100% - 44px),transparent)}
+#panel-close{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:99px;font-size:24px;line-height:1;background:rgba(16,24,13,.6)}
+#panel-close:hover{background:rgba(251,244,226,.14)}
+.eyebrow{margin-right:44px;color:var(--gold);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+#panel h2{margin:4px 40px 10px 0;font-family:var(--display);font-weight:400;font-size:34px;line-height:1.05;letter-spacing:.01em}
+#panel .lead{margin:0 0 16px;font-size:16px;line-height:1.5}
+#panel-body dl{margin:0;border-top:1px solid var(--line)}
+#panel-body dl > div{padding:11px 0;border-bottom:1px solid var(--line)}
+#panel-body dt{font-weight:700;font-size:14px}
+#panel-body dd{margin:2px 0 0;color:var(--muted);font-size:14px}
+#panel-body p{margin:0 0 12px;color:var(--muted);font-size:14.5px;line-height:1.6}
+#panel-body .sign{margin-top:16px;color:var(--ivory)}#panel-body .sign b{display:block;font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.02em}
+#panel-body .now{margin-top:14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ivory);font-size:13.5px}
+#panel-body .tbc{color:var(--muted);font-style:italic}
+#panel .cta{margin-top:18px}
+#panel .draft{margin:18px 0 0;color:var(--muted);font-size:11px}
+.has-panel #card{display:none}
+@media (max-width:760px){
+  .head{padding:6px 6px 6px 12px}.head h1 img{height:20px}
+  #menu{left:10px;top:62px}
+  #card{top:auto;right:10px;left:10px;bottom:76px;width:auto}
+  #card .t{font-size:20px}#card-open{padding:11px 14px 12px}
+  #panel{top:auto;left:10px;right:10px;bottom:70px;width:auto;height:min(46vh,420px)}
+  #panel h2{font-size:28px}
+  /* the stops all fit: the whole valley and the hill become rings at the two ends, and the card names the stop */
+  #stops{gap:2px}#stops .dot,#stops .end{min-width:22px;padding:0}#stops .end{font-size:0}
+  #stops .end::before{content:'';display:block;width:8px;height:8px;margin:auto;border-radius:99px;border:1.5px solid var(--muted)}
+  #stops .end[aria-current="true"]{background:transparent}
+  #stops .end[aria-current="true"]::before{width:11px;height:11px;border:0;background:var(--gold);box-shadow:0 0 0 3px rgba(240,180,69,.25)}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #menu{top:58px;max-height:calc(100vh - 120px)}
+  #card{top:10px;right:10px;left:auto;bottom:auto;width:230px}
+  #card-open{padding:8px 12px 10px}#card .t{font-size:17px}
+  #panel{top:8px;right:10px;left:auto;bottom:56px;width:min(360px,48vw);height:auto}#panel .scroll{padding:14px 16px}#panel h2{font-size:22px}#panel .lead{font-size:14px}
+  .bar{bottom:8px;padding:5px}.bar button{height:36px}
+}
+</style>
+</head>
+<body class="is-loading is-intro">
+<canvas id="world" aria-label="3D valley with models"></canvas>
+<header class="head">
+  <h1><img src="media/logo.png" alt="Creativeland Studios Entertainment"></h1>
+  <button id="sound-btn" type="button" aria-pressed="false">Sound off</button>
+  <button id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+</header>
+<nav id="menu" aria-label="All stops" hidden>
+  <div class="list"></div>
+  <a href="?plain=1">Plain version, without 3D</a>
+</nav>
+<div id="intro">
+  <img src="media/logo.png" alt="Creativeland Studios Entertainment">
+  <p id="intro-line"></p>
+  <div class="load"><i id="intro-bar"></i></div>
+  <button id="enter" type="button" class="cta" disabled>Building the valley…</button>
+  <a href="?plain=1">Plain version, without 3D</a>
+</div>
+<aside id="card" hidden>
+  <button id="card-open" type="button"><span id="card-title" class="t"></span><span id="card-from" class="l"></span><span class="more">Read more</span></button>
+</aside>
+<div id="tip" hidden></div>
+<section id="panel" role="dialog" aria-modal="false" aria-labelledby="panel-title" hidden>
+  <button id="panel-close" type="button" aria-label="Close">×</button>
+  <div class="scroll">
+    <h2 id="panel-title"></h2>
+    <p id="panel-lead" class="lead"></p>
+    <div id="panel-body"></div>
+    <button id="panel-go" type="button" class="cta"></button>
+    <p class="draft">Draft text, to be replaced with the studio’s own words.</p>
+  </div>
+</section>
+<nav class="bar" aria-label="Stops">
+  <button class="step" id="prev" type="button" aria-label="Previous stop">←</button>
+  <div id="stops"></div>
+  <button class="step" id="next" type="button" aria-label="Next stop">→</button>
+</nav>
+<main id="plain" hidden></main>
+<script src="js/plain.js"></script>
+</body>
+</html>
