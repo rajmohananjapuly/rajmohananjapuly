@@ -35,6 +35,7 @@ const riverC = (() => {
   return (z) => { if (z <= t[0][0]) return t[0][1]; for (let i = 1; i < t.length; i++) if (z <= t[i][0]) return lerp(t[i - 1][1], t[i][1], (z - t[i - 1][0]) / (t[i][0] - t[i - 1][0] || 1)); return t[t.length - 1][1]; };
 })();
 function bankX(z) { return riverC(z) - 22; }         // the west bank, where the water begins
+const RIVER_Y = -1.3;                                  // the river's face
 
 // ---------- the pilgrim path ----------
 // Laid out before the ground, because the ground is shaped round it: a worn path runs level.
@@ -458,10 +459,15 @@ const SKY_CLOCK = { value: 0 };                           // seconds, for the cl
     dcol.set([c.r, c.g, c.b], i * 3);
   }
   dome.setAttribute('color', new THREE.BufferAttribute(dcol, 3));
-  const pm = new THREE.PMREMGenerator(renderer), env = new THREE.Scene();
+  const env = new THREE.Scene(); let lit = null;
   env.add(new THREE.Mesh(dome, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-  scene.environment = pm.fromScene(env, 0.02).texture; scene.environmentIntensity = 0.9;
-  pm.dispose();
+  const bake = () => { const pm = new THREE.PMREMGenerator(renderer); lit?.dispose(); lit = pm.fromScene(env, 0.02); scene.environment = lit.texture; pm.dispose(); };
+  bake(); scene.environmentIntensity = 0.9;
+  // A phone's graphics card can drop the page's drawing context, when memory runs short or the page comes back from
+  // the background. Three puts everything back from the page's own copies, but this light was painted on the card
+  // and exists nowhere else, so it is painted again. (Until 13 December it was not: after such a drop the monuments
+  // lost their sky light, and the valley came back about a fifth darker and duller for the rest of the visit.)
+  canvas.addEventListener('webglcontextrestored', () => setTimeout(bake));
 }
 scene.fog = new THREE.Fog(0xd9b689, 500, 2100);              // warm evening haze, the same colour as the sky at the horizon
 const camera = new THREE.PerspectiveCamera(42, 1, 1, 3000);
@@ -1237,7 +1243,7 @@ function boulders(list, tint, small = false) {             // list of [x, y, z, 
     if (small) im.layers.set(NO_MIRROR);
     list.forEach(([x, y, z, sz, v], i) => { o.position.set(x, y + sz * 0.25, z); o.rotation.set((v - 0.5) * 0.5, v * 37, (v - 0.5) * 0.3); o.scale.set(sz * (1 + v * 0.3), sz * (0.65 + v * 0.25), sz);
       o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.set(tint).multiplyScalar(0.85 + v * 0.3)); });
-    im.castShadow = im.receiveShadow = true; scene.add(im);
+    im.castShadow = im.receiveShadow = true; scene.add(im); if (!small) stonesOf(im);
   });
 }
 let loaded = 0;
@@ -1354,9 +1360,10 @@ const builders = {
 };
 
 const places = [];                                         // everything the camera can visit
+const BUILT = [];                                          // each monument's group and the hill's, for the low built things in them (see lumps)
 for (const s of STOPS) {
   const p = new THREE.Vector3(s.at[0], s.pad.P, s.at[1]), face = s.face;
-  const g = new THREE.Group(); g.position.copy(p);
+  const g = new THREE.Group(); g.position.copy(p); BUILT.push(g);
   g.rotation.y = face;
   const info = builders[s.n](g);
   box(g, info.size * 0.5, 4, info.size * 0.35, stone(0x8a8376), 0, -2.05, 0).castShadow = false;   // footing into the slope
@@ -1366,7 +1373,7 @@ for (const s of STOPS) {
 
 // ---------- the temple hill and the logo structure ----------
 {
-  const st = stone(0xc9c7c0), st2 = stone(0xaeaca5), g = new THREE.Group(); scene.add(g);
+  const st = stone(0xc9c7c0), st2 = stone(0xaeaca5), g = new THREE.Group(); scene.add(g); BUILT.push(g);
   WAY ??= makeWay(); g.position.set(HX, WAY.gy, HZ);                                // the whole hill group, set at the head of the valley
   box(g, 35, 12, 45, stone(0xa8957c), 0, 36, -2); box(g, 32.5, 1, 42.5, stone(0xc2ad90), 0, 42.5, -2);            // plinth on the flat hilltop
   model(g, 0, HILL);                                                                // pillared hall and curved tower, front steps toward the terrace
@@ -1383,9 +1390,20 @@ for (const s of STOPS) {
     x.globalCompositeOperation = 'source-in'; x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const w = 54, h = w * img.height / img.width, geo = new THREE.PlaneGeometry(w, h), N = 22, depth = 2.4;
+    // The letters' body behind the face is the terrace's own dressed stone, at its size on the terrace (TILE metres a
+    // repeat), so that seen from the side or turned round behind (the hand turns 110 degrees at the hill) they read as
+    // carved stone: until 13 December they were a flat grey cut-out there. The face is as it was. The wordmark's outline
+    // comes from a mask, its coverage in the green channel, cut where the face is cut (half covered), laid by a second
+    // set of coordinates, the stone by the first, in metres, as blockUV lays it on the terrace.
+    const mk = document.createElement('canvas'); mk.width = c.width; mk.height = c.height;
+    const mx = mk.getContext('2d'); mx.fillStyle = '#000'; mx.fillRect(0, 0, mk.width, mk.height); mx.drawImage(c, 0, 0);
+    const mask = new THREE.CanvasTexture(mk); mask.anisotropy = 8; mask.channel = 1;
+    const bgeo = geo.clone(), buv = bgeo.attributes.uv, bpos = bgeo.attributes.position; bgeo.setAttribute('uv1', buv.clone());
+    for (let k = 0; k < buv.count; k++) buv.setXY(k, bpos.getX(k) / TILE, bpos.getY(k) / TILE);
+    const body = seated(new THREE.MeshStandardMaterial({ color: 0xaeaca5, map: stone.map ??= tex('blocks'), alphaMap: mask, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95, envMapIntensity: 0.9 }));
     for (let i = 0; i < N; i++) {
       const front = i === N - 1;
-      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, color: front ? 0xb4b2ab : 0x7d7b75, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 }));
+      const m = new THREE.Mesh(front ? geo : bgeo, front ? new THREE.MeshStandardMaterial({ map: tex, color: 0xb4b2ab, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 }) : body);
       m.position.set(0, 18.8 + h / 2 + 0.9, 55 + depth * i / (N - 1)); m.castShadow = i % 7 === 0 || front; m.receiveShadow = true; g.add(m);   // on a plinth 0.9 m high (0.5 until 13 December), clear of the stairs' top
     }
     box(g, w + 2, 0.9, depth + 1.6, st, 0, 19.25, 56.2);
@@ -1739,6 +1757,21 @@ function sowLotus(n, y, seed, at, lily = 0.3) {
 }
 const wind = { value: 0 };
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Everything tall that stands in the open, for the camera's flights to keep clear of (see flightPath): a palm's trunk
+// and its crown, a photographed tree, a stone lamp pillar, a marigold garland, the well. Each is an upright cylinder
+// [x, z, bottom, top, radius, over], `over` set for a thing to be passed over and never round (a garland runs on for metres).
+const TALL = [];
+// The big stones, each as it is placed, in the same form: low and wide, for the visitor's own turns to rise over (see
+// liftAt). The flights already pass them clear, so they are kept out of TALL and the flights stay as they were.
+const STONES = [];
+function stonesOf(im) {
+  const g = im.geometry, m = new THREE.Matrix4(), b = new THREE.Box3();
+  if (!g.boundingBox) g.computeBoundingBox();
+  for (let i = 0; i < im.count; i++) {
+    im.getMatrixAt(i, m); b.copy(g.boundingBox).applyMatrix4(m);
+    STONES.push([(b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2, b.min.y, b.max.y, Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2]);
+  }
+}
 // ---------- the hamlet, the great tree, boats and festoons ----------
 // The life of the valley between the monuments, all made here: rice fields with earth bunds, flooded
 // ones holding the evening sky and green ones in rows; round thatched huts of red mud; a stone well with
@@ -1862,6 +1895,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const door = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.7, 0.3), darkM); door.position.set(0, 1.05, 2.3); g.add(door);
       const lintel = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.16, 0.36), woodM); lintel.position.set(0, 1.95, 2.34); lintel.castShadow = true; g.add(lintel);
       const top = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8).scale(1, 1.4, 1), plinthM); top.position.y = 4.78; g.add(top);
+      TALL.push([x, z, y, y + 4.9 * k, 3.3 * k]);                                    // for the flights
     }
     // a lamp glowing in one doorway: the yard is lived in
     const [dx, dz, k, ry] = HUTS[1], a = ry + Math.atan2(-dx, -dz), lx = HAMLET.x + dx + Math.sin(a) * 2.6 * k, lz = HAMLET.z + dz + Math.cos(a) * 2.6 * k;
@@ -1889,7 +1923,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const stack = shag(new THREE.LatheGeometry([V2(0, 0), V2(1.6, 0), V2(1.82, 0.8), V2(1.78, 1.8), V2(1.45, 2.75), V2(0.95, 3.45), V2(0.4, 3.9), V2(0, 4.02)], 40), 0.3, 2.4);
     const pole = new THREE.CylinderGeometry(0.05, 0.07, 1.7, 6).translate(0, 4.6, 0);
     const at = [[HAMLET.x + 16, HAMLET.z + 10, 1, 0], [HAMLET.x + 20.5, HAMLET.z + 5, 0.8, 1], [THRESH.x - 4, THRESH.z - 3, 1.1, 2], [THRESH.x + 3, THRESH.z - 5, 0.9, 3], [THRESH.x + 6, THRESH.z + 1, 0.75, 4]];
-    for (const [x, z, k, v] of at) { const y = ground(x, z) - 0.1; mesh(stack, hayM, x, y, z, v * 1.7, k); mesh(pole, woodM, x, y, z, 0, k); }
+    for (const [x, z, k, v] of at) { const y = ground(x, z) - 0.1; mesh(stack, hayM, x, y, z, v * 1.7, k); mesh(pole, woodM, x, y, z, 0, k); TALL.push([x, z, y, y + 5.4 * k, 1.85 * k]); }
   }
 
   // ---- the well: a ring of stone, two posts, a beam and a pulley, a rope down to dark water ----
@@ -1904,6 +1938,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     add(g, new THREE.TorusGeometry(0.2, 0.05, 6, 16), woodM, 0, 2.62, 0);
     add(g, new THREE.CylinderGeometry(0.012, 0.012, 2.3, 4), darkM, 0.2, 1.4, 0);
     add(g, new THREE.SphereGeometry(0.24, 12, 8).scale(1, 0.85, 1), new THREE.MeshStandardMaterial({ color: 0xb08a3c, roughness: 0.35, metalness: 0.8 }), 0.95, 1.12, 0.75);
+    TALL.push([x, z, y, y + 2.9, 1.5, 1]);
   }
 
   // ---- a bullock cart at rest on the threshing floor, its shafts on the ground ----
@@ -1985,6 +2020,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (roadDist(x, z) < 7 || inSight(x, z, 1)) continue;
       spots.push([x, z, k ? 0.6 + rnd() * 0.45 : 1.05 + rnd() * 0.2, rnd()]);
     }
+    for (const [x, z, h] of spots) TALL.push([x, z, ground(x, z), ground(x, z) + 4.2 * h, 2.2 * h]);   // for the flights
     const o = new THREE.Object3D();
     kinds.forEach((geo, k) => {
       const list = spots.filter((p, i) => i % 3 === k), lm = new THREE.InstancedMesh(geo, leafM, list.length), sm2 = new THREE.InstancedMesh(stem, stemM, list.length);
@@ -2048,6 +2084,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
         const [px, py, pz] = at(t), m = 4 + Math.floor(rnd() * 4);
         for (let k = 1; k <= m; k++) heads.push([px + (rnd() - 0.5) * 0.02, py - k * 0.075, pz + (rnd() - 0.5) * 0.02, k === m ? 1.5 : 0.8 + rnd() * 0.3, k === m ? 0xb8401a : (k % 2 ? ORANGE[k % 3] : YELLOW[0])]);
       }
+      for (let t = 0; t <= 1.001; t += 0.1) { const [px, py, pz] = at(t); TALL.push([px, pz, py - 0.75, py + 0.1, 0.3, 1]); }   // the swag and its strands, every 1.9 m
     }
     const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.058, 1), new THREE.MeshStandardMaterial({ roughness: 0.9, emissive: 0x140800, flatShading: true }), heads.length);
     heads.forEach(([x, y, z, sc, col], i) => { o.position.set(x, y, z); o.rotation.set(i * 1.3, i * 2.1, i * 0.7); o.scale.set(sc, sc * (0.8 + 0.2 * hash(i, 7)), sc); o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.set(col).multiplyScalar(0.9 + 0.2 * hash(i, 9))); });
@@ -2111,10 +2148,16 @@ function fadeOut(material, amp, n, f) {
   material.customProgramCacheKey = () => 'fade' + amp + n;
   return material;
 }
+// Leaves, fronds and trunks that come right up to the lens melt away there, as foliage does in a well-made game: under
+// 1.4 m from the camera none of it is drawn, past 2.4 m all of it, and between the two a fine even scatter of it, thinning
+// as it nears. Only the visitor's own turns ever bring the camera that close (the flights and the set-ups keep 2.5 m and
+// more from everything), and without it a palm's crown or a tree passed through filled the screen, cut open by the lens.
+// Shadows are drawn without it, so a tree melting at the lens still casts its shadow.
+const NEAR_FADE = (k) => `if (${k} < 0.999 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= ${k}) discard;`;
 function breeze(material, amp = 1, flutter = true) {
   material.onBeforeCompile = (sh) => {
     sh.uniforms.uT = wind;
-    sh.vertexShader = 'uniform float uT;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    sh.vertexShader = 'uniform float uT;\nvarying vec3 vNearW;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
       #ifdef USE_INSTANCING
         vec3 wp = instanceMatrix[3].xyz;
       #else
@@ -2125,9 +2168,17 @@ function breeze(material, amp = 1, flutter = true) {
       float hh = transformed.y * transformed.y * ${amp.toFixed(1)};
       transformed.x += gust * 0.035 * hh; transformed.z += gust * 0.016 * hh;
       float fl = sin(uT * 5.5 + position.x * 61.0 + position.z * 47.0 + position.y * 39.0 + ph);
-      transformed += normal * fl * ${flutter ? '0.006' : '0.0'} * (0.4 + 0.6 * abs(gust)) * step(0.05, transformed.y);`);
+      transformed += normal * fl * ${flutter ? '0.006' : '0.0'} * (0.4 + 0.6 * abs(gust)) * step(0.05, transformed.y);
+      #ifdef USE_INSTANCING
+        vNearW = (modelMatrix * instanceMatrix * vec4(transformed, 1.0)).xyz;
+      #else
+        vNearW = (modelMatrix * vec4(transformed, 1.0)).xyz;
+      #endif`);
+    sh.fragmentShader = 'varying vec3 vNearW;\n' + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      float nearK = smoothstep(1.4, 2.4, distance(vNearW, cameraPosition));
+      ${NEAR_FADE('nearK')}`);
   };
-  material.customProgramCacheKey = () => 'breeze' + amp + flutter;
+  material.customProgramCacheKey = () => 'breeze2' + amp + flutter;
   return material;
 }
 // Photographed trees (CC0 Poly Haven "island tree" 01 and 02), each drawn as a picture of the real model
@@ -2146,7 +2197,7 @@ function impostorMaterial(kind, depth) {
     : new THREE.MeshBasicMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide, color: new THREE.Color(0.3, 0.36, 0.3), alphaToCoverage: true });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uT = wind; sh.uniforms.uSun = { value: SUN }; sh.uniforms.hiMap = { value: hiMap };
-    sh.vertexShader = `uniform float uT; uniform vec3 uSun; varying vec2 vQ; varying float vF, vHi;
+    sh.vertexShader = `uniform float uT; uniform vec3 uSun; varying vec2 vQ; varying float vF, vHi, vNear;
       ` + sh.vertexShader.replace('#include <project_vertex>', `
       vec3 ctr = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
       float sx = length(instanceMatrix[0].xyz), sy = length(instanceMatrix[1].xyz);
@@ -2162,20 +2213,24 @@ function impostorMaterial(kind, depth) {
       vec4 mvPosition = viewMatrix * vec4(wpos, 1.0);
       gl_Position = projectionMatrix * mvPosition;
       vF = mod(atan(dv.x, dv.z) / 6.2831853 * ${d.n}.0 + ${d.n}.0, ${d.n}.0);
-      vQ = vec2(position.x * grow + 0.5, position.y * grow); vHi = hi;`);
-    sh.fragmentShader = `uniform sampler2D hiMap; varying vec2 vQ; varying float vF, vHi;
+      vQ = vec2(position.x * grow + 0.5, position.y * grow); vHi = hi;
+      // how far the card stands from the lens (it faces the camera through the trunk, leaning back as above): the whole
+      // tree melts away between 3 and 1.8 m, as the leaves do (see NEAR_FADE); its shadow is drawn without this
+      vNear = ${depth ? '1.0' : 'smoothstep(1.8, 3.0, dot(cameraPosition - ctr, vec3(dv.x * cos(tilt), sin(tilt), dv.z * cos(tilt))))'};`);
+    sh.fragmentShader = `uniform sampler2D hiMap; varying vec2 vQ; varying float vF, vHi, vNear;
       vec2 cellUV(float k, vec2 q){ float c = mod(k, ${d.cols}.0), r = floor(k / ${d.cols}.0); return vec2((c + q.x) / ${d.cols}.0, 1.0 - (r + 1.0 - q.y) / ${d.rows}.0); }
       vec4 frameAt(sampler2D t, vec2 q){                                       // nothing outside the picture's own frame
         float k0 = floor(vF), w = vF - k0; vec2 c = clamp(q, 0.002, 0.998);
         vec4 a = mix(texture2D(t, cellUV(k0, c)), texture2D(t, cellUV(mod(k0 + 1.0, ${d.n}.0), c)), w);
         return a * step(abs(q.x - 0.5), 0.5) * step(abs(q.y - 0.5), 0.5);
       }
-      ` + sh.fragmentShader.replace('#include <map_fragment>', `
+      ` + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      ${depth ? '' : NEAR_FADE('vNear')}`).replace('#include <map_fragment>', `
       vec4 sampledDiffuseColor = frameAt(map, vQ);
       if (vHi > 0.001) sampledDiffuseColor = mix(sampledDiffuseColor, frameAt(hiMap, (vQ - vec2(0.5, 0.0)) / ${d.big.toFixed(4)} + vec2(0.5, 0.0)), vHi);
       diffuseColor *= sampledDiffuseColor;`);
   };
-  m.customProgramCacheKey = () => 'imp2' + kind + (depth ? 'd' : '');
+  m.customProgramCacheKey = () => 'imp3' + kind + (depth ? 'd' : '');
   return m;
 }
 const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
@@ -2455,7 +2510,12 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   pineM.map.wrapS = pineM.map.wrapT = THREE.ClampToEdgeWrapping;
   const impostors = (kind, list, set) => {
     const m = scatter(impGeo, impostorMaterial(kind), list, set, true);
-    if (m) { m.customDepthMaterial = impostorMaterial(kind, true); m.receiveShadow = false; }
+    if (m) { m.customDepthMaterial = impostorMaterial(kind, true); m.receiveShadow = false;
+      // for the flights: a tree drawn on a card that turns to face the camera is only in the way within a few metres of
+      // its middle (the card stands that far from the lens); its crown is the upper three quarters of the tree
+      const M = new THREE.Matrix4();
+      for (let i = 0; i < m.count; i++) { m.getMatrixAt(i, M); const e = M.elements, h = Math.hypot(e[4], e[5], e[6]) / IMP[kind].frame;
+        TALL.push([e[12], e[14], e[13] + 0.25 * h, e[13] + h, 0.8]); } }
   };
   // the wooded hills: the same photographed trees, taller, as a broadleaf forest
   for (const [k, kind] of [[0, 'tree1'], [1, 'tree2']]) impostors(kind, pines.filter((t) => t.k === k), ([x, y, z, h, v], i, m) => { o.position.set(x, y - 0.4, z); o.scale.setScalar(h * 1.15 * IMP[kind].frame); m.setColorAt(i, woodTint(c, x, z, v, 0.21, 0.08, 0.7)); });
@@ -2606,6 +2666,19 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
       }
     }
     for (const q of palms) perchAdd(q.x, q.y + q.h * 0.95, q.z);                     // birds in the palm crowns too
+    // For the flights: the trunk, and the crown at its top, where the lean has carried it, as far round and as high and
+    // low as its fronds really reach, measured from each kind's own fronds (a metre-tall palm): 0.30 of the palm's height
+    // round the top of the trunk, from 0.69 to 1.19 of its height (until 13 December a guess, 0.32 round and 0.76 to 1.15,
+    // which left the drooping fronds and the young ones standing up out of it).
+    const REACH = KINDS.map((K, ki) => {
+      const p = K.crown.attributes.position, ln = [0.05, 0.13, 0.24][ki]; let r = 0, y0 = Infinity, y1 = -Infinity;
+      for (let i = 0; i < p.count; i++) { r = Math.max(r, Math.hypot(p.getX(i) - ln, p.getZ(i))); y0 = Math.min(y0, p.getY(i)); y1 = Math.max(y1, p.getY(i)); }
+      return [r, y0, y1];
+    });
+    for (const q of palms) {
+      const ln = [0.05, 0.13, 0.24][q.kind] * q.h, cx = q.x + ln * Math.cos(q.yaw), cz = q.z - ln * Math.sin(q.yaw), [r, y0, y1] = REACH[q.kind];
+      TALL.push([(q.x + cx) / 2, (q.z + cz) / 2, q.y, q.y + q.h * 0.8, 0.5 + ln / 2], [cx, cz, q.y + q.h * y0, q.y + q.h * y1, q.h * r]);
+    }
     KINDS.forEach((K, ki) => {
       const list = palms.filter((q) => q.kind === ki).map((q) => [q.x, q.y, q.z, q.h, 0, q.yaw, q.v]);
       const put = ([x, y, z, h, , yaw]) => { o.position.set(x, y, z); o.rotation.set(0, yaw, 0); o.scale.setScalar(h); };
@@ -2701,7 +2774,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
         o.position.set(x, y, z); o.rotation.set((v - 0.5) * 0.3, v * 41, (v - 0.5) * 0.2); o.scale.set(s * (1 + 0.25 * v), s * 0.72, s * (0.85 + 0.25 * hash(j, k)));
         o.updateMatrix(); im.setMatrixAt(i, o.matrix); im.setColorAt(i, c.setRGB(1, 1, 1).multiplyScalar(0.85 + 0.3 * hash(j + 3, k)));
       });
-      im.castShadow = im.receiveShadow = true; scene.add(im);
+      im.castShadow = im.receiveShadow = true; scene.add(im); stonesOf(im);
     });
   }
   window.__hillRocks = HILL_ROCKS.length;
@@ -2737,6 +2810,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     const f = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8).scale(1, 1.5, 1), flameM, list.length);
     list.forEach(([x, z, y0, q = k], i) => { o.scale.setScalar(q); o.position.set(x, (y0 ?? ground(x, z)) + 3.2 * q, z); o.updateMatrix(); f.setMatrixAt(i, o.matrix); });
     scene.add(f);
+    for (const [x, z, y0, q = k] of list) { const y = y0 ?? ground(x, z); TALL.push([x, z, y, y + 4.5 * q, 0.8 * q]); }   // for the flights
   };
   posts(at, 1);
   posts(ROAD_LAMPS.map(([x, z]) => [x, z]), 0.85);                                  // the lamps on the pilgrim path, a little smaller (their third number is a facing, not a height)
@@ -2788,7 +2862,7 @@ function viewOf(p, aspect = camera.aspect) {
   if (!p) return { t: new THREE.Vector3(-5, 10, 45), r: 560 * Math.max(1, Math.min(1.75, 0.8 / aspect)), th: 0.5, ph: aspect < 1 ? 0.9 : 1.2, fov: aspect < 1 ? 58 : 40, sx: 0, sy: 0 };
   return shotOf(p, SHOT[p.hill ? 0 : p.n], aspect);
 }
-let current = 0, fly = null, dwell = null, hand = null, last = performance.now();
+let current = 0, fly = null, dwell = null, hand = null, last = performance.now(), lifted = 0;
 const ORDER = [null, ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => places.find((p) => p.n === n)), places.find((p) => p.hill)];
 const turn = (a) => { a %= Math.PI * 2; return a > Math.PI ? a - Math.PI * 2 : a < -Math.PI ? a + Math.PI * 2 : a; };
 const flatD = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -2807,6 +2881,327 @@ function route(a, b) {                                     // the pilgrim path f
   for (let k = 0; k <= n; k++) out.push(LOOP_PTS[(i0 + step * k + N) % N]);
   return out;
 }
+// ---------- flying clear of what stands in the valley ----------
+// A flight keeps CLEAR metres from everything tall in the open (TALL: palm trunks and crowns, the photographed trees, the
+// stone lamp pillars, the marigold garlands on the way in, the well). Where a set-up has one beside it, in the way of the
+// camera coming down into it or rising out of it, that stretch is flown straight along the clearest line: coming down,
+// the set-up's own line from behind it first, then lines either side of it; rising, the way it is going first. What is
+// still in the way in mid-flight is cleared by moving the path itself, over a low thing or round a tall thin one, the
+// move eased in and out over 20 m either side, so the flight still reads as one smooth line. A flight that passes clear of
+// everything is flown exactly as before.
+// (Until 13 December nothing kept the flights clear of these. A lens check that flew all 110 flights frame by frame
+// found the camera coming down through the garland and the top of a lamp pillar beside the gateway's set-up, the garland's
+// flower heads filling the screen as big faceted balls, and brushing palm crowns and trunks on the river bank.)
+const CLEAR = 2.5, NONE = [], UP = new THREE.Vector3(0, 1, 0);
+let tallAt = null;
+function tallNear(x, z) {                                  // the tall things that reach this spot, from a grid of 16 m squares
+  if (!tallAt || tallAt.n !== TALL.length) {               // (made again should anything be added after the first flight)
+    tallAt = new Map(); tallAt.n = TALL.length;
+    for (const t of TALL) {
+      t.low ??= !!t[5] || t[3] - ground(t[0], t[1]) <= LOW;   // see liftAt
+      const e = t[4] + CLEAR + 6;
+      for (let i = Math.floor((t[0] - e) / 16); i <= Math.floor((t[0] + e) / 16); i++)
+        for (let j = Math.floor((t[1] - e) / 16); j <= Math.floor((t[1] + e) / 16); j++) { const k = i * 4096 + j; let c = tallAt.get(k); if (!c) tallAt.set(k, c = []); c.push(t); }
+    }
+  }
+  return tallAt.get(Math.floor(x / 16) * 4096 + Math.floor(z / 16)) ?? NONE;
+}
+// What the camera keeps 2.5 m above: the ground, and over water the water's face. Under water the ground is the river's
+// bed, the tank's pit or a pond's basin, so until 13 December a view turned low over the river at stop 3 stood the lens
+// on the water, or a metre under it in a pale haze.
+function floorAt(x, z) {
+  let y = Math.max(ground(x, z), RIVER_Y);
+  if (TANK.level !== undefined && Math.abs(x - TANK.x) < TANK.hx + 2 && Math.abs(z - TANK.z) < TANK.hz + 2) y = Math.max(y, TANK.level);
+  for (const q of PONDS) if (q.level !== undefined && pondE(q, x, z) < 1.1) y = Math.max(y, q.level);
+  return y;
+}
+const atLens = new THREE.Vector3();
+function clearMove(p) {                                    // how far the lens must move here to be clear, up or out to the side; null if it is
+  const q = atLens.copy(p); q.y = Math.max(q.y, floorAt(q.x, q.z) + 2.5);   // where place() puts it
+  let up = 0, sx = 0, sz = 0, hit = false, top = 0;          // top: how far up clears everything here
+  for (const [x, z, y0, y1, r, over] of tallNear(q.x, q.z)) {
+    const dx = q.x - x, dz = q.z - z, d = Math.hypot(dx, dz), R = r + CLEAR;
+    if (d >= R || q.y >= y1 + CLEAR || q.y <= y0 - CLEAR) continue;
+    hit = true;
+    const lift = y1 + CLEAR - q.y, out = R - d; top = Math.max(top, lift);
+    if (over || lift < out * 1.6) up = Math.max(up, lift);                     // a low thing, or one that runs on: over it
+    else if (out * out > sx * sx + sz * sz) { if (d < 0.01) { sx = out; sz = 0; } else { sx = dx / d * out; sz = dz / d * out; } }   // a tall thin one: round it
+  }
+  return hit ? { up, sx, sz, top } : null;
+}
+// The visitor's own turns keep clear too. Dragged round a set-up, the camera rises over what stands low in its way, up
+// to LOW metres above the ground: a lamp pillar, a garland, a hut, a haystack, the well, a banana clump, a small tree or
+// bush, a boulder or a granite stone (STONES), and the low things built with the monuments (lumps: the little shrine
+// beside the gateway, plinths, slabs, steps). It eases up as it nears one and down again past it, and once risen it looks
+// again from its new height, so rising over one thing cannot carry it into another. What stands taller (a palm, a big
+// tree, a monument) is not risen over: lifting the camera 20 m over a palm only put the lens in its crown (the first try,
+// on 13 December). Those are kept out of reach by how far the hand may turn at a set-up (see turnBy).
+const LOW = 7;
+let LUMPS = null;
+function lumps() {                                         // the low built things, found once, the first time the hand turns
+  if (LUMPS) return LUMPS;
+  LUMPS = []; const b = new THREE.Box3();
+  for (const g of BUILT) {
+    g.updateWorldMatrix(true, true);
+    g.traverse((m) => {
+      if (!m.isMesh || m.isInstancedMesh || !m.geometry) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      b.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
+      const x = (b.min.x + b.max.x) / 2, z = (b.min.z + b.max.z) / 2, r = Math.max(b.max.x - b.min.x, b.max.z - b.min.z) / 2;
+      if (r <= 8 && b.max.y - ground(x, z) <= LOW + 0.5) LUMPS.push([x, z, b.min.y, b.max.y, r]);
+    });
+  }
+  return LUMPS;
+}
+// Beside a steep bank, the hill's flank or a terrace's wall the ground can be nearer sideways than the 2.5 m kept over
+// it (1.2 m at stop 4 tilted low, and at the hill stop turned far round, until 13 December): how far the camera must
+// rise to stand 2 m from the ground every way, sampled on rings 1, 1.5 and 2 m round it.
+const SLOPE_R = 2, SLOPE_RING = [];
+for (const d of [1, 1.5, 2]) for (let k = 0; k < 8; k++) SLOPE_RING.push([d * Math.cos(k * Math.PI / 4), d * Math.sin(k * Math.PI / 4), Math.sqrt(SLOPE_R * SLOPE_R - d * d)]);
+function slopeLift(c) {
+  let up = 0;
+  for (const [dx, dz, h] of SLOPE_RING) up = Math.max(up, ground(c.x + dx, c.z + dz) + h - c.y);
+  return up;
+}
+function liftAt(c) {
+  let up = 0;
+  const own = current ? ownParts(current) : null, l = own && oL.copy(c).applyMatrix4(own.inv);   // the camera in the stop's own frame
+  for (let pass = 0; pass < 3; pass++) {
+    const y = c.y + up; let more = up;
+    for (const list of [tallNear(c.x, c.z), STONES, lumps()])
+      for (const t of list) {
+        if (t.low === false) continue;                     // a palm, a big tree, a tall pillar
+        const d = Math.hypot(c.x - t[0], c.z - t[1]), R = t[4] + CLEAR;
+        if (d < R + 6 && y < t[3] + CLEAR && y > t[2] - CLEAR) more = Math.max(more, (t[3] + CLEAR - c.y) * sm(R + 6, R, d));
+      }
+    if (own) for (const [x0, x1, y1, z0, z1] of own.low) {   // the stop's own floors, platforms and seats, by their true outline
+      const d = Math.hypot(Math.max(x0 - l.x, l.x - x1, 0), Math.max(z0 - l.z, l.z - z1, 0));
+      if (d < 6 && l.y + up < y1) more = Math.max(more, (y1 - l.y) * sm(6, 0, d));
+    }
+    if (more < up + 0.01) break;
+    up = more;
+  }
+  return Math.max(up, slopeLift(c));
+}
+// Where the hand takes the camera it stands as composed (or as the flight had it), and clear, even a few metres from a
+// lantern, as at stop 9. So the rise starts from nothing there and comes in fully once the camera has moved 4 m:
+// taking hold never lifts it, and a turn back to that spot brings it down to the shot as it was.
+function handLift(c) {
+  const up = liftAt(c);
+  if (hand.base === undefined) { hand.base = up; hand.at = c.clone(); }
+  return Math.max(0, up - hand.base * sm(4, 0, c.distanceTo(hand.at)));
+}
+// The hand keeps OWN metres from the stop's own monument, measured from its own triangles on a 3 m grid, so a stair or a
+// sloping roof counts by its real shape (a box round each part held the zoom 76 m off the hill temple, the box round its
+// stairs filling the air over them). Its tall parts are kept out as if they stood solid down to the ground, so the camera
+// goes neither into a tower nor in under a roof: the zoom stops at the first wall on its line, and
+// where a turn would carry the camera into one it stands back along its line to the aim point, coming in again to the
+// zoom asked for as the turn goes on round. Its low parts, a floor, a platform, the theatre's seats, it rises over, as over
+// everything low (see liftAt). (Until 13 December the hand came to 18 m from the aim point whatever stood there, which put
+// the lens inside the stop 2 tower, the theatre's screen house and the stop 5 tower, and lifted it under the stop 7 roof.)
+const OWN = 4, CELL = 3;
+const ownAt = [], oA = new THREE.Vector3(), oD = new THREE.Vector3(), oL = new THREE.Vector3();
+function ownParts(i) {                                     // the monument in its own frame, on a 3 m grid: how high it stands in each square
+  if (ownAt[i]?.n === loaded) return ownAt[i];             // (found again as each model comes in)
+  const g = BUILT[places.indexOf(ORDER[i])], inv = new THREE.Matrix4(), m = new THREE.Matrix4(), mi = new THREE.Matrix4();
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), top = new Map();
+  g.updateWorldMatrix(true, true); inv.copy(g.matrixWorld).invert();
+  g.traverse((q) => {                                      // every triangle marks the squares under it with its top
+    if (!q.isMesh || !q.geometry) return;
+    const pos = q.geometry.attributes.position, idx = q.geometry.index, n = idx ? idx.count : pos.count;
+    for (let k = 0; k < (q.isInstancedMesh ? q.count : 1); k++) {
+      m.multiplyMatrices(inv, q.matrixWorld);
+      if (q.isInstancedMesh) { q.getMatrixAt(k, mi); m.multiply(mi); }
+      for (let t = 0; t + 2 < n; t += 3) {
+        a.fromBufferAttribute(pos, idx ? idx.getX(t) : t).applyMatrix4(m);
+        b.fromBufferAttribute(pos, idx ? idx.getX(t + 1) : t + 1).applyMatrix4(m);
+        c.fromBufferAttribute(pos, idx ? idx.getX(t + 2) : t + 2).applyMatrix4(m);
+        const y = Math.max(a.y, b.y, c.y);
+        for (let ix = Math.floor(Math.min(a.x, b.x, c.x) / CELL); ix <= Math.floor(Math.max(a.x, b.x, c.x) / CELL); ix++)
+          for (let iz = Math.floor(Math.min(a.z, b.z, c.z) / CELL); iz <= Math.floor(Math.max(a.z, b.z, c.z) / CELL); iz++) {
+            const key = ix * 4096 + iz;
+            if (!(top.get(key) >= y)) top.set(key, y);
+          }
+      }
+    }
+  });
+  const tall = [], low = [], cells = new Map(), hs = [];
+  let most = 0;
+  for (const [key, y] of top) {
+    const ix = Math.round(key / 4096), iz = key - ix * 4096;
+    c.set(ix * CELL + CELL / 2, 0, iz * CELL + CELL / 2).applyMatrix4(g.matrixWorld);
+    const h = y - (ground(c.x, c.z) - g.position.y);          // over the ground there, in the monument's frame
+    if (h < 0.5) continue;                                    // the footing in the slope
+    hs.push([key, y, h]); most = Math.max(most, h);
+  }
+  // A single-storey hall, its roof only just over LOW (stop 7's, 8.2 m), is all one mass: its eaves count with its roof,
+  // so the camera stands back from the hall instead of rising 7 m over the eaves to skim across the roof.
+  const lowest = most <= LOW + 2.5 ? 4 : LOW;
+  for (const [key, y, h] of hs) {
+    const ix = Math.round(key / 4096), iz = key - ix * 4096, x0 = ix * CELL, z0 = iz * CELL;
+    if (h > lowest) { tall.push([x0 - OWN, x0 + CELL + OWN, y + OWN, z0 - OWN, z0 + CELL + OWN]); cells.set(key, y); }   // solid down to the ground
+    else low.push([x0 - CLEAR, x0 + CELL + CLEAR, y + CLEAR, z0 - CLEAR, z0 + CELL + CLEAR]);
+  }
+  return (ownAt[i] = { n: loaded, inv, tall, low, cells });
+}
+function ownSpans(t, th, ph) {                             // where the line from the aim point out to the camera runs in the room kept round the tall parts
+  if (!current) return NONE;
+  const { inv, tall } = ownParts(current), s = Math.sin(ph), hit = [];
+  const o = oA.copy(t).applyMatrix4(inv), d = oD.set(s * Math.sin(th), Math.cos(ph), s * Math.cos(th)).transformDirection(inv);
+  for (const [x0, x1, y1, z0, z1] of tall) {               // (written out, as it runs every frame the hand holds the camera)
+    let a = -Infinity, b = Infinity;
+    if (Math.abs(d.x) < 1e-9) { if (o.x < x0 || o.x > x1) continue; }
+    else { const u0 = (x0 - o.x) / d.x, u1 = (x1 - o.x) / d.x; a = Math.min(u0, u1); b = Math.max(u0, u1); }
+    if (Math.abs(d.z) < 1e-9) { if (o.z < z0 || o.z > z1) continue; }
+    else { const u0 = (z0 - o.z) / d.z, u1 = (z1 - o.z) / d.z; a = Math.max(a, Math.min(u0, u1)); b = Math.min(b, Math.max(u0, u1)); }
+    if (a >= b || b <= 0) continue;
+    if (Math.abs(d.y) < 1e-9) { if (o.y > y1) continue; }    // below its top, open beneath
+    else if (d.y > 0) b = Math.min(b, (y1 - o.y) / d.y);
+    else a = Math.max(a, (y1 - o.y) / d.y);
+    if (a < b && b > 0) hit.push([a, b]);
+  }
+  hit.sort((p, q) => p[0] - q[0]);
+  const out = [];                                          // as runs, each from where it goes in to where it comes out
+  for (const [a, b] of hit) { const L = out.length; if (L && a <= out[L - 1]) out[L - 1] = Math.max(out[L - 1], b); else out.push(a, b); }
+  return out;
+}
+// The camera keeps to the open stretch of its line that it is in. What holds the aim point (the tower the shot looks
+// at) it always stands out of. A part further out (the hill's letters, seen from beside the temple) it gets round on
+// whichever side it is on: in front of the letters it stays in front, behind them it stays behind, so a turn never
+// carries it through them, and only a zoom out (see zoom) takes it past one, at a cut. (The first version, on 13
+// December, always stood out of a part, and turning beside the hill temple threw the camera 30 m back behind the
+// letters in one frame.)
+const PULL = 5;                                            // a part whose room begins nearer than this holds the aim point
+function freeAt(sp, now) {                                 // [nearest, furthest] of that stretch, for a camera now at `now`
+  let lo = 0, hi = Infinity;
+  for (let i = 0; i < sp.length; i += 2) {
+    const a = sp[i], b = sp[i + 1];
+    if (a < PULL || b <= now) lo = Math.max(lo, b);        // what holds the aim point, or a part between it and the camera
+    else if (a >= now) hi = Math.min(hi, a);               // a part beyond the camera
+    else if (now - a < b - now) hi = Math.min(hi, a);      // the camera in a part's room (a turn has swept it there): out on the nearer side
+    else lo = Math.max(lo, b);
+  }
+  return [lo, Math.max(lo, hi)];
+}
+// A palm, a big tree or a lamp pillar that a turn would put the camera in, it comes in short of, on the near side, as a
+// camera on a boom does in a game: never into the stop's own monument for that, and what is left very near it melts away
+// (see NEAR_FADE). The turn rises over the low things only; lifting it over a 20 m palm would be a leap.
+const pA = new THREE.Vector3();
+function pullIn(t, th, ph, r) {
+  const s = Math.sin(ph), ux = s * Math.sin(th), uy = Math.cos(ph), uz = s * Math.cos(th), hh = ux * ux + uz * uz;
+  if (hh < 1e-6) return r;
+  for (let n = 0; n < 4; n++) {
+    const c = pA.set(t.x + r * ux, t.y + r * uy, t.z + r * uz); c.y = Math.max(c.y, floorAt(c.x, c.z) + 2.5);
+    c.y += liftAt(c);                                        // as place() stands it, risen over what is low there (which must not lift it into a crown)
+    let m = r;
+    for (const q of tallNear(c.x, c.z)) {
+      if (q.low !== false) continue;                          // low things are risen over (see liftAt)
+      const R = q[4] + CLEAR, dx = c.x - q[0], dz = c.z - q[1];
+      if (dx * dx + dz * dz >= R * R || c.y >= q[3] + CLEAR || c.y <= q[2] - CLEAR) continue;
+      const px = t.x - q[0], pz = t.z - q[1], b = px * ux + pz * uz, disc = b * b - hh * (px * px + pz * pz - R * R);
+      if (disc >= 0) { const s0 = (-b - Math.sqrt(disc)) / hh; if (s0 > 0) m = Math.min(m, s0 - 0.05); }   // where the line first meets its room
+    }
+    if (m >= r) break;
+    r = m;
+  }
+  return r;
+}
+// Another monument the turn would carry the camera into (the hill's letters, swung round from the theatre), it comes in
+// short of as well, keeping OWN metres from its tall parts: stepped in a metre at a time along its line till clear.
+function inOther(P, l) {                                   // a point (in that monument's frame) in the room kept round its tall parts?
+  const n = Math.ceil(OWN / CELL), ix0 = Math.floor(l.x / CELL), iz0 = Math.floor(l.z / CELL);
+  for (let ix = ix0 - n; ix <= ix0 + n; ix++)
+    for (let iz = iz0 - n; iz <= iz0 + n; iz++) {
+      const y = P.cells.get(ix * 4096 + iz);
+      if (y === undefined || l.y >= y + OWN) continue;
+      if (Math.max(ix * CELL - l.x, l.x - (ix + 1) * CELL) <= OWN && Math.max(iz * CELL - l.z, l.z - (iz + 1) * CELL) <= OWN) return true;
+    }
+  return false;
+}
+const boxAt = [];
+function boxOf(i) {                                        // where a monument can be near at all (found before its grid is)
+  if (boxAt[i]?.n !== loaded) { const b = boxAt[i] = new THREE.Box3().setFromObject(BUILT[places.indexOf(ORDER[i])]).expandByScalar(OWN + 1); b.min.y = -Infinity; b.n = loaded; }
+  return boxAt[i];
+}
+function aside(t, th, ph, r) {
+  const s = Math.sin(ph), ux = s * Math.sin(th), uy = Math.cos(ph), uz = s * Math.cos(th);
+  for (let n = 0; n < 200 && r > 2; n++, r -= 1) {
+    const c = pA.set(t.x + r * ux, t.y + r * uy, t.z + r * uz); c.y = Math.max(c.y, floorAt(c.x, c.z) + 2.5);   // as place() stands it
+    let hit = false;
+    for (let i = 1; i < ORDER.length && !hit; i++) {
+      if (i === current) continue;
+      if (!boxOf(i).containsPoint(c)) continue;
+      const P = ownParts(i); hit = inOther(P, oL.copy(c).applyMatrix4(P.inv));
+    }
+    if (!hit) return r;
+  }
+  return r;
+}
+function inFront(t, th, ph, r) {                           // in short of a palm, a tree, a pillar or another monument
+  for (let k = 0; k < 4; k++) { const q = aside(t, th, ph, pullIn(t, th, ph, r)); if (q === r) break; r = q; }
+  return r;
+}
+function handReach(t, th, ph, r, now = r, sp = ownSpans(t, th, ph)) {   // where the hand's camera stands on its line: as asked, within its open stretch, in short of the rest
+  const [lo, hi] = freeAt(sp, now);
+  return Math.max(lo, inFront(t, th, ph, Math.min(hi, Math.max(lo, r))));
+}
+const handR = (t, th, ph, r, now = r) => handReach(t, th, ph, r, now);   // (for checking)
+function warm() {                                          // the monuments measured one at a time, while nothing else is going on
+  const i = [current, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find((k) => k && ownAt[k]?.n !== loaded);
+  if (i) { ownParts(i); (window.requestIdleCallback ?? setTimeout)(warm, { timeout: 3000 }); }
+}
+function endHit(curve, atEnd, m = 30) {                    // anything in the way in the last (or first) m metres?
+  const L = curve.getLength();
+  for (let d = 1.5; d <= Math.min(m, L * 0.5); d += 1.5) if (clearMove(curve.getPointAt(atEnd ? 1 - d / L : d / L))) return true;
+  return false;
+}
+function clearFlight(pts, from, to, div) {
+  const make = (p) => { const c = new THREE.CatmullRomCurve3(p, false, 'centripetal'); c.arcLengthDivisions = div; return c; };
+  let curve = make(pts), how = '';                         // how: what was changed ('' for nothing), for checking
+  for (const atEnd of [true, false]) {
+    if (!endHit(curve, atEnd)) continue;
+    const n = pts.length, pe = atEnd ? pts[n - 1] : pts[0], v = atEnd ? to : from, nb = atEnd ? pts[n - 2] : pts[1];
+    const back = new THREE.Vector3(Math.sin(v.th), 0, Math.cos(v.th)), toward = new THREE.Vector3(nb.x - pe.x, 0, nb.z - pe.z).normalize();
+    const tries = atEnd ? [[back, 0], [back, 0.35], [back, -0.35], [toward, 0], [back, 0.7], [back, -0.7], [toward, 0.45], [toward, -0.45]]
+      : [[toward, 0], [toward, 0.45], [toward, -0.45], [back, 0], [back, 0.35], [back, -0.35], [back, 0.7], [back, -0.7]];
+    for (const [base, a] of tries) {
+      const dir = base.clone().applyAxisAngle(UP, a), rise = atEnd ? 0.35 : 0.55;              // down a gentle glide; up first, more steeply
+      const near = pe.clone().addScaledVector(dir, 9), far = pe.clone().addScaledVector(dir, 22);
+      near.y = pe.y + 9 * rise; far.y = Math.max(pe.y + 22 * rise, clearance(far.x, far.z));
+      const rest = pts.filter((q, i) => (atEnd ? i < n - 1 : i > 0) && (q === pts[atEnd ? 0 : n - 1] || q.distanceTo(pe) > 26));
+      const p2 = atEnd ? [...rest, far, near, pe] : [pe, near, far, ...rest], c2 = make(p2);
+      if (!endHit(c2, atEnd)) { pts = p2; curve = c2; how += atEnd ? 'land ' : 'rise '; break; }
+    }
+  }
+  // the moved path is drawn through every third of its points, so it is looked over again, as many as three times, until
+  // nothing is in its way (until 13 December it was not, and on a wide screen the flight from stop 9 to stop 3 cut back
+  // into a palm's crown between two of them)
+  let c3 = curve;
+  for (let k = 0; k < 3; k++) { const c4 = clearOf(c3, make); if (c4 === c3) break; c3 = c4; }
+  return { curve: c3, pts, how: how + (c3 !== curve ? 'moved' : '') };
+}
+// What is still in the way after two goes at going round it is flown over: two palms whose crowns all but meet leave no
+// way between them, and pushed out of one crown the path went into the other and back, on the flight from stop 9 to
+// stop 3 (13 December), so it now rises over the pair as a drone would.
+function clearOf(curve, make) {                            // what is still in the way: the path moves, eased over 20 m either side; the ends stay put
+  const L = curve.getLength(), n = Math.max(24, Math.min(240, Math.round(L / 2))), step = L / n, W = Math.max(3, Math.round(20 / step)), E = Math.max(2, Math.round(5 / step));
+  let P = curve.getSpacedPoints(n), moved = false;
+  for (let it = 0; it < 6; it++) {
+    const D = P.map(() => [0, 0, 0]); let hit = false;
+    for (let i = 1; i < n; i++) {
+      const m = clearMove(P[i]); if (!m) continue; hit = true;
+      const up = it < 2 ? m.up : m.top, round = it < 2;
+      for (let j = Math.max(1, i - W); j <= Math.min(n - 1, i + W); j++) {
+        const w = (0.5 + 0.5 * Math.cos(Math.PI * (j - i) / W)) * sm(0, E, Math.min(j, n - j)), d = D[j];
+        if (up > 0) d[1] = Math.max(d[1], (up + 0.4) * w);
+        if (round && (m.sx * m.sx + m.sz * m.sz) * w * w > d[0] * d[0] + d[2] * d[2]) { d[0] = m.sx * w * 1.15; d[2] = m.sz * w * 1.15; }
+      }
+    }
+    if (!hit) break;
+    moved = true; P = P.map((q, j) => q.clone().add(new THREE.Vector3(...D[j])));
+  }
+  return moved ? make(P.filter((q, i) => i % 3 === 0 || i === n)) : curve;
+}
 // Between set-ups the camera flies like a crane or a drone rather than sliding. Its path is a smooth curve:
 // it rises away from where it stands, follows the pilgrim path at a cruising height (or rises over the
 // middle of the valley), and comes down into the new set-up from the side it arrives on, never overshooting
@@ -2817,8 +3212,8 @@ function flightPath(from, to, was, now) {
   const pa = camPos(from), pb = camPos(to), D = pa.distanceTo(pb), V = (x, y, z) => new THREE.Vector3(x, y, z);
   if (D < 70) {                                             // a short hop: one smooth arc up and over
     const m = pa.clone().lerp(pb, 0.5); m.y = Math.max(m.y + 4 + D * 0.25, clearance(m.x, m.z));
-    const curve = new THREE.CatmullRomCurve3([pa, m, pb], false, 'centripetal'); curve.arcLengthDivisions = 400;
-    return { curve, len: curve.getLength(), road: false };
+    const { curve, how } = clearFlight([pa, m, pb], from, to, 400);
+    return { curve, len: curve.getLength(), road: false, how };
   }
   let way = [];
   const r = was && now && !was.hill && !now.hill ? route(from.t, to.t) : [];
@@ -2852,9 +3247,8 @@ function flightPath(from, to, was, now) {
     pts = pts.map((q, i) => i === 0 || i === pts.length - 1 ? q : q.clone().multiplyScalar(0.5).addScaledVector(pts[i - 1], 0.25).addScaledVector(pts[i + 1], 0.25));
     for (let i = 1; i < pts.length - 1; i++) pts[i].y = Math.max(pts[i].y, clearance(pts[i].x, pts[i].z));
   }
-  const clean = pts;
-  const curve = new THREE.CatmullRomCurve3(clean, false, 'centripetal'); curve.arcLengthDivisions = 1000;
-  return { curve, len: curve.getLength(), road: road && way.length > 1, pts: clean.length };
+  const { curve, pts: clean, how } = clearFlight(pts, from, to, 1000);
+  return { curve, len: curve.getLength(), road: road && way.length > 1, pts: clean.length, how };
 }
 // share of the way travelled at share k of the time: speed eases up, holds, then eases down
 function cruise(k, a = 0.26, d = 0.42) {
@@ -2866,13 +3260,15 @@ function cruise(k, a = 0.26, d = 0.42) {
 const smoother = (a, b, v) => { const t = THREE.MathUtils.clamp((v - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 function setView(v) { view.t.copy(v.t); view.r = v.r; view.th = v.th; view.ph = v.ph; view.fov = v.fov; view.sx = v.sx; view.sy = v.sy; }
 // At rest the camera keeps breathing: a slow push in and a slight drift round, over half a minute.
-function settle() { arrive(); sharpen(); dwell = still ? null : { t0: performance.now(), r: view.r, th: view.th, k: ORDER[current] ? SHOT[ORDER[current].n].push ?? 0.05 : 0.0, a: (current % 2 ? 1 : -1) * (ORDER[current] ? SHOT[ORDER[current].n].round ?? 0.05 : 0.06) }; }   // push, round: a set-up's own push-in and drift
+function settle() { arrive(); sharpen(); (window.requestIdleCallback ?? setTimeout)(warm, { timeout: 3000 }); dwell = still ? null : { t0: performance.now(), r: view.r, th: view.th, k: ORDER[current] ? SHOT[ORDER[current].n].push ?? 0.05 : 0.0, a: (current % 2 ? 1 : -1) * (ORDER[current] ? SHOT[ORDER[current].n].round ?? 0.05 : 0.06) }; }   // push, round: a set-up's own push-in and drift
 const look = new THREE.Vector3();
 function go(i, instant, dur) {
   const was = ORDER[current];
   current = (i + ORDER.length) % ORDER.length;
   const now = ORDER[current], to = viewOf(now), from = { t: view.t.clone(), r: view.r, th: view.th, ph: view.ph, fov: view.fov, sx: view.sx, sy: view.sy };
   if (fly) { from.t.copy(fly.aim); const c = camera.position, d = c.distanceTo(fly.aim) || 1; Object.assign(from, { r: d, th: Math.atan2(c.x - fly.aim.x, c.z - fly.aim.z), ph: Math.acos(THREE.MathUtils.clamp((c.y - fly.aim.y) / d, -1, 1)) }); }
+  else if (lifted > 0.01) { const c = camera.position, d = c.distanceTo(from.t) || 1; Object.assign(from, { r: d, th: Math.atan2(c.x - from.t.x, c.z - from.t.z), ph: Math.acos(THREE.MathUtils.clamp((c.y - from.t.y) / d, -1, 1)) }); }   // from where the camera has risen to
+  lifted = 0;
   to.th = from.th + turn(to.th - from.th);
   hand = null; dwell = null;
   closePanel(); showCard(now);                                        // before an instant arrival opens the new words
@@ -2891,7 +3287,7 @@ function go(i, instant, dur) {
 function grab() {
   if (fly) { const c = camera.position, a = fly.aim, d = c.distanceTo(a) || 1;
     view.t.copy(a); view.r = d; view.th = Math.atan2(c.x - a.x, c.z - a.z); view.ph = Math.acos(THREE.MathUtils.clamp((c.y - a.y) / d, -1, 1)); fly = null; camera.rotation.z = 0; }
-  dwell = null; hand ??= { th: view.th, ph: view.ph, r: view.r };
+  dwell = null; hand ??= { th: view.th, ph: view.ph, r: view.r, th0: view.th };
   sharpen();                                                           // sharp stone held back for the landing goes on now
 }
 const tA = new THREE.Vector3(), tB = new THREE.Vector3(), tC = new THREE.Vector3();
@@ -2900,7 +3296,7 @@ function place() {
   const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (fly) {
     const k = Math.min(1, (now - fly.t0) / fly.dur), s = cruise(k), cv = fly.curve;
-    const P = cv.getPointAt(s, camera.position); P.y = Math.max(P.y, ground(P.x, P.z) + 2.5);
+    const P = cv.getPointAt(s, camera.position); P.y = Math.max(P.y, floorAt(P.x, P.z) + 2.5);
     // Where to look: the view pans steadily from the old set-up's direction to the new one's, leaning a
     // little toward the way ahead in mid-flight and dipping to take in the valley floor; it tilts toward a
     // point gliding from the old monument to the new one, so a descent looks down at where it is going.
@@ -2933,9 +3329,18 @@ function place() {
     if (k >= 1) { setView(fly.to); fly = null; settle(); }
   }
   if (!fly) {
-    if (hand) { const a = 1 - Math.exp(-dt * 9); view.th += (hand.th - view.th) * a; view.ph += (hand.ph - view.ph) * a; view.r += (hand.r - view.r) * a; }
+    if (hand) {
+      const a = 1 - Math.exp(-dt * 9); view.th += (hand.th - view.th) * a; view.ph += (hand.ph - view.ph) * a;
+      // clear of the stop's own monument (see OWN, freeAt), in short of a palm or another monument (see pullIn, aside);
+      // however fast the turn, never more than 1 m into the room kept round those nor 1.5 m into that round its own
+      const sp = ownSpans(view.t, view.th, view.ph), [lo, hi] = freeAt(sp, view.r);
+      view.r += (handReach(view.t, view.th, view.ph, hand.r, view.r, sp) - view.r) * a;
+      view.r = Math.min(view.r, inFront(view.t, view.th, view.ph, view.r) + 1);
+      view.r = Math.min(hi + 1.5, Math.max(lo - 1.5, view.r));
+    }
     else if (dwell) { const k = Math.min(1, (now - dwell.t0) / 32000), e = 0.5 - 0.5 * Math.cos(Math.PI * k); view.r = dwell.r * (1 - dwell.k * e); view.th = dwell.th + dwell.a * e; }
-    const c = camPos(view, camera.position); c.y = Math.max(c.y, ground(c.x, c.z) + 2.5);
+    const c = camPos(view, camera.position); c.y = Math.max(c.y, floorAt(c.x, c.z) + 2.5);
+    lifted += ((hand ? handLift(c) : 0) - lifted) * (1 - Math.exp(-dt * 10)); c.y += lifted;   // the visitor's turns rise over what is in the way
     camera.lookAt(view.t);
   }
   // the lens: its angle, and the shift that places the subject (plus the slide that clears an open panel)
@@ -2956,10 +3361,20 @@ canvas.addEventListener('pointermove', (e) => {
   }
   const dx = e.clientX - px, dy = e.clientY - py; moved += Math.abs(dx) + Math.abs(dy);
   if (moved <= 4) return;
-  grab(); hand.th -= dx * 0.005; hand.ph = Math.min(phMax(hand.r), Math.max(0.2, hand.ph - dy * 0.004));
+  grab(); turnBy(-dx * 0.005); hand.ph = Math.min(phMax(hand.r), Math.max(0.2, hand.ph - dy * 0.004));
 });
+// At a set-up the hand turns the view up to TURN either way from where it took hold; past that the drag gives less and
+// less, and on letting go the view eases back to it. Turned on round, the camera would swing into the next monument
+// (the theatre behind stop 2, the stop 2 tower behind stop 3) or a palm's crown. The whole-valley view turns all the way.
+const TURN = 1.92;                                         // 110 degrees
+function turnBy(d) {
+  const o = hand.th - hand.th0, x = Math.abs(o) - TURN;
+  if (current && x > 0 && Math.sign(d) === Math.sign(o)) d /= 1 + (x * 5) ** 2;
+  hand.th += d;
+}
 const up = (e) => {
   ptr.delete(e.pointerId); pinch = 0; canvas.classList.remove('is-drag');
+  if (hand && current && !ptr.size) hand.th = hand.th0 + THREE.MathUtils.clamp(hand.th - hand.th0, -TURN, TURN);
   if (moved < 5 && e.type === 'pointerup') { const m = pick(e); if (m) go(ORDER.indexOf(m.userData.place)); }
 };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
@@ -2967,7 +3382,19 @@ canvas.addEventListener('wheel', (e) => { e.preventDefault(); zoom(Math.exp(e.de
 // The hand can pull back only a little past the whole-valley view, and the further out it is the more it
 // looks down, so the edge of the land never comes into the frame.
 const phMax = (r) => lerp(1.75, 1.2, sm(150, 560, r)) - 0.3 * sm(560, 1000, r);
-function zoom(f) { grab(); hand.r = Math.min(viewOf(null).r * 1.08, Math.max(18, hand.r * f)); hand.ph = Math.min(hand.ph, phMax(hand.r)); }
+function zoom(f) {
+  grab();
+  let r = hand.r, lo = 18;
+  if (current) {                                              // from where the camera stands, in no nearer than the first wall in the way
+    const sp = ownSpans(view.t, hand.th, hand.ph), [l0, h0] = freeAt(sp, view.r);
+    r = Math.min(h0, Math.max(l0, r)); lo = Math.max(lo, l0);
+    if (f > 1 && r * f > h0 - 0.5) {                          // out, against a part further out: past it, at a cut, so the zoom out never sticks
+      for (let i = 0; i < sp.length; i += 2) if (sp[i] === h0) r = sp[i + 1];
+      view.r = r;
+    }
+  }
+  hand.r = Math.min(viewOf(null).r * 1.08, Math.max(lo, r * f)); hand.ph = Math.min(hand.ph, phMax(hand.r));
+}
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(e) { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(markers.filter((m) => m.visible))[0]?.object; }
 const tip = $('#tip');
@@ -2993,7 +3420,7 @@ $('#prev').addEventListener('click', () => go(current - 1));
 $('#next').addEventListener('click', () => go(current + 1));
 function showCard(p) {
   [...nav.children].forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
-  const cur = nav.children[current]; nav.scrollTo({ left: cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2, behavior: 'smooth' });
+  const cur = nav.children[current]; nav.scrollTo({ left: cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
   const card = $('#card');
   tip.hidden = true;
   if (!p) { card.hidden = true; return; }
@@ -3049,7 +3476,6 @@ soundBtn.addEventListener('click', () => setSound(!amb.on, true));
 // trees are, as shares from 0 to 1, and where the camera and the sounds are, so sound.js can place each sound.
 const ear = { at: 0, pos: new THREE.Vector3(), speed: 0, f: new THREE.Vector3(), u: new THREE.Vector3(), w: [0, 0, 0] };
 let BAND_AT = null;                                        // where the musicians sit before the Rollingstone hall (set with them)
-const RIVER_Y = -1.3;
 function hear(ms) {
   if (!amb.on || ms - ear.at < 100) return;
   const dt = Math.min(0.5, (ms - ear.at) / 1000), p = camera.position; ear.at = ms;
@@ -3116,12 +3542,12 @@ panel.querySelector('.scroll').addEventListener('scroll', more, { passive: true 
 // phone, or a tablet, held upright), so the monument stays clear of it, as far as the shot's own framing does not
 // already keep it clear.
 const slide = { x: 0, y: 0, f: 0 };                     // f: how much wider the lens is, to keep the whole monument in
-function slideView() {
+function slideView(k) {                                   // k: how far to ease this frame
   const r = panel.hidden ? null : { top: panel.offsetTop, width: panel.offsetWidth, height: panel.offsetHeight };   // where the panel rests, its rise as it opens left out
   const below = !!r && r.top > innerHeight * 0.3;          // a sheet along the foot of the screen, or a column at its side
   const tx = r && !below ? Math.max(0, r.width / 2 - view.sx * innerWidth) : 0, ty = below ? Math.max(0, r.height * 0.5 - view.sy * innerHeight) : 0;
   const fit = keepTop(r, below);
-  slide.x += (tx - slide.x) * 0.08; slide.y += ((fit ? fit.y : ty) - slide.y) * 0.08; slide.f += ((fit ? fit.f : 0) - slide.f) * 0.08;
+  slide.x += (tx - slide.x) * k; slide.y += ((fit ? fit.y : ty) - slide.y) * k; slide.f += ((fit ? fit.f : 0) - slide.f) * k;
   if (Math.abs(slide.f) < 0.001) slide.f = 0;
 }
 // The bar across the top of the screen must never cut off a monument's top. On a phone held upright the open panel
@@ -3143,7 +3569,7 @@ function keepTop(r, below) {
   const key = `${current} ${W} ${H} ${r ? `${below} ${Math.round(r.top)} ${Math.round(r.width)}` : '-'} ${[hb, cb, bb].map((b) => b ? `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}` : '-').join(' ')} ${!!T}`;
   if (fitOf.has(key)) return fitOf.get(key);
   const s = SHOT[p.hill ? 0 : p.n], v = viewOf(p); v.r *= 1 - (s.push ?? 0.05);
-  const c = camPos(v); c.y = Math.max(c.y, ground(c.x, c.z) + 2.5);
+  const c = camPos(v); c.y = Math.max(c.y, floorAt(c.x, c.z) + 2.5);
   const f = v.t.clone().sub(c).normalize(), side = new THREE.Vector3().crossVectors(f, THREE.Object3D.DEFAULT_UP).normalize(), up = new THREE.Vector3().crossVectors(side, f);
   const lens = (x, y, z) => { const d = new THREE.Vector3(x, y, z).sub(c), w = d.dot(f); return [d.dot(side) / w, d.dot(up) / w]; };   // where a point stands in the lens
   const base = p.hill ? ground0(HX, HZ + 96) : p.pos.y, h = s.h ?? p.h, crown = (T ? T.pts : [[v.t.x, base + h, v.t.z]]).map((q) => lens(...q));
@@ -3661,11 +4087,13 @@ go(0, true);
 // which halves the work per frame. The sun never moves, so only the sway of leaf shadows is lost.
 let frame = 0, prevMs = 0;
 if (LITE) renderer.shadowMap.autoUpdate = false;
+canvas.addEventListener('webglcontextrestored', () => { frame = 0; });   // after a dropped context the shadows are drawn afresh at once
 const tick = (ms) => {                                  // one frame; the page's own clock drives it (tests can too)
-  const dt = still ? 0 : Math.min(0.1, (ms - (prevMs || ms)) / 1000); prevMs = ms;
+  const span = Math.min(0.1, (ms - (prevMs || ms)) / 1000), dt = still ? 0 : span; prevMs = ms;
   if (LITE && (frame < 900 ? frame % 45 === 0 : frame % 600 === 0)) renderer.shadowMap.needsUpdate = true;
   frame++;
-  slideView();
+  slideView(still ? 1 : 1 - Math.pow(0.92, span * 60));   // eases over about half a second at any screen rate (it went by
+  // frames until 13 December, twice as fast on a 120 Hz screen); at once for a visitor who has asked for less motion
   place();
   peopleTick(dt);                                       // after the camera has moved, so a cut shows who is near at once
   hear(ms);
@@ -3702,4 +4130,4 @@ else {
 document.body.classList.remove('is-loading');
 // for checks: hold(v) holds the camera on a set-up given as { t, r, th, ph, fov, sx, sy }
 const hold = (v) => { fly = null; hand = null; dwell = null; setView({ ...view, ...v, t: v.t ? new THREE.Vector3(...v.t) : view.t }); };
-window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel }, blades: BLADES, hillLamps: HILL_LAMPS, get way() { return WAY; }, keepTop, slide, topOf };
+window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel }, blades: BLADES, hillLamps: HILL_LAMPS, get way() { return WAY; }, keepTop, slide, topOf, tall: TALL, liftAt, clearMove, built: BUILT, handR, floor: floorAt, slopeLift };
