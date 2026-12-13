@@ -133,6 +133,11 @@ body.is-plain{overflow:auto;background:var(--ink)}
   #panel{top:8px;right:10px;left:auto;bottom:56px;width:min(360px,48vw);height:auto}#panel .scroll{padding:14px 16px}#panel h2{font-size:22px}#panel .lead{font-size:14px}
   .bar{bottom:8px;padding:5px}.bar button{height:36px}
 }
+/* a tablet held upright: the panel lies along the foot of the screen, as on a phone, and the monument stands in the room above it
+   (until 13 December it stood down the right, over half the picture and mostly empty) */
+@media (min-width:761px) and (orientation:portrait){
+  #panel{top:auto;bottom:76px;left:max(16px,calc(50% - 320px));right:max(16px,calc(50% - 320px));width:auto;height:min(40vh,460px)}
+}
 </style>
 </head>
 <body class="is-loading is-intro">

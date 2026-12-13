@@ -1134,13 +1134,28 @@ function model(g, n, o) {
     m.traverse((q) => { if (q.isMesh) { q.castShadow = q.receiveShadow = true; q.material.side = THREE.FrontSide; q.material.metalness = 0; q.material.metalnessMap = null; q.material.envMapIntensity = 1; seated(q.material);
       if (!seen.has(q.material)) { seen.add(q.material); tint && q.material.color.multiply(tint); sharp(q.material); stoneOf.set(n, q.material); } } });
     g.add(holder); loaded++; window.__valley && (window.__valley.loaded = loaded);
-    holder.updateWorldMatrix(true, true); topOf.set(n, new THREE.Box3().setFromObject(holder).max.y);   // its real top, finials and all
+    holder.updateWorldMatrix(true, true); topOf.set(n, crownOf(holder));
     sharpen();                                              // in case the camera set off toward it before it had loaded
   });
 }
+// How high each monument's model reaches, finials and all, and its crown, in the valley's metres, once loaded: what a
+// shot must keep clear of the bar across the top of the screen. The crown is the top of every part of the model's
+// upper two fifths, seen from above on a fine grid (cells a quarter of a metre across, or a 120th of the model's
+// width): the highest point in each cell, the very top among them, so a gateway's lintel counts as much as its
+// tallest tip. (Until 13 December it was a sample of the model's top seventh, and on a phone the gateway's lintel,
+// below that, still touched the bar.)
+const topOf = new Map();
+function crownOf(o) {
+  const all = new THREE.Box3().setFromObject(o, true), cut = all.max.y - (all.max.y - all.min.y) * 0.4, q = new THREE.Vector3();
+  const cell = Math.max(0.25, Math.max(all.max.x - all.min.x, all.max.z - all.min.z) / 120), best = new Map();
+  o.traverse((m) => { if (!m.isMesh) return; const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i++) { q.fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld);
+    if (q.y < cut) continue;
+    const key = Math.floor((q.x - all.min.x) / cell) * 4096 + Math.floor((q.z - all.min.z) / cell), b = best.get(key);
+    if (!b || q.y > b[1]) best.set(key, [q.x, q.y, q.z]); } });
+  return { top: all.max.y, pts: [...best.values()] };
+}
 // Carved stone seen at a slant, a wall going away or a step from above, stays crisp: textures are read along the
 // slant (anisotropic filtering) instead of being blurred to the coarsest level that fits it.
-const topOf = new Map();                                  // how high each monument's model reaches, once loaded
 function sharp(m) { for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap']) if (m[k]) m[k].anisotropy = 8; return m; }
 // Sharper stone close to. Each monument also comes with its colour and its relief at 2048 px (models/hd, made from
 // the original model files the 1024 px ones were reduced from), and a computer fetches them for a monument as the
@@ -1389,15 +1404,23 @@ for (const s of STOPS) {
 // walls and pillars stay upright, as with an architectural lens.
 const SHOT = {
   1: { az: 0.55, eye: 3.5, ty: 0.42, fill: 0.7 },                // the wheel, low, three-quarter, the sun glancing off its far rim
-  2: { th: 0.04, eye: 1.8, r: 103, ty: 0.3, fill: 0.7, fovW: 45, syW: 0.083, back: 0.1, round: 0, push: 0.02 },   // from low beside the flooded rice fields: the tower stands over them and again in their water, against the peaks (until 12 December: from the meadow to its south-east, against the evening sun)
+  2: { th: 0.04, eye: 1.8, r: 103, ty: 0.3, fill: 0.7, fovW: 45, syW: 0.083, back: 0.1, round: 0, push: 0.02, keep: 0.35 },   // from low beside the flooded rice fields: the tower stands over them and again in their water, against the peaks (until 12 December: from the meadow to its south-east, against the evening sun)
      // At rest it only pushes in, and gently (2 m): the fields lie a few metres off, and the drift round (until 13 December) swung the camera 5 m
      // sideways, so the flooded field under the tower slid away and a planted one, which holds no reflection, took its place, and the full push-in
      // (5 m) brought the near field down behind the bar of stops. On a wide screen the lens is a little
      // wider (45 degrees, 40 until 13 December) and the picture sits a little higher, so the tower has room above it and its reflection stands clear
      // above the bar of stops instead of behind it. Only the lens changed, not where the camera stands, so nothing planted moved with it.
+     // keep: where the tower's top has to be kept clear of the bar across the top of the screen (keepTop: on a phone, a tablet or a small
+     // laptop), the reflection of its lower third stays in view as well, above the card or the bar of stops, while the panel is not open over it.
   3: { th: 0.55, camY: 6, r: 92, ty: 0.42, fill: 0.7 },        // from a crane out over the river, downstream: the water, the ghats running in along the bank, the towers side-lit by the low sun and again in the water
   4: { az: 0, eye: 3, dz: -10, r: 85, ty: 0.5, fill: 0.5 },     // from the top row of seats, down to the screen
-  5: { th: 1.42, eye: 18, r: 112, ty: 0.06, fill: 0.5, fovW: 42 },   // from up on a crane over the stepped tank: its lotus and dark water lead the eye to the great tower
+  5: { th: 1.42, eye: 21, r: 112, ty: 0.06, fill: 0.5, fovW: 44, syW: 0.067 },   // from up on a crane over the stepped tank: its lotus and dark water lead the eye to the great tower
+     // The crane stands 21 m up (18 m until 13 December). Where the tower's top has to be kept below the bar across the top of the screen (keepTop:
+     // on a phone, a tablet or a small laptop), the picture slides down, and from 18 m up that brought the skyline of the far western hills down to
+     // the very top of the screen, where the evening sky glowing through a dip in them showed as a pale half disc over the bar, like a sun or a moon
+     // cut off. From 21 m the hills stand higher behind the tower, out of the frame. Looking down a little more put the tank lower in the frame, so on
+     // a wide screen the lens is a little wider (44 degrees, 42 until 13 December) and the picture a little higher: the tank's water stands exactly
+     // where it did above the bar of stops, and the tower's top has more room under the top of the screen (34 px on 1920 x 1080, 18 before).
   6: { az: -0.6, eye: 2.5, r: 58, rTall: 84, ty: 0.45, fill: 0.62 },       // low, close, the steps of the star platform
   7: { az: 0.6, eye: 3.2, r: 60, ty: 0.45, fill: 0.62 },        // past the boulders to the chariot and the hall
   8: { az: 0.3, eye: 2.6, r: 56, ty: 0.3, fill: 0.72, fovW: 38 },  // across the lotus pond, the hall and its brass lamp standing in the water
@@ -3089,42 +3112,56 @@ function closePanel() { if (panel.hidden) return; panel.hidden = true; document.
 // the panel's foot fades while there is more to scroll to, so nothing looks cut off
 const more = () => { const sc = panel.querySelector('.scroll'); panel.classList.toggle('is-more', sc.scrollTop + sc.clientHeight < sc.scrollHeight - 6); };
 panel.querySelector('.scroll').addEventListener('scroll', more, { passive: true }); addEventListener('resize', () => { if (!panel.hidden) more(); });
-// While a panel is open the picture slides aside (or up, on a tall phone) so the monument stays clear of it,
-// as far as the shot's own framing does not already keep it clear.
-const slide = { x: 0, y: 0, f: 0 };                     // f: how much wider the lens is while the panel is open
+// While a panel is open the picture slides aside, or up where the panel lies along the foot of the screen (on a
+// phone, or a tablet, held upright), so the monument stays clear of it, as far as the shot's own framing does not
+// already keep it clear.
+const slide = { x: 0, y: 0, f: 0 };                     // f: how much wider the lens is, to keep the whole monument in
 function slideView() {
-  const open = !panel.hidden, tall = innerWidth < 760 && innerHeight > innerWidth;
-  const r = open ? { top: panel.offsetTop, width: panel.offsetWidth, height: panel.offsetHeight } : null;   // where the panel rests, its rise as it opens left out
-  const fit = open && tall ? fitOpen(r) : null;
-  const tx = open && !tall ? Math.max(0, r.width / 2 - view.sx * innerWidth) : 0, ty = fit ? fit.y : open && tall ? Math.max(0, r.height * 0.5 - view.sy * innerHeight) : 0;
-  slide.x += (tx - slide.x) * 0.08; slide.y += (ty - slide.y) * 0.08; slide.f += ((fit ? fit.f : 0) - slide.f) * 0.08;
+  const r = panel.hidden ? null : { top: panel.offsetTop, width: panel.offsetWidth, height: panel.offsetHeight };   // where the panel rests, its rise as it opens left out
+  const below = !!r && r.top > innerHeight * 0.3;          // a sheet along the foot of the screen, or a column at its side
+  const tx = r && !below ? Math.max(0, r.width / 2 - view.sx * innerWidth) : 0, ty = below ? Math.max(0, r.height * 0.5 - view.sy * innerHeight) : 0;
+  const fit = keepTop(r, below);
+  slide.x += (tx - slide.x) * 0.08; slide.y += ((fit ? fit.y : ty) - slide.y) * 0.08; slide.f += ((fit ? fit.f : 0) - slide.f) * 0.08;
   if (Math.abs(slide.f) < 0.001) slide.f = 0;
 }
-// On a tall phone the open panel takes the lower half of the screen. Sliding the picture up by half the panel kept
-// the foot of a monument clear of it, but a tall monument then lost its top under the bar across the top of the
-// screen (until 13 December the crowns of the stop 2 and stop 5 towers and the roof of the stop 8 hall were cut off).
-// Now, where that would happen, the picture is set so the monument's real top (measured from its model, finials and
-// all) stands just under that bar, while the point the shot aims at (the lamp in the pond at stop 8) stays above the
-// panel; where the room between the bar and the panel is too small for both, the lens widens until it fits, with at
-// most an eighth of the monument, its plinth, tucked behind the panel's edge. Worked out once for each stop and
-// screen, from where the camera ends its rest, so the slow push-in cannot cut the top again; shots whose top is not
-// cut are left exactly as they were.
-const fitOf = new Map(), head = $('.head');
-function fitOpen(r) {
+// The bar across the top of the screen must never cut off a monument's top. On a phone held upright the open panel
+// takes the lower half of the screen, and sliding the picture up by half the panel lost the tops of the tall ones
+// under that bar (until 13 December the crowns of the stop 2 and stop 5 towers and the roof of the stop 8 hall were
+// cut off). On a phone held sideways the bar stands over the left of a short screen, where the shots put their
+// monuments, and hid the crowns of the stop 2, 3 and 5 towers, panel or no panel. Where that would happen, the picture
+// is set so the monument's real top (measured from its model, finials and all) stands just under the bar, while the
+// point the shot aims at (the lamp in the pond at stop 8) stays above the panel or the bar of stops; where the room
+// between them is too small for both, the lens widens until it fits, with at most an eighth of the monument, its
+// plinth, tucked behind. Worked out once for each stop and screen, from where the camera ends its rest, so the slow
+// push-in cannot cut the top again. Where the top is clear, as at every stop on a big screen (1536 x 864 and up), the
+// shot is left exactly as composed.
+const fitOf = new Map(), head = $('.head'), bar = $('.bar'), card = $('#card');
+function keepTop(r, below) {
   const p = ORDER[current]; if (!p) return null;
-  const W = innerWidth, H = innerHeight, hb = head.getBoundingClientRect(), key = `${current} ${W} ${H} ${Math.round(r.top)} ${Math.round(hb.bottom)} ${topOf.has(p.n)}`;
+  const W = innerWidth, H = innerHeight, T = topOf.get(p.n), R = (el) => { const b = el.getBoundingClientRect(); return b.height > 0 ? b : null; };
+  const hb = R(head), cb = R(card), bb = R(bar), ups = [hb, cb && cb.top < H * 0.3 ? cb : null].filter(Boolean);   // what stands across the top of the screen
+  const key = `${current} ${W} ${H} ${r ? `${below} ${Math.round(r.top)} ${Math.round(r.width)}` : '-'} ${[hb, cb, bb].map((b) => b ? `${Math.round(b.left)},${Math.round(b.top)},${Math.round(b.right)},${Math.round(b.bottom)}` : '-').join(' ')} ${!!T}`;
   if (fitOf.has(key)) return fitOf.get(key);
   const s = SHOT[p.hill ? 0 : p.n], v = viewOf(p); v.r *= 1 - (s.push ?? 0.05);
   const c = camPos(v); c.y = Math.max(c.y, ground(c.x, c.z) + 2.5);
   const f = v.t.clone().sub(c).normalize(), side = new THREE.Vector3().crossVectors(f, THREE.Object3D.DEFAULT_UP).normalize(), up = new THREE.Vector3().crossVectors(side, f);
-  const base = p.hill ? ground0(HX, HZ + 96) : p.pos.y, top = topOf.get(p.n) ?? base + (s.h ?? p.h);
-  const tan = (y) => { const d = new THREE.Vector3(v.t.x, y, v.t.z).sub(c); return d.dot(up) / d.dot(f); };   // how high it stands in the lens
-  const tT = tan(top), tB = tan(base), k0 = H / 2 / Math.tan(THREE.MathUtils.degToRad(v.fov) / 2);
-  const y0 = hb.bottom + 18, y1 = r.top - 6, aim = y1 - 40, oy = v.sy * H + Math.max(0, r.height * 0.5 - v.sy * H);
+  const lens = (x, y, z) => { const d = new THREE.Vector3(x, y, z).sub(c), w = d.dot(f); return [d.dot(side) / w, d.dot(up) / w]; };   // where a point stands in the lens
+  const base = p.hill ? ground0(HX, HZ + 96) : p.pos.y, h = s.h ?? p.h, crown = (T ? T.pts : [[v.t.x, base + h, v.t.z]]).map((q) => lens(...q));
+  const tT = Math.max(...crown.map((q) => q[1])), tB = lens(v.t.x, base, v.t.z)[1], tK = s.keep && !below ? lens(v.t.x, base - s.keep * h, v.t.z)[1] : null;
+  const k0 = H / 2 / Math.tan(THREE.MathUtils.degToRad(v.fov) / 2), kMin = H / 2 / Math.tan(THREE.MathUtils.degToRad(37.5));
+  const tx = r && !below ? Math.max(0, r.width / 2 - v.sx * W) : 0, ty = below ? Math.max(0, r.height * 0.5 - v.sy * H) : 0, ox = v.sx * W + tx, oy0 = v.sy * H + ty;
+  const y1 = Math.min(below ? r.top : H, cb && cb.top >= H * 0.3 ? cb.top : H, bb ? bb.top : H) - 6;   // the top of the panel, the card or the bar of stops, whichever is highest
+  // how far the picture may be raised, with a lens of k, before a point of the crown comes within m of what stands
+  // across the top of the screen over that point (the bar, or the card where it stands up there), or of the top itself
+  // (a point out past either side of the screen counts for nothing: the gateway's curled tips, at stop 9 on a phone)
+  const room = (k, m) => { let o = Infinity; for (const [a, b] of crown) { const x = W / 2 + k * a - ox; if (x < 0 || x > W) continue; let lim = 0; for (const u of ups) if (x > u.left - 8 && x < u.right + 8) lim = Math.max(lim, u.bottom); o = Math.min(o, H / 2 - k * b - lim - m); } return o; };
   let out = null;
-  if (H / 2 - k0 * tT - oy < hb.bottom + 2) {                                    // the top is cut: under the bar, or off the screen
-    const k = Math.min(k0, (aim - y0) / tT, (y1 - y0) / (0.88 * (tT - tB)));       // the aim above the panel; at most an eighth behind it
-    out = { y: H / 2 - k * tT - y0 - v.sy * H, f: THREE.MathUtils.radToDeg(2 * Math.atan(H / 2 / k)) - v.fov };
+  if (tT > 0 && oy0 > room(k0, 6)) {                                              // the top is cut, or all but touches: under the bar, or off the screen
+    for (let k = k0; ; k *= 0.99) {                                               // the lens widens only as far as it must
+      const oy = Math.min(oy0, room(k, 18)), yT = H / 2 - k * tT - oy, yB = H / 2 - k * tB - oy;
+      const fits = H / 2 - oy <= y1 - 40 && yB - y1 <= (yB - yT) / 8 && (tK === null || H / 2 - k * tK - oy <= y1);   // the aim clear above what is below, at most an eighth of the monument behind it, and what the shot keeps (keep)
+      if (fits || k <= kMin) { out = { y: oy - v.sy * H, f: THREE.MathUtils.radToDeg(2 * Math.atan(H / 2 / k)) - v.fov }; break; }
+    }
   }
   fitOf.set(key, out); return out;
 }
@@ -3665,4 +3702,4 @@ else {
 document.body.classList.remove('is-loading');
 // for checks: hold(v) holds the camera on a set-up given as { t, r, th, ph, fov, sx, sy }
 const hold = (v) => { fly = null; hand = null; dwell = null; setView({ ...view, ...v, t: v.t ? new THREE.Vector3(...v.t) : view.t }); };
-window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel }, blades: BLADES, hillLamps: HILL_LAMPS, get way() { return WAY; }, fitOpen, slide };
+window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel }, blades: BLADES, hillLamps: HILL_LAMPS, get way() { return WAY; }, keepTop, slide, topOf };
