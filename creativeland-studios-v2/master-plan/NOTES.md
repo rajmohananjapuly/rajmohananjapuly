@@ -755,3 +755,13 @@ Found while checking the sharper stone at the hill stop.
 - **Checked**: the letters' outline was worked out from both hill shots, wide and phone, before and after. Nothing on the terrace now crosses the name. The lamps along the roads were compared one by one with the previous version and none moved.
 - **The picture a shared link shows** (`media/share.jpg`, 1200 x 630, which the page's link-preview tags already named but which did not exist): drawn from this hill shot at twice the size and reduced, so the name reads clearly in a message or a post.
 
+
+## Every stop as a visitor sees it (13 December; sheet `making-of/material/7-81-review-phone-panel.jpg`)
+
+Part of the third look over the valley ("Do a through analysis … without any flaws"). Each stop was checked the way a visitor gets it: the panel open, the bar of stops along the foot of the screen, the bar across the top, and the whole half-minute rest, on a laptop (1280 x 720) and a phone (390 x 844).
+
+- **On a phone the tops were cut**: the open panel takes the lower half of a phone's screen, and the picture slid up by half the panel so the foot of a monument stayed clear of it. A tall monument then lost its top under the bar across the top of the screen: the crowns of the stop 2 and stop 5 towers, and the finials on the stop 8 hall's roof. The stop 3 crown and the stop 9 lintel touched it.
+- **Now**: where the top would be cut, the picture is set so the monument's real top (measured from its model, finials and all) stands just under the top bar, while the point the shot aims at stays above the panel (at stop 8, the lamp in the pond). Where the room between the two bars is too small for both, the lens widens until it fits, with at most an eighth of the monument, its plinth, tucked behind the panel's edge. Only stop 2 needs that, while its panel is open. It is worked out from where the camera ends its rest, so the slow push-in cannot cut the top again. Stops 1, 4, 6 and 7 already fitted and are as they were; the hill stop shows its small card, not the panel.
+- **Closing the panel** brings the picture back to the shot as composed, the lens easing back over about half a second.
+- **On computers nothing needed changing**: every monument and its foreground stand clear of the panel and the bar, at landing and at the end of the rest. At stop 4 the stop 2 tower, 110 m behind the screen, runs out of the top of the frame. It is left that way: the screen and its seats are the subject, and the tower reads as scale behind them.
+- Only the lens and the picture's place in the frame change, never where the camera stands, so nothing planted round the valley moves with it.

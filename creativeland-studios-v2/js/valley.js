@@ -1134,11 +1134,13 @@ function model(g, n, o) {
     m.traverse((q) => { if (q.isMesh) { q.castShadow = q.receiveShadow = true; q.material.side = THREE.FrontSide; q.material.metalness = 0; q.material.metalnessMap = null; q.material.envMapIntensity = 1; seated(q.material);
       if (!seen.has(q.material)) { seen.add(q.material); tint && q.material.color.multiply(tint); sharp(q.material); stoneOf.set(n, q.material); } } });
     g.add(holder); loaded++; window.__valley && (window.__valley.loaded = loaded);
+    holder.updateWorldMatrix(true, true); topOf.set(n, new THREE.Box3().setFromObject(holder).max.y);   // its real top, finials and all
     sharpen();                                              // in case the camera set off toward it before it had loaded
   });
 }
 // Carved stone seen at a slant, a wall going away or a step from above, stays crisp: textures are read along the
 // slant (anisotropic filtering) instead of being blurred to the coarsest level that fits it.
+const topOf = new Map();                                  // how high each monument's model reaches, once loaded
 function sharp(m) { for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap']) if (m[k]) m[k].anisotropy = 8; return m; }
 // Sharper stone close to. Each monument also comes with its colour and its relief at 2048 px (models/hd, made from
 // the original model files the 1024 px ones were reduced from), and a computer fetches them for a monument as the
@@ -2914,7 +2916,8 @@ function place() {
     camera.lookAt(view.t);
   }
   // the lens: its angle, and the shift that places the subject (plus the slide that clears an open panel)
-  if (camera.fov !== view.fov) { camera.fov = view.fov; camera.updateProjectionMatrix(); }
+  const fov = view.fov + slide.f;
+  if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   const W = innerWidth, H = innerHeight, ox = view.sx * W + slide.x, oy = view.sy * H + slide.y;
   if (Math.abs(ox) + Math.abs(oy) > 0.5) camera.setViewOffset(W, H, ox, oy, W, H);
   else if (camera.view?.enabled) camera.clearViewOffset();
@@ -3088,11 +3091,42 @@ const more = () => { const sc = panel.querySelector('.scroll'); panel.classList.
 panel.querySelector('.scroll').addEventListener('scroll', more, { passive: true }); addEventListener('resize', () => { if (!panel.hidden) more(); });
 // While a panel is open the picture slides aside (or up, on a tall phone) so the monument stays clear of it,
 // as far as the shot's own framing does not already keep it clear.
-const slide = { x: 0, y: 0 };
+const slide = { x: 0, y: 0, f: 0 };                     // f: how much wider the lens is while the panel is open
 function slideView() {
-  const open = !panel.hidden, r = open ? panel.getBoundingClientRect() : null, tall = innerWidth < 760 && innerHeight > innerWidth;
-  const tx = open && !tall ? Math.max(0, r.width / 2 - view.sx * innerWidth) : 0, ty = open && tall ? Math.max(0, r.height * 0.5 - view.sy * innerHeight) : 0;
-  slide.x += (tx - slide.x) * 0.08; slide.y += (ty - slide.y) * 0.08;
+  const open = !panel.hidden, tall = innerWidth < 760 && innerHeight > innerWidth;
+  const r = open ? { top: panel.offsetTop, width: panel.offsetWidth, height: panel.offsetHeight } : null;   // where the panel rests, its rise as it opens left out
+  const fit = open && tall ? fitOpen(r) : null;
+  const tx = open && !tall ? Math.max(0, r.width / 2 - view.sx * innerWidth) : 0, ty = fit ? fit.y : open && tall ? Math.max(0, r.height * 0.5 - view.sy * innerHeight) : 0;
+  slide.x += (tx - slide.x) * 0.08; slide.y += (ty - slide.y) * 0.08; slide.f += ((fit ? fit.f : 0) - slide.f) * 0.08;
+  if (Math.abs(slide.f) < 0.001) slide.f = 0;
+}
+// On a tall phone the open panel takes the lower half of the screen. Sliding the picture up by half the panel kept
+// the foot of a monument clear of it, but a tall monument then lost its top under the bar across the top of the
+// screen (until 13 December the crowns of the stop 2 and stop 5 towers and the roof of the stop 8 hall were cut off).
+// Now, where that would happen, the picture is set so the monument's real top (measured from its model, finials and
+// all) stands just under that bar, while the point the shot aims at (the lamp in the pond at stop 8) stays above the
+// panel; where the room between the bar and the panel is too small for both, the lens widens until it fits, with at
+// most an eighth of the monument, its plinth, tucked behind the panel's edge. Worked out once for each stop and
+// screen, from where the camera ends its rest, so the slow push-in cannot cut the top again; shots whose top is not
+// cut are left exactly as they were.
+const fitOf = new Map(), head = $('.head');
+function fitOpen(r) {
+  const p = ORDER[current]; if (!p) return null;
+  const W = innerWidth, H = innerHeight, hb = head.getBoundingClientRect(), key = `${current} ${W} ${H} ${Math.round(r.top)} ${Math.round(hb.bottom)} ${topOf.has(p.n)}`;
+  if (fitOf.has(key)) return fitOf.get(key);
+  const s = SHOT[p.hill ? 0 : p.n], v = viewOf(p); v.r *= 1 - (s.push ?? 0.05);
+  const c = camPos(v); c.y = Math.max(c.y, ground(c.x, c.z) + 2.5);
+  const f = v.t.clone().sub(c).normalize(), side = new THREE.Vector3().crossVectors(f, THREE.Object3D.DEFAULT_UP).normalize(), up = new THREE.Vector3().crossVectors(side, f);
+  const base = p.hill ? ground0(HX, HZ + 96) : p.pos.y, top = topOf.get(p.n) ?? base + (s.h ?? p.h);
+  const tan = (y) => { const d = new THREE.Vector3(v.t.x, y, v.t.z).sub(c); return d.dot(up) / d.dot(f); };   // how high it stands in the lens
+  const tT = tan(top), tB = tan(base), k0 = H / 2 / Math.tan(THREE.MathUtils.degToRad(v.fov) / 2);
+  const y0 = hb.bottom + 18, y1 = r.top - 6, aim = y1 - 40, oy = v.sy * H + Math.max(0, r.height * 0.5 - v.sy * H);
+  let out = null;
+  if (H / 2 - k0 * tT - oy < hb.bottom + 2) {                                    // the top is cut: under the bar, or off the screen
+    const k = Math.min(k0, (aim - y0) / tT, (y1 - y0) / (0.88 * (tT - tB)));       // the aim above the panel; at most an eighth behind it
+    out = { y: H / 2 - k * tT - y0 - v.sy * H, f: THREE.MathUtils.radToDeg(2 * Math.atan(H / 2 / k)) - v.fov };
+  }
+  fitOf.set(key, out); return out;
 }
 $('#card-open').addEventListener('click', () => openPanel());
 $('#panel-close').addEventListener('click', () => { closePanel(); $('#card-open').focus(); });
@@ -3631,4 +3665,4 @@ else {
 document.body.classList.remove('is-loading');
 // for checks: hold(v) holds the camera on a set-up given as { t, r, th, ph, fov, sx, sy }
 const hold = (v) => { fly = null; hand = null; dwell = null; setView({ ...view, ...v, t: v.t ? new THREE.Vector3(...v.t) : view.t }); };
-window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel }, blades: BLADES, hillLamps: HILL_LAMPS, get way() { return WAY; } };
+window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel }, blades: BLADES, hillLamps: HILL_LAMPS, get way() { return WAY; }, fitOpen, slide };
