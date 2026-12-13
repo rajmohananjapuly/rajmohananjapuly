@@ -192,7 +192,7 @@ Hill temple conversion: approved on 10 December ("Start step 1"), see below. Per
 
 - Tapping a stop (number button or marker) now flies the camera in until the monument fills the screen, seen from just above eye level and a little to one side. The distance is worked out from each monument's height and width and the screen shape, so it also fits an upright phone, where the monument sits above the info card.
 - The number marker of the visited stop is hidden while it is visited.
-- Model textures were left at their current sharpness (1024 px). They hold up at the close-view distance; zooming in much further by hand shows them soft. Sharper ones are possible at no credit cost from the original files, but would roughly double the download, so not done.
+- Model textures were left at their current sharpness (1024 px). They hold up at the close-view distance; zooming in much further by hand shows them soft. Sharper ones are possible at no credit cost from the original files, but would roughly double the download, so not done. (Since 12 December computers get the sharper ones, a stop at a time: see "Sharper stone" below.)
 - Checked as stills: all nine stops on desktop and on a simulated upright phone. Not checked: the flight between stops in motion, real phones.
 
 - Owner approved step 3 on 10 December ("Approve step 3"). Next: step 4, content panels (needs the owner's text and contact details).
@@ -705,7 +705,7 @@ Item 4 of the owner's list of nine ("placed with purpose, not in runway rows").
 - **Kept apart**: none stands in a shot's line of sight, in water, near a monument, within 16 m of a stone lantern that is already there, or within 45 m of another path lamp.
 - **One kind of lamp**: the path lamps are the valley's own stone lantern (a lantern on a turned stone column with an eight-sided base), a little smaller. A carved timber post with a hanging brass lamp was tried first; from a few metres off it read as a street lamp.
 
-## Valley analysis 3: every flaw found, and fixed (12 December; sheet `making-of/material/7-76-review-fixes.jpg`)
+## Valley analysis 3: every flaw found, and fixed (12 December; sheets `making-of/material/7-76-review-fixes-land.jpg` and `7-77-review-fixes-stops.jpg`)
 
 Owner, 12 December: "Do a through analysis, change things if needed, this needs to be the best without any flaws. Should win awards". Every stop, wide and on a phone, plus the whole valley, the hill, the sky looking up and the far edges, was rendered and looked over. What was found, and what was done:
 
@@ -723,7 +723,7 @@ Owner, 12 December: "Do a through analysis, change things if needed, this needs 
 - **Far water**: a water whose mirror is off (the camera too far to draw it) held the open sky, bright as the sky itself, and from stop 4 the flooded rice fields were white sheets. Low in the water now lie the dark trees and hills, as in the waters that have no mirror at all. And the young rice standing in the flooded fields is only drawn out to 90 to 170 m; beyond that the fields were bare water, slate-blue panels from the whole-valley view. The water now takes the young rice's green where the seedlings fade, more of it the lower the eye, so the flooded fields read as young rice from every distance. Stop 2's mirror, close by, is unchanged.
 - **Checked and left as they are**: the pale crag seen through the stop 6 pavilion (natural granite); a haze bank over the river in the whole-valley view (the drifting evening haze); thin bright rims along the foothill crests at stop 7 (the low sun catching the ridge tops).
 
-## Fields in the shots: stop 2 over the flooded rice (12 December; sheet `making-of/material/7-77-review-fields.jpg`)
+## Fields in the shots: stop 2 over the flooded rice (12 December; sheet `making-of/material/7-78-review-fields.jpg`)
 
 Item 7 of the owner's list of nine ("The agrculture land is good we can use it in foregorud or background").
 
@@ -732,3 +732,25 @@ Item 7 of the owner's list of nine ("The agrculture land is good we can use it i
 - **The water**: still water a hand deep over dark mud, barely ruffled, holding its reflection against the dark, without the glitter of open water. It was a pale grey-green, and seen low across it read as a grey slab strewn with white sparks.
 - **On phones too**: phones draw no water mirrors, to keep them fast; the rice fields alone get a narrower one, since holding the tower is what they are in the shot for.
 - **Elsewhere**: the fields and the hamlet also open up behind the Preview Theatre (stop 4).
+
+## Sharper stone on the monuments (12 December; sheet `making-of/material/7-79-review-stone.jpg`)
+
+Item 7 of the owner's list of nine ("Sharper Material"). No credits used: the sharper stone comes from the original model files.
+
+- **The gap**: each monument's colour and relief were reduced to 1024 px for the download. Spread over a 52 m tower, that left carvings, friezes and mouldings soft in the stop shots on a sharp (high-density) screen, and blurred close to.
+- **On computers**: each monument also comes at 2048 px (`models/hd`, 25 MB for all ten, made from the original 2048 px files the 1024 px ones were reduced from). They are fetched for a monument when the camera sets off toward it, about 2.6 MB a stop, decoded off the page's own thread, and put on as the camera lands, when it is all but still, so the moment it takes to hand them to the graphics card cannot show as a stutter in flight. The two stops visited last keep them; an earlier one goes back to 1024 px and frees the memory.
+- **On phones**: they keep 1024 px. On a phone's screen the difference hardly shows, and the download would cost the visitor.
+- **Everywhere**: the monuments' textures, and the boulders', are now read along the slant (8x anisotropic filtering, as the ground's and the hand-built stone's already were), so a wall going away or a step seen from above stays crisp instead of blurring to the coarsest level.
+- **Checked**: the ground's textures already hold about 300 pixels to the metre where the camera comes close, so they were left as they are.
+- `?hd=0` on the page's address turns the sharper stone off, for comparison.
+
+## The name at the hill stop, whole and clear (13 December; on sheet `making-of/material/7-79-review-stone.jpg`)
+
+Found while checking the sharper stone at the hill stop.
+
+- **STUDIOS was half hidden**: two lanterns at the head of the main flight, and the torch-bearer beside them, stood on the terrace in front of the letters, and from the hill's own shot (and through the gateway at stop 9) they covered the S, the O and the last S of STUDIOS. From the hill camera, below the terrace, anything standing on the terrace in front of the letters covers part of them, so the two lanterns are gone (the flight keeps its lanterns at the foot and on each landing) and the torch-bearer now waits on the upper landing, between its lanterns.
+- **On a phone the C was cut off**: from 150 m the frame was 52 m wide at the letters, which are 54 m wide, and a little off-centre, so it read REATIVELAND. On phones the lens is now a little wider (60 degrees instead of 50) and shifted, so the whole name stands in the frame, centred. Only the lens changed, not where the camera stands, so nothing planted round the valley moved with it.
+- **The foot of STUDIOS**: the tops of the main flight's side walls showed against the foot of the S, T and O. The walls now sweep down over their last 2.5 m to meet the terrace, and the letters stand on a plinth 0.9 m high instead of 0.5 m. The lanterns on the upper landing are drawn at 0.85 of full size, so their tips stay below the letters on a phone as well.
+- **Checked**: the letters' outline was worked out from both hill shots, wide and phone, before and after. Nothing on the terrace now crosses the name. The lamps along the roads were compared one by one with the previous version and none moved.
+- **The picture a shared link shows** (`media/share.jpg`, 1200 x 630, which the page's link-preview tags already named but which did not exist): drawn from this hill shot at twice the size and reduced, so the name reads clearly in a message or a post.
+

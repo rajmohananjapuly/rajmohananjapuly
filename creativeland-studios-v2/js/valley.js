@@ -1023,7 +1023,7 @@ function buildWay(g, capM, wallM) {
   const W = WAY, treadM = stone(0xb6b2aa, { vertexColors: true });
   const groundL = (x, z) => ground(HX + x, HZ + z) - W.gy;
   const at = (r, s, v) => [r.o[0] + r.d[0] * s + r.n[0] * v, r.o[1] + r.d[1] * s + r.n[1] * v];
-  const lamp = (x, z, y) => HILL_LAMPS.push([HX + x, HZ + z, y === undefined ? undefined : W.gy + y]);
+  const lamp = (x, z, y, k) => HILL_LAMPS.push([HX + x, HZ + z, y === undefined ? undefined : W.gy + y, k]);   // k: its size, if not a lantern's own
   // a wall standing on a line (o, d) from sA to sB, centred vc across it: its top follows tops, its foot goes into the ground
   const wall = (o, d, sA, sB, vc, tops, thick = 0.7) => {
     const n = [-d[1], d[0]], P = (s, v) => [o[0] + d[0] * s + n[0] * v, o[1] + d[1] * s + n[1] * v];
@@ -1082,15 +1082,20 @@ function buildWay(g, capM, wallM) {
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
     const m = new THREE.Mesh(geo, treadM); m.castShadow = m.receiveShadow = true; g.add(m);
     // the parapets: about a metre above the steps, the coping a little proud of the wall
-    const tops = [[-0.25, r.inner(0) + 1.2], ...r.pieces.map((p) => [p.s1, r.inner(p.s1) + 1.2])];
+    let tops = [[-0.25, r.inner(0) + 1.2], ...r.pieces.map((p) => [p.s1, r.inner(p.s1) + 1.2])];
+    // the main flight's walls sweep down to the terrace over their last 2.5 m: standing a metre proud at the top (until
+    // 13 December), from the hill's own shot they cut across the foot of the letters of STUDIOS
+    if (ri === 0) { const S = r.S, a = S - 2.5; tops = [...tops.filter(([q]) => q < a - 0.01), [a, r.inner(a) + 1.2], [S, r.inner(S) + 0.05]]; }
     for (const sg of [-1, 1]) wall(r.o, r.d, -0.25, r.S, sg * (r.w / 2 + 0.35), tops);
-    if (ri === 0) {                                                                         // the main flight: carved scrolls at the foot, lamps at the foot, on each landing and at the top
+    if (ri === 0) {                                                                         // the main flight: carved scrolls at the foot, lamps at the foot and on each landing
       for (const sg of [-1, 1]) {
         const v = sg * (r.w / 2 + 0.35), [x, z] = at(r, -0.3, v), y = r.inner(0);
         for (const [rad, ds, dy] of [[0.62, 0, 0.55], [0.36, -0.5, 0.36]]) add(g, new THREE.CylinderGeometry(rad, rad, 0.82, 20).rotateZ(Math.PI / 2), capM, x, y + dy, z - ds * r.d[1] * -1);
         lamp(...at(r, -1.8, sg * 6.4));
-        lamp(...at(r, r.S + 1.6, sg * 6.4), r.top);
-        for (const p of r.pieces) if (p.flat) lamp(...at(r, p.s1 - 0.95, sg * 3.45), p.y0);
+        // (until 13 December a pair stood at the head of the flight too: from the hill's own shot they stood in front of
+        // the letters and hid the S and O of STUDIOS; anything standing on the terrace in front of them would)
+        // the landings' lanterns a little smaller, as the path's are: full size, the tips of the upper pair touched the foot of STUDIOS on a phone
+        for (const p of r.pieces) if (p.flat) lamp(...at(r, p.s1 - 0.95, sg * 3.45), p.y0, 0.85);
       }
     }
   });
@@ -1127,9 +1132,44 @@ function model(g, n, o) {
     holder.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0); holder.rotation.y = o.ry ?? 0;
     const tint = o.tint ? new THREE.Color(o.tint) : null, seen = new Set();
     m.traverse((q) => { if (q.isMesh) { q.castShadow = q.receiveShadow = true; q.material.side = THREE.FrontSide; q.material.metalness = 0; q.material.metalnessMap = null; q.material.envMapIntensity = 1; seated(q.material);
-      if (tint && !seen.has(q.material)) { seen.add(q.material); q.material.color.multiply(tint); } } });
+      if (!seen.has(q.material)) { seen.add(q.material); tint && q.material.color.multiply(tint); sharp(q.material); stoneOf.set(n, q.material); } } });
     g.add(holder); loaded++; window.__valley && (window.__valley.loaded = loaded);
+    sharpen();                                              // in case the camera set off toward it before it had loaded
   });
+}
+// Carved stone seen at a slant, a wall going away or a step from above, stays crisp: textures are read along the
+// slant (anisotropic filtering) instead of being blurred to the coarsest level that fits it.
+function sharp(m) { for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap']) if (m[k]) m[k].anisotropy = 8; return m; }
+// Sharper stone close to. Each monument also comes with its colour and its relief at 2048 px (models/hd, made from
+// the original model files the 1024 px ones were reduced from), and a computer fetches them for a monument as the
+// camera sets off toward it, about 2.6 MB a stop. They are decoded off the page's own thread and put on as the camera
+// lands, when it is all but still, so the moment it takes to hand them to the graphics card cannot show as a stutter
+// in flight. The two stops visited last keep them; an earlier one goes back to the 1024 px it loaded with. Phones
+// (LITE) keep 1024: on their screens it hardly shows, and the download would cost them. ?hd=0 turns it off.
+const HD = !LITE && new URLSearchParams(location.search).get('hd') !== '0';
+const stoneOf = new Map(), sharpWant = [], bitmaps = new THREE.ImageBitmapLoader().setOptions({ imageOrientation: 'none', premultiplyAlpha: 'none' });
+const oldSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent) && +(navigator.userAgent.match(/Version\/(\d+)/)?.[1] ?? 99) < 17;
+const fetchTex = (url, ok, bad) => oldSafari || typeof createImageBitmap === 'undefined'      // as three's own model loader does
+  ? TL.load(url, ok, undefined, bad) : bitmaps.load(url, (img) => ok(new THREE.Texture(img)), undefined, bad);
+const unload = (ts) => ts.forEach((t) => { if (t) { t.dispose(); t.image?.close?.(); } });
+function sharpen(n) {
+  if (!HD) return;
+  if (n != null) { const i = sharpWant.indexOf(n); if (i >= 0) sharpWant.splice(i, 1); sharpWant.push(n); if (sharpWant.length > 2) sharpWant.shift(); }
+  for (const [k, m] of stoneOf) {
+    const u = m.userData, want = sharpWant.includes(k);
+    if (want && !u.hd) {
+      u.hd = 'loading';
+      const one = (key, f) => new Promise((ok) => fetchTex(`models/hd/${k}_${f}.webp`, (t) => {
+        const o = m[key]; t.flipY = false; t.colorSpace = o.colorSpace; t.wrapS = o.wrapS; t.wrapT = o.wrapT; t.channel = o.channel; t.anisotropy = 8; t.needsUpdate = true; ok(t);
+      }, () => ok(null)));
+      Promise.all([one('map', 'c'), one('normalMap', 'n')]).then((ts) => {
+        if (ts.includes(null)) { unload(ts); u.hd = 'failed'; return; }   // not on this host: stay at 1024, and do not ask again
+        u.ready = ts; u.hd = 'ready'; sharpen();
+      });
+    } else if (u.hd === 'ready' && !want) { unload(u.ready); u.ready = null; u.hd = false; }   // the visitor moved on meanwhile
+    else if (u.hd === 'ready' && !fly) { u.lo = [m.map, m.normalMap]; [m.map, m.normalMap] = u.ready; u.ready = null; u.hd = true; }
+    else if (u.hd === true && !want) { unload([m.map, m.normalMap]); [m.map, m.normalMap] = u.lo; u.lo = null; u.hd = false; }
+  }
 }
 // A photo-scanned granite boulder (CC0 Poly Haven "namaqualand boulder 02"), simplified, used for every rock.
 const boulder = new Promise((done) => {
@@ -1138,7 +1178,7 @@ const boulder = new Promise((done) => {
     const g = mesh.geometry.clone(); g.applyMatrix4(mesh.matrixWorld); g.computeBoundingBox();
     const bb = g.boundingBox, c = bb.getCenter(new THREE.Vector3()), r = Math.max(...bb.getSize(new THREE.Vector3()).toArray()) / 2;
     g.translate(-c.x, -c.y, -c.z); g.scale(1 / r, 1 / r, 1 / r);
-    const m = seated(mesh.material); m.side = THREE.FrontSide; m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0.8;
+    const m = sharp(seated(mesh.material)); m.side = THREE.FrontSide; m.metalness = 0; m.metalnessMap = null; m.envMapIntensity = 0.8;
     done({ g, m }); };
   if (asText) fetch('models/boulder.txt').then((r) => r.text()).then((t) => loader.parse(Uint8Array.from(atob(t), (ch) => ch.charCodeAt(0)).buffer, '', fin));
   else loader.load('models/boulder.glb', fin);
@@ -1329,9 +1369,9 @@ for (const s of STOPS) {
     for (let i = 0; i < N; i++) {
       const front = i === N - 1;
       const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, color: front ? 0xb4b2ab : 0x7d7b75, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 }));
-      m.position.set(0, 18.8 + h / 2 + 0.5, 55 + depth * i / (N - 1)); m.castShadow = i % 7 === 0 || front; m.receiveShadow = true; g.add(m);
+      m.position.set(0, 18.8 + h / 2 + 0.9, 55 + depth * i / (N - 1)); m.castShadow = i % 7 === 0 || front; m.receiveShadow = true; g.add(m);   // on a plinth 0.9 m high (0.5 until 13 December), clear of the stairs' top
     }
-    box(g, w + 2, 0.5, depth + 1.6, st, 0, 19.05, 56.2);
+    box(g, w + 2, 0.9, depth + 1.6, st, 0, 19.25, 56.2);
   };
   img.src = 'media/logo.png';
   places.push({ n: 0, title: 'Creativeland Studios', pos: new THREE.Vector3(HX, 22, HZ + 30), face: 0, h: 60, size: 105, hill: true });
@@ -1359,19 +1399,21 @@ const SHOT = {
      // would slide them behind a pillar. On a phone it stands as close as on a wide screen (37 m; the gate's feet go out of frame): from further back the
      // opening is too narrow to hold the letters. (Until 12 December it was square on, 5 degrees off that line, 67 m back on a phone, and drifted round:
      // the C, then the ND, stood behind a pillar.)
-  0: { th: 0.1, eye: 4, r: 150, ty: 0.4, fill: 0.62, h: 80, w: 70, at: [HX, 0, HZ + 26] },   // the temple hill, from the meadow at the foot of its stairs
+  0: { th: 0.1, eye: 4, r: 150, ty: 0.4, fill: 0.62, h: 80, w: 70, at: [HX, 0, HZ + 26], fovTall: 60, sxTall: -0.033 },   // the temple hill, from the meadow at the foot of its stairs
+     // On a phone the lens is a little wider and shifted, so the whole name stands in the frame, centred (until 13 December the C was cut off
+     // by the left edge). Only the lens changes, not where the camera stands, so nothing planted round the valley moves with it.
 };
 function camPos(v, out = new THREE.Vector3()) { const s = Math.sin(v.ph); return out.set(v.t.x + v.r * s * Math.sin(v.th), v.t.y + v.r * Math.cos(v.ph), v.t.z + v.r * s * Math.cos(v.th)); }
 // A set-up from its description: stand back until the monument fills its share of the frame, at the
 // given height above the ground under the camera, aiming at the given point on the monument.
 function shotOf(p, s, aspect = camera.aspect) {
-  const tall = aspect < 1, fov = s.fov ?? (tall ? 50 : s.fovW ?? 34), k = 2 * Math.tan(THREE.MathUtils.degToRad(fov) / 2);
+  const tall = aspect < 1, fov = s.fov ?? (tall ? s.fovTall ?? 50 : s.fovW ?? 34), k = 2 * Math.tan(THREE.MathUtils.degToRad(fov) / 2);
   const h = s.h ?? p.h, th = s.th ?? p.face + s.az, a = th - p.face;
   const wide = s.w ?? p.fw * Math.abs(Math.cos(a)) + p.size * 0.6 * Math.abs(Math.sin(a));   // how wide the monument looks from there
   const r = (tall ? s.rTall : 0) || s.r || Math.max(h / s.fill, wide / ((tall ? 0.88 : 0.6) * aspect)) / k;
   const base = p.hill ? ground0(HX, HZ + 96) : p.pos.y, t = s.at ? new THREE.Vector3(s.at[0], base + h * s.ty, s.at[2]) : p.pos.clone().setY(base + h * s.ty);
   if (s.dz) t.add(new THREE.Vector3(Math.sin(p.face) * s.dz, 0, Math.cos(p.face) * s.dz));
-  const v = { t, r, th, ph: Math.PI / 2, fov, sx: tall || s.centre ? 0 : 1 / 6, sy: tall ? 0.17 : 0.05 };
+  const v = { t, r, th, ph: Math.PI / 2, fov, sx: tall ? s.sxTall ?? 0 : s.centre ? 0 : 1 / 6, sy: tall ? 0.17 : 0.05 };
   for (let i = 0; i < 3; i++) { const c = camPos(v); v.ph = Math.acos(THREE.MathUtils.clamp(((s.camY ?? ground(c.x, c.z) + s.eye) - t.y) / r, -1, 1)); }
   return v;
 }
@@ -2656,15 +2698,14 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
   const parts = [[new THREE.CylinderGeometry(0.72, 0.8, 0.28, 8), 0, 0.14, 0], [new THREE.CylinderGeometry(0.56, 0.6, 0.22, 8), 0, 0.39, 0], [shaft, 0, 0.5, 0],
     ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, b]) => [new THREE.BoxGeometry(0.14, 0.7, 0.14), a * 0.36, 3.25, b * 0.36]), [cap, 0, 3.6, 0]];
   const o = new THREE.Object3D(), sm1 = stone(0x8d8170, { roughness: 0.9 });
-  const posts = (list, k) => {                                                       // k: how many times the size of a lantern
-    o.scale.setScalar(k);
+  const posts = (list, k) => {                                                       // k: how many times the size of a lantern, unless one gives its own
     for (const [geo, dx, y, dz] of parts) {
       const m = new THREE.InstancedMesh(blockUV(geo), sm1, list.length);
-      list.forEach(([x, z, y0], i) => { o.position.set(x + dx * k, (y0 ?? ground(x, z)) + y * k, z + dz * k); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+      list.forEach(([x, z, y0, q = k], i) => { o.scale.setScalar(q); o.position.set(x + dx * q, (y0 ?? ground(x, z)) + y * q, z + dz * q); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
       m.castShadow = m.receiveShadow = true; scene.add(m);
     }
     const f = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 10, 8).scale(1, 1.5, 1), flameM, list.length);
-    list.forEach(([x, z, y0], i) => { o.position.set(x, (y0 ?? ground(x, z)) + 3.2 * k, z); o.updateMatrix(); f.setMatrixAt(i, o.matrix); });
+    list.forEach(([x, z, y0, q = k], i) => { o.scale.setScalar(q); o.position.set(x, (y0 ?? ground(x, z)) + 3.2 * q, z); o.updateMatrix(); f.setMatrixAt(i, o.matrix); });
     scene.add(f);
   };
   posts(at, 1);
@@ -2795,7 +2836,7 @@ function cruise(k, a = 0.26, d = 0.42) {
 const smoother = (a, b, v) => { const t = THREE.MathUtils.clamp((v - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 function setView(v) { view.t.copy(v.t); view.r = v.r; view.th = v.th; view.ph = v.ph; view.fov = v.fov; view.sx = v.sx; view.sy = v.sy; }
 // At rest the camera keeps breathing: a slow push in and a slight drift round, over half a minute.
-function settle() { arrive(); dwell = still ? null : { t0: performance.now(), r: view.r, th: view.th, k: ORDER[current] ? 0.05 : 0.0, a: (current % 2 ? 1 : -1) * (ORDER[current] ? SHOT[ORDER[current].n].round ?? 0.05 : 0.06) }; }   // round: a set-up's own drift
+function settle() { arrive(); sharpen(); dwell = still ? null : { t0: performance.now(), r: view.r, th: view.th, k: ORDER[current] ? 0.05 : 0.0, a: (current % 2 ? 1 : -1) * (ORDER[current] ? SHOT[ORDER[current].n].round ?? 0.05 : 0.06) }; }   // round: a set-up's own drift
 const look = new THREE.Vector3();
 function go(i, instant, dur) {
   const was = ORDER[current];
@@ -2805,6 +2846,7 @@ function go(i, instant, dur) {
   to.th = from.th + turn(to.th - from.th);
   hand = null; dwell = null;
   closePanel(); showCard(now);                                        // before an instant arrival opens the new words
+  if (now) sharpen(now.n);                                            // fetch its sharper stone while the camera is on the way
   if (instant || still || camPos(from).distanceTo(camPos(to)) < 0.5) { setView(to); fly = null; settle(); }
   else {
     const p = flightPath(from, to, was, now);
@@ -2820,6 +2862,7 @@ function grab() {
   if (fly) { const c = camera.position, a = fly.aim, d = c.distanceTo(a) || 1;
     view.t.copy(a); view.r = d; view.th = Math.atan2(c.x - a.x, c.z - a.z); view.ph = Math.acos(THREE.MathUtils.clamp((c.y - a.y) / d, -1, 1)); fly = null; camera.rotation.z = 0; }
   dwell = null; hand ??= { th: view.th, ph: view.ph, r: view.r };
+  sharpen();                                                           // sharp stone held back for the landing goes on now
 }
 const tA = new THREE.Vector3(), tB = new THREE.Vector3(), tC = new THREE.Vector3();
 camera.rotation.order = 'YXZ';
@@ -3267,8 +3310,9 @@ float clothK = 0.0;`)
     { const [x1, , z1, f] = atP(1, 12.5, 9), [x2, , z2] = atP(1, 13.6, 10.3);
       make({ g: 'M', act: 'Idle_Talking_Loop', lower: W.dhoti, cloth: '#eee7d7', border: '#3c5a8a', top: 0xd6bf86, sleeve: 0.55, topLow: kit.M.P('pelvis').y - 0.02, skin: 0xc9a382, hair: ['Hair_SimpleParted'], s: 0.95, at: [x1, undefined, z1], ry: f + Math.atan2(x2 - x1, z2 - z1) - f });
       make({ g: 'M', act: 'Idle_Loop', lower: W.dhoti, cloth: '#e6dcc4', border: '#7a2a1a', top: 0x3f5170, sleeve: 0.55, topLow: kit.M.P('pelvis').y - 0.02, skin: 0xb48d6c, hair: ['Hair_Buzzed'], s: 0.96, at: [x2, undefined, z2], ry: Math.atan2(x1 - x2, z1 - z2) }); }
-    // the terrace under the letters: a torch-bearer at the head of the stairs, waiting for the evening's visitors
-    make({ g: 'M', act: 'Idle_Torch_Loop', lower: W.dhoti, cloth: '#efe8d8', border: '#a87b2a', sash: 0xefe8d8, sashB: 0xa87b2a, sashW: 0.05, skin: 0xbf9a78, hair: ['Hair_SimpleParted', 'Hair_Beard'], s: 0.95, torch: true, at: [HX + 8.2, WAY.gy + 18.8, HZ + 62.6], ry: 0.12 });
+    // the stairs under the letters: a torch-bearer on the upper landing, between its lamps, waiting for the evening's visitors
+    // (until 13 December he stood at the head of the stairs, and from the hill's own shot he stood in front of the last S of STUDIOS)
+    make({ g: 'M', act: 'Idle_Torch_Loop', lower: W.dhoti, cloth: '#efe8d8', border: '#a87b2a', sash: 0xefe8d8, sashB: 0xa87b2a, sashW: 0.05, skin: 0xbf9a78, hair: ['Hair_SimpleParted', 'Hair_Beard'], s: 0.95, torch: true, at: [HX + 1.8, WAY.gy + 13.1, HZ + 72.4], ry: 0.12 });
     // ---- two working scenes, all props made here. Before the Rollingstone hall (stop 7), a recording: four
     // musicians on cane stools on a durrie (tanpura, the singer, veena and mridangam), with two microphones on
     // stands. Before the star-shaped temple of Studio Services (stop 6), a film unit shooting a scene: two actors
@@ -3582,4 +3626,4 @@ else {
 document.body.classList.remove('is-loading');
 // for checks: hold(v) holds the camera on a set-up given as { t, r, th, ph, fov, sx, sy }
 const hold = (v) => { fly = null; hand = null; dwell = null; setView({ ...view, ...v, t: v.t ? new THREE.Vector3(...v.t) : view.t }); };
-window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel }, blades: BLADES };
+window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel }, blades: BLADES, hillLamps: HILL_LAMPS, get way() { return WAY; } };
