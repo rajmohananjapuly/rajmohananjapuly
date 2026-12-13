@@ -1387,7 +1387,12 @@ for (const s of STOPS) {
 // walls and pillars stay upright, as with an architectural lens.
 const SHOT = {
   1: { az: 0.55, eye: 3.5, ty: 0.42, fill: 0.7 },                // the wheel, low, three-quarter, the sun glancing off its far rim
-  2: { th: 0.04, eye: 1.8, r: 103, ty: 0.3, fill: 0.7, fovW: 40, back: 0.1 },   // from low beside the flooded rice fields: the tower stands over them and again in their water, against the peaks (until 12 December: from the meadow to its south-east, against the evening sun)
+  2: { th: 0.04, eye: 1.8, r: 103, ty: 0.3, fill: 0.7, fovW: 45, syW: 0.083, back: 0.1, round: 0, push: 0.02 },   // from low beside the flooded rice fields: the tower stands over them and again in their water, against the peaks (until 12 December: from the meadow to its south-east, against the evening sun)
+     // At rest it only pushes in, and gently (2 m): the fields lie a few metres off, and the drift round (until 13 December) swung the camera 5 m
+     // sideways, so the flooded field under the tower slid away and a planted one, which holds no reflection, took its place, and the full push-in
+     // (5 m) brought the near field down behind the bar of stops. On a wide screen the lens is a little
+     // wider (45 degrees, 40 until 13 December) and the picture sits a little higher, so the tower has room above it and its reflection stands clear
+     // above the bar of stops instead of behind it. Only the lens changed, not where the camera stands, so nothing planted moved with it.
   3: { th: 0.55, camY: 6, r: 92, ty: 0.42, fill: 0.7 },        // from a crane out over the river, downstream: the water, the ghats running in along the bank, the towers side-lit by the low sun and again in the water
   4: { az: 0, eye: 3, dz: -10, r: 85, ty: 0.5, fill: 0.5 },     // from the top row of seats, down to the screen
   5: { th: 1.42, eye: 18, r: 112, ty: 0.06, fill: 0.5, fovW: 42 },   // from up on a crane over the stepped tank: its lotus and dark water lead the eye to the great tower
@@ -1413,7 +1418,7 @@ function shotOf(p, s, aspect = camera.aspect) {
   const r = (tall ? s.rTall : 0) || s.r || Math.max(h / s.fill, wide / ((tall ? 0.88 : 0.6) * aspect)) / k;
   const base = p.hill ? ground0(HX, HZ + 96) : p.pos.y, t = s.at ? new THREE.Vector3(s.at[0], base + h * s.ty, s.at[2]) : p.pos.clone().setY(base + h * s.ty);
   if (s.dz) t.add(new THREE.Vector3(Math.sin(p.face) * s.dz, 0, Math.cos(p.face) * s.dz));
-  const v = { t, r, th, ph: Math.PI / 2, fov, sx: tall ? s.sxTall ?? 0 : s.centre ? 0 : 1 / 6, sy: tall ? 0.17 : 0.05 };
+  const v = { t, r, th, ph: Math.PI / 2, fov, sx: tall ? s.sxTall ?? 0 : s.centre ? 0 : 1 / 6, sy: tall ? 0.17 : s.syW ?? 0.05 };
   for (let i = 0; i < 3; i++) { const c = camPos(v); v.ph = Math.acos(THREE.MathUtils.clamp(((s.camY ?? ground(c.x, c.z) + s.eye) - t.y) / r, -1, 1)); }
   return v;
 }
@@ -2836,7 +2841,7 @@ function cruise(k, a = 0.26, d = 0.42) {
 const smoother = (a, b, v) => { const t = THREE.MathUtils.clamp((v - a) / (b - a), 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 function setView(v) { view.t.copy(v.t); view.r = v.r; view.th = v.th; view.ph = v.ph; view.fov = v.fov; view.sx = v.sx; view.sy = v.sy; }
 // At rest the camera keeps breathing: a slow push in and a slight drift round, over half a minute.
-function settle() { arrive(); sharpen(); dwell = still ? null : { t0: performance.now(), r: view.r, th: view.th, k: ORDER[current] ? 0.05 : 0.0, a: (current % 2 ? 1 : -1) * (ORDER[current] ? SHOT[ORDER[current].n].round ?? 0.05 : 0.06) }; }   // round: a set-up's own drift
+function settle() { arrive(); sharpen(); dwell = still ? null : { t0: performance.now(), r: view.r, th: view.th, k: ORDER[current] ? SHOT[ORDER[current].n].push ?? 0.05 : 0.0, a: (current % 2 ? 1 : -1) * (ORDER[current] ? SHOT[ORDER[current].n].round ?? 0.05 : 0.06) }; }   // push, round: a set-up's own push-in and drift
 const look = new THREE.Vector3();
 function go(i, instant, dur) {
   const was = ORDER[current];

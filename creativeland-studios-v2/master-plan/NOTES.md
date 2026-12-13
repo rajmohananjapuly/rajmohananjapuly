@@ -732,6 +732,7 @@ Item 7 of the owner's list of nine ("The agrculture land is good we can use it i
 - **The water**: still water a hand deep over dark mud, barely ruffled, holding its reflection against the dark, without the glitter of open water. It was a pale grey-green, and seen low across it read as a grey slab strewn with white sparks.
 - **On phones too**: phones draw no water mirrors, to keep them fast; the rice fields alone get a narrower one, since holding the tower is what they are in the shot for.
 - **Elsewhere**: the fields and the hamlet also open up behind the Preview Theatre (stop 4).
+- **The reflection kept in view** (13 December, sheet `making-of/material/7-80-review-reflection.jpg`): checked as a visitor sees it, with the panel open and the bar of stops along the foot of the screen. Two things hid the reflection. On a computer the bar stood right over it. And at rest the camera drifted round, as at every stop, 5 m sideways over half a minute; with the fields a few metres off, the flooded field under the tower slid away and a planted one, which holds no reflection, took its place. Now at rest the camera only pushes in, as at stop 9. On a wide screen the lens is a little wider (45 degrees instead of 40) and the picture sits a little higher, so the tower has room above it and its reflection stands clear above the bar. Only the lens changed, not where the camera stands, so no tree, stone or lamp moved with it. Phones keep their framing.
 
 ## Sharper stone on the monuments (12 December; sheet `making-of/material/7-79-review-stone.jpg`)
 
