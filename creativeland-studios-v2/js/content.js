@@ -49,7 +49,7 @@ export function applyContent(c) {
 }
 
 // 1. the copy that ships with the site (the importer of this file waits for it)
-try { const r = await fetch('content.json', { cache: 'no-cache' }); if (r.ok) applyContent(await r.json()); } catch { /* the words already in index.html stay */ }
+try { const r = await fetch('content.json', { cache: 'no-cache' }); if (r.ok) applyContent(await r.json()); } catch { /* the words already in lot.html stay */ }
 
 // 2. inside Claude: the saved copy, live, and the editor for people allowed to use it
 if (window.claude && window.claude.use) {

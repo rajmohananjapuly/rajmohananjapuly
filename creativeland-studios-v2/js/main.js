@@ -1,4 +1,4 @@
-// Camera, travel and interface. The copy lives in index.html, the places in
+// Camera, travel and interface. The copy lives in lot.html, the places in
 // world.js and the colours in theme.js.
 import './content.js';            // fills the page from content.json before anything reads it
 import * as THREE from '../vendor/three.bundle.js';
