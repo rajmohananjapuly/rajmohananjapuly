@@ -3575,12 +3575,13 @@ function trailer() {
   v.id = 'trailer'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
   v.src = Math.min(screen.width, screen.height) < 600 ? 'media/trailer-854.mp4' : 'media/trailer.mp4';
   v.setAttribute('aria-label', 'Trailer: ' + (content?.stops[3]?.showing ?? 'the film'));
+  v.setAttribute('aria-hidden', 'true');                               // only the picture for the 3D screen; the panel's buttons speak for it
   document.body.append(v);
   v.addEventListener('playing', () => {
     if (!SCREEN.tex) { SCREEN.tex = new THREE.VideoTexture(v); SCREEN.tex.colorSpace = THREE.SRGBColorSpace; SCREEN.tex.repeat.copy(SCREEN.card.repeat); SCREEN.tex.offset.copy(SCREEN.card.offset); }
     if (SCREEN.mat && SCREEN.mat.emissiveMap !== SCREEN.tex) { SCREEN.mat.emissiveMap = SCREEN.tex; SCREEN.mat.needsUpdate = true; }
   });
-  const fsEnd = () => { if (!document.fullscreenElement && !document.webkitFullscreenElement) { v.controls = false; v.classList.remove('is-full'); } };
+  const fsEnd = () => { if (!document.fullscreenElement && !document.webkitFullscreenElement) { v.controls = false; v.classList.remove('is-full'); v.setAttribute('aria-hidden', 'true'); } };
   document.addEventListener('fullscreenchange', fsEnd); document.addEventListener('webkitfullscreenchange', fsEnd); v.addEventListener('webkitendfullscreen', fsEnd);
   return v;
 }
@@ -3592,7 +3593,7 @@ function trailerSound(on) {
 }
 function trailerLabel() { const b = $('#trailer-sound'); if (b) b.textContent = SCREEN.sound ? 'Mute the trailer' : 'Play with sound'; }
 function trailerFull() {
-  const v = trailer(); v.controls = true; v.classList.add('is-full');
+  const v = trailer(); v.controls = true; v.classList.add('is-full'); v.removeAttribute('aria-hidden');
   if (!SCREEN.sound) trailerSound(true);
   const ask = v.requestFullscreen?.bind(v) ?? v.webkitRequestFullscreen?.bind(v) ?? v.webkitEnterFullscreen?.bind(v);
   try { const r = ask?.(); r?.catch?.(() => {}); } catch { /* the trailer still plays on the screen */ }
