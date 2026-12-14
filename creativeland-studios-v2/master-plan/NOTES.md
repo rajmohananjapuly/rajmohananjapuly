@@ -843,3 +843,31 @@ Part of the third look over the valley.
   - At laptop size Lighthouse could not finish on the valley, for the same reason. So the checker it uses for accessibility, axe, was run on its own, on a laptop (1280 x 720) and a phone (390 x 844). It looked at every state a visitor meets: the title screen, the whole valley, a stop with its panel open, the stop's card with the panel closed, the menu, and the hill's card. Before the change it found one good-practice point on every screen, on both sizes: the 3D picture and the title screen sat outside the page's named regions, so a screen-reader user moving region by region could pass them by. Nothing against the accessibility standard (WCAG 2.2, levels A and AA), before or now. Now the 3D picture is a named region ("The valley") and the title screen a region headed by the studio's name, and axe finds nothing on any of the six screens, on either size. The title screen looks the same to the pixel as before the change, on both sizes.
 - **Text against the 3D picture**: axe cannot judge text laid over a moving 3D picture, so that was measured on its own. Every piece of text on eight screens (the six above, and the panels at stops 3 and 8) was compared with the real pixels behind it, with the text made see-through for the measurement and only its visible part counted. All 176 pass the standard's 4.5 to 1. The lowest is 6.6 to 1 on a phone and 6.8 to 1 on a laptop, both the "Plain version" link on the title screen; the panels' words are 9 to 1 and higher.
 - **Left as they are**: how long a browser may keep the files, and squeezing them on the way, are set by the host. Vercel does both; the small test server here does neither, which is all the plain version's speed suggestions were about. The 3D library ships without a source map, which Lighthouse notes but does not score.
+
+## Opening film, the trailer in the theatre, posters, details, and lighter loading (14 December; sheet `making-of/material/7-88-review-opening-theatre.jpg`)
+
+Asked: "Optimise the website. Play the logo in the opening so that website files can load in the background. Add the posters and play Krishnavataram trailer in the theatre. Fill as much details as you can. Remove the link for plain version, without 3D."
+
+- **The opening**: the studio's logo film (`media/logo.mp4`, 20 s) plays full screen, muted as browsers require, with "Sound on" and "Skip" (Escape skips too). Behind it the valley loads. When the film ends the title screen is there, with its loading bar and "Enter the valley". The film plays once a visit; it is left out for visitors who have asked for less motion, and gives way at once if it cannot play or has not started within 8 seconds.
+- **Lighter loading**:
+  - The ten monuments (most of the download, about 10 MB, already compressed) are now requested as soon as the page opens, so they come in while the film plays. Before, they waited until the 3D script had set the scene up. Checked: each is downloaded once, not twice.
+  - The logo film was re-encoded: 6.8 MB on computers (was 7.3), 3.3 MB on phones (1280 wide). Both can start playing before they have finished downloading.
+  - The trailer is fetched only on a first visit to the theatre: 16 MB on computers, 8.4 MB on phones (854 wide).
+  - `vercel.json` lets browsers keep the models, textures, films, fonts and pictures for a week, so a second visit loads almost nothing again.
+- **The theatre (stop 4)**: the screen shows the film's title card, and the trailer plays on it, without sound, while a visitor is at the stop. It stops when they leave. In the panel, under "Now showing", are the film's credits and two buttons. "Play with sound" restarts the trailer with sound, and the valley's own sound falls to a whisper under it. "Watch full screen" gives it the whole screen with the browser's controls. Two of the film's posters stand on stone plinths either side of the stage, turned toward the seats. In the bays beside the screen the pillars hid them, so they were moved.
+- **Film Marketing (stop 3)**: the three posters hang on both faces of the stone slab beside the shore temple, as the reference still always meant.
+- **Details added** (only what could be confirmed):
+  - Production, Distribution, Marketing, Theatre and Vision now name the first feature, *Krishnavataram Part 1: The Heart (Hridayam)*:
+    - directed by Hardik Gajjar;
+    - produced by Sajan Raj Kurup and Shobha Sant with Athashrikatha Motion Pictures;
+    - starring Siddharth Gupta, Sanskruti Jayana, Sushmitha Bhat and Nivaashiyni Krishnan;
+    - music by Prasad S, lyrics by Irshad Kamil;
+    - released 7 May 2026, distributed worldwide by AA Films;
+    - the September 2026 partnership with the World Forum for Art and Culture for a wider international release;
+    - a trilogy, told through Satyabhama's eyes.
+  - Sources: the "WIKI DRAFT" document and the poster credits in the user's Google Drive, and press coverage.
+  - Contact: the registered office (501, 5th Floor, DLH Bestseller, Linking Road, Santacruz West, Mumbai 400054), from the public company record. Please confirm it.
+  - No public phone number or email was found, so those rows still say "Details to come".
+- **The "Plain version, without 3D" link** is gone from the title screen and the menu. The plain page still opens by itself on a device that cannot show 3D.
+- Checked in a browser on a laptop and a phone: the film plays, then the title screen comes with Enter ready and in focus; the trailer plays at stop 4 and stops on leaving; the sound button works; the no-3D page shows the credits; no errors.
+- Not checked: on real phones and with a real graphics card. Timings here come from a software renderer and are slower than real.

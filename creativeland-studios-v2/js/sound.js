@@ -298,14 +298,17 @@ export function createAmbience(opts = {}) {
   function start() {
     want = true;
     try { if (!ctx) build(); if (ctx.state === 'suspended' && !opts.ctx) ctx.resume(); } catch { want = false; return false; }
-    master.gain.setTargetAtTime(0.9, ctx.currentTime, 2.5);
+    master.gain.setTargetAtTime(ducked ? 0.08 : 0.9, ctx.currentTime, 2.5);
     if (!timer && !opts.ctx) timer = setInterval(() => { if (ctx.state === 'running') schedule(ctx.currentTime + 1.2); }, 250);
     return true;
   }
   function stop() { want = false; if (ctx) master.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.3); }
+  // duck(true): the valley falls to a whisper under something else that plays, such as the trailer in the theatre
+  let ducked = false;
+  const duck = (d) => { ducked = d; if (ctx && want) master.gain.setTargetAtTime(d ? 0.08 : 0.9, ctx.currentTime, d ? 0.4 : 1.5); };
   if (!opts.ctx) document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) ctx.suspend(); else if (want) ctx.resume(); });
 
   // cue('koel' | 'bird' | 'lap' | 'veena', t): bring the next of these forward to time t (for previews)
   const cue = (name, t) => { if (ctx && name in next) next[name] = t; };
-  return { start, stop, update, schedule, cue, get on() { return want; }, toggle() { if (want) stop(); else start(); return want; } };
+  return { start, stop, update, schedule, cue, duck, get on() { return want; }, toggle() { if (want) stop(); else start(); return want; } };
 }

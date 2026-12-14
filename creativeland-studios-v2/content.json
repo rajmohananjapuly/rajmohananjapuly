@@ -29,7 +29,10 @@
           "text": "Partnerships with studios and independents"
         }
       ],
-      "button": "Bring us a project"
+      "button": "Bring us a project",
+      "notes": [
+        "Our first feature, Krishnavataram Part 1: The Heart (Hridayam), directed by Hardik Gajjar, was produced by Sajan Raj Kurup and Shobha Sant with Athashrikatha Motion Pictures, and opened in cinemas on 7 May 2026."
+      ]
     },
     {
       "id": "distribution",
@@ -55,7 +58,10 @@
           "text": "DCPs, versions, censor and compliance"
         }
       ],
-      "button": "Talk to distribution"
+      "button": "Talk to distribution",
+      "notes": [
+        "Krishnavataram Part 1: The Heart (Hridayam) is distributed worldwide by AA Films. In September 2026 the studio joined the World Forum for Art and Culture to take the film to audiences around the world in a wider theatrical release."
+      ]
     },
     {
       "id": "marketing",
@@ -81,7 +87,10 @@
           "text": "Press, events, premieres, brand partnerships"
         }
       ],
-      "button": "Plan a campaign"
+      "button": "Plan a campaign",
+      "notes": [
+        "The posters on the stone beside you are from the campaign for Krishnavataram Part 1: The Heart (Hridayam)."
+      ]
     },
     {
       "id": "theatre",
@@ -107,8 +116,26 @@
           "text": "Launches, showcases and first looks"
         }
       ],
-      "showing": "Krishnavataram Part 1: The Heart (Hridayam), the trailer",
-      "button": "Book the theatre"
+      "showing": "Krishnavataram Part 1: The Heart (Hridayam)",
+      "button": "Book the theatre",
+      "film": [
+        {
+          "label": "Directed by",
+          "value": "Hardik Gajjar"
+        },
+        {
+          "label": "Starring",
+          "value": "Siddharth Gupta, Sanskruti Jayana, Sushmitha Bhat and Nivaashiyni Krishnan"
+        },
+        {
+          "label": "Music",
+          "value": "Prasad S, with lyrics by Irshad Kamil"
+        },
+        {
+          "label": "Released",
+          "value": "7 May 2026, distributed worldwide by AA Films"
+        }
+      ]
     },
     {
       "id": "syndication",
@@ -197,7 +224,8 @@
       "items": [],
       "notes": [
         "Sajan Raj Kurup founded Creativeland in 2007 on the belief that creativity is a way of solving problems. What started as an advertising company has grown, by design, into a wider creative ecosystem. Creativeland Studios Entertainment is its home for cinema.",
-        "With Krishnavataram, the studio set out to tell India's great stories at the scale they deserve, and to build them into more than a single film: a cultural movement that celebrates cinema, art and legacy."
+        "With Krishnavataram, the studio set out to tell India's great stories at the scale they deserve, and to build them into more than a single film: a cultural movement that celebrates cinema, art and legacy.",
+        "Krishnavataram is planned as a trilogy. Part 1, The Heart (Hridayam), tells Krishna's story through the eyes of Satyabhama, and the story is set to grow beyond the screen, into series, music, live experiences, games and education."
       ],
       "signName": "Sajan Raj Kurup",
       "signTitle": "Chairman and Founder",
@@ -228,8 +256,8 @@
           "value": ""
         },
         {
-          "label": "Studio",
-          "value": ""
+          "label": "Registered office",
+          "value": "501, 5th Floor, DLH Bestseller, Linking Road, Santacruz West, Mumbai 400054"
         }
       ],
       "button": "Back to the map"

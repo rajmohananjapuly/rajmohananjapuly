@@ -519,6 +519,20 @@ const TL = new THREE.TextureLoader();
 function tex(name, rx = 1, ry = 1) {
   const t = TL.load('tex/' + name + '.webp'); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t;
 }
+// The film's posters (600 x 935), in a dark bronze frame, lit a little from within so they read at dusk.
+const POSTERS = ['media/poster-1.jpg', 'media/poster-2.jpg', 'media/poster-3.jpg'];
+const THEATRE_POSTER = { w: 3.2, x: 14, z: -6, turn: 0.35 };
+const posterMats = new Map(), frameMat = new THREE.MeshStandardMaterial({ color: 0x2b241c, metalness: 0.6, roughness: 0.45 });
+function poster(g, file, w, x, y, z, ry) {
+  if (!posterMats.has(file)) { const t = TL.load(file); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    posterMats.set(file, new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.32, roughness: 0.6 })); }
+  const h = w * 935 / 600, f = new THREE.Group(); f.position.set(x, y, z); f.rotation.y = ry; g.add(f);
+  box(f, w + 0.3, h + 0.3, 0.08, frameMat, 0, 0, -0.02).castShadow = false;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), posterMats.get(file)); m.position.z = 0.03; m.receiveShadow = true; f.add(m);
+  return f;
+}
+// The theatre's screen (set when the theatre is built) and the trailer that plays on it at stop 4.
+const SCREEN = { mat: null, card: null, video: null, tex: null, sound: false };
 // dressed stone for everything built by hand: the block-wall photo, tinted per monument
 const stones = new Map();
 function stone(color, o = {}) {
@@ -1261,6 +1275,7 @@ const builders = {
     model(g, 3, { w: 30 });
     for (const s of [-1, 1]) box(g, 0.9, 7.6, 0.9, stone(0x8f7f6a), 20 + s * 6.2, 3.8, 6);
     box(g, 13.4, 0.7, 1.1, stone(0x8f7f6a), 20, 7.5, 6); box(g, 11.6, 5.4, 0.5, stone(0xb3a185), 20, 4.6, 6);     // stone slab for the posters, as in the still
+    for (const side of [-1, 1]) POSTERS.forEach((f, i) => poster(g, f, 3.2, 20 + (i - 1) * 3.75, 4.6, 6 + side * 0.27, side < 0 ? Math.PI : 0));   // the film's posters, on both faces
     return { h: 30, size: 44, fw: 40 };
   },
   4(g) {                                                    // semicircular amphitheatre with a wide screen
@@ -1291,9 +1306,17 @@ const builders = {
     cyl(g, 15, 15, 0.3, stone(0xa99a80), 0, 0.15, 2, 64);
     model(g, 4, { w: 54, z: -15 });
     box(g, 27, 10.4, 0.6, mat(0x1f1c19), 0, 9.6, -15);
-    // the screen is lit with a frame of the valley at dusk (to be replaced by a trailer frame when there is one)
-    const film = TL.load('draft/ref/2.jpg'); film.colorSpace = THREE.SRGBColorSpace; film.repeat.set(1, 0.635); film.offset.set(0, 0.18);
+    // the screen shows the film's title card, and the trailer itself plays on it while a visitor is at this stop
+    // (until 14 December it showed a still of the valley). The card is 2.71 to 1, the screen 2.78: a sliver is cut top and bottom.
+    const film = TL.load('media/trailer-poster.jpg'); film.colorSpace = THREE.SRGBColorSpace; film.repeat.set(1, 0.975); film.offset.set(0, 0.0125);
     const scr = box(g, 25.6, 9.2, 0.2, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: film, emissiveIntensity: 0.85, roughness: 1 }), 0, 9.6, -14.6); scr.castShadow = false;
+    SCREEN.mat = scr.material; SCREEN.card = film;
+    // two of the film's posters on stone plinths either side of the stage, turned toward the seats, like standees at a
+    // cinema (in the bays beside the screen the pillars hid them)
+    for (const side of [-1, 1]) {
+      const { w, x, z, turn } = THEATRE_POSTER, pl = box(g, w * 0.55, 1.0, 0.9, m2, side * x, 0.5, z); pl.rotation.y = -side * turn;
+      poster(g, POSTERS[side < 0 ? 0 : 2], w, side * x, 1.0 + 0.15 + w * 935 / 600 / 2, z, -side * turn);
+    }
     // a film projector on a stone plinth in the middle of the floor, its brass lens on the screen and its two
     // reels standing up on top, so it reads as a projector from the seats and from the air (until 12 December
     // it was a plain dark box, and read as one)
@@ -3526,7 +3549,14 @@ function openPanel(auto) {
   if (c.items?.length) list(c.items, 'label', 'text');
   for (const n of c.notes ?? []) body.append(el('p', n));
   if (c.signName) { const s = el('p', null, 'sign'); s.append(el('b', c.signName), document.createTextNode(c.signTitle ?? '')); body.append(s); }
-  if (c.showing) body.append(el('div', 'Now showing: ' + c.showing, 'now'));
+  if (c.showing) {                                                      // the theatre: what is on its screen, its credits, and the trailer's two buttons
+    const now = el('div', null, 'now'); now.append(el('span', 'Now showing', 'k'), el('b', c.showing));
+    if (c.film?.length) { const dl = el('dl'); for (const r of c.film) { const d = el('div'); d.append(el('dt', r.label), el('dd', r.value)); dl.append(d); } now.append(dl); }
+    const act = el('div', null, 'act'), snd = el('button', SCREEN.sound ? 'Mute the trailer' : 'Play with sound', 'cta'), fs = el('button', 'Watch full screen', 'cta ghost');
+    snd.type = fs.type = 'button'; snd.id = 'trailer-sound';
+    snd.onclick = () => trailerSound(!SCREEN.sound); fs.onclick = trailerFull;
+    act.append(snd, fs); now.append(act); body.append(now);
+  }
   if (c.rows?.length) list(c.rows, 'label', 'value');
   const last = p.n === 9;
   $('#panel-go').textContent = last ? 'Back to the whole valley' : c.button;
@@ -3534,6 +3564,44 @@ function openPanel(auto) {
   panel.hidden = false; document.body.classList.add('has-panel'); panel.querySelector('.scroll').scrollTop = 0; more();
   if (auto !== true) $('#panel-close').focus();                         // opened by arriving, it leaves the keyboard where it was
 }
+// ---------- the trailer in the theatre ----------
+// It plays on the screen, without sound, while a visitor is at stop 4, and stops when they leave. "Play with sound"
+// starts it again from the top and lets the valley's own sound fall to a whisper under it; "Watch full screen" gives
+// it the whole screen with the browser's own controls. The file is fetched only on the first visit to the theatre
+// (16 MB; 854 px wide and 7 MB on a phone).
+function trailer() {
+  if (SCREEN.video) return SCREEN.video;
+  const v = SCREEN.video = document.createElement('video');
+  v.id = 'trailer'; v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.crossOrigin = 'anonymous';
+  v.src = Math.min(screen.width, screen.height) < 600 ? 'media/trailer-854.mp4' : 'media/trailer.mp4';
+  v.setAttribute('aria-label', 'Trailer: ' + (content?.stops[3]?.showing ?? 'the film'));
+  document.body.append(v);
+  v.addEventListener('playing', () => {
+    if (!SCREEN.tex) { SCREEN.tex = new THREE.VideoTexture(v); SCREEN.tex.colorSpace = THREE.SRGBColorSpace; SCREEN.tex.repeat.copy(SCREEN.card.repeat); SCREEN.tex.offset.copy(SCREEN.card.offset); }
+    if (SCREEN.mat && SCREEN.mat.emissiveMap !== SCREEN.tex) { SCREEN.mat.emissiveMap = SCREEN.tex; SCREEN.mat.needsUpdate = true; }
+  });
+  const fsEnd = () => { if (!document.fullscreenElement && !document.webkitFullscreenElement) { v.controls = false; v.classList.remove('is-full'); } };
+  document.addEventListener('fullscreenchange', fsEnd); document.addEventListener('webkitfullscreenchange', fsEnd); v.addEventListener('webkitendfullscreen', fsEnd);
+  return v;
+}
+const atTheatre = () => ORDER[current]?.n === 4;
+function trailerSound(on) {
+  const v = trailer(); SCREEN.sound = on; v.muted = !on;
+  if (on) { v.currentTime = 0; v.play().catch(() => { SCREEN.sound = false; v.muted = true; trailerLabel(); }); }
+  amb.duck(on); music.duck(on); trailerLabel();
+}
+function trailerLabel() { const b = $('#trailer-sound'); if (b) b.textContent = SCREEN.sound ? 'Mute the trailer' : 'Play with sound'; }
+function trailerFull() {
+  const v = trailer(); v.controls = true; v.classList.add('is-full');
+  if (!SCREEN.sound) trailerSound(true);
+  const ask = v.requestFullscreen?.bind(v) ?? v.webkitRequestFullscreen?.bind(v) ?? v.webkitEnterFullscreen?.bind(v);
+  try { const r = ask?.(); r?.catch?.(() => {}); } catch { /* the trailer still plays on the screen */ }
+}
+setInterval(() => {                                                     // twice a second: is anyone in the theatre?
+  const full = document.fullscreenElement === SCREEN.video || document.webkitFullscreenElement === SCREEN.video;
+  if (atTheatre() && !document.hidden) { const v = trailer(); if (v.paused) v.play().catch(() => {}); }
+  else if (SCREEN.video && !full) { if (!SCREEN.video.paused) SCREEN.video.pause(); if (SCREEN.sound) trailerSound(false); }
+}, 500);
 function closePanel() { if (panel.hidden) return; panel.hidden = true; document.body.classList.remove('has-panel'); }
 // the panel's foot fades while there is more to scroll to, so nothing looks cut off
 const more = () => { const sc = panel.querySelector('.scroll'); panel.classList.toggle('is-more', sc.scrollTop + sc.clientHeight < sc.scrollHeight - 6); };

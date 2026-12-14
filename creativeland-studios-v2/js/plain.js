@@ -3,6 +3,7 @@
 window.showPlain = function (why) {
   if (document.body.classList.contains('is-plain')) return;
   document.body.classList.add('is-plain'); document.body.classList.remove('is-loading', 'is-intro');
+  window.__ident?.done(true);
   const root = document.getElementById('plain'); root.hidden = false;
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const logo = el('img', null, 'logo'); logo.src = 'media/logo.png'; logo.alt = 'Creativeland Studios Entertainment'; logo.width = 900; logo.height = 178;
@@ -20,11 +21,43 @@ window.showPlain = function (why) {
       for (const n of c.notes || []) art.append(el('p', n));
       if (c.signName) art.append(el('p', c.signName + ', ' + (c.signTitle || '')));
       if (c.showing) art.append(el('p', 'Now showing: ' + c.showing));
+      if (c.film && c.film.length) list(c.film, 'label', 'value');
       if (c.rows && c.rows.length) list(c.rows, 'label', 'value');
       root.append(art);
     });
   }).catch(() => root.append(el('p', 'The text could not be loaded. Please try again.', 'note')));
 };
+// The opening: the studio's logo film plays over the title screen while the valley loads behind it, muted (as a
+// browser asks), with Sound on and Skip. It plays once a visit, not for a visitor who has asked for less motion, and
+// gives way at once if it cannot play or stalls before it starts. When it ends, the title screen is there, its bar
+// showing how far the valley has come and Enter as soon as it is ready.
+(function ident() {
+  const wrap = document.getElementById('ident'), v = document.getElementById('ident-film'), intro = document.getElementById('intro');
+  if (!wrap) return;
+  let seen = false; try { seen = sessionStorage.getItem('cl-ident') === '1'; } catch (e) { /* private mode */ }
+  const q = new URLSearchParams(location.search);
+  if (seen || q.get('intro') === '0' || q.get('plain') === '1' || matchMedia('(prefers-reduced-motion: reduce)').matches) { wrap.remove(); return; }
+  if (intro) intro.inert = true;
+  let gone = false;
+  const done = (now) => {
+    if (gone) return; gone = true;
+    try { sessionStorage.setItem('cl-ident', '1'); } catch (e) { /* private mode */ }
+    wrap.classList.add('is-gone'); v.pause(); if (intro) intro.inert = false;
+    setTimeout(() => wrap.remove(), now === true ? 0 : 900);
+    const en = document.getElementById('enter'); if (en && !en.disabled) en.focus();
+    removeEventListener('keydown', key);
+  };
+  const key = (e) => { if (e.key === 'Escape') done(); };
+  addEventListener('keydown', key);
+  window.__ident = { done, video: v };
+  v.src = Math.min(screen.width, screen.height) < 600 ? 'media/logo-1280.mp4' : 'media/logo.mp4';
+  v.addEventListener('ended', done); v.addEventListener('error', done);
+  document.getElementById('ident-skip').addEventListener('click', done);
+  const snd = document.getElementById('ident-sound');
+  snd.addEventListener('click', () => { v.muted = !v.muted; snd.textContent = v.muted ? 'Sound on' : 'Sound off'; snd.setAttribute('aria-pressed', String(!v.muted)); if (v.paused) v.play().catch(() => {}); });
+  const p = v.play(); if (p) p.catch(() => done(true));
+  setTimeout(() => { if (!gone && v.currentTime === 0) done(); }, 8000);          // never keep a visitor waiting on a film that will not start
+})();
 // Start: the plain version on request, otherwise the 3D valley, falling back to plain if it cannot run.
 if (new URLSearchParams(location.search).get('plain') === '1') window.showPlain('asked');
 else import('./valley.js').catch((e) => { console.error(e); window.showPlain('no3d'); });   // say why, for whoever looks
