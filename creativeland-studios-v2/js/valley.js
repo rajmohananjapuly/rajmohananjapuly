@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.models.js';
 import { createAmbience } from './sound.js';
 import { createMusic } from './music.js';
-import { GLTFLoader, MeshoptDecoder, SkeletonUtils, EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, GTAOPass, OutputPass, Reflector } from '../vendor/three.models.js';
+import { GLTFLoader, MeshoptDecoder, SkeletonUtils, EffectComposer, RenderPass, ShaderPass, UnrealBloomPass, OutputPass, Reflector } from '../vendor/three.models.js';
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#world');
@@ -4063,16 +4063,6 @@ if (FX) {
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
   composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
-  if (!LITE) {
-    const ao = aoPass = new GTAOPass(scene, camera, 1, 1);
-    ao.updateGtaoMaterial({ radius: 3.2, distanceExponent: 1.4, thickness: 2, scale: 1.1, samples: 12 });
-    ao.blendIntensity = 0.85;
-    // leaves and grass are pictures on flat cards: leave them out of the shadow pass, so no square shadows show round them
-    const foliage = []; scene.traverse((q) => { if (q.isMesh && q.material.alphaTest > 0) foliage.push(q); });
-    const base = ao.render.bind(ao);
-    ao.render = (...a) => { const shown = foliage.map((q) => q.visible); foliage.forEach((q) => { q.visible = false; }); const r = base(...a); foliage.forEach((q, i) => { q.visible = shown[i]; }); return r; };
-    composer.addPass(ao);
-  }
   // glow only round the lantern flames: anything dimmer (the bright evening sky above all) stays out of it,
   // or on a tall phone screen the sky's glow spreads down over the whole valley as a veil
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.2, 3.6));
@@ -4165,7 +4155,7 @@ go(0, true);
 // On phones the sun's shadows are drawn once the scene has settled, then only refreshed now and then,
 // which halves the work per frame. The sun never moves, so only the sway of leaf shadows is lost.
 let frame = 0, prevMs = 0;
-if (LITE) renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.autoUpdate = false;
 // The governor: the valley keeps itself smooth on the machine it finds itself on. It watches how long frames take;
 // when they come slower than about 40 a second for a second and a half, it takes one step down: first the sun's
 // shadows are redrawn only now and then (as on phones; only the sway of leaf shadows is lost), then a slightly softer
@@ -4173,8 +4163,8 @@ if (LITE) renderer.shadowMap.autoUpdate = false;
 // up within a visit (a screen caps the rate, so spare speed cannot be seen), and a visit remembers its step.
 // ?adapt=0 turns it off (for captures on a machine without a graphics card).
 const ADAPT = new URLSearchParams(location.search).get('adapt') !== '0';
-const STEPS = [[1, true, true], [1, true, false], [0.82, true, false], [0.82, false, false], [0.68, false, false], [0.55, false, false]];   // picture scale, contact shadows, shadows every frame
-let step = 0, slow = 0, lastStep = 0, sparse = LITE;
+const STEPS = [[1, false, false], [0.82, false, false], [0.68, false, false], [0.55, false, false]];   // picture scale (contact shadows and shadows redrawn every frame were cut: two thirds of the work for little of the picture)
+let step = 0, slow = 0, lastStep = 0, sparse = true;
 function setStep(n) {
   step = Math.max(0, Math.min(STEPS.length - 1, n)); const [sc, ao, every] = STEPS[step];
   SCALE = sc; if (aoPass) aoPass.enabled = ao;

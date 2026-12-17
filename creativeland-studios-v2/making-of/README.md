@@ -180,6 +180,8 @@ Material that only exists on this session's temporary machine is copied here bef
 - **17 December, 12:20 to 13:40 UTC.** A design pass over every page, in code only. Captured every screen on a laptop and a phone first, then: a gold line and help text on the title screen, one glass recipe for all the floating surfaces, a faint lens vignette over the picture, panel words that arrive one after another, panels sized to their words, empty contact rows left out, the current stop marked in the menu, a designed plain page and a new page-not-found. Sheet: 7-89.
 - **17 December, 11:20 to 12:40 UTC.** The user said the website was laggy. The valley now keeps a pixel budget, watches its own frame times and gives up quality a step at a time when frames come slowly, and draws only one frame in thirty behind the logo film. The lens overlay and the large blurred panels are gone. Real frame rates could not be measured here (no graphics card); in the software browser the governor stepped down as designed.
 
+- **17 December, 21:20 to 22:00 UTC.** "Keep what matters cut the rest." Measured a frame on a computer: 7.7 million triangles, of which only 2.7 million were the valley; the rest were the shadows redrawn every frame and the contact-shadow pass. Both cut. A frame is now about a third of the work.
+
 ## Material index
 
 | File | What it shows |

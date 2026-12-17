@@ -897,3 +897,13 @@ The user reported that the website is laggy. Decisions:
 - **Behind the logo film** the valley draws one frame in thirty, so the film plays smoothly while the models load.
 - **Page chrome.** The full-screen lens overlay is gone (the film finish already has a vignette). Glass blur is 8 px on the head, bar and card, and the menu and panel are solid, so the browser no longer blurs the 3D picture behind large panels every frame.
 - **Not measured.** This machine has no graphics card, so real frame rates were not measured here. The software test browser went from 0.6 to about 1 frame a second with the governor. The device and browser that lagged are still to be named by the user.
+
+## Keep what matters, cut the rest (17 December)
+
+The user's instruction after the lag report: "Keep what matters cut the rest". Measured on a computer, one frame drew 7.7 million triangles in 2,300 draw calls: the valley itself (2.7 million), the sun's shadows redrawn every frame (2.7 million) and the contact-shadow pass (2.3 million). Decisions:
+
+- **Cut: the contact-shadow pass** on computers. Phones never had it.
+- **Cut: redrawing the sun's shadows every frame.** They are redrawn now and then, as on phones. The sun does not move; only the sway of leaf shadows is lost.
+- **Kept:** the valley, its models, light, glow, sun shafts, mist, water, people, sound, and the 4096 px shadow map on computers.
+- A frame on a computer is now 2.7 million triangles and about 700 draw calls, about a third of before. The governor's steps are now picture scale only: 1, 0.82, 0.68, 0.55.
+
