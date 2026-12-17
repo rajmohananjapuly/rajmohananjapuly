@@ -871,3 +871,20 @@ Asked: "Optimise the website. Play the logo in the opening so that website files
 - **The "Plain version, without 3D" link** is gone from the title screen and the menu. The plain page still opens by itself on a device that cannot show 3D.
 - Checked in a browser on a laptop and a phone: the film plays, then the title screen comes with Enter ready and in focus; the trailer plays at stop 4 and stops on leaving; the sound button works; the no-3D page shows the credits; no errors.
 - Not checked: on real phones and with a real graphics card. Timings here come from a software renderer and are slower than real.
+
+## Design pass on every page (17 December)
+
+Asked for: "optimise the website and enhance the design world class improve in all pages". Code only, nothing generated.
+
+- **Title screen.** The gold line "A film studio" above the logo (from `site.eyebrow`), the words balanced over their lines, a lighter veil so the valley glows behind, a thinner loading line that fades when the valley is ready, an arrow on Enter, and one line of help under it.
+- **Glass surfaces.** Header, menu, card, panel and bar share one recipe: stronger blur, a soft shadow and a lit top edge. Buttons ease between states and press in slightly.
+- **Lens.** A faint vignette over the 3D picture (`#lens`, CSS only), so the corners fall away as on a cinema screen.
+- **Panels.** A gold rule under the title; the words come in one after another (not for reduced motion); arrows on the buttons; on a wide screen the panel is as tall as its words. The line "Draft text, to be replaced with the studio's own words" is gone from the public page.
+- **Rows without words are left out.** Contact showed four rows reading "Details to come"; it now shows only the registered office until the studio gives the email and phone.
+- **Menu** marks the current stop in gold.
+- **Plain page (the fallback without 3D).** Wider, picture and words side by side and alternating on a computer, gold rules, a footer.
+- **Page not found.** New `404.html` in the site's look, leading back in.
+- **Loading.** Both fonts and `content.json` are preloaded; the logo has its size in the markup, so nothing shifts.
+- **Left alone:** `lot.html`, the old map page from version 1's design. Nothing links to it.
+- Still needed from the studio: contact email and phone, confirmation of the office address, the domain name (for share links).
+

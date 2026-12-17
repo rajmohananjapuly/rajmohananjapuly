@@ -177,6 +177,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **14 December, 05:50 to 06:24 UTC.** You asked for the logo film in the opening, the trailer in the theatre, the posters, more details and no plain-version link. The logo film now plays while the valley loads behind it, and the ten monuments start downloading the moment the page opens instead of waiting for the 3D script. The Krishnavataram trailer plays on the theatre screen, with a button for sound and one for full screen. The posters stand on stone plinths by the stage and hang on the slab at Film Marketing. A small story for the video: the first place for the theatre posters, in the bays beside the screen, put them neatly behind the pillars, invisible from every seat. The panels now carry the film's credits and the registered office (sheet `7-88`).
 
+- **17 December, 12:20 to 13:40 UTC.** A design pass over every page, in code only. Captured every screen on a laptop and a phone first, then: a gold line and help text on the title screen, one glass recipe for all the floating surfaces, a faint lens vignette over the picture, panel words that arrive one after another, panels sized to their words, empty contact rows left out, the current stop marked in the menu, a designed plain page and a new page-not-found. Sheet: 7-89.
+
 ## Material index
 
 | File | What it shows |
@@ -328,3 +330,4 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-86-review-letters.jpg` | 13 Dec. The review sheet for the hill's name seen from beside and behind: the back of the letters a flat grey cut-out (before) and the terrace's dressed stone (now), and the hill shot with the face unchanged. |
 | `7-87-review-front-and-audit.jpg` | 13 Dec. The review sheet for the front door and the jury checks: the bare address opening the old map page (before) and the valley's title screen (now), Lighthouse's scores, axe on six screens on a laptop and a phone, and text contrast against the 3D picture. |
 | `7-88-review-opening-theatre.jpg` | 14 Dec. The review sheet for the opening film, the trailer on the theatre screen, the posters on their stands and on the stop 3 slab, and the theatre panel with the film's credits. |
+| `7-89-review-design-pass.jpg` | Before and after of the design pass: title screen, a stop, Contact, the Vision, the menu, page not found, the plain page and six phone screens. |
