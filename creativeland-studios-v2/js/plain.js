@@ -16,7 +16,7 @@ window.showPlain = function (why) {
     d.stops.forEach((c, i) => {
       const art = el('article'), img = el('img'); img.loading = i ? 'lazy' : 'eager'; img.alt = ''; img.src = 'draft/ref/' + (i + 1) + '.jpg';   // how to load, then what: set after, lazy never took; the first is in view at once
       art.append(img, el('h2', c.title), el('p', c.lead, 'lead'));
-      const list = (rows, a, b) => { const dl = el('dl'); for (const r of rows) { const w = el('div'); w.append(el('dt', r[a]), el('dd', r[b] || 'Details to come', r[b] ? '' : 'tbc')); dl.append(w); } art.append(dl); };
+      const list = (rows, a, b) => { const dl = el('dl'); for (const r of rows) { if (!r[b]) continue; const w = el('div'); w.append(el('dt', r[a]), el('dd', r[b])); dl.append(w); } if (dl.children.length) art.append(dl); };
       if (c.items && c.items.length) list(c.items, 'label', 'text');
       for (const n of c.notes || []) art.append(el('p', n));
       if (c.signName) art.append(el('p', c.signName + ', ' + (c.signTitle || '')));
@@ -25,6 +25,7 @@ window.showPlain = function (why) {
       if (c.rows && c.rows.length) list(c.rows, 'label', 'value');
       root.append(art);
     });
+    root.append(el('footer', '© ' + new Date().getFullYear() + ' ' + d.site.name));
   }).catch(() => root.append(el('p', 'The text could not be loaded. Please try again.', 'note')));
 };
 // The opening: the studio's logo film plays over the title screen while the valley loads behind it, muted (as a

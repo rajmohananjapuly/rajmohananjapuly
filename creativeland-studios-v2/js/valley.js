@@ -3443,6 +3443,7 @@ $('#prev').addEventListener('click', () => go(current - 1));
 $('#next').addEventListener('click', () => go(current + 1));
 function showCard(p) {
   [...nav.children].forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
+  document.querySelectorAll('#menu .list button').forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
   const cur = nav.children[current]; nav.scrollTo({ left: cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
   const card = $('#card');
   tip.hidden = true;
@@ -3536,7 +3537,7 @@ function hear(ms) {
 // The words for each stop live in content.json, in stop order. The panel opens by itself when the camera
 // arrives at a stop; closed, the card brings it back.
 let content = null;
-fetch('content.json').then((r) => r.json()).then((d) => { content = d; $('#intro-line').textContent = d.site.intro; cardLine(ORDER[current]); if (!fly) arrive(); }).catch(() => {});
+fetch('content.json').then((r) => r.json()).then((d) => { content = d; $('#intro-line').textContent = d.site.intro; if (d.site.eyebrow) $('#intro-eye').textContent = d.site.eyebrow; cardLine(ORDER[current]); if (!fly) arrive(); }).catch(() => {});
 const panel = $('#panel');
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 function openPanel(auto) {
@@ -3545,7 +3546,7 @@ function openPanel(auto) {
   $('#panel-title').textContent = c.title;
   $('#panel-lead').textContent = c.lead;
   const body = $('#panel-body'); body.replaceChildren();
-  const list = (rows, a, b) => { const dl = el('dl'); for (const r of rows) { const d = el('div'); d.append(el('dt', r[a]), el('dd', r[b] || 'Details to come', r[b] ? '' : 'tbc')); dl.append(d); } body.append(dl); };
+  const list = (rows, a, b) => { const dl = el('dl'); for (const r of rows) { if (!r[b]) continue; const d = el('div'); d.append(el('dt', r[a]), el('dd', r[b])); dl.append(d); } if (dl.children.length) body.append(dl); };   // a row still waiting for its words is left out
   if (c.items?.length) list(c.items, 'label', 'text');
   for (const n of c.notes ?? []) body.append(el('p', n));
   if (c.signName) { const s = el('p', null, 'sign'); s.append(el('b', c.signName), document.createTextNode(c.signTitle ?? '')); body.append(s); }
@@ -3561,6 +3562,9 @@ function openPanel(auto) {
   const last = p.n === 9;
   $('#panel-go').textContent = last ? 'Back to the whole valley' : c.button;
   $('#panel-go').onclick = () => go(last ? 0 : 9);                      // every stop's button leads to Contact for now
+  let k = 2; for (const n of body.children) { if (n.tagName === 'DL') for (const d of n.children) d.style.setProperty('--i', k++); else n.style.setProperty('--i', k++); }
+  $('#panel-lead').style.setProperty('--i', 1); $('#panel-go').style.setProperty('--i', k);
+  panel.classList.remove('is-new'); void panel.offsetWidth; panel.classList.add('is-new');   // the words come in one after another
   panel.hidden = false; document.body.classList.add('has-panel'); panel.querySelector('.scroll').scrollTop = 0; more();
   if (auto !== true) $('#panel-close').focus();                         // opened by arriving, it leaves the keyboard where it was
 }
@@ -4192,7 +4196,7 @@ else {
   const tick = setInterval(() => {
     const late = performance.now() - t0 > 25000;                     // never trap a visitor behind a slow download
     $('#intro-bar').style.width = Math.round(Math.min(1, loaded / TOTAL) * 100) + '%';
-    if (loaded >= TOTAL || late) { clearInterval(tick); $('#enter').disabled = false; $('#enter').textContent = 'Enter the valley'; $('#enter').focus(); }
+    if (loaded >= TOTAL || late) { clearInterval(tick); $('#enter').disabled = false; $('#enter').textContent = 'Enter the valley'; intro.classList.add('is-ready'); $('#enter').focus(); }
   }, 200);
   $('#enter').addEventListener('click', enter);
 }
