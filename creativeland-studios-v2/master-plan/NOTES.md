@@ -888,3 +888,12 @@ Asked for: "optimise the website and enhance the design world class improve in a
 - **Left alone:** `lot.html`, the old map page from version 1's design. Nothing links to it.
 - Still needed from the studio: contact email and phone, confirmation of the office address, the domain name (for share links).
 
+## Smoothness (17 December)
+
+The user reported that the website is laggy. Decisions:
+
+- **Pixel budget.** The picture is never drawn with more than about 3.2 million pixels on a computer (1.7 million on a phone), whatever the screen. A 4K or Retina screen no longer makes the valley draw four times the work.
+- **Governor.** The valley watches its own frame times. When frames stay slower than about 40 a second for a second and a half, it gives up one thing at a time, in this order: shadows redrawn every frame, picture scale to 0.82, contact shadows, scale to 0.68, scale to 0.55. It never steps back up in a visit, and the step is remembered for the session. `?adapt=0` turns it off (for sharp captures).
+- **Behind the logo film** the valley draws one frame in thirty, so the film plays smoothly while the models load.
+- **Page chrome.** The full-screen lens overlay is gone (the film finish already has a vignette). Glass blur is 8 px on the head, bar and card, and the menu and panel are solid, so the browser no longer blurs the 3D picture behind large panels every frame.
+- **Not measured.** This machine has no graphics card, so real frame rates were not measured here. The software test browser went from 0.6 to about 1 frame a second with the governor. The device and browser that lagged are still to be named by the user.

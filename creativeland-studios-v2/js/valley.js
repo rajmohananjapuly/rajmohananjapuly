@@ -297,7 +297,12 @@ try {
 // density, so it stays smooth. ?lite=1 or ?lite=0 in the address forces it either way.
 const liteQ = new URLSearchParams(location.search).get('lite');
 const LITE = liteQ ? liteQ === '1' : matchMedia('(pointer: coarse)').matches || Math.min(innerWidth, innerHeight) < 600;
-renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? 1.5 : 2));
+// The picture is drawn within a budget of pixels, so a big or very sharp screen is not four times the work
+// (a 2880 by 1800 laptop screen was 5.2 million pixels a frame, each through the whole film finish).
+const BUDGET = LITE ? 1.7e6 : 3.2e6;
+const baseRatio = () => Math.max(1, Math.min(devicePixelRatio, LITE ? 1.5 : 2, Math.sqrt(BUDGET / (innerWidth * innerHeight))));
+let SCALE = 1;                                          // lowered by the governor (see the frame loop) when frames come slowly
+renderer.setPixelRatio(baseRatio());
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;         // soft-edged in this version of three.js (the 'soft' kind is gone)
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -4053,13 +4058,13 @@ function peopleTick(dt) {
 // lanterns and the sun, a gentle evening grade (warm light, cool shade), a soft vignette and fine grain.
 // ?fx=0 in the address turns it off.
 const FX = new URLSearchParams(location.search).get('fx') !== '0';
-let composer = null, grain = null;
+let composer = null, grain = null, aoPass = null;
 if (FX) {
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
   composer = new EffectComposer(renderer, rt);
   composer.addPass(new RenderPass(scene, camera));
   if (!LITE) {
-    const ao = new GTAOPass(scene, camera, 1, 1);
+    const ao = aoPass = new GTAOPass(scene, camera, 1, 1);
     ao.updateGtaoMaterial({ radius: 3.2, distanceExponent: 1.4, thickness: 2, scale: 1.1, samples: 12 });
     ao.blendIntensity = 0.85;
     // leaves and grass are pictures on flat cards: leave them out of the shadow pass, so no square shadows show round them
@@ -4148,6 +4153,7 @@ if (FX) {
   scene.fog.color.setRGB(0.3282, 0.1848, 0.0967);          // shows as #bc966e, a soft gold, worked out for exposure 1.3
 }
 function resize() {
+  renderer.setPixelRatio(baseRatio() * SCALE);
   renderer.setSize(innerWidth, innerHeight, false);
   if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight); }
   const was = camera.aspect < 1;
@@ -4160,11 +4166,38 @@ go(0, true);
 // which halves the work per frame. The sun never moves, so only the sway of leaf shadows is lost.
 let frame = 0, prevMs = 0;
 if (LITE) renderer.shadowMap.autoUpdate = false;
+// The governor: the valley keeps itself smooth on the machine it finds itself on. It watches how long frames take;
+// when they come slower than about 40 a second for a second and a half, it takes one step down: first the sun's
+// shadows are redrawn only now and then (as on phones; only the sway of leaf shadows is lost), then a slightly softer
+// picture, then no contact shadows, then softer again. It never steps back
+// up within a visit (a screen caps the rate, so spare speed cannot be seen), and a visit remembers its step.
+// ?adapt=0 turns it off (for captures on a machine without a graphics card).
+const ADAPT = new URLSearchParams(location.search).get('adapt') !== '0';
+const STEPS = [[1, true, true], [1, true, false], [0.82, true, false], [0.82, false, false], [0.68, false, false], [0.55, false, false]];   // picture scale, contact shadows, shadows every frame
+let step = 0, slow = 0, lastStep = 0, sparse = LITE;
+function setStep(n) {
+  step = Math.max(0, Math.min(STEPS.length - 1, n)); const [sc, ao, every] = STEPS[step];
+  SCALE = sc; if (aoPass) aoPass.enabled = ao;
+  sparse = LITE || !every; renderer.shadowMap.autoUpdate = !sparse; renderer.shadowMap.needsUpdate = true;
+  resize();
+  try { sessionStorage.setItem('cl-step', String(step)); } catch (e) { /* private mode */ }
+}
+if (ADAPT) { let s0 = 0; try { s0 = +sessionStorage.getItem('cl-step') || 0; } catch (e) { /* private mode */ } if (s0) setStep(s0); }
+function govern(ms, span) {
+  if (!ADAPT || document.hidden || span <= 0 || span > 4 || loaded < 10 || ms - lastStep < 2500) { slow = 0; return; }   // not while loading, nor over a pause (another tab)
+  span = Math.min(span, 0.5);
+  slow = span > 0.0245 ? slow + span : Math.max(0, slow - span * 2);
+  if (slow > 1.5 && step < STEPS.length - 1) { lastStep = ms; slow = 0; setStep(step + 1); }
+}
 canvas.addEventListener('webglcontextrestored', () => { frame = 0; });   // after a dropped context the shadows are drawn afresh at once
 const tick = (ms) => {                                  // one frame; the page's own clock drives it (tests can too)
   const span = Math.min(0.1, (ms - (prevMs || ms)) / 1000), dt = still ? 0 : span; prevMs = ms;
-  if (LITE && (frame < 900 ? frame % 45 === 0 : frame % 600 === 0)) renderer.shadowMap.needsUpdate = true;
+  if (sparse && (frame < 900 ? frame % 45 === 0 : frame % 600 === 0)) renderer.shadowMap.needsUpdate = true;
   frame++;
+  govern(ms, (ms - (govern.prev ?? ms)) / 1000); govern.prev = ms;
+  // behind the logo film nothing of the valley is seen: draw one frame in thirty (enough to get its shaders ready),
+  // and leave the rest of the machine to the film and the download
+  if (document.getElementById('ident') && frame % 30) return;
   slideView(still ? 1 : 1 - Math.pow(0.92, span * 60));   // eases over about half a second at any screen rate (it went by
   // frames until 13 December, twice as fast on a 120 Hz screen); at once for a visitor who has asked for less motion
   place();
@@ -4203,4 +4236,4 @@ else {
 document.body.classList.remove('is-loading');
 // for checks: hold(v) holds the camera on a set-up given as { t, r, th, ph, fov, sx, sy }
 const hold = (v) => { fly = null; hand = null; dwell = null; setView({ ...view, ...v, t: v.t ? new THREE.Vector3(...v.t) : view.t }); };
-window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel }, blades: BLADES, hillLamps: HILL_LAMPS, get way() { return WAY; }, keepTop, slide, topOf, tall: TALL, liftAt, clearMove, built: BUILT, handR, floor: floorAt, slopeLift };
+window.__draft = window.__valley = { go, view, places, loaded, roadLamps: ROAD_LAMPS, renderer, scene, composer, lite: LITE, enter, camera, viewOf, sound: { amb, music, setSound }, shotOf, SHOT, hold, ORDER, ground, place, roadDist, SIGHT, get fly() { return fly; }, tick, wind, panel: { open: openPanel, close: closePanel }, blades: BLADES, hillLamps: HILL_LAMPS, get way() { return WAY; }, get step() { return step; }, keepTop, slide, topOf, tall: TALL, liftAt, clearMove, built: BUILT, handR, floor: floorAt, slopeLift };
