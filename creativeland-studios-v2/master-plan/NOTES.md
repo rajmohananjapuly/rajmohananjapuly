@@ -924,7 +924,7 @@ After my critique of the look and feel, the user said: "Okay do all the changes,
 
 The user answered "Go further". Decisions:
 
-- **The name on the hill is gold**, as in the logo film. It was stone until now; the face and the body of the letters are both gold metal.
+- **The name on the hill is gold**, as in the logo film. It was stone until now; the face and the body of the letters are both gold metal. **Approved by the user on 18 December ("Keep gold letters").**
 - **Stone.** Every monument leans to the film's pale cream gold.
 - **Meadow.** Greener and less yellow.
 - **Air.** More haze with distance, stronger sun shafts, a faint milky lift in the shade, a paler horizon.
