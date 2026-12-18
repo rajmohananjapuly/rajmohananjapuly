@@ -184,6 +184,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **18 December, 11:45 to 12:30 UTC.** "The feel can be closer to the motion logo." Took frames from the logo film and moved the valley to its look: white-gold sun, pale airy haze, pale blue sky, richer greens, and light on the trees. The bar now names the stop you are at, and the theatre shot shows the whole tower. Sheet: 7-90.
 
+- **18 December, 12:35 to 13:20 UTC.** "Go further." The name on the hill is now gold, as in the logo film; the monuments lean to cream gold; the meadow is greener; more haze and stronger sun shafts. Raised the Syndication camera to lose a bright half disc at the top edge. Sheet: 7-91.
+
 ## Material index
 
 | File | What it shows |
@@ -337,3 +339,4 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-88-review-opening-theatre.jpg` | 14 Dec. The review sheet for the opening film, the trailer on the theatre screen, the posters on their stands and on the stop 3 slab, and the theatre panel with the film's credits. |
 | `7-89-review-design-pass.jpg` | Before and after of the design pass: title screen, a stop, Contact, the Vision, the menu, page not found, the plain page and six phone screens. |
 | `7-90-review-logo-film-look.jpg` | 18 Dec. The logo film, and stops 1 and 4 before and after the move to its look. |
+| `7-91-review-logo-film-look-2.jpg` | 18 Dec. The logo film beside the hill with gold letters, stop 1 and the whole valley, after going further. |

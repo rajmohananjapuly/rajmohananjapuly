@@ -406,7 +406,7 @@ const SKY_CLOCK = { value: 0 };                           // seconds, for the cl
   const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 64, 32), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { sky: { value: skyT }, base, sun: { value: SUN }, off: { value: 0.607 - Math.atan2(SUN.x, SUN.z) / (Math.PI * 2) },
-      hz: { value: new THREE.Color(0xdde4e6) }, glow: { value: new THREE.Color(0xffdcae) }, time: SKY_CLOCK },
+      hz: { value: new THREE.Color(0xe6ecee) }, glow: { value: new THREE.Color(0xffdcae) }, time: SKY_CLOCK },
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = (projectionMatrix * modelViewMatrix * vec4(position, 1.0)).xyww; }',
     fragmentShader: `varying vec3 d; uniform sampler2D sky, base; uniform vec3 sun, hz, glow; uniform float off, time;
       vec2 at(vec3 n) { float el = asin(clamp(n.y, -1.0, 1.0));                          // the image runs from the zenith to 6 degrees below the horizon
@@ -474,7 +474,7 @@ const SKY_CLOCK = { value: 0 };                           // seconds, for the cl
   // lost their sky light, and the valley came back about a fifth darker and duller for the rest of the visit.)
   canvas.addEventListener('webglcontextrestored', () => setTimeout(bake));
 }
-scene.fog = new THREE.Fog(0xd3dde0, 420, 2100);              // the logo film's pale, airy haze
+scene.fog = new THREE.Fog(0xd3dde0, 380, 1750);              // the logo film's pale, airy haze
 const camera = new THREE.PerspectiveCamera(42, 1, 1, 3000);
 
 scene.add(new THREE.HemisphereLight(0xe8e2d6, 0x7a7048, 0.95));
@@ -776,7 +776,7 @@ function seated(m) {                                  // stone that stands in th
     t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; HMAP.tex.value = t;
   }
   const p = g.attributes.position, col = new Float32Array(p.count * 3), spl = new Float32Array(p.count * 4), c = new THREE.Color();
-  const grass = new THREE.Color(0x6a7a3a), grass2 = new THREE.Color(0x4a582b), dry = new THREE.Color(0xa89458), rock = new THREE.Color(0x6c675e), mud = new THREE.Color(0x857659), earth = new THREE.Color(0x9a8462), wood = new THREE.Color(0x3b4a2c), sand = new THREE.Color(0x9c8c6a);
+  const grass = new THREE.Color(0x5f8436), grass2 = new THREE.Color(0x3f5c28), dry = new THREE.Color(0x98985a), rock = new THREE.Color(0x6c675e), mud = new THREE.Color(0x857659), earth = new THREE.Color(0x9a8462), wood = new THREE.Color(0x3b4a2c), sand = new THREE.Color(0x9c8c6a);
   // granite: a warm pale grey once the ground's tint is on it, and darker where lichen has taken
   const granite = new THREE.Color().setRGB(0.42, 0.33, 0.3), granite2 = new THREE.Color().setRGB(0.3, 0.25, 0.22);
   const damp = new THREE.Color(0x46632b), straw = new THREE.Color(0xb59d5c), lush = new THREE.Color(0x3d6826), trod = new THREE.Color(0x8a6a46);
@@ -1143,6 +1143,7 @@ const gold = mat(0x8c6a32, { metalness: 0.6, roughness: 0.55 });   // old brass,
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 // Put a converted model into a stop: fit it to a width (w) or height (h) in metres,
 // stand it on y, centred on x and z. sy and sz stretch height and depth.
+const CREAM = new THREE.Color(1.14, 1.06, 0.9);          // the logo film's stone is a pale cream gold: every monument leans to it (18 December)
 function model(g, n, o) {
   // Preview hosts that cannot serve .glb get the same file as base64 text (data-models="txt" on <html>).
   const asText = document.documentElement.dataset.models === 'txt';
@@ -1157,7 +1158,7 @@ function model(g, n, o) {
     holder.position.set(o.x ?? 0, o.y ?? 0, o.z ?? 0); holder.rotation.y = o.ry ?? 0;
     const tint = o.tint ? new THREE.Color(o.tint) : null, seen = new Set();
     m.traverse((q) => { if (q.isMesh) { q.castShadow = q.receiveShadow = true; q.material.side = THREE.FrontSide; q.material.metalness = 0; q.material.metalnessMap = null; q.material.envMapIntensity = 1; seated(q.material);
-      if (!seen.has(q.material)) { seen.add(q.material); tint && q.material.color.multiply(tint); sharp(q.material); stoneOf.set(n, q.material); } } });
+      if (!seen.has(q.material)) { seen.add(q.material); tint && q.material.color.multiply(tint); q.material.color.multiply(CREAM); sharp(q.material); stoneOf.set(n, q.material); } } });
     g.add(holder); loaded++; window.__valley && (window.__valley.loaded = loaded);
     holder.updateWorldMatrix(true, true); topOf.set(n, crownOf(holder));
     sharpen();                                              // in case the camera set off toward it before it had loaded
@@ -1428,10 +1429,10 @@ for (const s of STOPS) {
     const mask = new THREE.CanvasTexture(mk); mask.anisotropy = 8; mask.channel = 1;
     const bgeo = geo.clone(), buv = bgeo.attributes.uv, bpos = bgeo.attributes.position; bgeo.setAttribute('uv1', buv.clone());
     for (let k = 0; k < buv.count; k++) buv.setXY(k, bpos.getX(k) / TILE, bpos.getY(k) / TILE);
-    const body = seated(new THREE.MeshStandardMaterial({ color: 0xaeaca5, map: stone.map ??= tex('blocks'), alphaMap: mask, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95, envMapIntensity: 0.9 }));
+    const body = seated(new THREE.MeshStandardMaterial({ color: 0xb98a2c, metalness: 0.75, map: stone.map ??= tex('blocks'), alphaMap: mask, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.5, envMapIntensity: 1.2 }));
     for (let i = 0; i < N; i++) {
       const front = i === N - 1;
-      const m = new THREE.Mesh(front ? geo : bgeo, front ? new THREE.MeshStandardMaterial({ map: tex, color: 0xb4b2ab, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.95 }) : body);
+      const m = new THREE.Mesh(front ? geo : bgeo, front ? new THREE.MeshStandardMaterial({ map: tex, color: 0xe0aa3e, metalness: 0.9, roughness: 0.34, envMapIntensity: 1.5, emissive: 0x2a1a04, alphaTest: 0.5, side: THREE.DoubleSide }) : body);   // gold, as in the logo film (stone until 18 December)
       m.position.set(0, 18.8 + h / 2 + 0.9, 55 + depth * i / (N - 1)); m.castShadow = i % 7 === 0 || front; m.receiveShadow = true; g.add(m);   // on a plinth 0.9 m high (0.5 until 13 December), clear of the stairs' top
     }
     box(g, w + 2, 0.9, depth + 1.6, st, 0, 19.25, 56.2);
@@ -1460,7 +1461,7 @@ const SHOT = {
      // laptop), the reflection of its lower third stays in view as well, above the card or the bar of stops, while the panel is not open over it.
   3: { th: 0.55, camY: 6, r: 92, ty: 0.42, fill: 0.7 },        // from a crane out over the river, downstream: the water, the ghats running in along the bank, the towers side-lit by the low sun and again in the water
   4: { az: 0, eye: 3, dz: -10, r: 85, ty: 0.5, fill: 0.4 },     // from the top row of seats, down to the screen
-  5: { th: 1.42, eye: 21, r: 112, ty: 0.06, fill: 0.5, fovW: 44, syW: 0.067 },   // from up on a crane over the stepped tank: its lotus and dark water lead the eye to the great tower
+  5: { th: 1.42, eye: 24, r: 112, ty: 0.06, fill: 0.5, fovW: 44, syW: 0.067 },   // from up on a crane over the stepped tank: its lotus and dark water lead the eye to the great tower
      // The crane stands 21 m up (18 m until 13 December). Where the tower's top has to be kept below the bar across the top of the screen (keepTop:
      // on a phone, a tablet or a small laptop), the picture slides down, and from 18 m up that brought the skyline of the far western hills down to
      // the very top of the screen, where the evening sky glowing through a dip in them showed as a pale half disc over the bar, like a sun or a moon
@@ -4106,7 +4107,7 @@ if (FX) {
     shafts.render = (r, wb, rb, ...a) => {
       sp.copy(SUN).multiplyScalar(2000).add(camera.position).project(camera);
       const facing = camera.getWorldDirection(look).dot(SUN), off = Math.max(Math.abs(sp.x), Math.abs(sp.y));
-      const k = 1.8 * sm(0.15, 0.55, facing) * (1 - sm(1.0, 1.7, off));
+      const k = 2.5 * sm(0.15, 0.55, facing) * (1 - sm(1.0, 1.7, off));
       shafts.uniforms.k.value = k;
       if (k > 0.005) {
         sunUv.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5); px.set(1 / rb.width, 1 / rb.height); maskM.uniforms.aspect.value = rb.width / rb.height;
@@ -4130,7 +4131,7 @@ if (FX) {
         x = mix(vec3(l), x, 1.14);                                                   // a touch less saturated, like print film
         float t = l / (l + 0.5);
         x *= mix(vec3(0.93, 1.0, 1.06), vec3(1.04, 1.0, 0.95), t);               // cool shade, warm light
-        x = pow(x, vec3(1.08)) * 1.05;                                               // a little more contrast
+        x = pow(x, vec3(1.06)) * 1.08; x += vec3(0.012, 0.015, 0.017) * (1.0 - t);          // a faint milky lift in the shade, the logo film's air                                               // a little more contrast
         vec2 q = vUv - 0.5; x *= 1.0 - 0.3 * dot(q, q);                             // soft vignette
         gl_FragColor = vec4(x, c.a); }`,
   }));
@@ -4147,7 +4148,7 @@ if (FX) {
   // Haze is normally laid over a finished picture, but with the film finish it goes in before the picture
   // is finished, where the same colour comes out pale beige and veils the whole valley from far away.
   // This colour comes out as a soft gold haze instead, between the approved amber and the sky at the horizon.
-  scene.fog.color.setRGB(0.36, 0.42, 0.46);          // shows as #bc966e, a soft gold, worked out for exposure 1.3
+  scene.fog.color.setRGB(0.42, 0.47, 0.5);          // shows as #bc966e, a soft gold, worked out for exposure 1.3
 }
 function resize() {
   renderer.setPixelRatio(baseRatio() * SCALE);
@@ -4203,7 +4204,7 @@ const tick = (ms) => {                                  // one frame; the page's
   if (!still || !wind.value) { wind.value = still ? 1 : ms / 1000; drift(wind.value); for (const t of waterM.all) t.offset.set(wind.value * 0.012, wind.value * 0.02); }
   const canPick = !ORDER[current] && !fly && !document.body.classList.contains('is-intro');   // monuments are clicked in the whole valley
   for (const m of markers) m.visible = canPick;
-  scene.fog.near = 420 + (wind.value / 1000) % 1;      // the mist's slow clock (a fraction of a metre on the haze, unseen)
+  scene.fog.near = 380 + (wind.value / 1000) % 1;      // the mist's slow clock (a fraction of a metre on the haze, unseen)
   SKY_CLOCK.value = wind.value;
   if (composer) { grain.uniforms.t.value = ms / 1000; composer.render(); } else renderer.render(scene, camera);
 };

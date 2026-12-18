@@ -920,3 +920,13 @@ After my critique of the look and feel, the user said: "Okay do all the changes,
 - **Corrections to my critique.** The theatre screen already shows the film's title card when idle; the black screen was a capture of a dark trailer frame. "Whole valley" and "Creativeland" in the bar are the first and last stops, not labels for the arrows.
 - **Not done.** Real work in the panels (films, credits, people) needs content from the user. The small figures are unchanged. The ground textures are unchanged.
 
+## Further toward the logo film (18 December)
+
+The user answered "Go further". Decisions:
+
+- **The name on the hill is gold**, as in the logo film. It was stone until now; the face and the body of the letters are both gold metal.
+- **Stone.** Every monument leans to the film's pale cream gold.
+- **Meadow.** Greener and less yellow.
+- **Air.** More haze with distance, stronger sun shafts, a faint milky lift in the shade, a paler horizon.
+- **Syndication shot.** The crane is 24 m up (21 before): with the paler sky, a bright half disc showed again at the top edge.
+
