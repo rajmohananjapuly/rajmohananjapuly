@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#0f766e"/>
+  <g transform="translate(256 272) rotate(-30)">
+    <path d="M-150 -70 h190 l80 70 l-80 70 h-190 a20 20 0 0 1 -20 -20 v-100 a20 20 0 0 1 20 -20 z" fill="#ffffff"/>
+    <circle cx="88" cy="0" r="18" fill="#0f766e"/>
+    <text x="-60" y="22" font-family="-apple-system, Helvetica, Arial, sans-serif" font-size="64" font-weight="800" fill="#0f766e" text-anchor="middle">$</text>
+  </g>
+</svg>

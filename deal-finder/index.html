@@ -6,6 +6,12 @@
   <title>Deal Finder</title>
   <meta name="description" content="Search every major store at once, watch prices, and compare the true cost of a purchase.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏷️</text></svg>">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Deal Finder">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -51,7 +57,11 @@
         <h2>Price history &amp; coupons</h2>
         <div id="tool-grid" class="grid"></div>
         <div class="callout">
-          <strong>Found a good price?</strong> Add it to your <button class="link-btn" data-goto="watchlist">watchlist</button> to track it over time, or put it in <button class="link-btn" data-goto="compare">compare</button> to see the true landed cost against other stores.
+          <strong>Found a good price?</strong> Track it over time or compare the true landed cost against other stores.
+          <div class="callout-actions">
+            <button type="button" class="primary" id="search-add-watch">+ Add to watchlist</button>
+            <button type="button" class="ghost" data-goto="compare">Open compare</button>
+          </div>
         </div>
       </div>
 
@@ -118,10 +128,10 @@
       <h2>Is it actually a deal?</h2>
       <p class="muted">Retailers inflate "list" prices so a discount looks bigger. Enter the numbers and get an honest read.</p>
       <div class="deal-form">
-        <label class="field">Sale price<input id="deal-sale" type="number" min="0" step="0.01" placeholder="0.00"></label>
-        <label class="field">Advertised list price<input id="deal-list" type="number" min="0" step="0.01" placeholder="0.00"></label>
-        <label class="field">Lowest price you've seen (optional)<input id="deal-low" type="number" min="0" step="0.01" placeholder="from price history"></label>
-        <label class="field">Typical price (optional)<input id="deal-typical" type="number" min="0" step="0.01" placeholder="what it usually sells for"></label>
+        <label class="field">Sale price<input id="deal-sale" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+        <label class="field">Advertised list price<input id="deal-list" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"></label>
+        <label class="field">Lowest price you've seen (optional)<input id="deal-low" type="number" inputmode="decimal" min="0" step="0.01" placeholder="from price history"></label>
+        <label class="field">Typical price (optional)<input id="deal-typical" type="number" inputmode="decimal" min="0" step="0.01" placeholder="what it usually sells for"></label>
       </div>
       <button id="deal-check-btn" class="primary">Check deal</button>
       <div id="deal-result" class="result-box hidden"></div>
@@ -153,8 +163,8 @@
       </div>
       <label class="field">Product link<input id="item-url" type="url" placeholder="https://"></label>
       <div class="two-col">
-        <label class="field">Current price *<input id="item-price" type="number" min="0" step="0.01" required></label>
-        <label class="field">Target price<input id="item-target" type="number" min="0" step="0.01"></label>
+        <label class="field">Current price *<input id="item-price" type="number" inputmode="decimal" min="0" step="0.01" required></label>
+        <label class="field">Target price<input id="item-target" type="number" inputmode="decimal" min="0" step="0.01"></label>
       </div>
       <label class="field">Notes<input id="item-notes" type="text" placeholder="e.g. wait for Black Friday"></label>
       <div class="dialog-actions">
@@ -170,7 +180,7 @@
       <h3>Log a new price</h3>
       <p id="price-dialog-name" class="muted"></p>
       <input type="hidden" id="price-item-id">
-      <label class="field">Price seen today *<input id="price-value" type="number" min="0" step="0.01" required></label>
+      <label class="field">Price seen today *<input id="price-value" type="number" inputmode="decimal" min="0" step="0.01" required></label>
       <label class="field">Store (optional)<input id="price-store" type="text"></label>
       <div class="dialog-actions">
         <button type="button" class="ghost" id="price-cancel">Cancel</button>
