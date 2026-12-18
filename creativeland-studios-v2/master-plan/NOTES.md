@@ -930,3 +930,10 @@ The user answered "Go further". Decisions:
 - **Air.** More haze with distance, stronger sun shafts, a faint milky lift in the shade, a paler horizon.
 - **Syndication shot.** The crane is 24 m up (21 before): with the paler sky, a bright half disc showed again at the top edge.
 
+## Black letters and flame cores on a real device (18 December)
+
+- The user's screenshot showed the gold hill letters and the lantern flame cores drawn black.
+- Cause: the grade's extra colour (saturation 1.14) pushed strong gold and orange below zero, and the power after it turns a negative into an invalid pixel on a real graphics card. The software browser used for testing does not show this.
+- Fix: the grade clamps at zero after the saturation step and before the power; the cloud power in the sky is guarded the same way.
+- Not verified on a real graphics card here. The user's device is the test.
+

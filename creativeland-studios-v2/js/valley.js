@@ -429,7 +429,7 @@ const SKY_CLOCK = { value: 0 };                           // seconds, for the cl
       void main(){ vec3 n = normalize(d);
         // the evening's colours: the clouds given more body, gold low down and toward the sun, a dusk blue above;
         // the faces of the clouds that catch the sun warm (peach away from it, gold toward it), their undersides slate
-        vec3 kk = pow(clouds(n), vec3(1.3)), c = texture2D(base, at(n)).rgb * kk * 2.2;
+        vec3 kk = pow(max(clouds(n), 0.0), vec3(1.3)), c = texture2D(base, at(n)).rgb * kk * 2.2;
         float e = smoothstep(0.04, 0.42, max(n.y, 0.0)), s0 = max(dot(n, sun), 0.0);
         c *= mix(vec3(1.16, 1.02, 0.9), vec3(0.84, 0.97, 1.16) * 0.95, e * (1.0 - 0.6 * pow(s0, 3.0)));   // 18 December: the logo film's sky, pale and blue, not amber
         float lum = dot(kk, vec3(0.3333)), lit = smoothstep(1.0, 1.35, lum), under = smoothstep(1.0, 0.75, lum);
@@ -4128,10 +4128,11 @@ if (FX) {
     fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
       void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb;
         float l = dot(x, vec3(0.2126, 0.7152, 0.0722));
-        x = mix(vec3(l), x, 1.14);                                                   // a touch less saturated, like print film
+        x = max(mix(vec3(l), x, 1.14), 0.0);   // never below zero: a strong gold or flame orange went negative here, and a real graphics card drew it black (18 December)
+                                                          // a touch less saturated, like print film
         float t = l / (l + 0.5);
         x *= mix(vec3(0.93, 1.0, 1.06), vec3(1.04, 1.0, 0.95), t);               // cool shade, warm light
-        x = pow(x, vec3(1.06)) * 1.08; x += vec3(0.012, 0.015, 0.017) * (1.0 - t);          // a faint milky lift in the shade, the logo film's air                                               // a little more contrast
+        x = pow(max(x, 0.0), vec3(1.06)) * 1.08; x += vec3(0.012, 0.015, 0.017) * (1.0 - t);          // a faint milky lift in the shade, the logo film's air                                               // a little more contrast
         vec2 q = vUv - 0.5; x *= 1.0 - 0.3 * dot(q, q);                             // soft vignette
         gl_FragColor = vec4(x, c.a); }`,
   }));

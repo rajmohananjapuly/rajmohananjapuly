@@ -186,6 +186,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **18 December, 12:35 to 13:20 UTC.** "Go further." The name on the hill is now gold, as in the logo film; the monuments lean to cream gold; the meadow is greener; more haze and stronger sun shafts. Raised the Syndication camera to lose a bright half disc at the top edge. Sheet: 7-91.
 
+- **18 December, 14:10 to 14:40 UTC.** The user's phone showed the gold letters and the flame cores black. The grade's richer colour sent strong gold and orange below zero; it now clamps at zero. Untested on a real graphics card here.
+
 ## Material index
 
 | File | What it shows |
