@@ -1,0 +1,5 @@
+# The valley is the front page. The old map page and the block-out are kept for reference, not for search.
+User-agent: *
+Allow: /
+Disallow: /lot.html
+Disallow: /draft.html
