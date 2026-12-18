@@ -907,3 +907,16 @@ The user's instruction after the lag report: "Keep what matters cut the rest". M
 - **Kept:** the valley, its models, light, glow, sun shafts, mist, water, people, sound, and the 4096 px shadow map on computers.
 - A frame on a computer is now 2.7 million triangles and about 700 draw calls, about a third of before. The governor's steps are now picture scale only: 1, 0.82, 0.68, 0.55.
 
+## The logo film's look (18 December)
+
+After my critique of the look and feel, the user said: "Okay do all the changes, the feel can be closer to the motion logo". The logo film is lush deep green, cream-gold stone, a bright airy haze, cool blue-grey mountains and a pale blue sky, lit white-gold. Decisions:
+
+- **Light.** The sun is white gold (amber before); the fill light is a warm white; the reflected sky is blue above and pale at the horizon.
+- **Haze and sky.** The haze is pale and airy, not amber, and the sky is pale blue with soft clouds. This replaces the amber evening look approved earlier.
+- **Grade.** Greens more saturated, less split between cool shade and warm light, a lighter vignette.
+- **Trees.** The tree pictures were unlit and dark. Each now has a brighter crown, a sunlit side, and yellow-green lit leaves; seen from above the whole crown is bright.
+- **Bar of stops.** On screens wider than 760 px the stop you are at shows its name beside its dot.
+- **Theatre shot.** Pulled back so the tower is whole.
+- **Corrections to my critique.** The theatre screen already shows the film's title card when idle; the black screen was a capture of a dark trailer frame. "Whole valley" and "Creativeland" in the bar are the first and last stops, not labels for the arrows.
+- **Not done.** Real work in the panels (films, credits, people) needs content from the user. The small figures are unchanged. The ground textures are unchanged.
+

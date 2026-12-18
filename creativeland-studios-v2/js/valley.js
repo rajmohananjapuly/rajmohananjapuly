@@ -406,7 +406,7 @@ const SKY_CLOCK = { value: 0 };                           // seconds, for the cl
   const sky = new THREE.Mesh(new THREE.SphereGeometry(2600, 64, 32), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
     uniforms: { sky: { value: skyT }, base, sun: { value: SUN }, off: { value: 0.607 - Math.atan2(SUN.x, SUN.z) / (Math.PI * 2) },
-      hz: { value: new THREE.Color(0xdcb88c) }, glow: { value: new THREE.Color(0xffa04a) }, time: SKY_CLOCK },
+      hz: { value: new THREE.Color(0xdde4e6) }, glow: { value: new THREE.Color(0xffdcae) }, time: SKY_CLOCK },
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = (projectionMatrix * modelViewMatrix * vec4(position, 1.0)).xyww; }',
     fragmentShader: `varying vec3 d; uniform sampler2D sky, base; uniform vec3 sun, hz, glow; uniform float off, time;
       vec2 at(vec3 n) { float el = asin(clamp(n.y, -1.0, 1.0));                          // the image runs from the zenith to 6 degrees below the horizon
@@ -431,15 +431,15 @@ const SKY_CLOCK = { value: 0 };                           // seconds, for the cl
         // the faces of the clouds that catch the sun warm (peach away from it, gold toward it), their undersides slate
         vec3 kk = pow(clouds(n), vec3(1.3)), c = texture2D(base, at(n)).rgb * kk * 2.2;
         float e = smoothstep(0.04, 0.42, max(n.y, 0.0)), s0 = max(dot(n, sun), 0.0);
-        c *= mix(vec3(1.42, 0.93, 0.58), vec3(0.92, 0.98, 1.1) * 0.82, e * (1.0 - 0.7 * pow(s0, 3.0)));
+        c *= mix(vec3(1.16, 1.02, 0.9), vec3(0.84, 0.97, 1.16) * 0.95, e * (1.0 - 0.6 * pow(s0, 3.0)));   // 18 December: the logo film's sky, pale and blue, not amber
         float lum = dot(kk, vec3(0.3333)), lit = smoothstep(1.0, 1.35, lum), under = smoothstep(1.0, 0.75, lum);
-        c *= mix(vec3(1.0), mix(vec3(1.18, 0.9, 0.88), vec3(1.32, 0.92, 0.7), s0), lit * (1.0 - e * 0.3));
+        c *= mix(vec3(1.0), mix(vec3(1.08, 1.0, 0.98), vec3(1.16, 1.03, 0.88), s0), lit * (1.0 - e * 0.3));
         c *= mix(vec3(1.0), vec3(0.86, 0.84, 0.98), under);
         c = max(mix(vec3(dot(c, vec3(0.2126, 0.7152, 0.0722))), c, 1.18 - 0.12 * e), 0.0);
         float h = max(n.y, 0.0), s = max(dot(n, sun), 0.0);
-        vec3 haze = hz * (0.82 + 0.55 * pow(s, 4.0));
+        vec3 haze = hz * (0.9 + 0.4 * pow(s, 4.0));
         c = mix(haze, c, smoothstep(0.0, 0.13, h + 0.015));
-        c += glow * (0.5 * pow(s, 24.0) + 1.2 * pow(s, 300.0));
+        c += glow * (0.35 * pow(s, 24.0) + 1.2 * pow(s, 300.0));
         gl_FragColor = vec4(c, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -455,7 +455,7 @@ const SKY_CLOCK = { value: 0 };                           // seconds, for the cl
   // Reflected sky light comes from a plain painted dome (blue above, warm at the horizon,
   // a glow toward the sun, earth below) so its brightness is under control.
   const dome = new THREE.SphereGeometry(100, 32, 16), dp = dome.attributes.position, dcol = new Float32Array(dp.count * 3);
-  const zen = new THREE.Color(0x7a8aa6), hor = new THREE.Color(0xeec08e), glow = new THREE.Color(0xffa860), earth = new THREE.Color(0x4f4630), c = new THREE.Color(), v = new THREE.Vector3();
+  const zen = new THREE.Color(0x7f9fd0), hor = new THREE.Color(0xeeeae0), glow = new THREE.Color(0xffdcae), earth = new THREE.Color(0x414a2e), c = new THREE.Color(), v = new THREE.Vector3();
   for (let i = 0; i < dp.count; i++) {
     v.fromBufferAttribute(dp, i).normalize();
     if (v.y < 0) c.copy(hor).lerp(earth, sm(0, -0.25, v.y));
@@ -474,11 +474,11 @@ const SKY_CLOCK = { value: 0 };                           // seconds, for the cl
   // lost their sky light, and the valley came back about a fifth darker and duller for the rest of the visit.)
   canvas.addEventListener('webglcontextrestored', () => setTimeout(bake));
 }
-scene.fog = new THREE.Fog(0xd9b689, 500, 2100);              // warm evening haze, the same colour as the sky at the horizon
+scene.fog = new THREE.Fog(0xd3dde0, 420, 2100);              // the logo film's pale, airy haze
 const camera = new THREE.PerspectiveCamera(42, 1, 1, 3000);
 
-scene.add(new THREE.HemisphereLight(0xcdc6bd, 0x6e5f42, 0.8));
-const sun = new THREE.DirectionalLight(0xffa862, 2.9);
+scene.add(new THREE.HemisphereLight(0xe8e2d6, 0x7a7048, 0.95));
+const sun = new THREE.DirectionalLight(0xffd6a0, 3.2);   // white gold, as in the logo film (amber until 18 December)
 sun.position.copy(SUN).multiplyScalar(520);
 sun.castShadow = true;
 sun.shadow.mapSize.set(LITE ? 2048 : 4096, LITE ? 2048 : 4096);
@@ -1459,7 +1459,7 @@ const SHOT = {
      // keep: where the tower's top has to be kept clear of the bar across the top of the screen (keepTop: on a phone, a tablet or a small
      // laptop), the reflection of its lower third stays in view as well, above the card or the bar of stops, while the panel is not open over it.
   3: { th: 0.55, camY: 6, r: 92, ty: 0.42, fill: 0.7 },        // from a crane out over the river, downstream: the water, the ghats running in along the bank, the towers side-lit by the low sun and again in the water
-  4: { az: 0, eye: 3, dz: -10, r: 85, ty: 0.5, fill: 0.5 },     // from the top row of seats, down to the screen
+  4: { az: 0, eye: 3, dz: -10, r: 85, ty: 0.5, fill: 0.4 },     // from the top row of seats, down to the screen
   5: { th: 1.42, eye: 21, r: 112, ty: 0.06, fill: 0.5, fovW: 44, syW: 0.067 },   // from up on a crane over the stepped tank: its lotus and dark water lead the eye to the great tower
      // The crane stands 21 m up (18 m until 13 December). Where the tower's top has to be kept below the bar across the top of the screen (keepTop:
      // on a phone, a tablet or a small laptop), the picture slides down, and from 18 m up that brought the skyline of the far western hills down to
@@ -2222,10 +2222,10 @@ function impostorMaterial(kind, depth) {
   const d = IMP[kind], clamp = (t) => { t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; };
   const map = d.map ??= clamp(tex(d.file)), hiMap = d.hiMap ??= clamp(tex(d.hi));
   const m = depth ? new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map, alphaTest: 0.5 })
-    : new THREE.MeshBasicMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide, color: new THREE.Color(0.3, 0.36, 0.3), alphaToCoverage: true });
+    : new THREE.MeshBasicMaterial({ map, alphaTest: 0.42, side: THREE.DoubleSide, color: new THREE.Color(0.4, 0.5, 0.33), alphaToCoverage: true });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uT = wind; sh.uniforms.uSun = { value: SUN }; sh.uniforms.hiMap = { value: hiMap };
-    sh.vertexShader = `uniform float uT; uniform vec3 uSun; varying vec2 vQ; varying float vF, vHi, vNear;
+    sh.vertexShader = `uniform float uT; uniform vec3 uSun; varying vec2 vQ; varying float vF, vHi, vNear, vSun;
       ` + sh.vertexShader.replace('#include <project_vertex>', `
       vec3 ctr = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
       float sx = length(instanceMatrix[0].xyz), sy = length(instanceMatrix[1].xyz);
@@ -2242,10 +2242,11 @@ function impostorMaterial(kind, depth) {
       gl_Position = projectionMatrix * mvPosition;
       vF = mod(atan(dv.x, dv.z) / 6.2831853 * ${d.n}.0 + ${d.n}.0, ${d.n}.0);
       vQ = vec2(position.x * grow + 0.5, position.y * grow); vHi = hi;
+      vSun = dot(rgt, normalize(vec3(uSun.x, 0.0, uSun.z)));                    // which side of the picture the sun is on
       // how far the card stands from the lens (it faces the camera through the trunk, leaning back as above): the whole
       // tree melts away between 3 and 1.8 m, as the leaves do (see NEAR_FADE); its shadow is drawn without this
       vNear = ${depth ? '1.0' : 'smoothstep(1.8, 3.0, dot(cameraPosition - ctr, vec3(dv.x * cos(tilt), sin(tilt), dv.z * cos(tilt))))'};`);
-    sh.fragmentShader = `uniform sampler2D hiMap; varying vec2 vQ; varying float vF, vHi, vNear;
+    sh.fragmentShader = `uniform sampler2D hiMap; varying vec2 vQ; varying float vF, vHi, vNear, vSun;
       vec2 cellUV(float k, vec2 q){ float c = mod(k, ${d.cols}.0), r = floor(k / ${d.cols}.0); return vec2((c + q.x) / ${d.cols}.0, 1.0 - (r + 1.0 - q.y) / ${d.rows}.0); }
       vec4 frameAt(sampler2D t, vec2 q){                                       // nothing outside the picture's own frame
         float k0 = floor(vF), w = vF - k0; vec2 c = clamp(q, 0.002, 0.998);
@@ -2256,9 +2257,15 @@ function impostorMaterial(kind, depth) {
       ${depth ? '' : NEAR_FADE('vNear')}`).replace('#include <map_fragment>', `
       vec4 sampledDiffuseColor = frameAt(map, vQ);
       if (vHi > 0.001) sampledDiffuseColor = mix(sampledDiffuseColor, frameAt(hiMap, (vQ - vec2(0.5, 0.0)) / ${d.big.toFixed(4)} + vec2(0.5, 0.0)), vHi);
-      diffuseColor *= sampledDiffuseColor;`);
+      diffuseColor *= sampledDiffuseColor;
+      ${depth ? '' : `// 18 December: the pictures were flat and dark, so each tree is given light: its crown brighter than its
+      // foot, the side toward the sun brighter than the far side, sunlit leaves yellow-green and shaded ones cool
+      float up = smoothstep(0.1, 0.95, vQ.y), side = clamp((vQ.x - 0.5) * 2.0 * vSun, -1.0, 1.0);
+      float lm = dot(sampledDiffuseColor.rgb, vec3(0.3333)), lit = smoothstep(0.08, 0.45, lm) * (0.5 + 0.5 * up) * (0.6 + 0.4 * side);
+      diffuseColor.rgb *= mix(mix(0.72, 1.5, up) * (1.0 + 0.4 * side), 2.3, vHi);          // seen from above, the whole crown is in the light
+      diffuseColor.rgb *= mix(vec3(0.82, 0.96, 1.12), vec3(1.22, 1.14, 0.72), mix(lit, smoothstep(0.05, 0.3, lm), vHi));`}`);
   };
-  m.customProgramCacheKey = () => 'imp3' + kind + (depth ? 'd' : '');
+  m.customProgramCacheKey = () => 'imp5' + kind + (depth ? 'd' : '');
   return m;
 }
 const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
@@ -3438,7 +3445,7 @@ const nav = $('#stops');
 ORDER.forEach((p, i) => {
   const b = document.createElement('button');
   b.type = 'button'; b.title = p ? p.title : 'Whole valley';                     // the stops are dots: no numbers
-  if (!p || p.hill) { b.textContent = p ? 'Creativeland' : 'Whole valley'; b.className = 'end'; } else { b.className = 'dot'; b.setAttribute('aria-label', p.title); }
+  if (!p || p.hill) { b.textContent = p ? 'Creativeland' : 'Whole valley'; b.className = 'end'; } else { b.className = 'dot'; b.setAttribute('aria-label', p.title); const n = document.createElement('span'); n.textContent = p.title; n.setAttribute('aria-hidden', 'true'); b.append(n); }   // the stop you are at shows its name in the bar (18 December)
   b.addEventListener('click', () => go(i)); nav.append(b);
 });
 // on a narrow screen the bar scrolls: its ends fade where there is more to see, rather than cutting a word off
@@ -4120,11 +4127,11 @@ if (FX) {
     fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
       void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb;
         float l = dot(x, vec3(0.2126, 0.7152, 0.0722));
-        x = mix(vec3(l), x, 1.02);                                                   // a touch less saturated, like print film
+        x = mix(vec3(l), x, 1.14);                                                   // a touch less saturated, like print film
         float t = l / (l + 0.5);
-        x *= mix(vec3(0.91, 0.98, 1.07), vec3(1.08, 1.0, 0.88), t);               // cool shade, warm light
+        x *= mix(vec3(0.93, 1.0, 1.06), vec3(1.04, 1.0, 0.95), t);               // cool shade, warm light
         x = pow(x, vec3(1.08)) * 1.05;                                               // a little more contrast
-        vec2 q = vUv - 0.5; x *= 1.0 - 0.42 * dot(q, q);                             // soft vignette
+        vec2 q = vUv - 0.5; x *= 1.0 - 0.3 * dot(q, q);                             // soft vignette
         gl_FragColor = vec4(x, c.a); }`,
   }));
   composer.addPass(new OutputPass());
@@ -4140,7 +4147,7 @@ if (FX) {
   // Haze is normally laid over a finished picture, but with the film finish it goes in before the picture
   // is finished, where the same colour comes out pale beige and veils the whole valley from far away.
   // This colour comes out as a soft gold haze instead, between the approved amber and the sky at the horizon.
-  scene.fog.color.setRGB(0.3282, 0.1848, 0.0967);          // shows as #bc966e, a soft gold, worked out for exposure 1.3
+  scene.fog.color.setRGB(0.36, 0.42, 0.46);          // shows as #bc966e, a soft gold, worked out for exposure 1.3
 }
 function resize() {
   renderer.setPixelRatio(baseRatio() * SCALE);
@@ -4196,7 +4203,7 @@ const tick = (ms) => {                                  // one frame; the page's
   if (!still || !wind.value) { wind.value = still ? 1 : ms / 1000; drift(wind.value); for (const t of waterM.all) t.offset.set(wind.value * 0.012, wind.value * 0.02); }
   const canPick = !ORDER[current] && !fly && !document.body.classList.contains('is-intro');   // monuments are clicked in the whole valley
   for (const m of markers) m.visible = canPick;
-  scene.fog.near = 500 + (wind.value / 1000) % 1;      // the mist's slow clock (a fraction of a metre on the haze, unseen)
+  scene.fog.near = 420 + (wind.value / 1000) % 1;      // the mist's slow clock (a fraction of a metre on the haze, unseen)
   SKY_CLOCK.value = wind.value;
   if (composer) { grain.uniforms.t.value = ms / 1000; composer.render(); } else renderer.render(scene, camera);
 };

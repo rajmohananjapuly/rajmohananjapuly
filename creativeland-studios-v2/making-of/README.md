@@ -182,6 +182,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **17 December, 21:20 to 22:00 UTC.** "Keep what matters cut the rest." Measured a frame on a computer: 7.7 million triangles, of which only 2.7 million were the valley; the rest were the shadows redrawn every frame and the contact-shadow pass. Both cut. A frame is now about a third of the work.
 
+- **18 December, 11:45 to 12:30 UTC.** "The feel can be closer to the motion logo." Took frames from the logo film and moved the valley to its look: white-gold sun, pale airy haze, pale blue sky, richer greens, and light on the trees. The bar now names the stop you are at, and the theatre shot shows the whole tower. Sheet: 7-90.
+
 ## Material index
 
 | File | What it shows |
@@ -334,3 +336,4 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-87-review-front-and-audit.jpg` | 13 Dec. The review sheet for the front door and the jury checks: the bare address opening the old map page (before) and the valley's title screen (now), Lighthouse's scores, axe on six screens on a laptop and a phone, and text contrast against the 3D picture. |
 | `7-88-review-opening-theatre.jpg` | 14 Dec. The review sheet for the opening film, the trailer on the theatre screen, the posters on their stands and on the stop 3 slab, and the theatre panel with the film's credits. |
 | `7-89-review-design-pass.jpg` | Before and after of the design pass: title screen, a stop, Contact, the Vision, the menu, page not found, the plain page and six phone screens. |
+| `7-90-review-logo-film-look.jpg` | 18 Dec. The logo film, and stops 1 and 4 before and after the move to its look. |
