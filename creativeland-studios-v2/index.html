@@ -187,6 +187,88 @@ body.is-plain{overflow:auto;background:var(--ink)}
 @media (min-width:761px) and (orientation:portrait){
   #panel{top:auto;bottom:76px;left:max(16px,calc(50% - 320px));right:max(16px,calc(50% - 320px));width:auto;height:min(40vh,460px)}
 }
+
+/* ---------- the film-title look (19 December) ----------
+   The interface was a set of rounded glass boxes, the same on any website. It now reads as a film's own graphics:
+   words straight on the picture over a soft shade, a title card low on the left, the stops as marks on a timeline,
+   and the panel set like a credits sheet (label on the left, words on the right). */
+#scene::before,#scene::after{content:'';position:fixed;left:0;right:0;pointer-events:none;z-index:0}
+#scene::before{top:0;height:130px;background:linear-gradient(rgba(8,12,6,.6),rgba(8,12,6,0))}
+#scene::after{bottom:0;height:44vh;background:linear-gradient(rgba(8,12,6,0),rgba(8,12,6,.34) 45%,rgba(8,12,6,.78))}
+.is-plain #scene::before,.is-plain #scene::after{display:none}
+.head,.bar,#card,#tip{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.head{left:28px;top:20px;padding:0;gap:18px}
+.head h1 img{height:26px;filter:invert(.96) sepia(.12) drop-shadow(0 1px 10px rgba(0,0,0,.6))}
+#menu-btn,#sound-btn,.bar .step,#ident .acts button{height:32px;padding:0 13px;border:1px solid rgba(251,244,226,.34);border-radius:2px;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;background:rgba(8,12,6,.28)}
+#sound-btn{margin-left:6px}
+#menu{left:28px;top:66px;border-radius:3px;padding:10px 6px;background:rgba(10,15,8,.96)}
+#menu button{border-radius:2px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;padding:10px 12px}
+#menu button[aria-current="true"]::before{width:14px;height:1px;border-radius:0}
+#tip{padding:0;font-size:11px;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 1px 8px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
+/* the title card */
+#card{left:40px;right:auto;top:auto;bottom:96px;width:auto;max-width:min(60vw,760px);overflow:visible;z-index:1}
+#card-open{padding:0}#card-open:hover{background:none}
+#card .t{font-size:clamp(40px,6.2vw,92px);line-height:.94;letter-spacing:.006em;text-transform:uppercase;text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.4)}
+#card .t::before{content:'';display:block;width:56px;height:2px;margin-bottom:16px;background:var(--gold)}
+#card .l{max-width:440px;margin-top:12px;font-size:15px;line-height:1.5;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+#card .more{margin-top:12px;font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+/* on the hill the gold letters are the title: the card keeps only its line */
+#card.is-hill .t{font-size:0;line-height:0}#card.is-hill .l{margin-top:14px;font-size:16px}
+/* the timeline */
+.bar{gap:14px;padding:0;bottom:max(18px,env(safe-area-inset-bottom));z-index:1}
+#stops{gap:0;align-items:center}
+#stops::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(251,244,226,.22);pointer-events:none}
+.bar button{border-radius:2px}.bar button:hover{background:rgba(251,244,226,.1)}
+.bar button[aria-current="true"]{background:none;color:var(--gold)}
+#stops .end{position:relative;padding:0 14px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;background:none}
+#stops .end,#stops .dot span{text-shadow:0 1px 8px rgba(0,0,0,.9)}
+#stops .dot{min-width:34px}
+#stops .dot::before{width:1px;height:11px;border-radius:0;background:var(--ivory);opacity:.7}
+#stops .dot:hover::before{height:17px}
+#stops .dot[aria-current="true"]::before{width:2px;height:22px;background:var(--gold);box-shadow:none}
+/* the credits sheet */
+#panel{border-radius:3px;border:0;border-left:2px solid var(--gold);background:rgba(9,13,7,.9);box-shadow:0 18px 50px rgba(0,0,0,.4)}
+#panel .scroll{padding:26px 28px 28px}
+#panel-close{top:10px;right:10px;width:36px;height:36px;border-radius:2px;background:none;font-size:22px}
+#panel h2{font-size:34px;text-transform:uppercase;line-height:1}
+#panel h2::after{width:56px}
+#panel .lead{font-size:17px;line-height:1.5}
+#panel-body dl{border-top:1px solid var(--line)}
+#panel-body dl > div{display:grid;grid-template-columns:116px 1fr;gap:16px;padding:12px 0;align-items:baseline}
+#panel-body dt{color:var(--gold);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;line-height:1.5}
+#panel-body dd{margin:0;color:var(--ivory);font-size:14px;line-height:1.5}
+#panel-body .now{border-radius:2px}#panel-body .now dl > div{grid-template-columns:96px 1fr}
+#panel-body .now dt{color:var(--muted);font-size:10.5px}
+#open,.cta{border-radius:2px;padding:11px 20px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;box-shadow:none}
+#intro .cta{padding:15px 30px;font-size:12.5px;letter-spacing:.18em}
+@media (min-width:761px){#stops .dot[aria-current="true"]{gap:10px;padding:0 14px 0 16px;background:none}#stops .dot[aria-current="true"] span{font-size:11px;letter-spacing:.16em;text-transform:uppercase}}
+/* a wide screen: the title stays on the picture while the sheet is open, so the sheet does not say it twice */
+@media (min-width:761px) and (orientation:landscape) and (min-height:501px){
+  #panel{top:20px;right:28px;width:min(400px,calc(100vw - 56px))}
+  .has-panel #card{display:block;pointer-events:none;max-width:min(52vw,calc(100vw - 500px))}
+  .has-panel #card .l,.has-panel #card .more{display:none}
+  .has-panel #panel h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .has-panel #panel .lead{margin-right:34px}
+}
+@media (max-width:760px){
+  .head{left:14px;top:12px;padding:0;gap:10px}.head h1 img{height:19px}
+  #menu-btn,#sound-btn{height:30px;padding:0 10px;font-size:10px;letter-spacing:.12em}
+  #menu{left:14px;top:52px}
+  #card{left:18px;right:18px;bottom:78px;max-width:none}
+  #card .t{font-size:clamp(34px,10.5vw,52px)}#card .t::before{width:40px;margin-bottom:12px}
+  #card .l{font-size:14px;margin-top:8px}#card-open{padding:0}
+  #panel{left:0;right:0;bottom:64px;border-left:0;border-top:2px solid var(--gold);border-radius:0;height:min(48vh,440px)}
+  #panel .scroll{padding:20px 20px 22px}#panel h2{font-size:28px}
+  #panel-body dl > div{grid-template-columns:96px 1fr;gap:12px}
+  .bar{gap:6px}#stops .dot,#stops .end{min-width:24px}#stops .end{padding:0;font-size:0}
+  #stops .end::before{border-radius:0;width:7px;height:7px;transform:rotate(45deg)}
+  #stops .end[aria-current="true"]::before{width:9px;height:9px;box-shadow:none}
+}
+@media (max-height:500px) and (orientation:landscape){
+  #card{left:auto;right:16px;top:12px;bottom:auto;width:auto;max-width:44vw;text-align:right}
+  #card .t{font-size:26px}#card .t::before{display:none}#card .l,#card .more{display:none}
+  #panel{left:auto;right:10px;border-left:2px solid var(--gold);border-top:0;height:auto}
+}
 </style>
 <noscript><style>#intro .load,#enter,#ident,#intro .hint{display:none}</style></noscript>
 </head>
