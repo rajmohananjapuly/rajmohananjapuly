@@ -188,6 +188,8 @@ Material that only exists on this session's temporary machine is copied here bef
 
 - **18 December, 14:10 to 14:40 UTC.** The user's phone showed the gold letters and the flame cores black. The grade's richer colour sent strong gold and orange below zero; it now clamps at zero. Untested on a real graphics card here.
 
+- **19 December, 05:20 to 06:10 UTC.** "Design it better." The interface became a film's own graphics: a title card low on the left, the stops as marks on a timeline, the panel as a credits sheet, no glass boxes. Styles only.
+
 ## Material index
 
 | File | What it shows |
@@ -342,3 +344,4 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-89-review-design-pass.jpg` | Before and after of the design pass: title screen, a stop, Contact, the Vision, the menu, page not found, the plain page and six phone screens. |
 | `7-90-review-logo-film-look.jpg` | 18 Dec. The logo film, and stops 1 and 4 before and after the move to its look. |
 | `7-91-review-logo-film-look-2.jpg` | 18 Dec. The logo film beside the hill with gold letters, stop 1 and the whole valley, after going further. |
+| `7-92-review-film-title-interface.jpg` | 19 Dec. The film-title interface on a laptop and a phone: title card, timeline, credits sheet. |

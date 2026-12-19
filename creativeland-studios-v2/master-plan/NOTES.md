@@ -937,3 +937,15 @@ The user answered "Go further". Decisions:
 - Fix: the grade clamps at zero after the saturation step and before the power; the cloud power in the sky is guarded the same way.
 - Not verified on a real graphics card here. The user's device is the test.
 
+## The film-title interface (19 December)
+
+- Asked for: "Design it better", after my critique that the interface was a generic set of glass boxes over a distinctive world.
+- The header, stop bar and stop card lose their boxes. Words sit straight on the picture over a soft shade at the top and foot of the screen.
+- The stop card is now a title card: the service name in large capitals, low on the left, with a short gold rule above it.
+- The stop bar is a timeline: thin marks on a hairline, the current stop a taller gold mark with its name. Still no numbers.
+- The panel is set like a credits sheet: gold label on the left, words on the right, a gold edge, square corners.
+- On a wide screen the title stays on the picture while the sheet is open, and the sheet does not repeat it.
+- On the hill the gold letters are the title; the card keeps only its line.
+- Styles only: no change to the 3D scene, the content or the script.
+- Awaiting the user's approval.
+
