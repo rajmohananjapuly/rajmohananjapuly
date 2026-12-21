@@ -4142,10 +4142,10 @@ if (FX) {
     composer.addPass(shafts);
   }
   composer.addPass(gradePass = new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, cast: { value: new THREE.Vector3(1, 1, 1) }, sat: { value: 1 } },
+    uniforms: { tDiffuse: { value: null }, uCast: { value: new THREE.Vector3(1, 1, 1) }, sat: { value: 1 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 cast; uniform float sat; varying vec2 vUv;
-      void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb * cast;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 uCast; uniform float sat; varying vec2 vUv;
+      void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb * uCast;
         float l = dot(x, vec3(0.2126, 0.7152, 0.0722));
         x = max(mix(vec3(l), x, 1.14 * sat), 0.0);   // never below zero: a strong gold or flame orange went negative here, and a real graphics card drew it black (18 December)
                                                           // a touch less saturated, like print film
@@ -4226,7 +4226,7 @@ const tick = (ms) => {                                  // one frame; the page's
   for (const m of markers) m.visible = canPick;
   scene.fog.near = 380 + (wind.value / 1000) % 1;      // the mist's slow clock (a fraction of a metre on the haze, unseen)
   SKY_CLOCK.value = wind.value;
-  if (gradePass) { const m = moodOf(current), u = gradePass.uniforms, k = still ? 1 : 0.03; u.cast.value.x += (m[0][0] - u.cast.value.x) * k; u.cast.value.y += (m[0][1] - u.cast.value.y) * k; u.cast.value.z += (m[0][2] - u.cast.value.z) * k; u.sat.value += (m[1] - u.sat.value) * k; }   // the stop's air comes in over the flight
+  if (gradePass) { const m = moodOf(current), u = gradePass.uniforms, k = still ? 1 : 0.03; u.uCast.value.x += (m[0][0] - u.uCast.value.x) * k; u.uCast.value.y += (m[0][1] - u.uCast.value.y) * k; u.uCast.value.z += (m[0][2] - u.uCast.value.z) * k; u.sat.value += (m[1] - u.sat.value) * k; }   // the stop's air comes in over the flight
   if (composer) { grain.uniforms.t.value = ms / 1000; composer.render(); } else renderer.render(scene, camera);
 };
 renderer.setAnimationLoop(tick);
