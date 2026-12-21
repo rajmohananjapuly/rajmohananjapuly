@@ -949,3 +949,12 @@ The user answered "Go further". Decisions:
 - Styles only: no change to the 3D scene, the content or the script.
 - Approved by the user on 21 December ("Approve interface").
 
+## Each stop's own air (21 December)
+
+- Why: nine stone monuments in one evening light read as one place seen nine times.
+- Each stop has a faint colour cast over the picture and its own accent colour in the interface (title rule, timeline mark, labels, button). The whole valley and the hill keep the plain evening and the gold.
+- Production amber, distribution cool blue, marketing loud orange, theatre dim red, syndication silver, studio services green, recording teal, vision gold, contact rose.
+- The cast is deliberately small, so the look, texture and lighting stay consistent. It needs the film finish, so phones on the light setting get the accent only.
+- A first version used a shader name the language reserves and drew the picture black; caught in the capture and fixed before review.
+- Awaiting the user's approval.
+
