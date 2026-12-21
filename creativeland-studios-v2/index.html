@@ -37,6 +37,8 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--ink);color:var(--ivory);font-family:var(--body);font-size:15px;line-height:1.45;overflow:hidden;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+@property --gold{syntax:'<color>';inherits:true;initial-value:#f0b445}
+html{transition:--gold 1.2s ease}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;transition:background-color .2s ease,color .2s ease,border-color .2s ease,transform .2s ease,filter .2s ease}
 button:active:not(:disabled){transform:scale(.97)}
 ::selection{background:var(--gold);color:var(--ink)}

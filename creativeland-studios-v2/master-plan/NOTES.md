@@ -947,5 +947,5 @@ The user answered "Go further". Decisions:
 - On a wide screen the title stays on the picture while the sheet is open, and the sheet does not repeat it.
 - On the hill the gold letters are the title; the card keeps only its line.
 - Styles only: no change to the 3D scene, the content or the script.
-- Awaiting the user's approval.
+- Approved by the user on 21 December ("Approve interface").
 

@@ -3442,6 +3442,24 @@ canvas.addEventListener('pointerleave', () => { tip.hidden = true; });
 addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(current + 1); if (e.key === 'ArrowLeft') go(current - 1); if (e.key === 'Escape') { if (!menu.hidden) toggleMenu(false); else if (panel.hidden) go(0); else closePanel(); } });
 
 // ---------- interface ----------
+// Each stop has its own air (21 December): a faint cast over the picture and its own accent in the interface, so nine
+// stone monuments in one evening light no longer read as one place. The casts are small, a film's change of stock
+// between scenes, and the whole valley and the hill keep the plain evening and the gold.
+//          cast over the picture   colour  accent
+const MOOD = [
+  [[1.00, 1.00, 1.00], 1.00, '#f0b445'],   // whole valley
+  [[1.05, 1.00, 0.92], 1.04, '#f0b445'],   // production: late amber sun
+  [[0.95, 1.00, 1.06], 1.02, '#86c8dc'],   // distribution: a clear cool day
+  [[1.04, 0.99, 0.95], 1.14, '#f0855a'],   // marketing: loud colour
+  [[0.92, 0.93, 1.03], 0.96, '#e0605a'],   // theatre: the dark before the film
+  [[0.98, 1.00, 1.03], 0.86, '#cdd5dc'],   // syndication: silver
+  [[1.01, 1.02, 0.95], 1.00, '#a8cc72'],   // studio services: workshop daylight
+  [[0.91, 0.99, 1.05], 0.98, '#58cdbd'],   // recording: teal dusk
+  [[1.07, 1.01, 0.89], 1.06, '#f6d274'],   // vision: gold
+  [[1.05, 0.98, 0.96], 0.98, '#f2a68e'],   // contact: a soft rose
+  [[1.00, 1.00, 1.00], 1.00, '#f0b445'],   // the hill
+];
+const moodOf = (i) => { const p = ORDER[i]; return MOOD[!p ? 0 : p.hill ? 10 : p.n] ?? MOOD[0]; };
 const nav = $('#stops');
 ORDER.forEach((p, i) => {
   const b = document.createElement('button');
@@ -3459,6 +3477,7 @@ function showCard(p) {
   document.querySelectorAll('#menu .list button').forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
   const cur = nav.children[current]; nav.scrollTo({ left: cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
   const card = $('#card');
+  document.documentElement.style.setProperty('--gold', moodOf(current)[2]);   // the stop's own accent
   tip.hidden = true;
   if (!p) { card.hidden = true; return; }
   // words only, no picture and no number: the name of the service and its first line. It shows while the
@@ -4066,7 +4085,7 @@ function peopleTick(dt) {
 // lanterns and the sun, a gentle evening grade (warm light, cool shade), a soft vignette and fine grain.
 // ?fx=0 in the address turns it off.
 const FX = new URLSearchParams(location.search).get('fx') !== '0';
-let composer = null, grain = null, aoPass = null;
+let composer = null, grain = null, aoPass = null, gradePass = null;
 if (FX) {
   const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 });
   composer = new EffectComposer(renderer, rt);
@@ -4122,13 +4141,13 @@ if (FX) {
     shafts.setSize = (w, h) => { rA.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); rB.setSize(Math.max(1, w >> 2), Math.max(1, h >> 2)); };
     composer.addPass(shafts);
   }
-  composer.addPass(new ShaderPass({
-    uniforms: { tDiffuse: { value: null } },
+  composer.addPass(gradePass = new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, cast: { value: new THREE.Vector3(1, 1, 1) }, sat: { value: 1 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
-      void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb;
+    fragmentShader: `uniform sampler2D tDiffuse; uniform vec3 cast; uniform float sat; varying vec2 vUv;
+      void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 x = c.rgb * cast;
         float l = dot(x, vec3(0.2126, 0.7152, 0.0722));
-        x = max(mix(vec3(l), x, 1.14), 0.0);   // never below zero: a strong gold or flame orange went negative here, and a real graphics card drew it black (18 December)
+        x = max(mix(vec3(l), x, 1.14 * sat), 0.0);   // never below zero: a strong gold or flame orange went negative here, and a real graphics card drew it black (18 December)
                                                           // a touch less saturated, like print film
         float t = l / (l + 0.5);
         x *= mix(vec3(0.93, 1.0, 1.06), vec3(1.04, 1.0, 0.95), t);               // cool shade, warm light
@@ -4207,6 +4226,7 @@ const tick = (ms) => {                                  // one frame; the page's
   for (const m of markers) m.visible = canPick;
   scene.fog.near = 380 + (wind.value / 1000) % 1;      // the mist's slow clock (a fraction of a metre on the haze, unseen)
   SKY_CLOCK.value = wind.value;
+  if (gradePass) { const m = moodOf(current), u = gradePass.uniforms, k = still ? 1 : 0.03; u.cast.value.x += (m[0][0] - u.cast.value.x) * k; u.cast.value.y += (m[0][1] - u.cast.value.y) * k; u.cast.value.z += (m[0][2] - u.cast.value.z) * k; u.sat.value += (m[1] - u.sat.value) * k; }   // the stop's air comes in over the flight
   if (composer) { grain.uniforms.t.value = ms / 1000; composer.render(); } else renderer.render(scene, camera);
 };
 renderer.setAnimationLoop(tick);
