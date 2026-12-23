@@ -2895,7 +2895,8 @@ function viewOf(p, aspect = camera.aspect) {
   // the whole valley: a lower three-quarter view from the south-east, so the monuments stand up in the side light, the
   // logo on the hill faces the camera and the river sweeps in from the right
   // pulled back on tall screens so every stop stays in frame, and looking down more steeply there, so the edge of the land stays out of it
-  if (!p) return { t: new THREE.Vector3(-5, 10, 45), r: 560 * Math.max(1, Math.min(1.75, 0.8 / aspect)), th: 0.5, ph: aspect < 1 ? 0.9 : 1.2, fov: aspect < 1 ? 58 : 40, sx: 0, sy: 0 };
+  // 23 December: lower still, so the view has a horizon (mountains and sky) and reads as a place, not as a map
+  if (!p) return { t: new THREE.Vector3(aspect < 1 ? -10 : 6, 30, aspect < 1 ? 10 : 22), r: aspect < 1 ? 640 : 455 * Math.max(1, Math.min(1.3, 1.5 / aspect)), th: 0.35, ph: aspect < 1 ? 1.22 : 1.38, fov: aspect < 1 ? 58 : 42, sx: 0, sy: 0 };
   return shotOf(p, SHOT[p.hill ? 0 : p.n], aspect);
 }
 let current = 0, fly = null, dwell = null, hand = null, last = performance.now(), lifted = 0;
@@ -4223,7 +4224,8 @@ const tick = (ms) => {                                  // one frame; the page's
   if (!still || !wind.value) { wind.value = still ? 1 : ms / 1000; drift(wind.value); for (const t of waterM.all) t.offset.set(wind.value * 0.012, wind.value * 0.02); }
   const canPick = !ORDER[current] && !fly && !document.body.classList.contains('is-intro');   // monuments are clicked in the whole valley
   for (const m of markers) m.visible = canPick;
-  scene.fog.near = 380 + (wind.value / 1000) % 1;      // the mist's slow clock (a fraction of a metre on the haze, unseen)
+  { const far = Math.max(0, view.r - 300);                 // from far back the haze stands off, so the whole valley is not seen through a veil
+    scene.fog.near = 380 + far * 0.9 + (wind.value / 1000) % 1; scene.fog.far = 1750 + far * 2.2; }      // the mist's slow clock (a fraction of a metre on the haze, unseen)
   SKY_CLOCK.value = wind.value;
   if (gradePass) { const m = moodOf(current), u = gradePass.uniforms, k = still ? 1 : 0.03; u.uCast.value.x += (m[0][0] - u.uCast.value.x) * k; u.uCast.value.y += (m[0][1] - u.uCast.value.y) * k; u.uCast.value.z += (m[0][2] - u.uCast.value.z) * k; u.sat.value += (m[1] - u.sat.value) * k; }   // the stop's air comes in over the flight
   if (composer) { grain.uniforms.t.value = ms / 1000; composer.render(); } else renderer.render(scene, camera);

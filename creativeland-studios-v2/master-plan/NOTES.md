@@ -960,7 +960,7 @@ The user answered "Go further". Decisions:
 
 ## The quiet look (23 December)
 
-Status: built and shown, awaiting the owner's approval.
+Status: approved by the owner on 23 December ("Yes").
 
 The owner's words on 23 December: "Cleaner design relook everything this is looking very amateurish". This replaces
 the film-title look of 19 December and withdraws the per-stop accent colours of 21 December (never approved).
@@ -981,4 +981,16 @@ Decisions:
 
 Not touched in this pass: the 3D world itself. The whole-valley view (hazy, map-like, and foggy on phones), the small
 figures and the ground are the next candidates.
+
+## The whole-valley view, lowered (23 December)
+
+Status: built and shown, awaiting the owner's approval.
+
+The old view looked down from high up: it read as a toy map, and on a phone it was mostly fog.
+
+- Camera: lower (about 11 degrees above level on wide screens, 20 on tall ones) and closer, aimed a little higher, so
+  the mountains and sky make a horizon. Every stop is still in the picture and can be clicked.
+- Haze: `scene.fog` near and far now move out with the camera's distance (`view.r` beyond 300), so the far view is
+  clear while the close stops keep their evening air exactly as before.
+- Wide screens aim slightly right so the house by the river and its pond are in frame.
 
