@@ -191,6 +191,7 @@ Material that only exists on this session's temporary machine is copied here bef
 - **19 December, 05:20 to 06:10 UTC.** "Design it better." The interface became a film's own graphics: a title card low on the left, the stops as marks on a timeline, the panel as a credits sheet, no glass boxes. Styles only.
 
 - **21 December, 06:20 to 07:10 UTC.** Each stop got its own air: a faint colour cast over the picture and its own accent in the interface. One mistake on the way (a reserved shader name blacked the picture) was caught in the capture.
+- **23 December, 05:30 to 06:40 UTC.** The owner called the design amateurish and asked for a cleaner one. The interface was stripped back: one typeface in ordinary case, one gold accent, plain text buttons, a row of points for the stops, and the panel as a plain column of words. The per-stop accent colours were dropped.
 
 ## Material index
 
@@ -348,3 +349,4 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-91-review-logo-film-look-2.jpg` | 18 Dec. The logo film beside the hill with gold letters, stop 1 and the whole valley, after going further. |
 | `7-92-review-film-title-interface.jpg` | 19 Dec. The film-title interface on a laptop and a phone: title card, timeline, credits sheet. |
 | `7-93-review-stop-moods.jpg` | 21 Dec. The nine stops, each with its own colour cast and accent. |
+| `7-94-review-quiet-look.jpg` | 23 Dec. Before and after of the quiet look on a laptop, and the new look on a phone. |

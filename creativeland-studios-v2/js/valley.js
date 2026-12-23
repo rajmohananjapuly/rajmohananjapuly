@@ -3477,7 +3477,6 @@ function showCard(p) {
   document.querySelectorAll('#menu .list button').forEach((b, i) => b.setAttribute('aria-current', String(i === current)));
   const cur = nav.children[current]; nav.scrollTo({ left: cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
   const card = $('#card');
-  document.documentElement.style.setProperty('--gold', moodOf(current)[2]);   // the stop's own accent
   tip.hidden = true;
   if (!p) { card.hidden = true; return; }
   // words only, no picture and no number: the name of the service and its first line. It shows while the

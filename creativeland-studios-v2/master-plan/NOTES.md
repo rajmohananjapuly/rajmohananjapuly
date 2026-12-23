@@ -958,3 +958,27 @@ The user answered "Go further". Decisions:
 - A first version used a shader name the language reserves and drew the picture black; caught in the capture and fixed before review.
 - Awaiting the user's approval.
 
+## The quiet look (23 December)
+
+Status: built and shown, awaiting the owner's approval.
+
+The owner's words on 23 December: "Cleaner design relook everything this is looking very amateurish". This replaces
+the film-title look of 19 December and withdraws the per-stop accent colours of 21 December (never approved).
+
+What was judged amateurish: a tall condensed capital title across the monument, boxed capital-letter buttons, a ruled
+timeline with labels, a gold-edged panel box, and an accent colour that changed at every stop.
+
+Decisions:
+- One typeface for the interface (Instrument Sans), in ordinary case. Anton is no longer used for titles.
+- One accent (gold), used only for the current stop's mark and the "Now showing" label.
+- Header: logo, then Menu and Sound as plain words. No boxes.
+- Title: one medium-weight line low on the left, a short line under it, and a "Read more" outline pill.
+- Stops: a row of small points with plain arrows; the current stop is a short gold bar. Names are in the menu and the title.
+- Panel: a full-height column on the right on wide screens, a rounded sheet from the foot on phones. Title inside the
+  panel, labels in grey, ivory button.
+- The faint colour cast per stop in the picture stays; only the changing accent colour went.
+- Title screen: darker, calmer backdrop and a smaller logo.
+
+Not touched in this pass: the 3D world itself. The whole-valley view (hazy, map-like, and foggy on phones), the small
+figures and the ground are the next candidates.
+
