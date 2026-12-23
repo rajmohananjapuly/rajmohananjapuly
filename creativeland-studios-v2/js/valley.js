@@ -344,10 +344,12 @@ vec3 airMix(vec3 col, float haze) {
     float ph = fract(fogNear) * 6.2831853;            // the drift's slow clock rides in the fraction of the haze's start distance (see the frame loop)
     vec2 q = mix(cameraPosition.xz, vAirW.xz, 0.7);
     float n = airNoise(q / 110.0 + vec2(cos(ph), sin(ph)) * 0.6) * 0.65 + airNoise(q / 37.0 - vec2(sin(ph), cos(ph)) * 1.3) * 0.35;
-    od *= mix(0.25, 1.9, smoothstep(0.25, 0.75, n));    // banks and clear lanes
+    od *= mix(0.25, 1.5, smoothstep(0.25, 0.75, n));    // banks and clear lanes (1.9 at the thickest until 24 December)
   }
   vec3 mc = mix(vec3(dot(air, vec3(0.2126, 0.7152, 0.0722))), air, 0.8) * 1.12 * (1.0 + 0.6 * pow(c, 8.0));   // paler than the haze, and bright against the sun
-  col = mix(col, mc, 1.0 - exp(-od));
+  float mk = 1.0 - exp(-od); mk *= 1.0 - 0.42 * mk;   // the mist never whites a far slope out: at its thickest 0.58 of it shows (24 December).
+  // Until then a far hillside went almost white behind the dark trees of a nearer one, and read as a ragged tear across the picture (Rollingstone).
+  col = mix(col, mc, mk);
   return mix(col, air, haze);
 }
 #endif`;
@@ -440,7 +442,7 @@ const SKY_CLOCK = { value: 0 };                           // seconds, for the cl
         vec3 haze = hz * (0.9 + 0.4 * pow(s, 4.0));
         c = mix(haze, c, smoothstep(0.0, 0.13, h + 0.015));
         c += glow * (0.35 * pow(s, 24.0) + 1.2 * pow(s, 300.0));
-        gl_FragColor = vec4(c, 1.0);
+        gl_FragColor = vec4(c, 0.0);   // alpha 0 marks open sky for the sun shafts (24 December); nothing else reads it
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
@@ -2005,7 +2007,7 @@ function stonesOf(im) {
       leaf(0, 64, ['#44622a', '#5a7830', '#4e6c2a', '#3a561e'], '#b4ba7c', 12, 'rgba(122,96,48,0.8)');
       leaf(64, 64, ['#3e3020', '#5a4a30', '#4c3c26', '#36291a'], '#6e5e40', 40, null);
     });
-    const leafM = breeze(new THREE.MeshStandardMaterial({ map: leafT, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.7, envMapIntensity: 0.6 }), 0.22);
+    const leafM = breeze(new THREE.MeshStandardMaterial({ map: leafT, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.7, envMapIntensity: 0.6, alphaToCoverage: true }), 0.22);
     leafM.map.wrapS = leafM.map.wrapT = THREE.ClampToEdgeWrapping;
     const stemM = new THREE.MeshStandardMaterial({ color: 0x4c5530, roughness: 0.8 });
     const plant = (seed) => {                                                         // one plant: a squat soft stem and a fountain of broad leaves, the old ones dead and hanging
@@ -2541,7 +2543,7 @@ const impGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0);
     if (material.alphaTest && shadow) m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: material.map, alphaTest: material.alphaTest });
     scene.add(m); return m;
   };
-  const foliage = (name, amp = 1) => breeze(new THREE.MeshStandardMaterial({ map: tex(name), alphaTest: 0.38, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, envMapIntensity: 0.5 }), amp);
+  const foliage = (name, amp = 1) => breeze(new THREE.MeshStandardMaterial({ map: tex(name), alphaTest: 0.38, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, envMapIntensity: 0.5, alphaToCoverage: true }), amp);   // leaf edges smoothed, not stair-stepped
   const pineM = foliage('pine');
   pineM.map.wrapS = pineM.map.wrapT = THREE.ClampToEdgeWrapping;
   const impostors = (kind, list, set) => {
@@ -4103,10 +4105,12 @@ if (FX) {
     const maskM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: vs,
       uniforms: { tDiffuse: { value: null }, sun: { value: sunUv }, px: { value: px }, aspect: { value: 1 } },
       fragmentShader: `uniform sampler2D tDiffuse; uniform vec2 sun, px; uniform float aspect; varying vec2 vUv;
-        void main(){ vec3 c = 0.25 * (texture2D(tDiffuse, vUv + px * vec2(-1.5, -1.5)).rgb + texture2D(tDiffuse, vUv + px * vec2(1.5, -1.5)).rgb
-                                    + texture2D(tDiffuse, vUv + px * vec2(-1.5, 1.5)).rgb + texture2D(tDiffuse, vUv + px * vec2(1.5, 1.5)).rgb);
-          float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec2 d = (vUv - sun) * vec2(aspect, 1.0);
-          gl_FragColor = vec4(c * smoothstep(0.55, 1.6, l) * exp(-dot(d, d) / 0.14), 1.0); }` });
+        void main(){ vec4 q = 0.25 * (texture2D(tDiffuse, vUv + px * vec2(-1.5, -1.5)) + texture2D(tDiffuse, vUv + px * vec2(1.5, -1.5))
+                                    + texture2D(tDiffuse, vUv + px * vec2(-1.5, 1.5)) + texture2D(tDiffuse, vUv + px * vec2(1.5, 1.5)));
+          vec3 c = q.rgb; float l = dot(c, vec3(0.2126, 0.7152, 0.0722)); vec2 d = (vUv - sun) * vec2(aspect, 1.0);
+          // only open sky sends shafts (its alpha is 0). Until 24 December any bright pixel did, so a sunlit hillside
+          // behind a dark ridge was smeared into a pale, ragged veil across the picture (Rollingstone).
+          gl_FragColor = vec4(c * smoothstep(0.55, 1.6, l) * exp(-dot(d, d) / 0.14) * clamp(1.0 - q.a, 0.0, 1.0), 1.0); }` });
     const blurM = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, vertexShader: vs,
       uniforms: { tIn: { value: null }, sun: { value: sunUv }, len: { value: 1 } },
       fragmentShader: `uniform sampler2D tIn; uniform vec2 sun; uniform float len; varying vec2 vUv;
@@ -4118,7 +4122,7 @@ if (FX) {
       uniforms: { tDiffuse: { value: null }, tShafts: { value: null }, k: { value: 0 }, tint: { value: new THREE.Color(1.0, 0.78, 0.5) } },
       vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `uniform sampler2D tDiffuse, tShafts; uniform float k; uniform vec3 tint; varying vec2 vUv;
-        void main(){ vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(c.rgb + texture2D(tShafts, vUv).rgb * tint * k, c.a); }` });
+        void main(){ vec4 c = texture2D(tDiffuse, vUv); gl_FragColor = vec4(c.rgb + texture2D(tShafts, vUv).rgb * tint * k, 1.0); }` });
     // set after the pass is made: making it copies its uniforms, and a render target's picture cannot be copied
     // (it came out empty, so until 12 December the shafts were worked out every frame and never shown)
     shafts.uniforms.tShafts.value = rB.texture;

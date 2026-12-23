@@ -194,6 +194,7 @@ Material that only exists on this session's temporary machine is copied here bef
 - **23 December, 05:30 to 06:40 UTC.** The owner called the design amateurish and asked for a cleaner one. The interface was stripped back: one typeface in ordinary case, one gold accent, plain text buttons, a row of points for the stops, and the panel as a plain column of words. The per-stop accent colours were dropped.
 - **23 December, 08:30 to 09:20 UTC.** The owner approved the quiet look. The whole-valley view was then lowered so it has a horizon of mountains and sky, and the haze now stands off when the camera is far back, which cleared the fog on phones.
 - **23 December, 13:10 to 14:10 UTC.** The owner approved the whole-valley view and said to finish without waiting. A soft shade went under the title so it reads over bright grass and figures, and the plain version and the not-found page were brought into the quiet look. All nine stops were captured and checked.
+- **24 December.** The owner asked to "reduce artifacts". The mist no longer whites out a far hillside behind the dark trees of a nearer one (the ragged tear at Rollingstone), sun shafts now come only from open sky, and tree leaf edges are smoothed.
 
 ## Material index
 
@@ -354,3 +355,4 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-94-review-quiet-look.jpg` | 23 Dec. Before and after of the quiet look on a laptop, and the new look on a phone. |
 | `7-95-review-whole-valley-view.jpg` | 23 Dec. The whole-valley view before and after, on a laptop and a phone. |
 | `7-96-review-clean-pass-finished.jpg` | 23 Dec. All nine stops, the whole valley, the plain version and the not-found page in the quiet look. |
+| `7-97-review-glitches-reduced.jpg` | 24 Dec. Before and after: the mist tear at Rollingstone and the leaf edges. |
