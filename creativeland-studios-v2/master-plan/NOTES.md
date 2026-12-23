@@ -937,3 +937,72 @@ The user answered "Go further". Decisions:
 - Fix: the grade clamps at zero after the saturation step and before the power; the cloud power in the sky is guarded the same way.
 - Not verified on a real graphics card here. The user's device is the test.
 
+## The film-title interface (19 December)
+
+- Asked for: "Design it better", after my critique that the interface was a generic set of glass boxes over a distinctive world.
+- The header, stop bar and stop card lose their boxes. Words sit straight on the picture over a soft shade at the top and foot of the screen.
+- The stop card is now a title card: the service name in large capitals, low on the left, with a short gold rule above it.
+- The stop bar is a timeline: thin marks on a hairline, the current stop a taller gold mark with its name. Still no numbers.
+- The panel is set like a credits sheet: gold label on the left, words on the right, a gold edge, square corners.
+- On a wide screen the title stays on the picture while the sheet is open, and the sheet does not repeat it.
+- On the hill the gold letters are the title; the card keeps only its line.
+- Styles only: no change to the 3D scene, the content or the script.
+- Approved by the user on 21 December ("Approve interface").
+
+## Each stop's own air (21 December)
+
+- Why: nine stone monuments in one evening light read as one place seen nine times.
+- Each stop has a faint colour cast over the picture and its own accent colour in the interface (title rule, timeline mark, labels, button). The whole valley and the hill keep the plain evening and the gold.
+- Production amber, distribution cool blue, marketing loud orange, theatre dim red, syndication silver, studio services green, recording teal, vision gold, contact rose.
+- The cast is deliberately small, so the look, texture and lighting stay consistent. It needs the film finish, so phones on the light setting get the accent only.
+- A first version used a shader name the language reserves and drew the picture black; caught in the capture and fixed before review.
+- Awaiting the user's approval.
+
+## The quiet look (23 December)
+
+Status: approved by the owner on 23 December ("Yes").
+
+The owner's words on 23 December: "Cleaner design relook everything this is looking very amateurish". This replaces
+the film-title look of 19 December and withdraws the per-stop accent colours of 21 December (never approved).
+
+What was judged amateurish: a tall condensed capital title across the monument, boxed capital-letter buttons, a ruled
+timeline with labels, a gold-edged panel box, and an accent colour that changed at every stop.
+
+Decisions:
+- One typeface for the interface (Instrument Sans), in ordinary case. Anton is no longer used for titles.
+- One accent (gold), used only for the current stop's mark and the "Now showing" label.
+- Header: logo, then Menu and Sound as plain words. No boxes.
+- Title: one medium-weight line low on the left, a short line under it, and a "Read more" outline pill.
+- Stops: a row of small points with plain arrows; the current stop is a short gold bar. Names are in the menu and the title.
+- Panel: a full-height column on the right on wide screens, a rounded sheet from the foot on phones. Title inside the
+  panel, labels in grey, ivory button.
+- The faint colour cast per stop in the picture stays; only the changing accent colour went.
+- Title screen: darker, calmer backdrop and a smaller logo.
+
+Not touched in this pass: the 3D world itself. The whole-valley view (hazy, map-like, and foggy on phones), the small
+figures and the ground are the next candidates.
+
+## The whole-valley view, lowered (23 December)
+
+Status: approved by the owner on 23 December ("Yes, don't wait for me finish the job").
+
+The old view looked down from high up: it read as a toy map, and on a phone it was mostly fog.
+
+- Camera: lower (about 11 degrees above level on wide screens, 20 on tall ones) and closer, aimed a little higher, so
+  the mountains and sky make a horizon. Every stop is still in the picture and can be clicked.
+- Haze: `scene.fog` near and far now move out with the camera's distance (`view.r` beyond 300), so the far view is
+  clear while the close stops keep their evening air exactly as before.
+- Wide screens aim slightly right so the house by the river and its pond are in frame.
+
+## Finishing the clean pass (23 December)
+
+The owner's words: "Yes, don't wait for me finish the job". For this clean pass the pieces were finished without
+stopping for approval between them; the rule "show each thing before the next" returns for new work.
+
+- A soft dark shade sits under the title card, so the words read over bright grass, flowers and figures (Studio Services).
+- The plain version (no 3D) and the not-found page use the same typeface, case and ivory button as the valley.
+- Left as they are, on purpose: the nine composed shots, the small figures and the ground. They hold up in the captures
+  with the quieter interface, and reworking them needs new models or textures, which is paid generation the owner has
+  not approved. Rollingstone (stop 7) is the weakest shot left: its monument is small and grey in the frame.
+- `lot.html` and `draft.html` are old working pages, not linked from the site and hidden from search; not restyled.
+
