@@ -1006,3 +1006,12 @@ stopping for approval between them; the rule "show each thing before the next" r
   not approved. Rollingstone (stop 7) is the weakest shot left: its monument is small and grey in the frame.
 - `lot.html` and `draft.html` are old working pages, not linked from the site and hidden from search; not restyled.
 
+## Visual glitches reduced (24 December)
+
+The owner's words: "Reduce artifacts". Read as glitches in the 3D picture. Status: built and shown, awaiting the owner's word on what else they see.
+
+- Mist: at its thickest it now covers 0.58 of what is behind it, never all of it, and its banks are 1.5 times the base density (1.9 before).
+- Sun shafts are taken only from open sky (the sky writes alpha 0), not from any bright surface.
+- Tree and bush leaves use alpha-to-coverage, so their edges are smooth instead of stair-stepped.
+- Not checked on a real device. Glitches that show only on a real graphics card (flicker, banding, black pixels) need the owner's screenshot.
+
