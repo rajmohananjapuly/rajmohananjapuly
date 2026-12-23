@@ -193,6 +193,7 @@ Material that only exists on this session's temporary machine is copied here bef
 - **21 December, 06:20 to 07:10 UTC.** Each stop got its own air: a faint colour cast over the picture and its own accent in the interface. One mistake on the way (a reserved shader name blacked the picture) was caught in the capture.
 - **23 December, 05:30 to 06:40 UTC.** The owner called the design amateurish and asked for a cleaner one. The interface was stripped back: one typeface in ordinary case, one gold accent, plain text buttons, a row of points for the stops, and the panel as a plain column of words. The per-stop accent colours were dropped.
 - **23 December, 08:30 to 09:20 UTC.** The owner approved the quiet look. The whole-valley view was then lowered so it has a horizon of mountains and sky, and the haze now stands off when the camera is far back, which cleared the fog on phones.
+- **23 December, 13:10 to 14:10 UTC.** The owner approved the whole-valley view and said to finish without waiting. A soft shade went under the title so it reads over bright grass and figures, and the plain version and the not-found page were brought into the quiet look. All nine stops were captured and checked.
 
 ## Material index
 
@@ -352,3 +353,4 @@ Material that only exists on this session's temporary machine is copied here bef
 | `7-93-review-stop-moods.jpg` | 21 Dec. The nine stops, each with its own colour cast and accent. |
 | `7-94-review-quiet-look.jpg` | 23 Dec. Before and after of the quiet look on a laptop, and the new look on a phone. |
 | `7-95-review-whole-valley-view.jpg` | 23 Dec. The whole-valley view before and after, on a laptop and a phone. |
+| `7-96-review-clean-pass-finished.jpg` | 23 Dec. All nine stops, the whole valley, the plain version and the not-found page in the quiet look. |

@@ -984,7 +984,7 @@ figures and the ground are the next candidates.
 
 ## The whole-valley view, lowered (23 December)
 
-Status: built and shown, awaiting the owner's approval.
+Status: approved by the owner on 23 December ("Yes, don't wait for me finish the job").
 
 The old view looked down from high up: it read as a toy map, and on a phone it was mostly fog.
 
@@ -993,4 +993,16 @@ The old view looked down from high up: it read as a toy map, and on a phone it w
 - Haze: `scene.fog` near and far now move out with the camera's distance (`view.r` beyond 300), so the far view is
   clear while the close stops keep their evening air exactly as before.
 - Wide screens aim slightly right so the house by the river and its pond are in frame.
+
+## Finishing the clean pass (23 December)
+
+The owner's words: "Yes, don't wait for me finish the job". For this clean pass the pieces were finished without
+stopping for approval between them; the rule "show each thing before the next" returns for new work.
+
+- A soft dark shade sits under the title card, so the words read over bright grass, flowers and figures (Studio Services).
+- The plain version (no 3D) and the not-found page use the same typeface, case and ivory button as the valley.
+- Left as they are, on purpose: the nine composed shots, the small figures and the ground. They hold up in the captures
+  with the quieter interface, and reworking them needs new models or textures, which is paid generation the owner has
+  not approved. Rollingstone (stop 7) is the weakest shot left: its monument is small and grey in the frame.
+- `lot.html` and `draft.html` are old working pages, not linked from the site and hidden from search; not restyled.
 

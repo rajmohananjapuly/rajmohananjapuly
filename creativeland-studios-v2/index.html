@@ -292,6 +292,10 @@ body.is-plain{overflow:auto;background:var(--ink)}
 #card{left:40px;bottom:84px;max-width:min(44vw,540px)}
 #card .t{font-family:var(--body);font-weight:500;font-size:clamp(30px,3.5vw,48px);line-height:1.06;letter-spacing:-.022em;text-transform:none;text-shadow:0 1px 26px rgba(0,0,0,.55)}
 #card .t::before{display:none}
+/* a soft shade under the words, so they read over bright grass, flowers and figures */
+#card::before{content:'';position:absolute;z-index:-1;left:-80px;right:-120px;top:-70px;bottom:-110px;background:radial-gradient(ellipse at 34% 56%,rgba(6,9,5,.5),rgba(6,9,5,0) 68%);pointer-events:none}
+#card.is-hill::before{top:-40px}
+#card .more::after{margin-left:4px}
 #card .l{max-width:400px;margin-top:12px;color:rgba(251,244,226,.9);font-size:15.5px;line-height:1.5}
 #card .more{display:inline-block;margin-top:18px;padding:9px 16px;border:1px solid rgba(251,244,226,.42);border-radius:99px;color:var(--ivory);font-size:13px;font-weight:500;letter-spacing:.005em;text-transform:none;transition:background-color .2s ease,color .2s ease,border-color .2s ease}
 #card-open:hover .more{background:var(--ivory);border-color:var(--ivory);color:var(--ink)}
@@ -329,7 +333,7 @@ body.is-plain{overflow:auto;background:var(--ink)}
 #intro .cta{padding:14px 28px;font-size:14.5px;letter-spacing:0}
 #intro{gap:20px;background:radial-gradient(ellipse at 50% 46%,rgba(8,11,7,.76),rgba(8,11,7,.86) 58%,rgba(6,9,5,.95))}#intro h1 img{width:min(460px,78vw)}#intro p{font-size:16px;color:rgba(251,244,226,.9)}#intro .load{height:1px}#intro .hint{color:var(--muted)}
 #intro .eye{color:var(--muted);font-size:11.5px;font-weight:500;letter-spacing:.22em;text-indent:.22em}
-#plain h2{font-weight:500;letter-spacing:-.02em}#plain h2::after{display:none}
+#plain h2{font-weight:500;letter-spacing:-.02em}#plain h2::after{display:none}#plain .logo{width:min(280px,64%)}#plain .lead{margin-bottom:20px}#plain dt{font-weight:600}
 @media (min-width:761px) and (orientation:landscape) and (min-height:501px){
   #panel{top:0;right:0;bottom:0;width:min(440px,40vw);border-radius:0;border-left:1px solid var(--line);box-shadow:none}
   #panel .scroll{height:100%;max-height:none;padding:72px 44px 44px}
